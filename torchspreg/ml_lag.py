@@ -3,16 +3,15 @@
 from __future__ import annotations
 
 import numpy as np
-import pandas as pd
 
 from . import _spreg_compat as C  # noqa: N812
+from ._facade import SpregFacade
 from .models import SpatialLag
-from .operators import as_operator
 
 __all__ = ["ML_Lag"]
 
 
-class ML_Lag(C.RegressionPropsY, C.RegressionPropsVM):
+class ML_Lag(SpregFacade):
     """ML estimation of the spatial lag model, with spreg's interface.
 
     A drop-in counterpart of :class:`spreg.ML_Lag`: same arguments, attribute
@@ -124,12 +123,10 @@ class ML_Lag(C.RegressionPropsY, C.RegressionPropsVM):
     ):
         C.check_unsupported(slx_lags, regimes)
         method = C.check_method(method)
-        n = C.USER.check_arrays(y, x)
-        y, name_y = C.USER.check_y(y, n, name_y)
-        x_constant, name_x, warn = C.USER.check_constant(x, name_x)
-        name_x = C.USER.set_name_x(name_x, x_constant)
-        C.set_warn(self, warn)
-        op = as_operator(w, n=n, device=device, dtype=dtype)
+        y, x, _, _ = self._check_data(
+            y, x, name_y=name_y, name_x=name_x, name_ds=name_ds
+        )
+        op = self._set_weights(w, name_w, device=device, dtype=dtype)
 
         # spreg's 'ord' replaces W by its symmetric similar matrix when the
         # neighbour pattern is symmetric, which makes tr(M'M) equal tr(M^2)
@@ -142,49 +139,34 @@ class ML_Lag(C.RegressionPropsY, C.RegressionPropsVM):
             tr3=tr3,
             **logdet_kw,
         )
-        fit = model.fit(y, x_constant)
+        fit = model.fit(y, x)
 
-        self.y = y
-        self.x = x_constant
-        self.method = method
-        self.epsilon = epsilon
-        self.n, self.k = x_constant.shape
-        self.rho = np.float64(fit.spatial)
-        self.logll = np.float64(fit.logll)
-        self.betas = fit.betas
-        self.u = fit.u
-        self.predy = fit.predy
-        self.predy_e = fit.extra["predy_e"]
-        self.e_pred = fit.extra["e_pred"]
-        self._cache = {}
+        self._set_fit(
+            fit,
+            op,
+            y=y,
+            x=x,
+            method=method,
+            epsilon=epsilon,
+            rho=np.float64(fit.spatial),
+            logll=np.float64(fit.logll),
+            betas=fit.betas,
+            u=fit.u,
+            predy=fit.predy,
+            predy_e=fit.extra["predy_e"],
+            e_pred=fit.extra["e_pred"],
+            vm1=fit.vm1,
+            vm=fit.vm,
+        )
         self.sig2 = self.sig2n  # no allowance for division by n-k (as spreg)
-        self.vm1 = fit.vm1
-        self.vm = fit.vm
         self.k += 1
 
         self.title = "MAXIMUM LIKELIHOOD SPATIAL LAG (METHOD = " + method + ")"
-        var_types = ["o"] + ["x"] * (len(name_x) - 1) + ["rho"]
         self.slx_lags = slx_lags
         self.slx_vars = slx_vars
-        self.name_ds = C.USER.set_name_ds(name_ds)
-        self.name_y = C.USER.set_name_y(name_y)
-        self.name_x = name_x
         self.name_x.append(C.USER.set_name_yend_sp(self.name_y))
-        self.name_w = C.name_w(name_w, w)
-        self.aic = C.DIAG.akaike(reg=self)
-        self.schwarz = C.DIAG.schwarz(reg=self)
-        self.output = pd.DataFrame(self.name_x, columns=["var_names"])
-        self.output["var_type"] = var_types
-        self.output["regime"], self.output["equation"] = (0, 0)
-        self.other_top = C._spat_pseudo_r2(self)
-        self.other_top += C._nonspat_top(self, ml=True)
-        diag_out = None
-        if spat_impacts:
-            self.sp_multipliers, diag_out = C.simple_impacts(
-                self, n, spat_impacts, slx_lags, slx_vars
-            )
-        C.quiet_output(reg=self, vm=vm, robust=False, other_end=diag_out, latex=latex)
-
-        self.device = op.device
-        self.dtype = op.dtype
-        self.torch_fit = fit
+        self._ml_criteria()
+        self._set_output(self.name_x, ["o"] + ["x"] * (len(self.name_x) - 2) + ["rho"])
+        self.other_top = self._spatial_pr2() + self._ml_top()
+        impacts = self._impacts(spat_impacts, slx_lags, slx_vars)
+        self._summarize(vm=vm, other_end=impacts, latex=latex)

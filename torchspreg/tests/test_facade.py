@@ -1,0 +1,140 @@
+"""The shared spreg-compatible facade layer and its parity harness."""
+
+import importlib
+import inspect
+
+import numpy as np
+import pandas as pd
+import pytest
+import spreg
+from _parity import assert_attribute_parity, assert_spreg_parity
+
+import torchspreg
+from torchspreg import _spreg_compat as C  # noqa: N812
+from torchspreg._facade import SpregFacade
+from torchspreg.operators import as_operator
+
+MODELS = {
+    "lag": (spreg.ML_Lag, torchspreg.ML_Lag),
+    "error": (spreg.ML_Error, torchspreg.ML_Error),
+}
+NAMES = {
+    "columbus": dict(name_y="HOVAL", name_x=["INC", "CRIME"], name_ds="columbus"),
+    "baltim": dict(name_y="PRICE", name_x=["NROOM", "AGE", "SQFT"], name_w="knn4"),
+}
+
+
+@pytest.mark.parametrize("name", sorted(C.REUSED))
+def test_spreg_helper_drift(name):
+    """Every reused spreg helper exists and accepts what torchspreg passes."""
+    module, params = C.REUSED[name]
+    obj = getattr(importlib.import_module(module), name, None)
+    assert obj is not None, f"{module}.{name} is gone"
+    if params:
+        sig = inspect.signature(obj).parameters
+        missing = [p for p in params if p not in sig]
+        assert not missing, f"{module}.{name} lost parameters {missing}"
+
+
+def test_private_helpers_resolve_lazily():
+    assert C._nonspat_top is importlib.import_module("spreg.output")._nonspat_top
+    with pytest.raises(AttributeError):
+        C._not_a_helper  # noqa: B018
+
+
+@pytest.mark.parametrize("method", ["full", "lu", "ord"])
+@pytest.mark.parametrize("model", ["lag", "error"])
+@pytest.mark.parametrize(
+    ("data_name", "w_key"), [("columbus", "graph"), ("baltim", "w")]
+)
+def test_ml_facades_full_parity(request, model, data_name, w_key, method):
+    data = request.getfixturevalue(data_name)
+    ref_cls, our_cls = MODELS[model]
+    kw = dict(method=method, vm=True, **NAMES[data_name])
+    _, ours = assert_spreg_parity(
+        ref_cls,
+        our_cls,
+        (data["y"], data["x"], data["w"]),
+        kw,
+        our_args=(data["y"], data["x"], data[w_key]),
+    )
+    assert isinstance(ours, SpregFacade)
+    assert ours.torch_fit.model == model
+
+
+@pytest.mark.parametrize("model", ["lag", "error"])
+def test_pandas_inputs_and_constant_warning(columbus, model):
+    gdf = columbus["gdf"].assign(ONE=1.0)
+    y, x = gdf["HOVAL"], gdf[["INC", "ONE", "CRIME"]]
+    ref_cls, our_cls = MODELS[model]
+    ref, ours = assert_spreg_parity(
+        ref_cls, our_cls, (y, x, columbus["w"]), our_args=(y, x, columbus["graph"])
+    )
+    assert "removed for being constant" in ours.warning
+    assert ours.name_y == "HOVAL" and ours.name_x[:3] == ["CONSTANT", "INC", "CRIME"]
+
+
+def test_harness_detects_a_mismatch(columbus):
+    args = (columbus["y"], columbus["x"], columbus["w"])
+    ref, ours = spreg.ML_Lag(*args), torchspreg.ML_Lag(*args)
+    ours.betas = ours.betas * (1 + 1e-4)
+    with pytest.raises(AssertionError, match="betas"):
+        assert_attribute_parity(ref, ours)
+    del ours.pr2_e
+    with pytest.raises(AssertionError, match="pr2_e"):
+        assert_attribute_parity(ref, ours)
+
+
+class _Toy(SpregFacade):
+    """A minimal facade: TSLS-style inputs, no fit."""
+
+    def __init__(self, y, x, yend=None, q=None, w=None, **names):
+        name_w = names.pop("name_w", None)
+        self.y, self.x, self.yend, self.q = self._check_data(y, x, yend, q, **names)
+        self.op = self._set_weights(w, name_w, required=False)
+
+
+def test_base_names_and_weights(columbus):
+    y, x, w = columbus["y"], columbus["x"], columbus["graph"]
+    toy = _Toy(y, x[:, :1], yend=x[:, 1:], q=y * 2, w=w, name_ds="col")
+    assert toy.name_x == ["CONSTANT", "var_1"]
+    assert toy.name_yend == ["endogenous_1"]
+    assert toy.name_q == ["instrument_1"]
+    assert toy.name_h == ["CONSTANT", "var_1", "instrument_1"]
+    assert (toy.name_ds, toy.name_y, toy.name_w) == ("col", "dep_var", "unknown")
+    assert toy.op.n == 49 and toy.x.shape == (49, 2)
+
+    plain = _Toy(y, x)
+    assert plain.op is None and plain.name_w is None
+    assert not hasattr(plain, "name_yend") and not hasattr(plain, "name_q")
+    with pytest.raises(ValueError, match="w must be provided"):
+        SpregFacade()._set_weights(None)
+    with pytest.raises(ValueError, match="data have 10 rows"):
+        _Toy(y[:10], x[:10], w=w)
+
+
+def test_weights_operator_input(columbus):
+    op = as_operator(columbus["graph"])
+    m = torchspreg.ML_Error(columbus["y"], columbus["x"], op, name_w="queen")
+    ref = spreg.ML_Error(columbus["y"], columbus["x"], columbus["w"], name_w="queen")
+    assert m.name_w == "queen"
+    assert m.lam == pytest.approx(ref.lam, abs=1e-6)
+    assert m.device == op.device and m.dtype == op.dtype
+
+
+def test_set_output_and_set_fit():
+    reg = SpregFacade()
+    reg._set_fit("fit", x=np.ones((5, 3)), y=np.arange(5.0)[:, None])
+    assert (reg.n, reg.k, reg.torch_fit) == (5, 3, "fit")
+    assert reg.mean_y == 2.0
+    reg._set_output(["CONSTANT", "a", "rho"], ["o", "x", "rho"])
+    expected = pd.DataFrame(
+        {
+            "var_names": ["CONSTANT", "a", "rho"],
+            "var_type": ["o", "x", "rho"],
+            "regime": 0,
+            "equation": 0,
+        }
+    )
+    pd.testing.assert_frame_equal(reg.output, expected)
+    assert reg._impacts(None) is None
