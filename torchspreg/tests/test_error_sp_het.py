@@ -344,6 +344,10 @@ _PEAK = textwrap.dedent(
 
 @pytest.mark.slow
 @pytest.mark.skipif(sys.platform == "win32", reason="resource is POSIX only")
+@pytest.mark.skipif(
+    "PYTEST_XDIST_WORKER" in os.environ,
+    reason="peak memory is only meaningful without parallel test workers",
+)
 def test_peak_memory_at_most_ml_cheb():
     """n = 10^6 on the CPU: the het models peak no higher than ML cheb."""
 

@@ -176,7 +176,7 @@ VENDORED: dict[str, str] = {
     "spreg.utils.set_endog": (
         "error_sp._set_endog: lags with WeightsOperator products (needs a W)"
     ),
-    "spreg.user_output.flex_wx": (
+    "spreg.user_output.flex_wx (GM)": (
         "error_sp._flex_wx: lags with WeightsOperator products (needs a W)"
     ),
     "spreg.utils.sp_att": (

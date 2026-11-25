@@ -279,13 +279,8 @@ class BaseTSLS(SpregFacade):
         :math:`[Z'H (H'H)^{-1} H'Z]^{-1}`.
     zthhthi : numpy.ndarray, shape (k, l)
         :math:`Z'H (H'H)^{-1}`.
-    pfora1a2 : numpy.ndarray, shape (l, k)
-        :math:`n\,(Z'H (H'H)^{-1})'\,\mathrm{varb}`, used by the
-        heteroskedastic GM variance.
     sig2 : float
         ``sig2n`` (``u'u / n``), or ``sig2n_k`` with ``sig2n_k=True``.
-    vm : numpy.ndarray, shape (k, k)
-        ``sig2 * varb``, or the robust covariance.
     utu, sig2n, sig2n_k, mean_y, std_y : float
         spreg's cached properties.
     torch_fit : TSLSFit
@@ -559,7 +554,7 @@ class TSLS(BaseTSLS):
         dtype=None,
         **kwargs,  # noqa: ARG002
     ):
-        C.check_unsupported(0, regimes)
+        C.check_unsupported(regimes)
         spat_diag, warn = C.USER.check_spat_diag(
             spat_diag=spat_diag, w=w, robust=robust, slx_lags=slx_lags
         )

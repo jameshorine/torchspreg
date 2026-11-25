@@ -13,9 +13,23 @@ and spatial impacts in :mod:`torchspreg.impacts`. Example data are in
 import contextlib
 from importlib.metadata import PackageNotFoundError, version
 
-from . import datasets, dgp, diagnostics, diagnostics_sp, impacts, nn, robust
+from . import (
+    datasets,
+    dgp,
+    diagnostics,
+    diagnostics_sp,
+    error_sp,
+    error_sp_het,
+    impacts,
+    nn,
+    ols,
+    robust,
+    twosls,
+)
 from ._config import PrecisionWarning
 from .diagnostics_sp import LMtests, MoranRes, lm_tests, moran_res
+from .error_sp import GM_Combo, GM_Endog_Error, GM_Error
+from .error_sp_het import GM_Combo_Het, GM_Endog_Error_Het, GM_Error_Het, GMM_Error
 from .impacts import Impacts, Multipliers, spatial_impacts, spmultiplier
 from .logdet import (
     ChebLogDet,
@@ -29,6 +43,7 @@ from .logdet import (
 from .ml_error import ML_Error
 from .ml_lag import ML_Lag
 from .models import MLFit, SpatialError, SpatialLag, comfac_test, spatial_lags
+from .ols import OLS, BaseOLS, BaseWLS, OLSFit, fit_ols
 from .operators import (
     A1Operator,
     A2Operator,
@@ -39,13 +54,24 @@ from .operators import (
 )
 from .robust import KernelWeights, as_kernel, robust_vm
 from .solve import Traces, info_traces, resolvent
+from .twosls import TSLS, BaseTSLS, TSLSFit, tsls_fit
 
 __all__ = [
     "A1Operator",
     "A2Operator",
+    "BaseOLS",
+    "BaseTSLS",
+    "BaseWLS",
     "ChebLogDet",
     "DenseLogDet",
     "EigLogDet",
+    "GMM_Error",
+    "GM_Combo",
+    "GM_Combo_Het",
+    "GM_Endog_Error",
+    "GM_Endog_Error_Het",
+    "GM_Error",
+    "GM_Error_Het",
     "Impacts",
     "KernelWeights",
     "LMtests",
@@ -56,11 +82,15 @@ __all__ = [
     "ML_Lag",
     "MoranRes",
     "Multipliers",
+    "OLS",
+    "OLSFit",
     "PrecisionWarning",
     "RasterWeights",
     "SparseWeights",
     "SpatialError",
     "SpatialLag",
+    "TSLS",
+    "TSLSFit",
     "TaylorLogDet",
     "Traces",
     "WeightsOperator",
@@ -71,18 +101,24 @@ __all__ = [
     "dgp",
     "diagnostics",
     "diagnostics_sp",
+    "error_sp",
+    "error_sp_het",
+    "fit_ols",
     "impacts",
     "info_traces",
     "lm_tests",
     "make_logdet",
     "moran_res",
     "nn",
+    "ols",
     "resolvent",
     "robust",
     "robust_vm",
     "spatial_impacts",
     "spatial_lags",
     "spmultiplier",
+    "tsls_fit",
+    "twosls",
 ]
 
 with contextlib.suppress(PackageNotFoundError):

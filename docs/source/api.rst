@@ -9,8 +9,31 @@ spreg-compatible models
 .. autosummary::
    :toctree: generated/
 
+   OLS
+   TSLS
    ML_Lag
    ML_Error
+   GM_Error
+   GM_Endog_Error
+   GM_Combo
+   GM_Error_Het
+   GM_Endog_Error_Het
+   GM_Combo_Het
+   GMM_Error
+
+Base estimators
+---------------
+
+.. autosummary::
+   :toctree: generated/
+
+   BaseOLS
+   BaseWLS
+   BaseTSLS
+   fit_ols
+   OLSFit
+   tsls_fit
+   TSLSFit
 
 Torch-native models
 -------------------
