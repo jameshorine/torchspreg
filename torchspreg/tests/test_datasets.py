@@ -165,6 +165,14 @@ def test_weights_grid_makes_decimal_ties_exact():
 def test_weights_validation():
     with pytest.raises(ValueError, match="m must be"):
         datasets.pace_barry_weights([0, 1], [0, 0], m=2)
+    with pytest.raises(TypeError):
+        datasets.pace_barry_weights([0, 1, 2], [0, 0, 0], m=1.0)
+    with pytest.raises(ValueError, match="finite"):
+        datasets.pace_barry_weights([0, np.nan, 2], [0, 0, 0], m=1)
+    with pytest.raises(ValueError, match="grid must be positive"):
+        datasets.pace_barry_weights([0, 1, 2], [0, 0, 0], m=1, grid=0)
+    with pytest.raises(ValueError, match="not on a 0.01 grid"):
+        datasets.pace_barry_weights([0, 0.013, 0.02], [0, 0, 0], m=1)
     with pytest.raises(ValueError, match="equal length"):
         datasets.pace_barry_weights([0, 1, 2], [0, 0])
     with pytest.raises(ValueError, match="tie_order"):
@@ -181,3 +189,66 @@ def test_california_housing_reproduces_table_1_ols():
     assert data.w.sparse.nnz == 4 * 20640
     beta, *_ = np.linalg.lstsq(data.X, data.y[:, 0], rcond=None)
     np.testing.assert_allclose(beta, data.table1["ols_beta"], atol=5e-5)
+
+
+def test_data_home_resolution(tmp_path, monkeypatch):
+    monkeypatch.setenv("TORCHSPREG_DATA", str(tmp_path / "env"))
+    assert datasets._data_home(tmp_path / "arg") == tmp_path / "arg"
+    assert datasets._data_home(None) == tmp_path / "env"
+    monkeypatch.delenv("TORCHSPREG_DATA")
+    monkeypatch.setattr(
+        "libpysal.examples.base.get_data_home", lambda: str(tmp_path / "pysal")
+    )
+    assert datasets._data_home(None) == tmp_path / "pysal" / "torchspreg"
+
+
+def test_cached_fallback_needs_no_network(tmp_path, monkeypatch):
+    import urllib.request
+
+    src = tmp_path / "src" / "houses.zip"
+    src.parent.mkdir()
+    _statlib_zip(src)
+    sha = hashlib.sha256(src.read_bytes()).hexdigest()
+    home = tmp_path / "home"
+    home.mkdir()
+    (home / "copy.zip").write_bytes(src.read_bytes())
+
+    def urlopen(*args, **kwargs):
+        raise AssertionError("no download expected")
+
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    sources = (
+        ("https://unreachable.example/houses.zip", "0" * 64, "houses.zip"),
+        ("https://unreachable.example/copy.zip", sha, "copy.zip"),
+    )
+    frame, source = datasets._load_frame(home, sources=sources)
+    assert source["sha256"] == sha
+    np.testing.assert_allclose(frame.to_numpy(), ROWS)
+
+
+def test_california_housing_assembles_the_bundle(monkeypatch):
+    import pandas as pd
+
+    rng = np.random.default_rng(0)
+    n = 20640
+    frame = pd.DataFrame(
+        {
+            "value": rng.uniform(1e4, 5e5, n),
+            "income": rng.uniform(0.5, 15, n),
+            "age": rng.integers(1, 52, n).astype(float),
+            "rooms": rng.integers(100, 5000, n).astype(float),
+            "bedrooms": rng.integers(20, 1000, n).astype(float),
+            "population": rng.integers(50, 5000, n).astype(float),
+            "households": rng.integers(20, 1500, n).astype(float),
+            "latitude": rng.integers(3250, 4200, n) / 100,
+            "longitude": rng.integers(-12430, -11430, n) / 100,
+        }
+    )[list(datasets.COLUMNS)]
+    source = {"url": "file:///x", "sha256": "0" * 64}
+    monkeypatch.setattr(datasets, "_load_frame", lambda data_home: (frame, source))
+    data = datasets.california_housing()
+    assert data.X.shape == (n, 9) and data.y.shape == (n, 1)
+    assert data.names == datasets.NAMES and data.source == source
+    assert data.w.n == n and data.w.sparse.nnz == 4 * n
+    assert list(data.table1.columns) == ["ols_beta", "ols_t", "sar_beta", "sar_t"]
+    assert data.alpha == 0.8536

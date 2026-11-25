@@ -1,7 +1,8 @@
 """Example data.
 
-:func:`california_housing` loads the 20,640 California census block groups of
-Pace & Barry (1997), with the paper's regression and weights, ready to fit.
+:func:`california_housing` loads the California housing data (Pace, 1999;
+StatLib), 20,640 census block groups, with the regression of Pace & Barry
+(1997), equation (8), and their nearest-neighbour weights, ready to fit.
 The data are downloaded once, checked against a SHA-256 hash and cached:
 in ``data_home`` if given, else in ``$TORCHSPREG_DATA``, else in a
 ``torchspreg`` folder of the PySAL data directory that libpysal uses for its
@@ -9,8 +10,8 @@ own downloaded examples.
 
 References
 ----------
-Pace, R. K. (1999). *houses.zip*: 20,640 California census block groups, 1990
-U.S. Census [Data set]. StatLib Datasets Archive, Carnegie Mellon University.
+Pace, R. K. (1999). *houses.zip* [Data set]. StatLib Datasets Archive, Carnegie
+Mellon University.
 https://lib.stat.cmu.edu/datasets/houses.zip
 
 Pace, R. K., & Barry, R. (1997). Sparse spatial autoregressions. *Statistics &
@@ -22,6 +23,7 @@ from __future__ import annotations
 
 import hashlib
 import http.client
+import operator
 import os
 import tarfile
 import urllib.error
@@ -97,11 +99,12 @@ class CaliforniaHousing:
     Attributes
     ----------
     frame : pandas.DataFrame, shape (20640, 9)
-        The data as deposited: median house value, median income, median
-        housing age, total rooms, total bedrooms, population, households, and
-        the latitude and longitude of each block group's centroid. All
-        California block groups of the 1990 Census except those that reported
-        a zero for any of these variables.
+        The data as deposited, one row per block group: ``value`` (median
+        house value), ``income`` (median income), ``age`` (median housing
+        age), ``rooms`` and ``bedrooms`` (totals), ``population``,
+        ``households``, and the ``latitude`` and ``longitude`` of its
+        centroid. All California block groups of the 1990 Census except those
+        that reported a zero for any of these variables.
     y : numpy.ndarray, shape (20640, 1)
         ln(median house value).
     X : numpy.ndarray, shape (20640, 9)
@@ -112,9 +115,10 @@ class CaliforniaHousing:
         Equal weights on each block group's 4 nearest neighbours, rows summing
         to one (the paper's equations 6 and 7, with exactly 4 neighbours per
         row; see :func:`pace_barry_weights`).
-    table1 : pandas.DataFrame
-        The paper's Table 1: OLS and spatial error (SAR) coefficients and t
-        statistics.
+    table1 : pandas.DataFrame, shape (9, 4)
+        The paper's Table 1, indexed by ``names``: ``ols_beta``, ``ols_t``,
+        ``sar_beta`` and ``sar_t`` (OLS and spatial error coefficients and t
+        statistics).
     alpha : float
         The paper's estimate of the spatial error parameter, 0.8536.
     source : dict
@@ -133,9 +137,9 @@ class CaliforniaHousing:
 
 def _data_home(data_home) -> Path:
     if data_home is not None:
-        return Path(data_home)
+        return Path(data_home).expanduser()
     if env := os.environ.get("TORCHSPREG_DATA"):
-        return Path(env)
+        return Path(env).expanduser()
     try:
         from libpysal.examples.base import get_data_home
     except ImportError:  # pragma: no cover - libpysal moved it
@@ -145,9 +149,13 @@ def _data_home(data_home) -> Path:
     return Path(get_data_home()) / "torchspreg"
 
 
+def _cached(path: Path, sha256: str) -> bool:
+    return path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == sha256
+
+
 def _fetch(url: str, sha256: str, path: Path) -> Path:
     """Download ``url`` to ``path`` unless a copy with the right hash exists."""
-    if path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() == sha256:
+    if _cached(path, sha256):
         return path
     try:
         with urllib.request.urlopen(url, timeout=60) as response:
@@ -183,6 +191,8 @@ def _parse(path: Path) -> np.ndarray:
 
 def _load_frame(data_home=None, sources=SOURCES) -> tuple[pd.DataFrame, dict]:
     home = _data_home(data_home)
+    # a verified cached copy first, so that a cached fallback needs no network
+    sources = sorted(sources, key=lambda s: not _cached(home / s[2], s[1]))
     errors = []
     for url, sha256, name in sources:
         try:
@@ -232,14 +242,15 @@ def pace_barry_weights(longitude, latitude, m=4, *, grid=0.01, tie_order=None):
     m : int
         Number of neighbours (the paper uses 4).
     grid : float or None
-        Coordinates are compared in units of ``grid`` degrees, rounded to
-        integers, so that equal distances compare equal exactly. The
-        California coordinates lie on a 0.01-degree grid. ``None`` compares
-        the coordinates as given.
+        Spacing of the grid the coordinates lie on (0.01 degree for the
+        California data). Distances are then compared in grid units, where
+        equal distances are exactly equal. Coordinates off the grid raise a
+        ``ValueError``. ``None`` compares the coordinates as given.
     tie_order : array_like, shape (n,), optional
         Among observations at the same distance, whether at the same location
-        or not, those with the smaller ``tie_order`` come first. Defaults to
-        row order. The paper does not say how it broke ties.
+        or not, those with the smaller ``tie_order`` come first, then those
+        earlier in row order. Defaults to row order. The paper does not say
+        how it broke ties.
 
     Returns
     -------
@@ -248,10 +259,13 @@ def pace_barry_weights(longitude, latitude, m=4, *, grid=0.01, tie_order=None):
     """
     from libpysal.graph import Graph
 
+    m = operator.index(m)  # an integer: rejects 4.0
     lon = np.asarray(longitude, dtype=float)
     lat = np.asarray(latitude, dtype=float)
     if lon.shape != lat.shape or lon.ndim != 1:
         raise ValueError("longitude and latitude must be 1-D arrays of equal length")
+    if not (np.isfinite(lon).all() and np.isfinite(lat).all()):
+        raise ValueError("longitude and latitude must be finite")
     n = lon.size
     if not 1 <= m < n:
         raise ValueError(f"m must be between 1 and n - 1 = {n - 1}, got {m}")
@@ -260,7 +274,12 @@ def pace_barry_weights(longitude, latitude, m=4, *, grid=0.01, tie_order=None):
         raise ValueError("tie_order must have one entry per observation")
     xy = np.column_stack([lon, lat])
     if grid is not None:
-        xy = np.rint(xy / grid)
+        if not grid > 0:
+            raise ValueError(f"grid must be positive, got {grid}")
+        xy = xy / grid
+        if not np.allclose(xy, np.rint(xy), rtol=0, atol=1e-6):
+            raise ValueError(f"coordinates are not on a {grid} grid; pass grid=None")
+        xy = np.rint(xy)
     tree = cKDTree(xy)
     dist, _ = tree.query(xy, k=m + 1)  # column m: the m-th nearest other point
     # every point within the m-th distance (with slack for rounding) is a
@@ -271,7 +290,7 @@ def pace_barry_weights(longitude, latitude, m=4, *, grid=0.01, tie_order=None):
         js = np.asarray(js)
         js = js[js != i]
         d2 = ((xy[js] - xy[i]) ** 2).sum(axis=1)
-        cols[i] = js[np.lexsort((key[js], d2))][:m]
+        cols[i] = js[np.lexsort((js, key[js], d2))][:m]  # distance, key, row
     A = sp.csr_array(
         (np.ones(n * m), (np.repeat(np.arange(n), m), cols.ravel())), shape=(n, n)
     )
@@ -284,14 +303,14 @@ def california_housing(data_home=None, m=4) -> CaliforniaHousing:
     The 20,640 California census block groups of the 1990 U.S. Census that
     Pace & Barry (1997) used for their spatial error model (all block groups
     except those that reported a zero for any variable), with the regression
-    of their equation (8):
+    of their equation (8)::
 
         ln(median value) = b1 + b2 income + b3 income^2 + b4 income^3
                            + b5 ln(median age) + b6 ln(total rooms / population)
                            + b7 ln(bedrooms / population)
                            + b8 ln(population / households) + b9 ln(households)
 
-    and their nearest-neighbour weights (equations 6 and 7).
+    and their nearest-neighbour weights (:func:`pace_barry_weights`).
 
     Parameters
     ----------
