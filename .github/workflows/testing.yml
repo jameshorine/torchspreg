@@ -1,0 +1,86 @@
+name: Continuous Integration
+
+permissions: {}
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches:
+      - "*"
+  schedule:
+    - cron: "59 23 * * 3"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: ${{ matrix.os }}, ${{ matrix.environment-file }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        os: [ubuntu-latest]
+        environment-file:
+          - ci/313-oldest.yaml
+          - ci/313-latest.yaml
+          - ci/314-min.yaml
+          - ci/314-latest.yaml
+          - ci/314-dev.yaml
+        include:
+          - environment-file: ci/314-latest.yaml
+            os: macos-latest # Apple Silicon (MPS is not exposed to the VM)
+          - environment-file: ci/314-latest.yaml
+            os: windows-latest
+      fail-fast: false
+
+    defaults:
+      run:
+        shell: bash -l {0}
+
+    steps:
+      - name: checkout repo
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0 # setuptools_scm needs tags
+          persist-credentials: false
+
+      - name: setup micromamba
+        uses: mamba-org/setup-micromamba@v3.2.1
+        with:
+          environment-file: ${{ matrix.environment-file }}
+          micromamba-version: "latest"
+
+      - name: install package
+        run: pip install -e . --no-deps
+
+      - name: environment info
+        run: |
+          micromamba info
+          micromamba list
+          python -c "import torch; print(torch.__version__, torch.backends.mps.is_available())"
+
+      - name: run tests
+        run: |
+          pytest torchspreg \
+            --verbose -r a \
+            --numprocesses logical \
+            --color yes \
+            --cov torchspreg --cov-append \
+            --cov-report term-missing \
+            --cov-report xml .
+
+      - name: run doctests
+        if: contains(matrix.environment-file, 'latest') && contains(matrix.os, 'ubuntu')
+        run: pytest -v --color yes --doctest-only torchspreg
+
+      - name: codecov
+        uses: codecov/codecov-action@v7.1.1
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          name: ${{ matrix.os }}-${{ matrix.environment-file }}

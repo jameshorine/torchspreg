@@ -1,0 +1,23 @@
+name: torchspreg-docs
+channels:
+  - conda-forge
+dependencies:
+  - python=3.14
+  - libpysal
+  - numpy
+  - pandas
+  - pytorch
+  - scipy
+  - spreg
+  - geopandas
+  - matplotlib
+  - numba
+  - xarray
+  - ipykernel
+  - myst-nb
+  - sphinx
+  - sphinx-copybutton
+  - sphinxcontrib-bibtex
+  - pip
+  - pip:
+      - sphinx-immaterial

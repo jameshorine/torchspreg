@@ -1,0 +1,125 @@
+[build-system]
+requires = ["setuptools>=77", "setuptools_scm[toml]>=8"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools_scm]
+
+[project]
+name = "torchspreg"
+dynamic = ["version"]
+description = "Matrix-free, differentiable spatial econometrics in PyTorch"
+readme = "README.md"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+authors = [{ name = "James Horine" }]
+requires-python = ">=3.13"
+keywords = [
+    "spatial econometrics",
+    "spatial regression",
+    "maximum likelihood",
+    "pytorch",
+    "gpu",
+    "pysal",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: GIS",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+dependencies = [
+    "libpysal>=4.15",
+    "numpy>=2.1",
+    "pandas>=2.3",
+    "scipy>=1.14",
+    "spreg>=1.9",
+    "torch>=2.10",
+]
+
+[project.optional-dependencies]
+raster = ["xarray>=2024.10", "numba>=0.60"]
+tests = [
+    "numba>=0.60",
+    "pytest",
+    "pytest-cov",
+    "pytest-doctestplus",
+    "pytest-xdist",
+    "xarray>=2024.10",
+]
+docs = [
+    "myst-nb",
+    "sphinx",
+    "sphinx-copybutton",
+    "sphinx-immaterial",
+    "sphinxcontrib-bibtex",
+]
+dev = ["pre-commit", "ruff", "torchspreg[tests]"]
+
+[project.urls]
+Home = "https://github.com/jameshorine/torchspreg"
+Repository = "https://github.com/jameshorine/torchspreg"
+Issues = "https://github.com/jameshorine/torchspreg/issues"
+
+[tool.setuptools.packages.find]
+include = ["torchspreg", "torchspreg.*"]
+
+[tool.setuptools.package-data]
+torchspreg = ["py.typed"]
+
+[tool.ruff]
+line-length = 88
+extend-include = ["*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "N", "B", "A", "C4", "SIM", "ARG"]
+ignore = [
+    "N802", # function name should be lowercase (spreg-style ML_Lag API)
+    "N801", # class name should use CapWords (ML_Lag, ML_Error mirror spreg)
+    "N803", # argument name should be lowercase (W, X)
+    "N806", # variable in function should be lowercase (W, X, Wy)
+    "C408", # dict() calls
+]
+
+[tool.ruff.lint.per-file-ignores]
+"torchspreg/tests/*" = ["ARG"]
+
+[tool.coverage.run]
+source = ["./torchspreg"]
+omit = ["torchspreg/tests/*"]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "raise NotImplementedError",
+    "except ModuleNotFoundError:",
+    "except ImportError",
+]
+ignore_errors = true
+
+[tool.pytest.ini_options]
+addopts = "--strict-markers"
+testpaths = ["torchspreg/tests"]
+markers = [
+    "mps: requires an Apple MPS device",
+    "cuda: requires a CUDA device",
+    "slow: long-running test",
+]
+filterwarnings = [
+    "error",
+    # torch emits this whenever a sparse CSR tensor is constructed
+    "ignore:Sparse CSR tensor support is in beta:UserWarning",
+    # --- upstream warnings raised inside spreg (the reference implementation) ---
+    # ML_Error passes tol= to the bounded scalar minimizer
+    "ignore:Method 'bounded' does not support relative tolerance:RuntimeWarning",
+    # spreg.output uses DataFrame methods with inplace=True (pandas >= 3.1)
+    "ignore:The inplace keyword in DataFrame:Warning",
+    # spreg.w_utils.symmetrize sets ndarray.shape (numpy >= 2.5)
+    "ignore:Setting the shape on a NumPy array has been deprecated:DeprecationWarning",
+    # spreg.sputils.spinv passes CSR to splu / spsolve
+    "ignore:splu converted its input to CSC format:Warning",
+    "ignore:spsolve is more efficient when sparse b is in the CSC:Warning",
+]

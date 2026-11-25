@@ -1,0 +1,21 @@
+name: py313_torchspreg-latest
+channels:
+  - conda-forge
+dependencies:
+  - python=3.13
+  # required
+  - libpysal
+  - numpy
+  - pandas
+  - pytorch
+  - scipy
+  - spreg
+  # optional
+  - numba
+  - xarray
+  # testing
+  - codecov
+  - pytest
+  - pytest-cov
+  - pytest-doctestplus
+  - pytest-xdist

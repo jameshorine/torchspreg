@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use torchspreg, please cite it as below."
+title: "torchspreg: matrix-free, differentiable spatial econometrics in PyTorch"
+type: software
+authors:
+  - family-names: Horine
+    given-names: James
+license: BSD-3-Clause
+repository-code: "https://github.com/jameshorine/torchspreg"
+keywords:
+  - spatial econometrics
+  - spatial regression
+  - maximum likelihood
+  - PyTorch
+  - PySAL

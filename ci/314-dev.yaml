@@ -1,0 +1,26 @@
+name: py314_torchspreg-dev
+channels:
+  - conda-forge
+dependencies:
+  - python=3.14
+  # required (released)
+  - pandas
+  - pytorch
+  # optional
+  - numba
+  - xarray
+  # testing
+  - codecov
+  - pytest
+  - pytest-cov
+  - pytest-doctestplus
+  - pytest-xdist
+  - pip
+  - pip:
+    - --pre
+    - --index-url https://pypi.anaconda.org/scientific-python-nightly-wheels/simple
+    - --extra-index-url https://pypi.org/simple
+    - numpy
+    - scipy
+    - git+https://github.com/pysal/libpysal.git
+    - git+https://github.com/pysal/spreg.git
