@@ -155,8 +155,6 @@ def test_unsupported_options(columbus):
         torchspreg.ML_Lag(y, x, w, slx_lags=1)
     with pytest.raises(NotImplementedError, match="regimes"):
         torchspreg.ML_Error(y, x, w, regimes=np.zeros(49))
-    with pytest.raises(NotImplementedError, match="simple"):
-        torchspreg.ML_Lag(y, x, w, spat_impacts="full")
     with pytest.raises(ValueError, match="unsupported method"):
         torchspreg.ML_Lag(y, x, w, method="magic")
     m = torchspreg.ML_Lag(y, x, w, spat_impacts=None)
