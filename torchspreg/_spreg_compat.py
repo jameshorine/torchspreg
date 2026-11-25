@@ -96,6 +96,7 @@ _HAS_W = object()
 
 
 def __getattr__(name: str):
+    """Resolve a private spreg helper from :data:`REUSED` on first use."""
     if name.startswith("_") and name in REUSED:
         return getattr(importlib.import_module(REUSED[name][0]), name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

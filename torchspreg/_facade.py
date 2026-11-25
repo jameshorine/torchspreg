@@ -188,7 +188,16 @@ class SpregFacade(C.RegressionPropsY, C.RegressionPropsVM):
             self.device, self.dtype = op.device, op.dtype
 
     def _set_output(self, var_names, var_types) -> None:
-        """Start spreg's ``output`` table (one equation, no regimes)."""
+        """Start spreg's ``output`` table (one equation, no regimes).
+
+        Parameters
+        ----------
+        var_names : list of str
+            Coefficient names in the order of ``betas``.
+        var_types : list of str
+            spreg's variable types (``"o"`` constant, ``"x"``, ``"yend"``,
+            ``"rho"``, ``"lambda"``, ...), one per name.
+        """
         self.output = pd.DataFrame(list(var_names), columns=["var_names"])
         self.output["var_type"] = var_types
         self.output["regime"], self.output["equation"] = (0, 0)
@@ -207,7 +216,22 @@ class SpregFacade(C.RegressionPropsY, C.RegressionPropsVM):
         return C._spat_pseudo_r2(self)
 
     def _impacts(self, spat_impacts, slx_lags=0, slx_vars="All") -> str | None:
-        """Set ``sp_multipliers`` ('simple' impacts); return the summary block."""
+        """Set ``sp_multipliers`` ('simple' impacts); return the summary block.
+
+        Parameters
+        ----------
+        spat_impacts : str, list of str or None
+            spreg's ``spat_impacts``; only ``"simple"`` is supported.
+        slx_lags : int
+            Number of SLX lags.
+        slx_vars : "All" or list of bool
+            Variables with SLX lags.
+
+        Returns
+        -------
+        str or None
+            The impacts block for ``other_end``, or None without impacts.
+        """
         if not spat_impacts:
             return None
         self.sp_multipliers, out = C.simple_impacts(
@@ -216,5 +240,21 @@ class SpregFacade(C.RegressionPropsY, C.RegressionPropsVM):
         return out
 
     def _summarize(self, vm=False, robust=False, other_end=None, latex=False) -> None:
-        """Build ``summary`` and fill ``output`` (also sets ``pr2``, ``z_stat``)."""
+        """Build ``summary`` and fill ``output`` (also sets ``pr2``, ``z_stat``).
+
+        spreg's ``output`` branches on the class name (``"OLS"`` in it gives
+        t statistics and R-squared, any other name z statistics and pseudo
+        R-squared), so a facade keeps its spreg counterpart's class name.
+
+        Parameters
+        ----------
+        vm : bool
+            Append the coefficient variance matrix.
+        robust : str or bool
+            spreg's ``robust`` label for the standard errors.
+        other_end : str, optional
+            Text appended at the end (diagnostics, impacts).
+        latex : bool
+            Format the coefficient table for LaTeX.
+        """
         C.quiet_output(reg=self, vm=vm, robust=robust, other_end=other_end, latex=latex)

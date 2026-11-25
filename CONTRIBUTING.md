@@ -44,7 +44,10 @@ pre-commit install
 A spreg-compatible estimator is a subclass of `torchspreg._facade.SpregFacade`
 that writes only its fit; `torchspreg/ml_lag.py` is the reference example.
 
-1. Accept spreg's arguments, plus `device`, `dtype` and any torch-only options.
+1. Use the spreg class name and `title`, and accept spreg's arguments plus
+   `device`, `dtype` and any torch-only options. spreg's summary branches on
+   the class name (`OLS` gets t statistics and R-squared, other models z
+   statistics and a pseudo R-squared).
 2. Call `self._check_data(y, x, yend, q, name_y=..., ...)` for spreg's input
    checks and names, then `self._set_weights(w, name_w, device=..., dtype=...)`
    for a `WeightsOperator` (never densified).
