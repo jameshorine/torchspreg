@@ -13,6 +13,7 @@ results of {mod}`spreg`.
 
 installation
 user-guide/quickstart
+user-guide/california
 user-guide/raster
 user-guide/differentiable
 api
