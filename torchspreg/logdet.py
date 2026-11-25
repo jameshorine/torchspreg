@@ -177,7 +177,7 @@ class LULogDet(LogDet):
     def __init__(self, op: WeightsOperator):
         super().__init__(op)
         self._W = sp.csc_array(op.to_scipy())
-        self._I = sp.identity(self.n, format="csc")
+        self._I = sp.eye_array(self.n, format="csc")
 
     def _logdet(self, rho):
         lu = splu(sp.csc_array(self._I - float(rho) * self._W))

@@ -16,10 +16,10 @@ def _row_std(A):
 
 
 def _rand_w(n=60, seed=0, density=0.08):
+    # built with numpy: sp.random_array's rng= keyword needs scipy >= 1.15
     rng = np.random.default_rng(seed)
-    A = sp.random_array((n, n), density=density, rng=rng, format="csr")
-    A.setdiag(0)
-    A.eliminate_zeros()
+    A = rng.random((n, n)) * (rng.random((n, n)) < density)
+    np.fill_diagonal(A, 0)
     return _row_std(A)
 
 

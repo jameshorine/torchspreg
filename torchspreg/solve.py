@@ -73,7 +73,7 @@ def resolvent(
     tol = max(tol, float(torch.finfo(op.dtype).eps))
 
     if method == "direct":
-        A = sp.csc_array(sp.identity(op.n) - rho * op.to_scipy())
+        A = sp.csc_array(sp.eye_array(op.n, format="csc") - rho * op.to_scipy())
         X = splu(A).solve(as_cpu64(B))
         return to_device(torch.from_numpy(np.asarray(X)), B.device, B.dtype)
 
