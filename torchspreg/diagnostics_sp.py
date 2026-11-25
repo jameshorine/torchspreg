@@ -1,7 +1,8 @@
-r"""Matrix-free spatial diagnostics for OLS residuals.
+r"""Matrix-free spatial diagnostics for OLS and IV residuals.
 
 Counterparts of :mod:`spreg.diagnostics_sp`: the ten Lagrange multiplier (score)
-tests of ``spreg.LMtests`` and Moran's I of the residuals (``spreg.MoranRes``).
+tests of ``spreg.LMtests``, Moran's I of the residuals (``spreg.MoranRes``) and
+the Anselin-Kelejian test for 2SLS and spatial 2SLS residuals (``spreg.AKtest``).
 spreg forms sparse products such as ``(W' + W) W`` and ``(W + W') / 2``; here the
 only products with the weights are one product of ``W`` with ``[u, y, X]``
 (``k + 2`` columns) and one product of ``W'`` with ``X`` for the variance of
@@ -31,10 +32,14 @@ from .models import _as_column_tensor, _gram
 from .operators import RasterWeights, SparseWeights, WeightsOperator, _to_csr
 
 __all__ = [
+    "AK_CASES",
+    "AKtest",
     "LM_TESTS",
     "LMtests",
     "MoranRes",
     "SpatialDiagCache",
+    "akTest",
+    "ak_test",
     "lm_tests",
     "moran_i",
     "moran_res",
@@ -53,6 +58,8 @@ LM_TESTS = (
     "rlmdurlag",
     "lmslxerr",
 )
+#: Cases of the Anselin-Kelejian test: no spatial lag, or the general case.
+AK_CASES = ("nosp", "gen")
 _KOLEY_BERA = {"lmwx", "lmspdurbin", "rlmwx", "rlmdurlag", "lmslxerr"}
 
 
@@ -152,6 +159,11 @@ class SpatialDiagCache:
         return self._G[self._ix, self._iwx]
 
     @property
+    def utwx(self) -> np.ndarray:
+        """``u'WX`` (k,)."""
+        return self._G[self._iu, self._iwx]
+
+    @property
     def uxtux(self) -> np.ndarray:
         """``(UX)'(UX)`` with ``U = (W + W') / 2`` (one product with ``W'``)."""
         if self._uxtux is None:
@@ -222,6 +234,38 @@ class SpatialDiagCache:
     def moran_i(self) -> float:
         """Moran's I of the residuals, ``n u'Wu / (S0 u'u)``."""
         return self.n * self.utwu / (self.w.s0 * self.utu)
+
+    def ak(self, varb=None, case: str = "gen") -> dict[str, float]:
+        """Anselin-Kelejian test, ``X`` being the regressors ``Z``; see :func:`ak_test`.
+
+        Parameters
+        ----------
+        varb : array-like, shape (k, k), optional
+            :math:`[Z'H (H'H)^{-1} H'Z]^{-1}`; required with ``case="gen"``.
+        case : {"gen", "nosp"}
+            General case or no spatial lag among the regressors.
+
+        Returns
+        -------
+        dict
+            ``mi``, ``ak`` and ``p``.
+        """
+        _check_ak_case(case)
+        uwu = self.utwu / self.sig2n
+        denom = self.w.s1
+        if case == "gen":
+            if varb is None:
+                raise ValueError("the general AK test needs varb")
+            g = self.utwx
+            denom = (
+                denom + 4.0 * float(g @ np.asarray(varb, np.float64) @ g) / self.sig2n
+            )
+        stat = uwu**2 / denom
+        return {
+            "mi": self.moran_i(),
+            "ak": float(stat),
+            "p": float(stats.chi2.sf(stat, 1)),
+        }
 
     def moran(self, z: bool = True, keep_diag: bool = False) -> dict[str, float]:
         """Moran's I with its normal-theory moments; see :func:`moran_res`."""
@@ -500,3 +544,152 @@ class MoranRes:
         cache = cache or _reg_cache(ols, w, False)
         for name, value in cache.moran(z, keep_diag).items():
             setattr(self, name, value)
+
+
+# ---------------------------------------------------------------------------
+# Anselin-Kelejian test for IV residuals
+# ---------------------------------------------------------------------------
+def _check_ak_case(case) -> None:
+    if case not in AK_CASES:
+        raise ValueError(
+            f"case must be 'nosp' (no spatial endogenous regressor) or 'gen' "
+            f"(general case: spatial lag and endogenous regressors), got {case!r}"
+        )
+
+
+def ak_test(u, z, varb, w, case: str = "gen") -> dict[str, float]:
+    r"""Anselin-Kelejian test for spatial error dependence in IV residuals.
+
+    The Moran-type test of Anselin and Kelejian (1997) after 2SLS or spatial
+    2SLS: ``spreg.diagnostics_sp.AKtest``. The only product with the weights
+    is ``W [u, Z]``; :math:`S_0` and :math:`S_1` are the exact traces of the
+    :class:`~torchspreg.WeightsOperator`.
+
+    Parameters
+    ----------
+    u : array-like or torch.Tensor, shape (n,) or (n, 1)
+        IV residuals ``y - Z betas``.
+    z : array-like or torch.Tensor, shape (n, k)
+        Regressors (exogenous, endogenous and, for spatial 2SLS, ``Wy``).
+    varb : array-like, shape (k, k)
+        :math:`[Z'H (H'H)^{-1} H'Z]^{-1}`. Unused with ``case="nosp"``.
+    w : WeightsOperator, Graph, W, or sparse matrix
+        Spatial weights.
+    case : {"gen", "nosp"}
+        ``"gen"``: the general case (endogenous regressors, possibly a spatial
+        lag). ``"nosp"``: no spatially lagged dependent variable among the
+        regressors, where the statistic reduces to the LM error test.
+
+    Returns
+    -------
+    dict
+        ``mi`` (Moran's I of ``u``), ``ak`` (the statistic, chi-squared with
+        one degree of freedom) and ``p``.
+
+    Raises
+    ------
+    ValueError
+        For an unknown ``case``.
+
+    Notes
+    -----
+    With :math:`\tilde\sigma^2 = u'u / n` and :math:`T = S_1 =
+    \operatorname{tr}(W'W + WW)`,
+
+    .. math::
+
+        AK = \frac{(u'Wu / \tilde\sigma^2)^2}
+        {T + (4 / \tilde\sigma^2)\,(u'WZ)\,\mathrm{varb}\,(Z'W'u)}
+
+    in the general case, and :math:`(u'Wu/\tilde\sigma^2)^2 / T` with
+    ``case="nosp"``. spreg's summaries (``TSLS.ak_test``, ``GM_Lag.ak_test``)
+    use the general case, while ``AKtest`` defaults to ``"nosp"``; the two
+    differ for 2SLS (on columbus, CRIME on INC and HOVAL with HOVAL
+    instrumented by DISCBD and queen weights: 1.096 against 3.751).
+
+    References
+    ----------
+    Anselin, L. and Kelejian, H. H. (1997). Testing for spatial error
+    autocorrelation in the presence of endogenous regressors. *International
+    Regional Science Review* 20(1-2), 153-182.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> from torchspreg import RasterWeights
+    >>> w = RasterWeights(np.ones((20, 20), dtype=bool), contiguity="rook")
+    >>> rng = np.random.default_rng(0)
+    >>> z = np.column_stack([np.ones(w.n), rng.standard_normal(w.n)])
+    >>> u = rng.standard_normal(w.n)
+    >>> res = ak_test(u, z, np.linalg.inv(z.T @ z), w)
+    >>> sorted(res)
+    ['ak', 'mi', 'p']
+    """
+    _check_ak_case(case)
+    return SpatialDiagCache(u, z, w).ak(varb, case)
+
+
+def _iv_cache(iv, w) -> SpatialDiagCache:
+    return SpatialDiagCache(iv.u, iv.z, w)
+
+
+def akTest(iv, w, cache: SpatialDiagCache | None = None):  # noqa: N802
+    """General-case Anselin-Kelejian test (``spreg.diagnostics_sp.akTest``).
+
+    Parameters
+    ----------
+    iv : regression object
+        A 2SLS or spatial 2SLS fit with ``u``, ``z`` and ``varb``, such as
+        :class:`torchspreg.TSLS`, ``spreg.TSLS`` or ``spreg.GM_Lag``.
+    w : WeightsOperator, Graph, W, or sparse matrix
+        Spatial weights.
+    cache : SpatialDiagCache, optional
+        A cache built on ``(iv.u, iv.z, w)``.
+
+    Returns
+    -------
+    tuple of numpy.float64
+        ``(mi, ak, p)``.
+    """
+    res = (cache or _iv_cache(iv, w)).ak(iv.varb, "gen")
+    return tuple(np.float64(res[key]) for key in ("mi", "ak", "p"))
+
+
+class AKtest:
+    """Anselin-Kelejian test for IV residuals (``spreg.AKtest``).
+
+    Parameters
+    ----------
+    iv : regression object
+        A 2SLS or spatial 2SLS fit with ``u``, ``z`` and ``varb``.
+    w : WeightsOperator, Graph, W, or sparse matrix
+        Spatial weights.
+    case : {"nosp", "gen"}
+        ``"nosp"`` (spreg's default): no spatial lag among the regressors, the
+        LM error test of the IV residuals. ``"gen"``: the general case, which
+        spreg's summaries report (see :func:`ak_test`).
+    cache : SpatialDiagCache, optional
+        A cache built on ``(iv.u, iv.z, w)``.
+
+    Attributes
+    ----------
+    mi : numpy.float64
+        Moran's I of the residuals.
+    ak : numpy.float64
+        Statistic (chi-squared, one degree of freedom).
+    p : numpy.float64
+        p-value.
+
+    Raises
+    ------
+    ValueError
+        For an unknown ``case`` (spreg prints a message and leaves the
+        attributes unset).
+    """
+
+    def __init__(
+        self, iv, w, case: str = "nosp", *, cache: SpatialDiagCache | None = None
+    ):
+        _check_ak_case(case)
+        res = (cache or _iv_cache(iv, w)).ak(getattr(iv, "varb", None), case)
+        self.mi, self.ak, self.p = (np.float64(res[k]) for k in ("mi", "ak", "p"))

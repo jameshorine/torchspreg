@@ -52,6 +52,11 @@ REUSED: dict[str, tuple[str, tuple[str, ...]]] = {
     "output": ("spreg.output", ("reg", "vm", "other_end", "robust", "latex")),
     "_nonspat_top": ("spreg.output", ("reg", "ml")),
     "_spat_pseudo_r2": ("spreg.output", ("reg",)),
+    "_summary_dwh": ("spreg.output", ("reg",)),
+    "_summary_impacts": (
+        "spreg.output",
+        ("reg", "w", "spat_impacts", "slx_lags", "slx_vars"),
+    ),
     "pr2_aspatial": ("spreg.diagnostics_tsls", ("tslsreg",)),
     "pr2_spatial": ("spreg.diagnostics_tsls", ("tslsreg",)),
     "akaike": ("spreg.diagnostics", ("reg",)),
@@ -101,6 +106,21 @@ VENDORED: dict[str, str] = {
     "spreg.output._spat_diag_out": (
         "spat_diag_out: the ML common factor block without touching w"
     ),
+    "spreg.output._spat_diag_out (TSLS)": (
+        "torchspreg.twosls._ak_summary (type 'yend'): spreg's spDcache needs a "
+        "libpysal W and forms (W' + W) W"
+    ),
+    "spreg.diagnostics_sp.akTest": (
+        "torchspreg.diagnostics_sp.akTest / AKtest: from one product W [u, Z] "
+        "and the exact traces S0, S1"
+    ),
+    "spreg.diagnostics.dwh": (
+        "torchspreg.diagnostics.dwh: first stages and the augmented regression "
+        "from the Gram of [Z, H, y], without a pass over the data"
+    ),
+    "spreg.user_output.flex_wx (TSLS)": (
+        "torchspreg.twosls._slx: W^j X through the WeightsOperator on the device"
+    ),
     "spreg.sputils.spmultiplier": (
         "torchspreg.impacts.spmultiplier: 'full' and 'power' multipliers from "
         "eigenvalues or trace moments, without the dense inverse or powers of W"
@@ -129,7 +149,7 @@ VENDORED: dict[str, str] = {
         "OLS._spat_diag_out: LM tests and Moran's I from diagnostics_sp, "
         "matrix-free on any WeightsOperator (spreg's spDcache needs a libpysal W)"
     ),
-    "spreg.user_output.flex_wx": (
+    "spreg.user_output.flex_wx (OLS)": (
         "OLS._slx: spatial lags of X through the WeightsOperator on the device"
     ),
     "spreg.robust.robust_vm (OLS)": (
