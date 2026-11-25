@@ -208,9 +208,11 @@ def test_spatial_lags_kernel(columbus):
     pts = np.column_stack([columbus["gdf"].centroid.x, columbus["gdf"].centroid.y])
     kw = Kernel(pts, k=5, function="triangular", fixed=False)
     x = columbus["x"]
+    nnz = kw.sparse.nnz
     WX, _ = spatial_lags(kw, x, 1)
     K = kw.sparse.toarray()
     np.fill_diagonal(K, 0.0)
+    assert kw.sparse.nnz == nnz and np.all(kw.sparse.diagonal() > 0)  # unchanged
     np.testing.assert_allclose(_np(WX), K @ x, rtol=1e-12)
     with pytest.raises(ValueError, match="kernel"):
         spatial_lags(kw, x, 2)

@@ -542,7 +542,9 @@ class SparseWeights(WeightsOperator):
     """
 
     def __init__(self, W, device=None, dtype=None, *, _structure=None):
-        csr = sp.csr_array(W, dtype=np.float64)
+        # copy first: the clean-up below works in place, and csr_array shares
+        # the caller's arrays when W is already a float64 CSR matrix
+        csr = sp.csr_array(W, dtype=np.float64, copy=True)
         csr.sum_duplicates()
         csr.eliminate_zeros()
         csr.sort_indices()

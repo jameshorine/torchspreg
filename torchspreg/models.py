@@ -145,7 +145,7 @@ def _lag_operator(w, lags, device, dtype) -> WeightsOperator:
     # spreg lets kernel weights define first-order lags, with a zero diagonal
     if lags > 1:
         raise ValueError("higher-order lags are not supported for kernel weights")
-    K = sp.csr_array(w.sparse, dtype=np.float64)
+    K = sp.csr_array(w.sparse, dtype=np.float64, copy=True)  # keep the caller's
     K.setdiag(0.0)
     return SparseWeights(K, device=device, dtype=dtype)
 
