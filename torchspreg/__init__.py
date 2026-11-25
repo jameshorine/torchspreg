@@ -10,7 +10,7 @@ mirror the interface of the corresponding ``spreg`` classes. Example data are in
 import contextlib
 from importlib.metadata import PackageNotFoundError, version
 
-from . import datasets, nn
+from . import datasets, dgp, nn
 from ._config import PrecisionWarning
 from .logdet import (
     ChebLogDet,
@@ -24,10 +24,19 @@ from .logdet import (
 from .ml_error import ML_Error
 from .ml_lag import ML_Lag
 from .models import MLFit, SpatialError, SpatialLag
-from .operators import RasterWeights, SparseWeights, WeightsOperator, as_operator
+from .operators import (
+    A1Operator,
+    A2Operator,
+    RasterWeights,
+    SparseWeights,
+    WeightsOperator,
+    as_operator,
+)
 from .solve import Traces, info_traces, resolvent
 
 __all__ = [
+    "A1Operator",
+    "A2Operator",
     "ChebLogDet",
     "DenseLogDet",
     "EigLogDet",
@@ -46,6 +55,7 @@ __all__ = [
     "WeightsOperator",
     "as_operator",
     "datasets",
+    "dgp",
     "info_traces",
     "make_logdet",
     "nn",

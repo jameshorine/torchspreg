@@ -58,7 +58,6 @@ __all__ = [
     "make_vmult",
 ]
 
-_IMETHOD = {"power_exp": "neumann", "true_inv": "direct"}
 _ERRORS = ("normal", "laplace", "cauchy", "lognormal")
 
 
@@ -68,6 +67,8 @@ _ERRORS = ("normal", "laplace", "cauchy", "lognormal")
 
 
 def _generator(rng):
+    if isinstance(rng, torch.Generator) and rng.device.type != "cpu":
+        raise ValueError("draws are made on the CPU: pass a CPU torch.Generator")
     if isinstance(rng, (np.random.Generator, torch.Generator)):
         return rng
     if rng is None:
@@ -141,7 +142,8 @@ def _prepare(w, *arrays, device=None, dtype=None):
 
 
 def _inv(op, rho, B, imethod):
-    return resolvent(op, rho, B, method=_IMETHOD.get(imethod, imethod))
+    # resolvent maps spreg's "power_exp" to "neumann" and "true_inv" to "direct"
+    return resolvent(op, rho, B, method=imethod)
 
 
 def _errproc(op, u, lam, model, imethod):
@@ -193,8 +195,9 @@ def make_error(
     Parameters
     ----------
     rng : torch.Generator, numpy.random.Generator, int or None
-        Random source. An int seeds a new CPU ``torch.Generator``; ``None`` uses
-        torch's global generator; a NumPy generator reproduces spreg's stream.
+        Random source. A ``torch.Generator`` must be on the CPU; an int seeds a
+        new CPU ``torch.Generator``; ``None`` uses torch's global generator; a
+        NumPy generator reproduces spreg's stream.
     n : int
         Number of observations.
     mu : float
@@ -437,10 +440,15 @@ def make_wxg(wx, gamma):
 def make_bin(yy):
     """Binary outcome: 1 where ``yy`` exceeds its mean (per column), else 0.
 
+    Parameters
+    ----------
+    yy : array-like or torch.Tensor
+        Outcome, shape ``(n,)``, ``(n, 1)`` or a batch ``(n, R)``.
+
     Returns
     -------
     torch.Tensor
-        int64, same shape as ``yy``.
+        int64, shape ``(n, 1)`` or ``(n, R)``.
     """
     (yy,) = _cols(yy)
     return _binary(yy)
