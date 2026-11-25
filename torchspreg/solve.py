@@ -28,6 +28,31 @@ def _n_cheb_terms(a: float, tol: float, max_terms: int) -> int:
     return int(min(max(math.ceil(need), 1), max_terms))
 
 
+_METHOD_ALIASES = {"true_inv": "direct", "power_exp": "neumann"}
+_DIVERGENCE_CHECK_EVERY = 10
+
+
+class _LUSolve(torch.autograd.Function):
+    """``A^{-1} B`` (``trans="N"``) or ``A^{-T} B`` (``trans="T"``) by a CPU
+    sparse LU; the backward pass is the same solve in the other orientation, so
+    it is differentiable to any order."""
+
+    @staticmethod
+    def forward(ctx, B, lu, trans):
+        ctx.lu, ctx.trans = lu, trans
+        return _lu_solve(lu, B, trans)
+
+    @staticmethod
+    def backward(ctx, grad):
+        other = "N" if ctx.trans == "T" else "T"
+        return _LUSolve.apply(grad, ctx.lu, other), None, None
+
+
+def _lu_solve(lu, B: torch.Tensor, trans: str) -> torch.Tensor:
+    X = lu.solve(np.ascontiguousarray(as_cpu64(B)), trans=trans)
+    return to_device(torch.from_numpy(np.asarray(X)), B.device, B.dtype)
+
+
 def resolvent(
     op: WeightsOperator,
     rho: float,
@@ -35,8 +60,14 @@ def resolvent(
     method: str = "auto",
     tol: float = 1e-12,
     max_terms: int = 20000,
+    transpose: bool = False,
 ) -> torch.Tensor:
     r"""Return :math:`(I - \rho W)^{-1} B` without forming the inverse.
+
+    With ``transpose=True`` it returns :math:`(I - \rho W')^{-1} B`, the
+    matrix-free counterpart of ``spreg.utils.inverse_prod(w, B, rho,
+    post_multiply=True)`` (which returns its transpose,
+    :math:`B' (I - \rho W)^{-1}`).
 
     Parameters
     ----------
@@ -46,47 +77,66 @@ def resolvent(
         Spatial parameter, ``|rho| < 1``.
     B : torch.Tensor
         Right-hand side of shape ``(n,)`` or ``(n, p)`` on ``op.device``.
-    method : {"auto", "cheb", "neumann", "direct"}
+    method : {"auto", "cheb", "neumann", "direct", "true_inv", "power_exp"}
         ``"cheb"`` uses the Chebyshev series
         :math:`(1-\rho^2)^{-1/2}[I + 2\sum_j a^j T_j(W)]` (needs a real spectrum
         in [-1, 1]); it converges like conjugate gradients, at rate
         :math:`a = \rho / (1 + \sqrt{1-\rho^2})`. ``"neumann"`` uses
         :math:`\sum_k \rho^k W^k` (rate :math:`|\rho|`, any row-standardized
         ``W``). ``"direct"`` uses a sparse LU on the CPU. ``"auto"`` picks
-        ``"cheb"`` when possible, else ``"neumann"``.
+        ``"cheb"`` when possible, else ``"neumann"``. ``"true_inv"`` and
+        ``"power_exp"`` are the ``spreg`` names of ``"direct"`` and
+        ``"neumann"``; no dense inverse is ever formed.
     tol : float
         Relative truncation tolerance for the series methods. It is floored at
         the machine epsilon of ``op.dtype``.
     max_terms : int
         Maximum number of series terms.
+    transpose : bool
+        Solve with :math:`I - \rho W'` instead. ``W'`` has the spectrum of
+        ``W`` (and is similar to the same symmetric matrix when ``W`` is
+        symmetrizable), so every method applies unchanged with
+        :meth:`WeightsOperator.rmatmat` in place of
+        :meth:`WeightsOperator.matmat`.
 
     Returns
     -------
     torch.Tensor
-        Same shape, device and dtype as ``B``.
+        Same shape, device and dtype as ``B``. Differentiable with respect to
+        ``B`` for every method.
+
+    Raises
+    ------
+    ValueError
+        If ``|rho| >= 1``, ``method`` is unknown, or the ``"neumann"`` series
+        diverges (its increment grows, as in ``spreg.utils.power_expansion``).
+        The increment is measured in the norm that a row-standardized ``W``
+        contracts (max-abs, or the 1-norm when ``transpose=True``) every
+        10 terms.
     """
     rho = float(rho)
     if not abs(rho) < 1.0:
         raise ValueError(f"resolvent requires |rho| < 1, got {rho}")
+    method = _METHOD_ALIASES.get(method, method)
     if method == "auto":
         method = "cheb" if op.symmetrizable and op.row_standardized else "neumann"
     tol = max(tol, float(torch.finfo(op.dtype).eps))
+    apply_w = op.rmatmat if transpose else op.matmat
 
     if method == "direct":
         A = sp.csc_array(sp.eye_array(op.n, format="csc") - rho * op.to_scipy())
-        X = splu(A).solve(as_cpu64(B))
-        return to_device(torch.from_numpy(np.asarray(X)), B.device, B.dtype)
+        return _LUSolve.apply(B, splu(A), "T" if transpose else "N")
 
     if method == "cheb":
         a = chebyshev_a(rho)
         terms = _n_cheb_terms(a, tol, max_terms)
         out = B.clone()
         if terms >= 1:
-            T_prev, T_cur = B, op.matmat(B)
+            T_prev, T_cur = B, apply_w(B)
             aj = a
             out = out + (2.0 * aj) * T_cur
             for _ in range(2, terms + 1):
-                T_prev, T_cur = T_cur, 2.0 * op.matmat(T_cur) - T_prev
+                T_prev, T_cur = T_cur, 2.0 * apply_w(T_cur) - T_prev
                 aj *= a
                 out = out + (2.0 * aj) * T_cur
         return out / math.sqrt(1.0 - rho * rho)
@@ -96,11 +146,25 @@ def resolvent(
             return B.clone()
         need = math.log(tol * (1.0 - abs(rho))) / math.log(abs(rho))
         terms = int(min(max(math.ceil(need), 1), max_terms))
+
+        def size(T):
+            T = T.detach().abs()
+            return T.sum(0) if transpose else T.amax(0)
+
         out = B.clone()
         term = B
-        for _ in range(terms):
-            term = rho * op.matmat(term)
+        last = size(B)
+        for k in range(1, terms + 1):
+            term = rho * apply_w(term)
             out = out + term
+            if k % _DIVERGENCE_CHECK_EVERY == 0:
+                cur = size(term)
+                if bool((cur > last).any()):
+                    raise ValueError(
+                        "the power expansion does not converge: its increment "
+                        "grows; check that W is row-standardized and |rho| < 1"
+                    )
+                last = cur
         return out
 
     raise ValueError(f"unknown resolvent method {method!r}")
