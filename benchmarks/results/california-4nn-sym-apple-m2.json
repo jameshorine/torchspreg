@@ -1,5 +1,5 @@
 {
-  "created_utc": "2026-11-25T08:04:04+00:00",
+  "created_utc": "2026-11-25T08:18:10+00:00",
   "benchmark": "california",
   "command": "python benchmarks/california.py --symmetrize --devices cpu mps --spreg",
   "environment": {
@@ -11,7 +11,6 @@
     "python": "3.14.7",
     "torch_threads": 4,
     "packages": {
-      "torchspreg": "0.1.dev1+g0b196b9a3",
       "torch": "2.15.0",
       "numpy": "2.5.5",
       "scipy": "1.18.1",
@@ -19,8 +18,8 @@
       "libpysal": "4.15.1",
       "spreg": "1.9.2"
     },
-    "git_commit": "8f7acc45b70a37a9480c6716bfd1f73d10c406dc",
-    "git_dirty": false
+    "git_commit": "1237b22ef5dbbae15e9bba4d0f99fd8f09996287",
+    "code_modified": false
   },
   "paper": {
     "citation": "Pace, R. K., & Barry, R. (1997). Sparse spatial autoregressions. Statistics & Probability Letters, 33(3), 291-297.",
@@ -92,9 +91,9 @@
   "results": [
     {
       "dtype": "float64",
-      "setup_s": 0.01587395800743252,
-      "fit_s": 0.7611440419859719,
-      "warm_total_s": 0.783678499981761,
+      "setup_s": 0.01581062498735264,
+      "fit_s": 0.7561312080069911,
+      "warm_total_s": 0.7680656249867752,
       "spatial": 0.8565779401483894,
       "se_spatial": 0.0031129520913463046,
       "betas": [
@@ -128,18 +127,18 @@
         "t3_se": 298.8355617894594
       },
       "traces_how": "stochastic",
-      "peak_rss_gb": 0.4649200439453125,
+      "peak_rss_gb": 0.4647979736328125,
       "model": "error",
       "method": "lu",
       "device": "cpu",
       "label": "lu cpu",
-      "total_s": 0.7770179999934044
+      "total_s": 0.7719418329943437
     },
     {
       "dtype": "float64",
-      "setup_s": 0.365448833006667,
-      "fit_s": 0.17976354199345224,
-      "warm_total_s": 0.5167717500007711,
+      "setup_s": 0.36356208397774026,
+      "fit_s": 0.17985337501158938,
+      "warm_total_s": 0.5160802500031423,
       "spatial": 0.8565778007256152,
       "se_spatial": 0.0031138368369305986,
       "betas": [
@@ -173,20 +172,20 @@
         "t3_se": 298.8350420278407
       },
       "traces_how": "stochastic",
-      "peak_rss_gb": 0.4615478515625,
+      "peak_rss_gb": 0.46160888671875,
       "model": "error",
       "method": "cheb",
       "device": "cpu",
       "label": "cheb cpu",
-      "total_s": 0.5452123750001192,
+      "total_s": 0.5434154589893296,
       "d_spatial_in_se": 4.478796014953727e-05,
       "max_d_beta_in_se": 8.8561027152937e-06
     },
     {
       "dtype": "float32",
-      "setup_s": 0.5516687499766704,
-      "fit_s": 0.07265695900423452,
-      "warm_total_s": 0.1545714579988271,
+      "setup_s": 0.5093998330121394,
+      "fit_s": 0.07829524998669513,
+      "warm_total_s": 0.14948616697802208,
       "spatial": 0.8565784277224211,
       "se_spatial": 0.003113826245499677,
       "betas": [
@@ -220,20 +219,20 @@
         "t3_se": 298.83731817575654
       },
       "traces_how": "stochastic",
-      "peak_rss_gb": 0.5797576904296875,
+      "peak_rss_gb": 0.5793609619140625,
       "model": "error",
       "method": "cheb",
       "device": "mps",
       "label": "cheb mps",
-      "total_s": 0.6243257089809049,
+      "total_s": 0.5876950829988346,
       "d_spatial_in_se": 0.00015662754112404285,
       "max_d_beta_in_se": 0.001051497710678857
     },
     {
       "dtype": "float64",
-      "setup_s": 0.2926099580072332,
-      "fit_s": 0.1708971250045579,
-      "warm_total_s": 0.4443895410222467,
+      "setup_s": 0.2921245839970652,
+      "fit_s": 0.17018712498247623,
+      "warm_total_s": 0.4442424999724608,
       "spatial": 0.8565103573537978,
       "se_spatial": 0.0031144612930444336,
       "betas": [
@@ -267,20 +266,20 @@
         "t3_se": 298.5837803434999
       },
       "traces_how": "stochastic",
-      "peak_rss_gb": 0.46148681640625,
+      "peak_rss_gb": 0.461456298828125,
       "model": "error",
       "method": "mc",
       "device": "cpu",
       "label": "mc cpu",
-      "total_s": 0.4635070830117911,
+      "total_s": 0.46231170897954144,
       "d_spatial_in_se": 0.021710194249213985,
       "max_d_beta_in_se": 0.004293785477228217
     },
     {
       "dtype": "float32",
-      "setup_s": 0.19452308298787102,
-      "fit_s": 0.05417799999122508,
-      "warm_total_s": 0.11912058299640194,
+      "setup_s": 0.20575808399007656,
+      "fit_s": 0.06471370800863951,
+      "warm_total_s": 0.11758625000948086,
       "spatial": 0.8565111380296568,
       "se_spatial": 0.003114448188891267,
       "betas": [
@@ -314,19 +313,19 @@
         "t3_se": 298.58665150016077
       },
       "traces_how": "stochastic",
-      "peak_rss_gb": 0.5789031982421875,
+      "peak_rss_gb": 0.579071044921875,
       "model": "error",
       "method": "mc",
       "device": "mps",
       "label": "mc mps",
-      "total_s": 0.2487010829790961,
+      "total_s": 0.27047179199871607,
       "d_spatial_in_se": 0.021459411122406756,
       "max_d_beta_in_se": 0.00406416573515073
     },
     {
       "dtype": "float64",
       "setup_s": 0.0,
-      "fit_s": 131.23982458299724,
+      "fit_s": 125.78479449998122,
       "warm_total_s": null,
       "spatial": 0.856577915675971,
       "se_spatial": 0.003113650350288091,
@@ -353,20 +352,20 @@
         0.0022355378877245862
       ],
       "logll": 47.05614316621359,
-      "peak_rss_gb": 9.427719116210938,
+      "peak_rss_gb": 10.139617919921875,
       "model": "error",
       "method": "spreg LU",
       "device": "cpu",
       "label": "spreg LU",
-      "total_s": 131.23982458299724,
+      "total_s": 125.78479449998122,
       "d_spatial_in_se": 7.861482511440137e-06,
       "max_d_beta_in_se": 1.5547897398170578e-06
     },
     {
       "dtype": "float64",
-      "setup_s": 0.020840124983806163,
-      "fit_s": 0.49012483400292695,
-      "warm_total_s": 0.4780638749944046,
+      "setup_s": 0.020553625014144927,
+      "fit_s": 0.49139916599961,
+      "warm_total_s": 0.47820024998509325,
       "spatial": 0.7084501742089758,
       "se_spatial": 0.004020386735289391,
       "betas": [
@@ -400,18 +399,18 @@
         "t3_se": 83.4074435954058
       },
       "traces_how": "stochastic",
-      "peak_rss_gb": 0.465179443359375,
+      "peak_rss_gb": 0.46563720703125,
       "model": "lag",
       "method": "lu",
       "device": "cpu",
       "label": "lu cpu",
-      "total_s": 0.5109649589867331
+      "total_s": 0.5119527910137549
     },
     {
       "dtype": "float64",
-      "setup_s": 0.3623057499935385,
-      "fit_s": 0.16237866700976156,
-      "warm_total_s": 0.49209983300534077,
+      "setup_s": 0.3635216669936199,
+      "fit_s": 0.16234025001176633,
+      "warm_total_s": 0.49521466600708663,
       "spatial": 0.7084537573820682,
       "se_spatial": 0.004020421872826564,
       "betas": [
@@ -445,20 +444,20 @@
         "t3_se": 83.40929651129514
       },
       "traces_how": "stochastic",
-      "peak_rss_gb": 0.4625701904296875,
+      "peak_rss_gb": 0.462615966796875,
       "model": "lag",
       "method": "cheb",
       "device": "cpu",
       "label": "cheb cpu",
-      "total_s": 0.5246844170033,
+      "total_s": 0.5258619170053862,
       "d_spatial_in_se": 0.0008912508493015755,
       "max_d_beta_in_se": 0.0007876659232368678
     },
     {
       "dtype": "float32",
-      "setup_s": 0.5091556659899652,
-      "fit_s": 0.07764754199888557,
-      "warm_total_s": 0.1470504169992637,
+      "setup_s": 0.5225079999945592,
+      "fit_s": 0.08335541700944304,
+      "warm_total_s": 0.1667660840030294,
       "spatial": 0.708453650395407,
       "se_spatial": 0.004020358167336571,
       "betas": [
@@ -492,20 +491,20 @@
         "t3_se": 83.40921587512862
       },
       "traces_how": "stochastic",
-      "peak_rss_gb": 0.5807952880859375,
+      "peak_rss_gb": 0.581146240234375,
       "model": "lag",
       "method": "cheb",
       "device": "mps",
       "label": "cheb mps",
-      "total_s": 0.5868032079888508,
+      "total_s": 0.6058634170040023,
       "d_spatial_in_se": 0.0008646398120454282,
       "max_d_beta_in_se": 0.0007844211834054248
     },
     {
       "dtype": "float64",
-      "setup_s": 0.291502624982968,
-      "fit_s": 0.1472247920173686,
-      "warm_total_s": 0.42061758300405927,
+      "setup_s": 0.345991000009235,
+      "fit_s": 0.18984983299742453,
+      "warm_total_s": 0.4260941249958705,
       "spatial": 0.7083918290704775,
       "se_spatial": 0.004020496068419271,
       "betas": [
@@ -539,20 +538,20 @@
         "t3_se": 83.37728134686733
       },
       "traces_how": "stochastic",
-      "peak_rss_gb": 0.4621734619140625,
+      "peak_rss_gb": 0.462249755859375,
       "model": "lag",
       "method": "mc",
       "device": "cpu",
       "label": "mc cpu",
-      "total_s": 0.4387274170003366,
+      "total_s": 0.5358408330066595,
       "d_spatial_in_se": 0.014512319918431773,
       "max_d_beta_in_se": 0.012825636997681423
     },
     {
       "dtype": "float32",
-      "setup_s": 0.20542987500084564,
-      "fit_s": 0.0755108330049552,
-      "warm_total_s": 0.12154937497689389,
+      "setup_s": 0.22130991698941216,
+      "fit_s": 0.08245004201307893,
+      "warm_total_s": 0.13042216599569656,
       "spatial": 0.7083917206829099,
       "se_spatial": 0.0040204332907990805,
       "betas": [
@@ -586,19 +585,19 @@
         "t3_se": 83.37718709681013
       },
       "traces_how": "stochastic",
-      "peak_rss_gb": 0.5806427001953125,
+      "peak_rss_gb": 0.580596923828125,
       "model": "lag",
       "method": "mc",
       "device": "mps",
       "label": "mc mps",
-      "total_s": 0.28094070800580084,
+      "total_s": 0.3037599590024911,
       "d_spatial_in_se": 0.014539279406342826,
       "max_d_beta_in_se": 0.012829188985757077
     },
     {
       "dtype": "float64",
       "setup_s": 0.0,
-      "fit_s": 117.78628195798956,
+      "fit_s": 123.89714037498925,
       "warm_total_s": null,
       "spatial": 0.7084501742077222,
       "se_spatial": 0.004019776049692483,
@@ -625,12 +624,12 @@
         0.002294004691434222
       ],
       "logll": 231.41280928858032,
-      "peak_rss_gb": 11.46649169921875,
+      "peak_rss_gb": 11.215652465820312,
       "model": "lag",
       "method": "spreg LU",
       "device": "cpu",
       "label": "spreg LU",
-      "total_s": 117.78628195798956,
+      "total_s": 123.89714037498925,
       "d_spatial_in_se": 3.1182667786721937e-10,
       "max_d_beta_in_se": 4.427477127116954e-10
     }

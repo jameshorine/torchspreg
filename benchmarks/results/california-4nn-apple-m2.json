@@ -1,5 +1,5 @@
 {
-  "created_utc": "2026-11-25T07:59:17+00:00",
+  "created_utc": "2026-11-25T08:13:23+00:00",
   "benchmark": "california",
   "command": "python benchmarks/california.py --devices cpu mps --spreg --ties 12",
   "environment": {
@@ -11,7 +11,6 @@
     "python": "3.14.7",
     "torch_threads": 4,
     "packages": {
-      "torchspreg": "0.1.dev1+g0b196b9a3",
       "torch": "2.15.0",
       "numpy": "2.5.5",
       "scipy": "1.18.1",
@@ -19,8 +18,8 @@
       "libpysal": "4.15.1",
       "spreg": "1.9.2"
     },
-    "git_commit": "5c39a248224956b3b5e060d64611e6b551c212c8",
-    "git_dirty": true
+    "git_commit": "1237b22ef5dbbae15e9bba4d0f99fd8f09996287",
+    "code_modified": false
   },
   "paper": {
     "citation": "Pace, R. K., & Barry, R. (1997). Sparse spatial autoregressions. Statistics & Probability Letters, 33(3), 291-297.",
@@ -92,9 +91,9 @@
   "results": [
     {
       "dtype": "float64",
-      "setup_s": 0.005115625011967495,
-      "fit_s": 0.9907266669906676,
-      "warm_total_s": 0.9895775409822818,
+      "setup_s": 0.005369165999582037,
+      "fit_s": 1.0336128339986317,
+      "warm_total_s": 1.0042970829817932,
       "spatial": 0.857294849725362,
       "se_spatial": 0.0026627901500383866,
       "betas": [
@@ -128,16 +127,16 @@
         "t3_se": 590.5656197491309
       },
       "traces_how": "stochastic",
-      "peak_rss_gb": 0.4547882080078125,
+      "peak_rss_gb": 0.4557342529296875,
       "model": "error",
       "method": "lu",
       "device": "cpu",
       "label": "lu cpu",
-      "total_s": 0.9958422920026351
+      "total_s": 1.0389819999982137
     },
     {
       "skipped": "cheb needs a symmetric neighbour relation",
-      "peak_rss_gb": 0.429290771484375,
+      "peak_rss_gb": 0.4292449951171875,
       "model": "error",
       "method": "cheb",
       "device": "cpu",
@@ -145,9 +144,9 @@
     },
     {
       "dtype": "float64",
-      "setup_s": 0.20772166701499373,
-      "fit_s": 0.42255520800244994,
-      "warm_total_s": 0.5834042500064243,
+      "setup_s": 0.2125173749809619,
+      "fit_s": 0.40120737499091774,
+      "warm_total_s": 0.6256070420204196,
       "spatial": 0.8574585186936016,
       "se_spatial": 0.002660449709064844,
       "betas": [
@@ -181,20 +180,20 @@
         "t3_se": 592.0740081258323
       },
       "traces_how": "stochastic",
-      "peak_rss_gb": 0.45013427734375,
+      "peak_rss_gb": 0.4500885009765625,
       "model": "error",
       "method": "mc",
       "device": "cpu",
       "label": "mc cpu",
-      "total_s": 0.6302768750174437,
+      "total_s": 0.6137247499718796,
       "d_spatial_in_se": 0.06146521468740068,
       "max_d_beta_in_se": 0.01024310534878226
     },
     {
       "dtype": "float32",
-      "setup_s": 0.18294762499863282,
-      "fit_s": 0.08094766602152959,
-      "warm_total_s": 0.1309458340110723,
+      "setup_s": 0.18864316699909978,
+      "fit_s": 0.10007783299079165,
+      "warm_total_s": 0.1426427909755148,
       "spatial": 0.8574591721378704,
       "se_spatial": 0.00266043879338316,
       "betas": [
@@ -228,19 +227,19 @@
         "t3_se": 592.0800688481384
       },
       "traces_how": "stochastic",
-      "peak_rss_gb": 0.57196044921875,
+      "peak_rss_gb": 0.5720367431640625,
       "model": "error",
       "method": "mc",
       "device": "mps",
       "label": "mc mps",
-      "total_s": 0.2638952910201624,
+      "total_s": 0.2887209999898914,
       "d_spatial_in_se": 0.06171061302222482,
       "max_d_beta_in_se": 0.010559415784471038
     },
     {
       "dtype": "float64",
       "setup_s": 0.0,
-      "fit_s": 96.23143845799495,
+      "fit_s": 95.55453016702086,
       "warm_total_s": null,
       "spatial": 0.857294784880307,
       "se_spatial": 0.0026586098824801295,
@@ -267,20 +266,20 @@
         0.0022138414905319703
       ],
       "logll": 346.5625422034973,
-      "peak_rss_gb": 8.007217407226562,
+      "peak_rss_gb": 7.9616546630859375,
       "model": "error",
       "method": "spreg LU",
       "device": "cpu",
       "label": "spreg LU",
-      "total_s": 96.23143845799495,
+      "total_s": 95.55453016702086,
       "d_spatial_in_se": 2.43522964028291e-05,
       "max_d_beta_in_se": 4.060909585903406e-06
     },
     {
       "dtype": "float64",
-      "setup_s": 0.010418791993288323,
-      "fit_s": 0.6253841659927275,
-      "warm_total_s": 0.590536957985023,
+      "setup_s": 0.009799999999813735,
+      "fit_s": 0.6511892920243554,
+      "warm_total_s": 0.5872484579740558,
       "spatial": 0.7098420548960316,
       "se_spatial": 0.00373067166277855,
       "betas": [
@@ -314,16 +313,16 @@
         "t3_se": 127.25026596007841
       },
       "traces_how": "stochastic",
-      "peak_rss_gb": 0.4562225341796875,
+      "peak_rss_gb": 0.45428466796875,
       "model": "lag",
       "method": "lu",
       "device": "cpu",
       "label": "lu cpu",
-      "total_s": 0.6358029579860158
+      "total_s": 0.6609892920241691
     },
     {
       "skipped": "cheb needs a symmetric neighbour relation",
-      "peak_rss_gb": 0.4291229248046875,
+      "peak_rss_gb": 0.42913818359375,
       "model": "lag",
       "method": "cheb",
       "device": "cpu",
@@ -331,9 +330,9 @@
     },
     {
       "dtype": "float64",
-      "setup_s": 0.21979604198713787,
-      "fit_s": 0.2514167500194162,
-      "warm_total_s": 0.426960583019536,
+      "setup_s": 0.21127395902294666,
+      "fit_s": 0.24976991597213782,
+      "warm_total_s": 0.4308243750128895,
       "spatial": 0.7099315464987993,
       "se_spatial": 0.0037295621975430475,
       "betas": [
@@ -367,20 +366,20 @@
         "t3_se": 127.33217344435467
       },
       "traces_how": "stochastic",
-      "peak_rss_gb": 0.451446533203125,
+      "peak_rss_gb": 0.4513702392578125,
       "model": "lag",
       "method": "mc",
       "device": "cpu",
       "label": "mc cpu",
-      "total_s": 0.4712127920065541,
+      "total_s": 0.4610438749950845,
       "d_spatial_in_se": 0.023988067258931513,
       "max_d_beta_in_se": 0.02069132256690147
     },
     {
       "dtype": "float32",
-      "setup_s": 0.4924570839793887,
-      "fit_s": 0.09454329102300107,
-      "warm_total_s": 0.1142078330158256,
+      "setup_s": 0.5234631670173258,
+      "fit_s": 0.11471529098344035,
+      "warm_total_s": 0.1689967499987688,
       "spatial": 0.709931512243244,
       "se_spatial": 0.0037295128919209155,
       "betas": [
@@ -414,19 +413,19 @@
         "t3_se": 127.33222780711861
       },
       "traces_how": "stochastic",
-      "peak_rss_gb": 0.5740814208984375,
+      "peak_rss_gb": 0.573883056640625,
       "model": "lag",
       "method": "mc",
       "device": "mps",
       "label": "mc mps",
-      "total_s": 0.5870003750023898,
+      "total_s": 0.6381784580007661,
       "d_spatial_in_se": 0.023978885117382307,
       "max_d_beta_in_se": 0.020719413409761515
     },
     {
       "dtype": "float64",
       "setup_s": 0.0,
-      "fit_s": 95.1189476249856,
+      "fit_s": 94.22071129200049,
       "warm_total_s": null,
       "spatial": 0.7098420549457282,
       "se_spatial": 0.003726802777998272,
@@ -453,12 +452,12 @@
         0.002302671808070065
       ],
       "logll": 327.92386245753005,
-      "peak_rss_gb": 9.896835327148438,
+      "peak_rss_gb": 10.131591796875,
       "model": "lag",
       "method": "spreg LU",
       "device": "cpu",
       "label": "spreg LU",
-      "total_s": 95.1189476249856,
+      "total_s": 94.22071129200049,
       "d_spatial_in_se": 1.3321081209107318e-08,
       "max_d_beta_in_se": 1.1447751429896975e-08
     }
@@ -513,33 +512,23 @@
     ]
   },
   "tie_sensitivity": {
-    "seeds": [
-      0,
-      1,
-      2,
-      3,
-      4,
-      5,
-      6,
-      7,
-      8,
-      9,
-      10,
-      11
-    ],
-    "lambda": [
-      0.8527438156662553,
-      0.8509776094693636,
-      0.8531160593484952,
-      0.8511679016875973,
-      0.8514694755234454,
-      0.8526702622138075,
-      0.8510945122066857,
-      0.8503318340936378,
-      0.8517278629025808,
-      0.8521617275226535,
-      0.8517572976481744,
-      0.8524653075649766
-    ]
+    "lambda": {
+      "row order": 0.857294849725362,
+      "reverse row order": 0.8553972300126341,
+      "random (seed 0)": 0.8527438156662553,
+      "random (seed 1)": 0.8509776094693636,
+      "random (seed 2)": 0.8531160593484952,
+      "random (seed 3)": 0.8511679016875973,
+      "random (seed 4)": 0.8514694755234454,
+      "random (seed 5)": 0.8526702622138075,
+      "random (seed 6)": 0.8510945122066857,
+      "random (seed 7)": 0.8503318340936378,
+      "random (seed 8)": 0.8517278629025808,
+      "random (seed 9)": 0.8521617275226535,
+      "random (seed 10)": 0.8517572976481744,
+      "random (seed 11)": 0.8524653075649766
+    },
+    "min": 0.8503318340936378,
+    "max": 0.857294849725362
   }
 }

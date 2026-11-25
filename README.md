@@ -14,29 +14,24 @@ CUDA. It is built to work with the [PySAL](https://pysal.org) ecosystem:
 * It takes `libpysal.graph.Graph` or `libpysal.weights.W` weights.
 * Its `ML_Lag` and `ML_Error` classes have the same interface, attributes and
   summary as [`spreg`](https://github.com/pysal/spreg).
-* It reproduces spreg's estimates exactly when it uses spreg's own
-  log-determinant methods (`"full"`, `"lu"`, `"ord"`).
+* With spreg's own log-determinant methods (`"full"`, `"ord"`, `"lu"`) it
+  reproduces spreg's estimates exactly.
 
 ## Why
 
-ML estimation of spatial models needs `log|I − ρW|` and, for standard errors,
-traces of `W(I − ρW)⁻¹`. Exact methods form dense `n × n` matrices, which stops
-being feasible somewhere in the tens of thousands of observations. torchspreg
-never forms those matrices:
+Exact ML estimation forms dense n × n matrices, for the log-determinant
+log|I − ρW| and for the standard errors, which stops being feasible somewhere in
+the tens of thousands of observations. torchspreg never forms them:
 
-* **Log-determinant.** A Chebyshev expansion (Pace & LeSage, 2004) with
-  Hutchinson trace estimates. The eigenvalues ±1 and 0 are known from the graph
-  structure and handled exactly, and the truncation error has a guaranteed
-  bound.
-* **Solves and information-matrix traces.** The same Chebyshev series, which
-  converges at the conjugate-gradient rate.
-* **The ρ search.** After one pass over the data, every likelihood evaluation
-  is `O(k³)`, so the search never touches `n`-length arrays.
+* **Matrix-free.** The log-determinant and the standard errors need only
+  products W·v, so they run on GPUs and at any n.
+* **Fast search.** After one pass over the data, each likelihood evaluation
+  costs O(k³) for k regressors, whatever n is.
 * **Rasters.** `RasterWeights` applies rook or queen contiguity as a stencil,
-  so no weights matrix is stored. It matches
-  `Graph.build_raster_contiguity(...).transform("r")` exactly.
-* **Autograd.** Everything is differentiable, so the spatial likelihood can be
-  the loss for any torch model (`torchspreg.nn`).
+  without storing a weights matrix, and matches libpysal's
+  `Graph.build_raster_contiguity` exactly.
+* **Differentiable.** The spatial likelihood can be the loss of any torch model
+  (`torchspreg.nn`).
 
 ## Installation
 
@@ -71,7 +66,6 @@ print(m.summary)  # same report as spreg.ML_Lag(...).summary
 At scale, on a GPU:
 
 ```python
-import numpy as np
 from torchspreg import RasterWeights, SpatialLag
 
 op = RasterWeights(mask, contiguity="rook", device="mps")  # or "cuda"
@@ -91,140 +85,61 @@ loss.backward()
 
 ## Methods
 
-The likelihood of both models contains the log-determinant log|I − ρW|, and
-the optimizer needs it at every value of ρ it tries. For large n this term is
-the whole cost of ML estimation. The `method` argument chooses how it is
-computed:
+The `method` argument chooses how the log-determinant log|I − ρW| is computed.
+The optimizer needs it at every value of ρ it tries, and for large n it is the
+whole cost of ML estimation.
 
-| `method` | log-determinant | exact? | scale | device | differentiable |
-|---|---|---|---|---|---|
-| `"full"` | dense determinant (as spreg) | yes | n ≲ 5,000 | CPU | yes |
-| `"ord"` | eigenvalues (Ord, 1975; as spreg) | yes | n ≲ 5,000 | CPU | yes |
-| `"lu"` | sparse LU factorization (as spreg) | yes | n ≲ 10⁵ | CPU | no |
-| `"cheb"` | Chebyshev series (Pace & LeSage, 2004) | no, error bounded | any n | CPU / MPS / CUDA | yes |
-| `"mc"` | power series, Monte Carlo (Barry & Pace, 1999) | no | any n | CPU / MPS / CUDA | yes |
+| `method` | log-determinant | exact | scale | device |
+|---|---|---|---|---|
+| `"full"` | dense LU factorization of I − ρW at every trial ρ (as spreg) | yes | n ≲ 5,000 | CPU |
+| `"ord"` | eigenvalues of W, computed once (Ord, 1975; as spreg) | yes | n ≲ 5,000 | CPU |
+| `"lu"` | sparse LU factorization of I − ρW at every trial ρ (Pace & Barry, 1997; as spreg) | yes | n ≲ 10⁵ | CPU |
+| `"cheb"` | Chebyshev series with randomized trace estimates (Pace & LeSage, 2004) | no; error bounded | any n | CPU, MPS, CUDA |
+| `"mc"` | power series with randomized trace estimates (Barry & Pace, 1999) | no | any n | CPU, MPS, CUDA |
 
-* **`"full"`: dense determinant.** Forms I − ρW as a dense n × n matrix and
-  computes its log-determinant (an LU factorization, `torch.linalg.slogdet`)
-  at every trial ρ. Exact; O(n³) time and O(n²) memory per evaluation.
-* **`"ord"`: eigenvalues.** Computes the eigenvalues ω₁, …, ωₙ of W once; then
-  log|I − ρW| = Σᵢ log(1 − ρωᵢ) costs O(n) per trial ρ. Exact; the one-off
-  eigendecomposition is O(n³).
-* **`"lu"`: sparse LU factorization.** Factors the sparse matrix I − ρW into
-  triangular factors L and U (SciPy's SuperLU, with a fill-reducing ordering)
-  at every trial ρ, and sums log|Uᵢᵢ|. Exact. Its cost depends on how much the
-  factors fill in: about a second at n = 20,000 with nearest-neighbour
-  weights. This is the approach of Pace & Barry (1997).
-* **`"cheb"`: Chebyshev approximation.** Expands log(1 − ρx) in Chebyshev
-  polynomials Tⱼ(x), whose coefficients are known in closed form. Summed over
-  the eigenvalues of W this gives
-  log|I − ρW| = −n log(1 + a²) − 2 Σⱼ (aʲ/j) tr Tⱼ(W), with
-  a = ρ / (1 + √(1 − ρ²)). The traces tr Tⱼ(W) are computed once, before the
-  search: the first three exactly, the rest with Hutchinson's (1990)
-  estimator, which averages zᵀBz over random ±1 vectors z (32 by default) to
-  estimate tr(B). The eigenvalues +1, −1 and 0, which the graph structure
-  determines, are handled exactly. The series is cut after 120 terms, with a
-  guaranteed bound on the error that adds (`logdet_error_bound`). Only
-  products W·v are needed, so it runs on any device and at any n. It needs W
-  with real eigenvalues, such as row-standardized weights with a symmetric
-  neighbour relation (contiguity).
-* **`"mc"`: Monte Carlo approximation.** Uses the power series
-  log|I − ρW| = −Σⱼ (ρʲ/j) tr(Wʲ), cut after 100 terms, with the traces
-  estimated as for `"cheb"`. It converges more slowly than `"cheb"` as |ρ|
-  approaches 1, but it works for any row-standardized W, including
-  k-nearest-neighbour weights.
-
-Because `"cheb"` and `"mc"` estimate the traces with random vectors, their
-log-likelihood values carry a small random error, typically under 2 units at
-n = 20,000. Their estimates of ρ and β are affected far less (see
-[Benchmarks](#benchmarks)). Use an exact method where the log-likelihood value
-itself matters, for example in likelihood-ratio tests.
-
-**Standard errors** need three traces of M = W(I − ρW)⁻¹: tr(M), tr(M²) and
-tr(MᵀM). Up to n = 5,000 they are computed exactly from M. Above that, they are
-estimated with random vectors and matrix-free solves (`vm_traces`); for the
-differentiable methods, tr(M) and tr(M²) come exactly from derivatives of the
-log-determinant. With `"lu"` above n = 5,000 all three are estimated, so its
-standard errors agree with spreg's to about 0.1%, while its estimates and
-log-likelihood agree to every digit.
+`"cheb"` needs W with real eigenvalues, that is a symmetric neighbour relation
+such as contiguity; `"mc"` accepts any row-standardized W, such as k nearest
+neighbours. Their trace estimates add a small random error to the
+log-likelihood value but barely move the estimates; use an exact method where
+the log-likelihood value itself matters, as in likelihood-ratio tests. The
+[benchmarks](benchmarks/README.md#methods) define each method in full and
+measure these errors.
 
 ## Validation
 
-The test suite compares every spreg attribute (names, types, shapes and values)
-against `spreg.ML_Lag` and `spreg.ML_Error`:
-
-* data: columbus with queen weights (as `W` and as `Graph`), and baltim with
-  k-nearest-neighbour weights;
-* methods: `full`, `ord` and `lu`;
-* tolerance: rtol 1e-6, which is spreg's own optimizer tolerance.
-
-It also checks:
-
-* the matrix-free estimators against the exact ones, within their reported
-  error bounds;
-* `RasterWeights` against libpysal;
-* float32 MPS fits against CPU float64 fits, within 1e-3 standard errors.
+* The test suite compares every attribute of `spreg.ML_Lag` and
+  `spreg.ML_Error` (names, types, shapes and values) on columbus with queen
+  weights (as `W` and as `Graph`) and baltim with k-nearest-neighbour weights,
+  for `"full"`, `"ord"` and `"lu"`, to spreg's own optimizer tolerance
+  (rtol 1e-6).
+* It checks the matrix-free estimators against the exact ones within their
+  error bounds, `RasterWeights` against libpysal, and float32 MPS fits against
+  CPU float64 fits.
+* The [California benchmark](benchmarks/README.md#california-housing-pace--barry-1997)
+  reproduces the published OLS estimates of Pace & Barry (1997) exactly.
 
 ## Benchmarks
 
-All timings are on an Apple M2 (8-core CPU, 10-core GPU), in seconds.
+On an Apple M2, one fit per fresh process
+([details and results](benchmarks/README.md)):
 
-### Real data: California housing (Pace & Barry, 1997)
+| data | n | spreg `"LU"` | torchspreg |
+|---|---:|---|---|
+| California housing, spatial error | 20,640 | 96 s, 8.0 GB | 1.0 s, 0.46 GB (`"lu"`, CPU: same estimates) |
+| simulated raster, spatial lag | 1,000,000 | not feasible (dense n × n inverse) | 6.1 s, 0.84 GB (`"cheb"`, MPS); 15 s on CPU |
 
-The data are the 20,640 California block groups that Pace & Barry (1997) used
-for one of the first large spatial autoregressions. The model is theirs: the
-script first reproduces their published OLS table to all 4 decimals. The
-weights are 4 nearest neighbours, row-standardized.
-
-| | lag | error | peak memory |
-|---|---:|---:|---:|
-| spreg `ML_Lag` / `ML_Error`, `method="LU"` | 115.8 | 119.2 | 5.2 GB |
-| torchspreg `method="lu"`, CPU | 1.7 | 3.5 | 0.7 GB |
-| torchspreg `method="mc"`, CPU | 1.2 | 1.7 | 0.7 GB |
-| torchspreg `method="mc"`, MPS (float32) | 0.3 | 0.2 | 0.7 GB |
-
-* **Times** include building the operator but not the weights. The peak memory
-  is that of the whole process.
-* **Exact.** torchspreg's `"lu"` agrees with spreg to every printed digit. For
-  the lag model that is ρ̂ = 0.76270, SE 0.00394, log-likelihood 1157.14.
-* **Matrix-free.** `"mc"` estimates ρ and every β within 0.03 standard errors of
-  the exact fit. Its log-likelihood is within 2 units, which comes from the
-  random trace estimates; use `"lu"` where the log-likelihood value itself
-  matters, for example in likelihood-ratio tests.
-* **Chebyshev.** `"cheb"` needs a symmetric neighbour relation. With symmetrized
-  4-NN weights it takes 1.0 s on CPU and 0.2–0.3 s on MPS. Its estimates are
-  within 0.04 standard errors of the exact fit, and its log-likelihood within 1
-  unit.
-
-Reproduce with `python benchmarks/california.py --devices cpu mps --spreg`. The
-script downloads the data (537 kB) from StatLib once and checks its SHA-256
-hash.
-
-### Scale: simulated raster
-
-The data are a simulated rook raster with ρ = 0.7, fitted with `method="cheb"`
-(order 120, 32 probes). Times are setup + fit for the lag model; the error model
-takes about the same.
-
-| n | torchspreg CPU (float64) | torchspreg MPS (float32) | spreg `ML_Lag(method="lu")` |
-|---:|---:|---:|---:|
-| 10,000 | 0.13 | 1.0 | 18.9 |
-| 1,000,000 | 14.7 | 6.3 | infeasible (dense n×n inverse) |
-
-At n = 10⁶ the estimates were ρ̂ = 0.7005 (SE 0.0005), and the peak resident
-memory of the whole benchmark was 1.7 GB. Reproduce with
-`python benchmarks/raster_scale.py --side 1000 --devices cpu mps`.
+The California data are the 20,640 census block groups of Pace (1999), deposited
+with StatLib, from Pace & Barry (1997). The model is the paper's equation (8):
+the log median house value on a cubic in median income, the log median housing
+age, and the logs of rooms per person, bedrooms per person, persons per
+household and households, with the paper's 4-nearest-neighbour weights.
 
 ## Scope (v0.1)
 
 v0.1 includes the ML spatial lag and spatial error models, spreg's "simple"
-impacts, and the differentiable `nn` losses.
-
-Planned:
-* matrix-free LM diagnostics;
-* full impacts with stochastic traces;
-* SLX / spatial Durbin models;
-* GMM estimators.
+impacts, and the differentiable `nn` losses. Planned: matrix-free LM
+diagnostics, full impacts with stochastic traces, SLX and spatial Durbin
+models, and GMM estimators.
 
 ## Contributing
 
@@ -233,16 +148,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). The project follows the
 
 ## References
 
-* Anselin, L. (1988). *Spatial Econometrics: Methods and Models.* Kluwer
-  Academic. <https://doi.org/10.1007/978-94-015-7799-1>
 * Barry, R. P., & Pace, R. K. (1999). Monte Carlo estimates of the log
   determinant of large sparse matrices. *Linear Algebra and its
   Applications*, 289(1–3), 41–54.
   <https://doi.org/10.1016/S0024-3795(97)10009-X>
-* Hutchinson, M. F. (1990). A stochastic estimator of the trace of the
-  influence matrix for Laplacian smoothing splines. *Communications in
-  Statistics – Simulation and Computation*, 19(2), 433–450.
-  <https://doi.org/10.1080/03610919008812866>
 * Ord, K. (1975). Estimation methods for models of spatial interaction.
   *Journal of the American Statistical Association*, 70(349), 120–126.
   <https://doi.org/10.1080/01621459.1975.10480272>
@@ -256,6 +165,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). The project follows the
   log-determinants of spatial weight matrices. *Computational Statistics &
   Data Analysis*, 45(2), 179–196.
   <https://doi.org/10.1016/S0167-9473(02)00321-3>
+
 ## License
 
 BSD 3-Clause. See [LICENSE](LICENSE).
