@@ -31,7 +31,8 @@ data = california_housing()  # downloads 537 kB once
 data.frame.describe().T.round(2)
 ```
 
-Values cluster in space: the coast is expensive, the Central Valley is not.
+Values cluster in space: the coast from the Bay Area south is expensive; the
+Central Valley and the north are not.
 
 ```{code-cell} ipython3
 fig, ax = plt.subplots(figsize=(6, 6.5))
@@ -75,16 +76,14 @@ $$
 The log-determinant $\ln|I - \lambda W|$ is the expensive term; `method`
 chooses how to compute it.
 
-$W$ gives each block group weight $1/4$ on its 4 nearest neighbours (the
-paper's equations 6–7). 12,403 block groups share coordinates; the paper does
-not say how it broke ties, so {func}`~torchspreg.datasets.pace_barry_weights`
-uses row order.
+$W$ gives each block group weight $1/4$ on its 4 nearest neighbours, as the
+paper's sparsity (0.019% non-zeros) implies; its equation 6, read literally,
+would also keep every block group tied with the 4th. On the 0.01° grid such
+ties are common, mostly between block groups at different locations; the paper
+does not say how it broke them, so
+{func}`~torchspreg.datasets.pace_barry_weights` uses row order.
 
-```{code-cell} ipython3
-pd.DataFrame(data.X[:3], columns=data.names).round(3)
-```
-
-## OLS: Table 1, first column
+## OLS: Table 1
 
 ```{code-cell} ipython3
 X, y = data.X, data.y[:, 0]
@@ -99,7 +98,7 @@ pd.concat({"here": pd.DataFrame({"beta": beta, "t": t}, index=data.names).round(
 
 Identical to the published four decimals.
 
-## Spatial error: Table 1, second column
+## Spatial error: Table 1
 
 `torchspreg.ML_Error` has spreg's interface; `method="lu"` is exact, by sparse
 LU factorization as in the paper:
@@ -125,11 +124,10 @@ table.loc["lambda"] = [round(float(err.lam), 4), np.nan, data.alpha, np.nan]
 table
 ```
 
-$\hat\lambda = 0.857$ against the paper's 0.854: the tie order alone moves
-$\hat\lambda$ between 0.850 and 0.857 (see the
-[benchmarks](https://github.com/jameshorine/torchspreg/tree/main/benchmarks#california-housing)).
-The paper's findings hold. Housing age changes sign, from positive under OLS
-($t = 33.6$) to negative ($t = -11.1$). And the spatial prediction
+$\hat\lambda = 0.857$ (paper: 0.854); tie order alone moves it between 0.845
+and 0.857 ([benchmarks](https://github.com/jameshorine/torchspreg/tree/main/benchmarks#california-housing)).
+As in the paper, housing age changes sign, from positive under OLS
+($t = 33.6$) to negative ($t = -11.1$), and the spatial prediction
 $\hat y = X\hat\beta + \hat\lambda W(y - X\hat\beta)$ (the paper's equation 4)
 halves the median absolute error (paper: 0.2101 and 0.1084):
 

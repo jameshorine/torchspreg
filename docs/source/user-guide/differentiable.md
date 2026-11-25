@@ -10,8 +10,8 @@ kernelspec:
 
 # Differentiable spatial likelihoods
 
-Everything in torchspreg is differentiable, including the log-Jacobian
-$\log|I - \rho W|$. `torchspreg.nn.SpatialLagNLL` is the negative
+The log-Jacobian $\log|I - \rho W|$ is differentiable with every method except
+`"lu"`. `torchspreg.nn.SpatialLagNLL` is the negative
 log-likelihood of
 
 $$ y = \rho W y + f(X) + \varepsilon $$
