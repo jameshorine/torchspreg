@@ -266,3 +266,21 @@ def test_scale(device):
     v = D.vif(X)
     assert v[0] is None
     np.testing.assert_allclose([vj for vj, _ in v[1:]], 1.0, atol=1e-3)
+
+
+def test_vif_large_means_and_singular_condition_index():
+    # VIF from the inverse correlation matrix stays exact when X'X is badly
+    # conditioned by large means
+    rng = np.random.default_rng(1)
+    x = 1e5 + rng.normal(size=(500, 2))
+    x[:, 1] += 0.5 * x[:, 0]
+    X = np.column_stack([np.ones(500), x])
+    ref = np.diag(np.linalg.inv(np.corrcoef(x.T)))
+    _close([v for v, _ in D.vif(X)[1:]], ref, 1e-12)
+    # an exactly collinear X: infinite condition index, and White declines
+    Xs = np.column_stack([X, X[:, 1] + X[:, 2]])
+    assert D.condition_index(D.gram(Xs)) > 30
+    assert D.white(rng.normal(size=500), Xs).startswith("Not computed")
+    # integer tensors are accepted
+    Xi = torch.tensor([[1, 2], [1, 5], [1, 3], [1, 9]])
+    assert D.vif(Xi)[0] is None and D.constant_check(Xi)

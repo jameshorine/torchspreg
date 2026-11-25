@@ -73,6 +73,18 @@ def chisqprob(chisq, df):
 
     spreg's ``chisqprob``, as :func:`scipy.stats.chi2.sf` (no patching of
     :mod:`scipy.stats`).
+
+    Parameters
+    ----------
+    chisq : float or array_like
+        Statistic.
+    df : int or array_like
+        Degrees of freedom.
+
+    Returns
+    -------
+    float or ndarray
+        p-value.
     """
     return stats.chi2.sf(chisq, df)
 
@@ -83,7 +95,10 @@ def chisqprob(chisq, df):
 
 def _tensor(a) -> torch.Tensor:
     if isinstance(a, torch.Tensor):
-        return a.detach()
+        a = a.detach()
+        if a.is_floating_point():
+            return a
+        return a.to(torch.float32 if a.device.type == "mps" else torch.float64)
     arr = np.ascontiguousarray(a, dtype=np.float64)
     return torch.from_numpy(arr if arr.flags.writeable else arr.copy())
 
@@ -318,7 +333,7 @@ def t_stat(
     if var_se is None:
         return list(zip(t, p, strict=True))
     q = stats.norm.ppf(0.5 + level / 2.0) * np.asarray(var_se, dtype=np.float64)
-    with np.errstate(divide="ignore"):
+    with np.errstate(divide="ignore", invalid="ignore"):
         lo = b / np.sqrt(np.maximum(var + q, 0.0))
         hi = b / np.sqrt(np.maximum(var - q, 0.0))
     ci = [tuple(sorted(map(float, c))) for c in zip(lo, hi, strict=True)]
@@ -496,7 +511,9 @@ def vm_trace_se(fit) -> np.ndarray:
     matrix only in its spatial-parameter diagonal entry, so by the delta
     method the variance of coefficient ``j`` moves by
     :math:`-V_{j\rho}^2\,\delta t_3` where :math:`V` is the inverse
-    information matrix (``fit.vm1``).
+    information matrix (``fit.vm1``). The Monte Carlo error of
+    :math:`\mathrm{tr}(M)` and :math:`\mathrm{tr}(M^2)`, which are also
+    estimated in stochastic mode, is not included.
 
     Parameters
     ----------
@@ -536,9 +553,10 @@ def condition_index(xtx) -> float:
     Returns
     -------
     float
+        ``inf`` when ``xtx`` is numerically singular.
     """
     ev = np.linalg.eigvalsh(_scaled(np.asarray(xtx, dtype=np.float64))[0])
-    return float(math.sqrt(ev[-1] / ev[0]))
+    return float(math.sqrt(ev[-1] / ev[0])) if ev[0] > 0.0 else math.inf
 
 
 def jarque_bera(u) -> dict:
@@ -679,7 +697,11 @@ def vif(X) -> list:
     By the closed form :math:`\mathrm{VIF}_j = [(X'X)^{-1}]_{jj}
     \sum_i (x_{ij} - \bar x_j)^2`, which equals :math:`1/(1 - R_j^2)` of the
     regression of :math:`x_j` on the other columns: one inverse instead of
-    ``k`` regressions.
+    ``k`` regressions. With a constant column, the block of
+    :math:`(X'X)^{-1}` for the other columns is the inverse of their centred
+    cross products, so the VIFs are the diagonal of the inverse correlation
+    matrix, which avoids the ill-conditioning of :math:`X'X` when the means
+    are large.
 
     Parameters
     ----------
@@ -694,8 +716,13 @@ def vif(X) -> list:
     """
     X = _mat(X)
     m = _stream(lambda r: X[r], *X.shape)
-    Gs, d = _scaled(m.G)
-    v = np.diag(np.linalg.inv(Gs)) / d**2 * np.diag(m.C)
+    if (m.const & (np.diag(m.G) > 0.0)).any():  # partial out the constant
+        c = np.flatnonzero(~m.const)
+        v = np.ones(m.const.size)
+        v[c] = np.diag(np.linalg.inv(_scaled(m.C[np.ix_(c, c)])[0]))
+    else:
+        Gs, d = _scaled(m.G)
+        v = np.diag(np.linalg.inv(Gs)) / d**2 * np.diag(m.C)
     return [
         MISSINGVALUE if c else (float(vj), float(1.0 / vj))
         for vj, c in zip(v, m.const, strict=True)
@@ -708,6 +735,7 @@ def constant_check(X) -> bool:
     Parameters
     ----------
     X : array_like or torch.Tensor, shape (n, k)
+        Regressors.
 
     Returns
     -------
