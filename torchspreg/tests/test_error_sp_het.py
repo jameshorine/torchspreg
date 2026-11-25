@@ -234,6 +234,12 @@ def test_het_input_errors(col):
     y, x, w = col["y"], col["x"], col["graph"]
     with pytest.raises(ValueError, match="max_iter"):
         GM_Error_Het(y, x, w, max_iter=0)
+    with pytest.raises(ValueError, match="epsilon"):
+        GM_Endog_Error_Het(y, col["x1"], col["yend"], col["q"], w, epsilon=-1.0)
+    # spreg crashes (UnboundLocalError) when epsilon >= 1; here one pass runs
+    loose = GM_Error_Het(y, x, w, epsilon=1.0, max_iter=5)
+    assert loose.iteration == 1
+    np.testing.assert_allclose(loose.betas, GM_Error_Het(y, x, w).betas)
 
 
 # ---------------------------------------------------------------------------

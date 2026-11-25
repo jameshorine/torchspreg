@@ -239,9 +239,11 @@ def _omega_gs2sls(het: _Het, lam, h, u, G, psi, a, P) -> np.ndarray:
     return left @ psi_o @ right / n
 
 
-def _check_iter(max_iter):
+def _check_iter(max_iter, epsilon):
     if not isinstance(max_iter, int | np.integer) or max_iter < 1:
         raise ValueError(f"max_iter must be a positive int, got {max_iter!r}")
+    if not np.isfinite(epsilon) or epsilon < 0:
+        raise ValueError(f"epsilon must be finite and non-negative, got {epsilon!r}")
 
 
 def _bound_check(value, hard_bound, msg, warns):
@@ -258,7 +260,7 @@ def _fit_gm_error_het(
     op, y, x, max_iter, epsilon, step1c, hard_bound, psi, psi_probes, seed
 ) -> GMFit:
     """Arraiz et al. (2010) GM error model (spreg ``BaseGM_Error_Het``)."""
-    _check_iter(max_iter)
+    _check_iter(max_iter, epsilon)
     het = _Het(op, psi, psi_probes, seed)
     with torch.no_grad():
         ols = _ols(y, x)
@@ -266,7 +268,7 @@ def _fit_gm_error_het(
         lam = optim_moments(moments)
         if step1c:
             lam = optim_moments(moments, het.vc(het.sigma(ols.u, lam)))
-        iteration, eps = 0, 1.0
+        iteration, eps = 0, np.inf  # at least one pass of steps 2a/2b
         while iteration < max_iter and eps > epsilon:
             ols_s = _ols(spatial_filter(op, lam, y), spatial_filter(op, lam, x))
             u = y - _times(x, ols_s.betas)
@@ -315,7 +317,7 @@ def _fit_gm_endog_error_het(
     seed,
 ) -> GMFit:
     """Arraiz et al. (2010) GS2SLS (spreg ``BaseGM_Endog_Error_Het``)."""
-    _check_iter(max_iter)
+    _check_iter(max_iter, epsilon)
     het = _Het(op, psi, psi_probes, seed)
     with torch.no_grad():
         tsls = _tsls(y, x, yend, h)
@@ -329,7 +331,7 @@ def _fit_gm_endog_error_het(
                 tsls.u, lam, tsls.pfora1a2, zs, h, inv_method, filt=False
             )
             lam = optim_moments(moments, vc1)
-        iteration, eps = 0, 1.0
+        iteration, eps = 0, np.inf  # at least one pass of steps 2a/2b
         while iteration < max_iter and eps > epsilon:
             f = lambda B, lam=lam: spatial_filter(op, lam, B)  # noqa: E731
             xs, yend_s = f(x), f(yend)
