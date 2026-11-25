@@ -64,6 +64,101 @@ Solves and traces
    info_traces
    Traces
 
+SLX and spatial Durbin terms
+----------------------------
+
+Spatial lags of the regressors built on the device, and the common factor
+test of the spatial Durbin model (``ML_Lag(slx_lags=...)``,
+``ML_Error(slx_lags=...)``).
+
+.. autosummary::
+   :toctree: generated/
+
+   spatial_lags
+   comfac_test
+
+Diagnostics
+-----------
+
+Fit statistics and specification tests (:mod:`torchspreg.diagnostics`,
+``spreg.diagnostics``).
+
+.. autosummary::
+   :toctree: generated/
+
+   diagnostics.chisqprob
+   diagnostics.gram
+   diagnostics.nested_rss
+   diagnostics.f_stat
+   diagnostics.t_stat
+   diagnostics.r2
+   diagnostics.ar2
+   diagnostics.se_betas
+   diagnostics.log_likelihood
+   diagnostics.akaike
+   diagnostics.schwarz
+   diagnostics.likratiotest
+   diagnostics.vm_trace_se
+   diagnostics.condition_index
+   diagnostics.jarque_bera
+   diagnostics.breusch_pagan
+   diagnostics.koenker_bassett
+   diagnostics.white
+   diagnostics.vif
+   diagnostics.constant_check
+
+Spatial diagnostics
+-------------------
+
+Matrix-free LM tests and Moran's I of the residuals
+(:mod:`torchspreg.diagnostics_sp`, ``spreg.diagnostics_sp``).
+
+.. autosummary::
+   :toctree: generated/
+
+   diagnostics_sp.LMtests
+   diagnostics_sp.MoranRes
+   diagnostics_sp.SpatialDiagCache
+   diagnostics_sp.lm_tests
+   diagnostics_sp.moran_i
+   diagnostics_sp.moran_res
+
+.. A stub page for LM_TESTS would collide with lm_tests on case-insensitive
+   file systems, so the constant is documented inline.
+
+.. autodata:: torchspreg.diagnostics_sp.LM_TESTS
+   :no-value:
+
+Robust covariance
+-----------------
+
+White and spatial HAC covariance (:mod:`torchspreg.robust`,
+``spreg.robust``).
+
+.. autosummary::
+   :toctree: generated/
+
+   robust.KernelWeights
+   robust.as_kernel
+   robust.check_robust
+   robust.robust_psi0
+   robust.robust_vm
+   robust.hac_multi
+
+Impacts
+-------
+
+Matrix-free spatial multipliers and direct, indirect and total impacts
+(:mod:`torchspreg.impacts`, ``spreg.sputils.spmultiplier``).
+
+.. autosummary::
+   :toctree: generated/
+
+   impacts.Multipliers
+   impacts.Impacts
+   impacts.spmultiplier
+   impacts.spatial_impacts
+
 Differentiable losses
 ---------------------
 
