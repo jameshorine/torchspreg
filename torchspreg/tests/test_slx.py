@@ -121,6 +121,23 @@ def test_sdm_no_spat_diag_no_impacts(columbus):
     assert not hasattr(ours, "cfh_test")
 
 
+@pytest.mark.parametrize(
+    ("slx_lags", "slx_vars"),
+    [(1, "All"), (2, "All"), (1, [True, False]), (2, [False, True])],
+)
+def test_sdm_full_power_impacts(columbus, slx_lags, slx_vars):
+    """ML_Lag's spatial Durbin impacts (#10 on top of #11) end to end."""
+    kw = {"slx_lags": slx_lags, "slx_vars": slx_vars, "spat_impacts": "all"}
+    ref, ours = _fit_pair(columbus, "columbus", "lag", **kw)
+    _assert_parity(ref, ours)  # includes the impacts block of the summary
+    assert "SPATIAL DURBIN MODEL IMPACTS" in ours.summary
+    assert ours.sp_multipliers.keys() == ref.sp_multipliers.keys()
+    for m, a in ref.sp_multipliers.items():
+        # rho differs by up to epsilon between the two bounded searches
+        np.testing.assert_allclose(ours.sp_multipliers[m], a, rtol=1e-6)
+    assert set(ours.impacts) == {"simple", "full", "power"}
+
+
 def test_sdm_cheb_matches_full(columbus):
     ref = spreg.ML_Lag(columbus["y"], columbus["x"], columbus["w"], slx_lags=1)
     ours = torchspreg.ML_Lag(
