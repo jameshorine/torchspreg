@@ -8,7 +8,8 @@ R-squared, warnings and the printed summary. An estimator writes only its fit::
         def __init__(self, y, x, w, ..., name_y=None, name_x=None, ...):
             y, x, _, _ = self._check_data(y, x, name_y=name_y, name_x=name_x)
             op = self._set_weights(w, name_w, device=device, dtype=dtype)
-            fit = SpatialLag(op, ...).fit(y, x)            # the estimator
+            X, x, _ = self._slx(op, x, slx_lags, slx_vars)  # optional W^j X
+            fit = SpatialLag(op, ...).fit(y, X)            # the estimator
             self._set_fit(fit, op, y=y, x=x, betas=fit.betas, u=fit.u, ...)
             self.name_x.append(...)                        # model-specific names
             self._set_output(self.name_x, ["o", "x", ..., "rho"])
@@ -31,6 +32,8 @@ spreg helper                                torchspreg
 ``spmultiplier``, ``_sp_effects``           vendored (:mod:`torchspreg.impacts`)
 ``user_output.check_*``, ``set_name_*``     reused
 ``user_output.check_weights``               vendored (``as_operator``)
+``flex_wx``, ``utils.get_lags``             vendored (``_slx``, ``spatial_lags``)
+``diagnostics_sp.comfac_test``              vendored (``_ml_spat_diag``)
 ``utils.RegressionPropsY`` / ``VM``         reused (base classes)
 ``utils.RegressionProps_basic``             vendored (``_set_fit``)
 ``utils.set_warn``                          reused
@@ -166,6 +169,39 @@ class SpregFacade(C.RegressionPropsY, C.RegressionPropsVM):
         n = getattr(self, "n", None) if n is None else n
         return as_operator(w, n=n, device=device, dtype=dtype)
 
+    def _slx(self, op, x, slx_lags=0, slx_vars="All"):
+        """Append the spatial lags of ``x`` (spreg's ``flex_wx``) on the device.
+
+        Sets ``slx_lags`` and ``slx_vars`` and extends ``name_x`` with
+        ``W_x``, ``W2_x``, ... (:func:`torchspreg.spatial_lags`); nothing
+        ``n x n`` is formed.
+
+        Parameters
+        ----------
+        op : WeightsOperator
+            Spatial weights.
+        x : ndarray, shape (n, k)
+            Regressors including the constant (from :meth:`_check_data`).
+        slx_lags : int
+            Number of lag orders (0 for none).
+        slx_vars : "All" or list of bool
+            Columns of ``x`` (without the constant) to lag.
+
+        Returns
+        -------
+        X : torch.Tensor or ndarray
+            Regressors for the fit, on ``op.device`` when lags are added.
+        x : ndarray, shape (n, k + k_lagged * slx_lags)
+            spreg's ``x``: the original columns exact, then their lags.
+        k_lagged : int
+            Number of lagged variables per order (0 without lags).
+        """
+        self.slx_lags, self.slx_vars = slx_lags, slx_vars
+        if not slx_lags:
+            return x, x, 0
+        X, x, self.name_x, k_lagged = C.flex_wx(op, x, self.name_x, slx_lags, slx_vars)
+        return X, x, k_lagged
+
     # -- results ---------------------------------------------------------------
     def _set_fit(self, fit, op=None, **attrs) -> None:
         """Store the result arrays (spreg's ``RegressionProps_basic``).
@@ -215,6 +251,15 @@ class SpregFacade(C.RegressionPropsY, C.RegressionPropsVM):
     def _spatial_pr2(self) -> str:
         """Set ``pr2_e`` from ``predy_e`` (needs ``rho``); return its line."""
         return C._spat_pseudo_r2(self)
+
+    def _ml_spat_diag(self) -> str:
+        """spreg's ML spatial-dependence block; sets ``cfh_test`` as spreg.
+
+        The common factor test is reported for ``slx_lags == 1`` and
+        ``slx_vars="All"`` (:func:`torchspreg.comfac_test` on ``vm``).
+        Needs ``rho``, ``betas``, ``vm`` and the ``output`` table.
+        """
+        return C.spat_diag_out(self)
 
     def _impacts(
         self, spat_impacts, op=None, slx_lags=0, slx_vars="All", **kw

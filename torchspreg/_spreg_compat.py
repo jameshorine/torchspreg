@@ -21,9 +21,12 @@ import io
 import numpy as np
 import spreg.diagnostics as DIAG  # noqa: N812
 import spreg.user_output as USER  # noqa: N812
+import torch
 from spreg.utils import RegressionPropsVM, RegressionPropsY, set_warn
 
 from . import impacts as I  # noqa: N812
+from ._config import as_cpu64, to_device
+from .models import comfac_test, spatial_lags
 
 __all__ = [
     "DIAG",
@@ -35,9 +38,11 @@ __all__ = [
     "RegressionPropsY",
     "check_method",
     "check_unsupported",
+    "flex_wx",
     "name_w",
     "quiet_output",
     "set_warn",
+    "spat_diag_out",
     "summary_impacts",
 ]
 
@@ -82,6 +87,19 @@ VENDORED: dict[str, str] = {
     ),
     "spreg.utils.RegressionProps_basic": (
         "SpregFacade._set_fit: arrays come back from the torch fit"
+    ),
+    "spreg.user_output.flex_wx": (
+        "flex_wx: the spatial lags of x are built on the operator's device"
+    ),
+    "spreg.utils.get_lags": (
+        "torchspreg.spatial_lags: one operator product per lag order, on the "
+        "device (also get_lags_split and the panel form)"
+    ),
+    "spreg.diagnostics_sp.comfac_test": (
+        "torchspreg.comfac_test: the same Wald test, k x k algebra on vm"
+    ),
+    "spreg.output._spat_diag_out": (
+        "spat_diag_out: the ML common factor block without touching w"
     ),
     "spreg.sputils.spmultiplier": (
         "torchspreg.impacts.spmultiplier: 'full' and 'power' multipliers from "
@@ -197,17 +215,48 @@ def summary_impacts(reg, op, spat_impacts, slx_lags=0, slx_vars="All", **kw):
     return sp_multipliers, text, impacts
 
 
-def check_unsupported(slx_lags: int, regimes) -> None:
+def check_unsupported(regimes) -> None:
     """Reject spreg options torchspreg does not implement yet."""
-    if slx_lags:
-        raise NotImplementedError(
-            "slx_lags > 0 (spatial Durbin / SLX-error) is not supported in "
-            "torchspreg v0.1; use spreg for these models."
-        )
     if regimes is not None:
-        raise NotImplementedError(
-            "regimes are not supported in torchspreg v0.1; use spreg."
+        raise NotImplementedError("regimes are not supported in torchspreg; use spreg.")
+
+
+def flex_wx(op, x_constant, name_x, slx_lags: int, slx_vars):
+    """``spreg.user_output.flex_wx`` on the operator's device.
+
+    Returns ``x_constant`` with the spatial lags of its non-constant columns
+    appended, both as a tensor on ``op.device`` (for the fit) and as a float64
+    array that keeps the original columns exact (spreg's ``x``), the extended
+    names, and the number of lagged variables. As in spreg, ``slx_vars`` other
+    than a list means "All".
+    """
+    x_constant = np.asarray(x_constant, dtype=np.float64)
+    X = to_device(torch.from_numpy(x_constant), op.device, op.dtype)
+    sel = slx_vars if isinstance(slx_vars, list) else "All"
+    WX, names = spatial_lags(op, X[:, 1:], slx_lags, vars=sel, names=name_x[1:])
+    bigx = np.hstack([x_constant, as_cpu64(WX)])
+    return torch.cat([X, WX], dim=1), bigx, name_x + names, len(names) // slx_lags
+
+
+def spat_diag_out(reg) -> str:
+    """spreg's ML spatial-dependence block (``_spat_diag_out(..., 'yend', ml=True)``).
+
+    Sets ``reg.cfh_test`` when ``slx_lags == 1`` and ``slx_vars`` is "All", as
+    spreg; the test is k x k algebra on ``reg.vm``, so ``w`` is never touched.
+    """
+    out = "\nDIAGNOSTICS FOR SPATIAL DEPENDENCE\n"
+    out += "TEST                              DF         VALUE           PROB\n"
+    if reg.slx_lags == 1 and not isinstance(reg.slx_vars, list):
+        vt = reg.output["var_type"]
+        ix, iw, ir = (reg.output.index[vt == t].tolist() for t in ("x", "wx", "rho"))
+        idx = ix + iw + ir
+        reg.cfh_test = comfac_test(
+            reg.rho, reg.betas[ix], reg.betas[iw], reg.vm[np.ix_(idx, idx)]
         )
+        stat, p = reg.cfh_test
+        name = "Common Factor Hypothesis Test"
+        out += f"{name:<27s}    {len(iw):2d}   {stat:12.3f}        {p:9.4f}\n"
+    return out
 
 
 def check_method(method: str) -> str:

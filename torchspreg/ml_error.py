@@ -12,7 +12,7 @@ __all__ = ["ML_Error"]
 
 
 class ML_Error(SpregFacade):
-    """ML estimation of the spatial error model, with spreg's interface.
+    """ML spatial error and SLX-error models, with spreg's interface.
 
     A drop-in counterpart of :class:`spreg.ML_Error`: same arguments, attribute
     names, shapes and summary. Fitting runs on the torchspreg core, so it also
@@ -27,9 +27,11 @@ class ML_Error(SpregFacade):
     w : libpysal.graph.Graph, libpysal.weights.W, sparse matrix, or WeightsOperator
         Spatial weights (row-standardized).
     slx_lags : int
-        Must be 0 (SLX-error is not supported in v0.1).
-    slx_vars : str or list
-        Unused (kept for spreg compatibility).
+        Number of spatial lags of ``x`` to include. With ``slx_lags > 0`` the
+        model is the SLX-error model; the lags are built on the device
+        (:func:`torchspreg.spatial_lags`).
+    slx_vars : "All" or list of bool
+        Which columns of ``x`` are lagged.
     regimes : None
         Must be None.
     method : {"full", "lu", "ord", "cheb", "mc"}
@@ -48,7 +50,7 @@ class ML_Error(SpregFacade):
     Attributes
     ----------
     betas : array, shape (k + 1, 1)
-        Coefficients; lambda is last.
+        Coefficients (``x``, then their spatial lags); lambda is last.
     lam : float
         Spatial autoregressive coefficient of the error.
     u, predy, e_filtered : array, shape (n, 1)
@@ -81,6 +83,9 @@ class ML_Error(SpregFacade):
     >>> m = torchspreg.ML_Error(y, x, w, name_y="HOVAL", name_x=["INC", "CRIME"])
     >>> round(float(m.lam), 4)
     0.3578
+    >>> slx = torchspreg.ML_Error(y, x, w, slx_lags=1, name_x=["INC", "CRIME"])
+    >>> slx.name_x[3:]
+    ['W_INC', 'W_CRIME', 'lambda']
     """
 
     def __init__(
@@ -89,7 +94,7 @@ class ML_Error(SpregFacade):
         x,
         w,
         slx_lags=0,
-        slx_vars="All",  # noqa: ARG002
+        slx_vars="All",
         regimes=None,
         method="full",
         epsilon=0.0000001,
@@ -104,14 +109,18 @@ class ML_Error(SpregFacade):
         vm_traces="auto",
         **logdet_kw,
     ):
-        C.check_unsupported(slx_lags, regimes)
+        C.check_unsupported(regimes)
         method_upper = C.check_method(method)
         y, x, _, _ = self._check_data(
             y, x, name_y=name_y, name_x=name_x, name_ds=name_ds
         )
         op = self._set_weights(w, name_w, device=device, dtype=dtype)
+        X, x, _ = self._slx(op, x, slx_lags, slx_vars)
+        self.title = "ML SPATIAL ERROR"
+        if slx_lags > 0:
+            self.title += " WITH SLX (SLX-Error)"
         # spreg's title keeps the method as typed (before upper-casing)
-        self.title = "ML SPATIAL ERROR (METHOD = " + method + ")"
+        self.title += " (METHOD = " + method + ")"
 
         tr3 = (
             "symmetrized" if method_upper == "ORD" and op.symmetric_pattern else "exact"
@@ -124,7 +133,7 @@ class ML_Error(SpregFacade):
             tr3=tr3,
             **logdet_kw,
         )
-        fit = model.fit(y, x)
+        fit = model.fit(y, X)
 
         self._set_fit(
             fit,

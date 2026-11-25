@@ -12,7 +12,7 @@ __all__ = ["ML_Lag"]
 
 
 class ML_Lag(SpregFacade):
-    """ML estimation of the spatial lag model, with spreg's interface.
+    """ML spatial lag and spatial Durbin models, with spreg's interface.
 
     A drop-in counterpart of :class:`spreg.ML_Lag`: same arguments, attribute
     names, shapes and summary. Fitting runs on the torchspreg core, so it also
@@ -27,11 +27,13 @@ class ML_Lag(SpregFacade):
     w : libpysal.graph.Graph, libpysal.weights.W, sparse matrix, or WeightsOperator
         Spatial weights (row-standardized).
     slx_lags : int
-        Must be 0 (spatial Durbin is not supported in v0.1).
-    slx_vars : str or list
-        Unused (kept for spreg compatibility).
+        Number of spatial lags of ``x`` to include. With ``slx_lags > 0`` the
+        model is the spatial Durbin model; the lags are built on the device
+        (:func:`torchspreg.spatial_lags`).
+    slx_vars : "All" or list of bool
+        Which columns of ``x`` are lagged.
     regimes : None
-        Must be None (regimes are not supported in v0.1).
+        Must be None (regimes are not supported).
     method : {"full", "lu", "ord", "cheb", "mc"}
         Log-determinant method. ``"full"``, ``"lu"`` and ``"ord"`` are exact
         and reproduce spreg; ``"cheb"`` and ``"mc"`` are matrix-free and scale
@@ -45,7 +47,9 @@ class ML_Lag(SpregFacade):
     vm : bool
         Include the variance-covariance matrix in the summary.
     spat_diag : bool
-        Unused without ``slx_lags`` (kept for spreg compatibility).
+        With ``slx_lags == 1``, report the common factor hypothesis test
+        (only when ``slx_vars`` is "All", as spreg; switched off when some
+        ``x`` are not lagged).
     name_y, name_x, name_w, name_ds : str or list, optional
         Names for the summary.
     latex : bool
@@ -68,7 +72,7 @@ class ML_Lag(SpregFacade):
     Attributes
     ----------
     betas : array, shape (k + 1, 1)
-        Coefficients; rho is last.
+        Coefficients (``x``, then their spatial lags); rho is last.
     rho : float
         Spatial autoregressive coefficient.
     u, predy, predy_e, e_pred : array, shape (n, 1)
@@ -92,6 +96,8 @@ class ML_Lag(SpregFacade):
         :class:`torchspreg.impacts.Impacts` by method, with simulated standard
         errors when ``impacts_kw["draws"]`` is set (when ``spat_impacts`` is
         set).
+    cfh_test : tuple
+        Common factor hypothesis test (Wald statistic, p-value), when reported.
     summary : str
         spreg-formatted summary.
     torch_fit : MLFit
@@ -108,6 +114,14 @@ class ML_Lag(SpregFacade):
     >>> m = torchspreg.ML_Lag(y, x, w, name_y="HOVAL", name_x=["INC", "CRIME"])
     >>> round(float(m.rho), 4)
     0.1748
+
+    The spatial Durbin model adds ``W_INC`` and ``W_CRIME``:
+
+    >>> sdm = torchspreg.ML_Lag(y, x, w, slx_lags=1, name_x=["INC", "CRIME"])
+    >>> sdm.name_x[3:]
+    ['W_INC', 'W_CRIME', 'W_dep_var']
+    >>> round(float(sdm.cfh_test[0]), 3)
+    0.933
     """
 
     def __init__(
@@ -122,7 +136,7 @@ class ML_Lag(SpregFacade):
         epsilon=0.0000001,
         spat_impacts="simple",
         vm=False,
-        spat_diag=True,  # noqa: ARG002
+        spat_diag=True,
         name_y=None,
         name_x=None,
         name_w=None,
@@ -134,12 +148,16 @@ class ML_Lag(SpregFacade):
         impacts_kw=None,
         **logdet_kw,
     ):
-        C.check_unsupported(slx_lags, regimes)
+        C.check_unsupported(regimes)
         method = C.check_method(method)
         y, x, _, _ = self._check_data(
             y, x, name_y=name_y, name_x=name_x, name_ds=name_ds
         )
         op = self._set_weights(w, name_w, device=device, dtype=dtype)
+        kx = len(self.name_x)
+        X, x, k_lagged = self._slx(op, x, slx_lags, slx_vars)
+        # spreg switches the common factor test off when some x are not lagged
+        spat_diag = spat_diag and slx_lags == 1 and k_lagged == kx - 1
 
         # spreg's 'ord' replaces W by its symmetric similar matrix when the
         # neighbour pattern is symmetric, which makes tr(M'M) equal tr(M^2)
@@ -152,7 +170,7 @@ class ML_Lag(SpregFacade):
             tr3=tr3,
             **logdet_kw,
         )
-        fit = model.fit(y, x)
+        fit = model.fit(y, X)
 
         self._set_fit(
             fit,
@@ -174,13 +192,16 @@ class ML_Lag(SpregFacade):
         self.sig2 = self.sig2n  # no allowance for division by n-k (as spreg)
         self.k += 1
 
-        self.title = "MAXIMUM LIKELIHOOD SPATIAL LAG (METHOD = " + method + ")"
-        self.slx_lags = slx_lags
-        self.slx_vars = slx_vars
+        self.title = "MAXIMUM LIKELIHOOD SPATIAL LAG"
+        var_types = ["o"] + ["x"] * (kx - 1) + ["wx"] * k_lagged * slx_lags + ["rho"]
+        if slx_lags > 0:
+            self.title += " WITH SLX - SPATIAL DURBIN MODEL"
+        self.title += " (METHOD = " + method + ")"
         self.name_x.append(C.USER.set_name_yend_sp(self.name_y))
         self._ml_criteria()
-        self._set_output(self.name_x, ["o"] + ["x"] * (len(self.name_x) - 2) + ["rho"])
+        self._set_output(self.name_x, var_types)
         self.other_top = self._spatial_pr2() + self._ml_top()
+        other_end = self._ml_spat_diag() if spat_diag else ""
         impacts = self._impacts(
             spat_impacts,
             op,
@@ -188,4 +209,5 @@ class ML_Lag(SpregFacade):
             slx_vars,
             **{"logdet": model.logdet, **(impacts_kw or {})},
         )
-        self._summarize(vm=vm, other_end=impacts, latex=latex)
+        other_end += impacts or ""
+        self._summarize(vm=vm, other_end=other_end or None, latex=latex)

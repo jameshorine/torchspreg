@@ -138,3 +138,16 @@ def test_set_output_and_set_fit():
     )
     pd.testing.assert_frame_equal(reg.output, expected)
     assert reg._impacts(None) is None
+
+
+def test_slx_names_and_columns(columbus):
+    y, x, w = columbus["y"], columbus["x"], columbus["graph"]
+    toy = _Toy(y, x, w=w, name_x=["INC", "CRIME"])
+    X, xs, k_lagged = toy._slx(toy.op, toy.x)
+    assert X is toy.x and xs is toy.x and k_lagged == 0
+    assert (toy.slx_lags, toy.slx_vars) == (0, "All")
+    X, xs, k_lagged = toy._slx(toy.op, toy.x, 2, [False, True])
+    assert toy.name_x == ["CONSTANT", "INC", "CRIME", "W_CRIME", "W2_CRIME"]
+    assert k_lagged == 1 and xs.shape == (49, 5) and tuple(X.shape) == (49, 5)
+    np.testing.assert_array_equal(xs[:, :3], toy.x)
+    np.testing.assert_allclose(xs[:, 3], toy.op.to_scipy() @ toy.x[:, 2])
