@@ -414,21 +414,29 @@ def replication(ref: dict) -> dict:
 
 
 def tie_sensitivity(df, y, X, m, reps) -> dict:
-    """Spatial error lambda when ties are broken in random orders."""
+    """Spatial error lambda when ties are broken in other orders.
+
+    The paper does not say how it chose among block groups at equal distance;
+    this measures how much that choice alone moves the estimate.
+    """
     from torchspreg import SpatialError, as_operator
 
     n = len(df)
-    lams = []
-    for s in range(reps):
-        key = np.random.default_rng(s).permutation(n)
+    orders = {"row order": np.arange(n), "reverse row order": -np.arange(n)}
+    orders |= {
+        f"random (seed {s})": np.random.default_rng(s).permutation(n)
+        for s in range(reps)
+    }
+    lams = {}
+    for label, key in orders.items():
         op = as_operator(_graph(adjacency(df, m, tie_key=key)))
-        lams.append(float(SpatialError(op, method="lu").fit(y, X).spatial))
-    out = {"seeds": list(range(reps)), "lambda": lams}
+        lams[label] = float(SpatialError(op, method="lu").fit(y, X).spatial)
+    v = np.array(list(lams.values()))
     print(
-        f"ties broken in {reps} random orders: lambda {min(lams):.4f}-"
-        f"{max(lams):.4f} (paper {PAPER_ALPHA})"
+        f"ties broken in {len(v)} orders (row, reverse row, {reps} random): "
+        f"lambda {v.min():.4f}-{v.max():.4f} (paper {PAPER_ALPHA})"
     )
-    return out
+    return {"lambda": lams, "min": float(v.min()), "max": float(v.max())}
 
 
 def main():

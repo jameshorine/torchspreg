@@ -27,8 +27,19 @@ try:
 except ImportError:  # Windows
     resource = None
 
-RESULTS_DIR = Path(__file__).resolve().parent / "results"
-PACKAGES = ("torchspreg", "torch", "numpy", "scipy", "pandas", "libpysal", "spreg")
+REPO = Path(__file__).resolve().parent.parent
+RESULTS_DIR = REPO / "benchmarks" / "results"
+# torchspreg itself is identified by the git commit: an editable install's
+# version string is fixed when it is installed and goes stale
+PACKAGES = ("torch", "numpy", "scipy", "pandas", "libpysal", "spreg")
+# what can change a result: the package, the benchmark scripts, the build file
+CODE_PATHS = (
+    "torchspreg",
+    "benchmarks",
+    "pyproject.toml",
+    ":(exclude)benchmarks/results",
+    ":(exclude)*.md",
+)
 
 
 def peak_rss_gb() -> float | None:
@@ -114,7 +125,7 @@ def _git(*args) -> str | None:
             capture_output=True,
             text=True,
             check=True,
-            cwd=Path(__file__).resolve().parent,
+            cwd=REPO,
         ).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return None
@@ -129,7 +140,7 @@ def environment(devices) -> dict:
             versions[pkg] = metadata.version(pkg)
         except metadata.PackageNotFoundError:
             versions[pkg] = None
-    status = _git("status", "--porcelain")
+    status = _git("status", "--porcelain", "--untracked-files=no", "--", *CODE_PATHS)
     return {
         "cpu": cpu_name(),
         "cpu_count": os.cpu_count(),
@@ -140,7 +151,8 @@ def environment(devices) -> dict:
         "torch_threads": torch.get_num_threads(),
         "packages": versions,
         "git_commit": _git("rev-parse", "HEAD"),
-        "git_dirty": bool(status) if status is not None else None,
+        # True if the package or benchmark code differs from that commit
+        "code_modified": bool(status) if status is not None else None,
     }
 
 
