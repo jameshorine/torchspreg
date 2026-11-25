@@ -121,9 +121,44 @@ It also checks:
 
 ## Benchmarks
 
-Apple M2 (8-core CPU, 10-core GPU). The data are a simulated rook raster with
-ρ = 0.7, fitted with `method="cheb"` (order 120, 32 probes). Times are seconds
-(setup + fit) for the lag model; the error model takes about the same.
+All timings are on an Apple M2 (8-core CPU, 10-core GPU), in seconds.
+
+### Real data: California housing (Pace & Barry, 1997)
+
+The data are the 20,640 California block groups that Pace & Barry (1997) used
+for one of the first large spatial autoregressions. The model is theirs: the
+script first reproduces their published OLS table to all 4 decimals. The
+weights are 4 nearest neighbours, row-standardized.
+
+| | lag | error | peak memory |
+|---|---:|---:|---:|
+| spreg `ML_Lag` / `ML_Error`, `method="LU"` | 115.8 | 119.2 | 5.2 GB |
+| torchspreg `method="lu"`, CPU | 1.7 | 3.5 | 0.7 GB |
+| torchspreg `method="mc"`, CPU | 1.2 | 1.7 | 0.7 GB |
+| torchspreg `method="mc"`, MPS (float32) | 0.3 | 0.2 | 0.7 GB |
+
+* **Times** include building the operator but not the weights. The peak memory
+  is that of the whole process.
+* **Exact.** torchspreg's `"lu"` agrees with spreg to every printed digit. For
+  the lag model that is ρ̂ = 0.76270, SE 0.00394, log-likelihood 1157.14.
+* **Matrix-free.** `"mc"` estimates ρ and every β within 0.03 standard errors of
+  the exact fit. Its log-likelihood is within 2 units, which comes from the
+  random trace estimates; use `"lu"` where the log-likelihood value itself
+  matters, for example in likelihood-ratio tests.
+* **Chebyshev.** `"cheb"` needs a symmetric neighbour relation. With symmetrized
+  4-NN weights it takes 1.0 s on CPU and 0.2–0.3 s on MPS. Its estimates are
+  within 0.04 standard errors of the exact fit, and its log-likelihood within 1
+  unit.
+
+Reproduce with `python benchmarks/california.py --devices cpu mps --spreg`. The
+script downloads the data (537 kB) from StatLib once and checks its SHA-256
+hash.
+
+### Scale: simulated raster
+
+The data are a simulated rook raster with ρ = 0.7, fitted with `method="cheb"`
+(order 120, 32 probes). Times are setup + fit for the lag model; the error model
+takes about the same.
 
 | n | torchspreg CPU (float64) | torchspreg MPS (float32) | spreg `ML_Lag(method="lu")` |
 |---:|---:|---:|---:|
@@ -156,6 +191,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). The project follows the
 * Barry, R. P., & Pace, R. K. (1999). Monte Carlo estimates of the log determinant
   of large sparse matrices. *Linear Algebra and its Applications*, 289, 41–54.
 * Ord, K. (1975). Estimation methods for models of spatial interaction. *JASA*, 70, 120–126.
+* Pace, R. K., & Barry, R. (1997). Sparse spatial autoregressions. *Statistics &
+  Probability Letters*, 33, 291–297.
 * Pace, R. K., & LeSage, J. P. (2004). Chebyshev approximation of log-determinants
   of spatial weight matrices. *Computational Statistics & Data Analysis*, 45, 179–196.
 * Hutchinson, M. F. (1990). A stochastic estimator of the trace of the influence
