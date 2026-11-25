@@ -89,6 +89,15 @@ def test_power_quirks_columbus(columbus):
     assert ref_multiplier(w, 0.7, "power")["pow"] == 3
 
 
+def test_power_near_unit_rho(columbus):
+    # spreg needs 1446 powers at rho = 0.99; the dense path must not stop early
+    w = columbus["w"]
+    ref = ref_multiplier(w, 0.99, "power")
+    ours = spmultiplier(as_operator(w), 0.99, "power")
+    assert ours.pow == ref["pow"] and ours.warn == ""
+    assert ours.adi == pytest.approx(float(ref["adi"]), rel=1e-8)
+
+
 def test_reuses_ord_eigenvalues(columbus):
     op = as_operator(columbus["graph"])
     ld = EigLogDet(op)
@@ -256,6 +265,12 @@ def test_power_stochastic_se(raster):
     est = spmultiplier(raster, 0.7, "power", how="stochastic", probes=64)
     assert est.pow == dense.pow
     assert est.adi_se > 0 and abs(est.adi - dense.adi) < 4 * est.adi_se
+    dense = spmultiplier(raster, 0.7, "power", slx_lags=3, how="dense")
+    est = spmultiplier(raster, 0.7, "power", slx_lags=3, how="stochastic", probes=64)
+    assert est.pow == dense.pow
+    for j in range(3):
+        assert est.durbin_se[j] > 0
+        assert abs(est.durbin[j] - dense.durbin[j]) < 4 * est.durbin_se[j]
 
 
 def test_power_truncation_warns(raster):
@@ -309,6 +324,8 @@ def test_errors(raster):
         spatial_impacts(raster, 0.5, [1.0], draws=10)
     with pytest.raises(ValueError, match="shape"):
         spatial_impacts(raster, 0.5, [1.0], cov=np.eye(3), draws=10)
+    with pytest.raises(ValueError, match="fewer than two"):
+        spatial_impacts(raster, 0.5, [1.0], cov=np.diag([1.0, 100.0]), draws=2)
     shim = types.SimpleNamespace(rho=1.0)
     mult, text, imps = C.summary_impacts(shim, raster, "full")
     assert mult is None and imps == {} and "Omitted" in text

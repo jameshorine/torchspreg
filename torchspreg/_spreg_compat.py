@@ -88,6 +88,7 @@ def summary_impacts(reg, op, spat_impacts, slx_lags=0, slx_vars="All", **kw):
     params = S @ np.asarray(reg.betas, dtype=np.float64).ravel()
     k = (S.shape[0] - 1) // (slx_lags + 1)
     names = list(reg.output.loc[reg.output["var_type"] == "x", "var_names"])
+    kw.setdefault("_backend_cache", {})  # eigenvalues or moments shared by methods
     if kw.get("draws"):
         kw["cov"] = S @ np.asarray(reg.vm, dtype=np.float64) @ S.T
     sp_multipliers, impacts = {}, {}

@@ -38,7 +38,7 @@ from .solve import _DENSE_TRACE_MAX_N, resolvent
 __all__ = ["Multipliers", "Impacts", "spmultiplier", "spatial_impacts"]
 
 METHODS = ("simple", "full", "power")
-_MAX_ORDER = 1000
+_MAX_ORDER = {"stochastic": 1000, "dense": 20000}  # matvecs vs eigenvalue powers
 
 
 @dataclass
@@ -53,7 +53,9 @@ class Multipliers:
         Average direct, indirect (``ati - adi``) and total (:math:`1/(1-\rho)`)
         multipliers.
     pow : int
-        Highest power of ``W`` used by ``"power"`` (0 otherwise).
+        Highest power of ``W`` used by ``"power"``: where ``spreg``'s series
+        stops, or the order of the trace moments for ``series="exact"`` (0
+        for ``"simple"``, ``"full"`` and dense ``series="exact"``).
     adi_se : float
         Monte Carlo standard error of ``adi`` (0 when exact).
     durbin : tuple of float
@@ -231,12 +233,12 @@ def _backend(op, logdet, how, order, probes, probe_batch, seed):
     return _Moments(op, logdet, order, probes, probe_batch, seed)
 
 
-def _needed_order(rho_max: float, mtol: float) -> int:
+def _needed_order(rho_max: float, mtol: float, how: str) -> int:
     """Powers after which :math:`|\\rho|^p \\le` ``mtol`` (``|tr W^p| / n <= 1``)."""
     if rho_max == 0.0:
         return 3
     need = math.ceil(math.log(mtol) / math.log(rho_max)) + 1
-    return int(min(max(need, 3), _MAX_ORDER))
+    return int(min(max(need, 3), _MAX_ORDER[how]))
 
 
 # -- 'power': spreg's loop, vectorized over rho -------------------------------------
@@ -444,14 +446,15 @@ def spmultiplier(
             durbin = [est[j] for j in range(1, lags + 1)]
             durbin_se = [se[j] for j in range(1, lags + 1)]
     else:
-        b = backend(_needed_order(abs(rho), mtol))
+        order = _needed_order(abs(rho), mtol, how)
+        b = backend(order + lags)  # the Durbin terms reach W^(pow + j)
         used = b.how
         if series == "exact":
             adi = float(b.resolvent(rhos, 0)[0])
             durbin = [float(b.resolvent(rhos, j)[0]) for j in range(1, lags + 1)]
             pw = getattr(b, "q", 0)
         else:
-            m = b.power(_needed_order(abs(rho), mtol) + lags)
+            m = b.power(order + lags)
             a, pows, short = _power_spreg(rhos, m[: m.size - lags], mtol)
             adi, pw = float(a[0]), int(pows[0])
             if short:
@@ -462,8 +465,13 @@ def spmultiplier(
             ]
             per = b.power_per_probe(pw)
             if per is not None:
-                vals = (rho ** np.arange(2, pw + 1)) @ per[2 : pw + 1]
-                adi_se = float(np.std(vals, ddof=1) / math.sqrt(vals.size))
+
+                def mc_se(lo, hi, j):  # SE of sum_{p=lo}^{hi} rho^p tr(W^(p+j))/n
+                    v = (rho ** np.arange(lo, hi + 1)) @ per[lo + j : hi + j + 1]
+                    return float(np.std(v, ddof=1) / math.sqrt(v.size))
+
+                adi_se = mc_se(2, pw, 0)
+                durbin_se = [mc_se(0, pw - j, j) for j in range(1, lags + 1)]
     return Multipliers(
         method=method,
         adi=adi,
@@ -483,11 +491,10 @@ def _multiplier_draws(op, rhos, method, lags, mult, series, mtol, how, kw, cache
     D = rhos.size
     if method == "simple":
         return np.ones(D), np.tile(np.array(mult.durbin)[:, None], (1, D))
-    rmax = float(np.abs(rhos).max())
-    order = _needed_order(rmax, mtol)
-    key = (how, order if how == "stochastic" else 0)
+    order = _needed_order(float(np.abs(rhos).max()), mtol, how)
+    key = (how, order + lags if how == "stochastic" else 0)
     if key not in cache:
-        cache[key] = _backend(op, kw.get("logdet"), how, order, *_probe_kw(kw))
+        cache[key] = _backend(op, kw.get("logdet"), how, key[1], *_probe_kw(kw))
     b = cache[key]
     if method == "full" or series == "exact":
         adi = b.resolvent(rhos, 0)
@@ -574,7 +581,8 @@ def spatial_impacts(
     lp = durbin == "lesage-pace"
     rho = float(rho)
     _, how = _check(op, rho, method, kw.get("how", "auto"))
-    cache: dict = {}
+    cache = kw.pop("_backend_cache", None)
+    cache = {} if cache is None else cache
     mult = spmultiplier(
         op, rho, method, slx_lags=lags if lp else 0, _backend_cache=cache, **kw
     )
@@ -607,6 +615,8 @@ def spatial_impacts(
         rng = np.random.default_rng(draw_seed)
         P = rng.multivariate_normal(mean, cov, size=int(draws), method="eigh")
         P = P[np.abs(P[:, -1]) < 1.0]
+        if P.shape[0] < 2:
+            raise ValueError("fewer than two draws have |rho| < 1")
         rhos = P[:, -1]
         adi_d, dur_d = _multiplier_draws(
             op,

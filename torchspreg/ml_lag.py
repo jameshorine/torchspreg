@@ -199,8 +199,7 @@ class ML_Lag(C.RegressionPropsY, C.RegressionPropsVM):
                 spat_impacts,
                 slx_lags,
                 slx_vars,
-                logdet=model.logdet,
-                **(impacts_kw or {}),
+                **{"logdet": model.logdet, **(impacts_kw or {})},
             )
         C.quiet_output(reg=self, vm=vm, robust=False, other_end=diag_out, latex=latex)
 
