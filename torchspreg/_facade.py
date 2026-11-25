@@ -27,7 +27,8 @@ spreg helper                                torchspreg
 ``spreg.output.output``                     reused (``quiet_output``)
 ``out_part_top`` / ``_middle`` / ``_end``   reused (through ``output``)
 ``_nonspat_top``, ``_spat_pseudo_r2``       reused
-``_summary_impacts``                        reused ('simple' only, no ``w``)
+``_summary_impacts``                        vendored (``_impacts``)
+``spmultiplier``, ``_sp_effects``           vendored (:mod:`torchspreg.impacts`)
 ``user_output.check_*``, ``set_name_*``     reused
 ``user_output.check_weights``               vendored (``as_operator``)
 ``utils.RegressionPropsY`` / ``VM``         reused (base classes)
@@ -215,17 +216,29 @@ class SpregFacade(C.RegressionPropsY, C.RegressionPropsVM):
         """Set ``pr2_e`` from ``predy_e`` (needs ``rho``); return its line."""
         return C._spat_pseudo_r2(self)
 
-    def _impacts(self, spat_impacts, slx_lags=0, slx_vars="All") -> str | None:
-        """Set ``sp_multipliers`` ('simple' impacts); return the summary block.
+    def _impacts(
+        self, spat_impacts, op=None, slx_lags=0, slx_vars="All", **kw
+    ) -> str | None:
+        """Set ``sp_multipliers`` and ``impacts``; return the summary block.
+
+        The multipliers are matrix-free (:mod:`torchspreg.impacts`): the
+        weights stay an operator, and ``'full'`` and ``'power'`` come from
+        eigenvalues (small ``n``) or trace moments, never a dense inverse.
 
         Parameters
         ----------
         spat_impacts : str, list of str or None
-            spreg's ``spat_impacts``; only ``"simple"`` is supported.
+            spreg's ``spat_impacts``: ``"simple"``, ``"full"``, ``"power"``,
+            ``"all"`` or a list of them.
+        op : WeightsOperator
+            Weights the model was fitted with (required with impacts).
         slx_lags : int
-            Number of SLX lags.
+            Number of SLX lags (spatial Durbin impacts when positive).
         slx_vars : "All" or list of bool
             Variables with SLX lags.
+        **kw
+            Passed to :func:`torchspreg.impacts.spatial_impacts` (``durbin``,
+            ``draws``, ``series``, ``how``, ``logdet``, ...).
 
         Returns
         -------
@@ -234,8 +247,10 @@ class SpregFacade(C.RegressionPropsY, C.RegressionPropsVM):
         """
         if not spat_impacts:
             return None
-        self.sp_multipliers, out = C.simple_impacts(
-            self, self.n, spat_impacts, slx_lags, slx_vars
+        if op is None:
+            raise ValueError("impacts need the weights operator op")
+        self.sp_multipliers, out, self.impacts = C.summary_impacts(
+            self, op, spat_impacts, slx_lags, slx_vars, **kw
         )
         return out
 

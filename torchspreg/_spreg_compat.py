@@ -8,7 +8,8 @@ renames or removes breaks only the facades that use it (and the named test
 runs against the latest spreg release and spreg ``main``.
 
 Helpers whose spreg version would densify or require a libpysal ``W`` are
-vendored instead (:data:`VENDORED`).
+vendored instead (:data:`VENDORED`); the impacts report, for example, comes
+from the matrix-free :mod:`torchspreg.impacts`.
 """
 
 from __future__ import annotations
@@ -17,9 +18,12 @@ import contextlib
 import importlib
 import io
 
+import numpy as np
 import spreg.diagnostics as DIAG  # noqa: N812
 import spreg.user_output as USER  # noqa: N812
 from spreg.utils import RegressionPropsVM, RegressionPropsY, set_warn
+
+from . import impacts as I  # noqa: N812
 
 __all__ = [
     "DIAG",
@@ -34,7 +38,7 @@ __all__ = [
     "name_w",
     "quiet_output",
     "set_warn",
-    "simple_impacts",
+    "summary_impacts",
 ]
 
 #: spreg helpers the facades call: name -> (module, parameters torchspreg passes).
@@ -43,10 +47,6 @@ REUSED: dict[str, tuple[str, tuple[str, ...]]] = {
     "output": ("spreg.output", ("reg", "vm", "other_end", "robust", "latex")),
     "_nonspat_top": ("spreg.output", ("reg", "ml")),
     "_spat_pseudo_r2": ("spreg.output", ("reg",)),
-    "_summary_impacts": (
-        "spreg.output",
-        ("reg", "w", "spat_impacts", "slx_lags", "slx_vars"),
-    ),
     "pr2_aspatial": ("spreg.diagnostics_tsls", ("tslsreg",)),
     "pr2_spatial": ("spreg.diagnostics_tsls", ("tslsreg",)),
     "akaike": ("spreg.diagnostics", ("reg",)),
@@ -84,7 +84,16 @@ VENDORED: dict[str, str] = {
         "SpregFacade._set_fit: arrays come back from the torch fit"
     ),
     "spreg.sputils.spmultiplier": (
-        "simple_impacts: 'simple' impacts need only n, never the weights"
+        "torchspreg.impacts.spmultiplier: 'full' and 'power' multipliers from "
+        "eigenvalues or trace moments, without the dense inverse or powers of W"
+    ),
+    "spreg.sputils._sp_effects": (
+        "torchspreg.impacts.spatial_impacts: direct, indirect and total "
+        "effects, spatial Durbin included (spreg or LeSage-Pace convention)"
+    ),
+    "spreg.output._summary_impacts": (
+        "summary_impacts: spreg's impacts block from torchspreg.impacts "
+        "(the weights stay an operator)"
     ),
 }
 
@@ -114,25 +123,78 @@ def quiet_output(**kwargs) -> None:
         output(**kwargs)
 
 
-class _NShim:
-    """The only attribute of ``w`` that spreg's 'simple' impacts read."""
+def _impact_selection(reg, slx_lags: int, slx_vars) -> np.ndarray:
+    """Matrix ``S`` with ``S @ betas = (beta_x, theta.ravel(), rho)``.
 
-    def __init__(self, n: int):
-        self.n = n
+    ``theta`` has one row per lag and zeros for the regressors ``slx_vars``
+    leaves unlagged, following ``spreg.sputils._sp_effects``.
+    """
+    vt = reg.output["var_type"].to_numpy()
+    xi, wi = np.flatnonzero(vt == "x"), np.flatnonzero(vt == "wx")
+    k = xi.size
+    lagged = np.flatnonzero(slx_vars) if isinstance(slx_vars, list) else np.arange(k)
+    S = np.zeros((k * (slx_lags + 1) + 1, vt.size))
+    S[np.arange(k), xi] = 1.0
+    for j in range(slx_lags):
+        cols = wi[j * lagged.size : (j + 1) * lagged.size]
+        S[k * (j + 1) + lagged, cols] = 1.0
+    S[-1, np.flatnonzero(vt == "rho")] = 1.0
+    return S
 
 
-def simple_impacts(reg, n: int, spat_impacts, slx_lags: int, slx_vars):
-    """Compute spreg's 'simple' impacts without touching the weights."""
-    methods = [spat_impacts] if isinstance(spat_impacts, str) else list(spat_impacts)
+def summary_impacts(reg, op, spat_impacts, slx_lags=0, slx_vars="All", **kw):
+    """spreg's impacts report (``spreg.output._summary_impacts``), matrix-free.
+
+    Returns ``(sp_multipliers, text, impacts)``: spreg's dictionary of
+    ``(adi, aii, ati)`` by method, the summary text, and a dictionary of
+    :class:`torchspreg.impacts.Impacts` by method. ``kw`` is passed to
+    :func:`torchspreg.impacts.spatial_impacts` (``durbin``, ``draws``,
+    ``series``, ``how``, ``logdet``, ...).
+    """
+    methods = [spat_impacts] if isinstance(spat_impacts, str) else spat_impacts
     methods = [m.lower() for m in methods]
-    if any(m != "simple" for m in methods):
-        raise NotImplementedError(
-            "torchspreg v0.1 supports spat_impacts='simple' or None. "
-            "'full', 'power' and 'all' are planned (matrix-free); use "
-            "spreg.ML_Lag for them in the meantime."
+    text = "\nSPATIAL %s MODEL IMPACTS\n" % ("DURBIN" if slx_lags else "LAG")
+    if abs(reg.rho) >= 1:
+        text += (
+            "Omitted since spatial autoregressive parameter is outside the "
+            "boundary (-1, 1).\n"
         )
-    summary_impacts = __getattr__("_summary_impacts")
-    return summary_impacts(reg, _NShim(n), spat_impacts, slx_lags, slx_vars)
+        return None, text, {}
+    if "all" in methods:
+        methods = ["simple", "full", "power"]
+    S = _impact_selection(reg, slx_lags, slx_vars)
+    params = S @ np.asarray(reg.betas, dtype=np.float64).ravel()
+    k = (S.shape[0] - 1) // (slx_lags + 1)
+    names = list(reg.output.loc[reg.output["var_type"] == "x", "var_names"])
+    kw.setdefault("_backend_cache", {})  # eigenvalues or moments shared by methods
+    if kw.get("draws"):
+        kw["cov"] = S @ np.asarray(reg.vm, dtype=np.float64) @ S.T
+    sp_multipliers, impacts = {}, {}
+    for m in methods:
+        if m not in I.METHODS:
+            text += "Method '" + m + "' not supported for spatial impacts.\n"
+            m = "simple"
+        imp = I.spatial_impacts(
+            op,
+            params[-1],
+            params[:k],
+            params[k:-1].reshape(slx_lags, k),
+            method=m,
+            names=names,
+            **kw,
+        )
+        mult = imp.multipliers
+        text += mult.warn
+        sp_multipliers[m] = (mult.adi, mult.aii, mult.ati)
+        impacts[m] = imp
+        text += "Impacts computed using the '" + m + "' method.\n"
+        text += "            Variable         Direct        Indirect          Total\n"
+        for i, name in enumerate(names):
+            text += (
+                f"{name:>20}   {imp.direct[i]:12.4f}    "
+                f"{imp.indirect[i]:12.4f}    {imp.total[i]:12.4f}\n"
+            )
+    return sp_multipliers, text, impacts
 
 
 def check_unsupported(slx_lags: int, regimes) -> None:

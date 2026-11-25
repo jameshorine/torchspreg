@@ -38,8 +38,10 @@ class ML_Lag(SpregFacade):
         to millions of observations.
     epsilon : float
         Tolerance on rho for the bounded scalar search.
-    spat_impacts : "simple" or None
-        Spatial impacts to report (only the 'simple' method in v0.1).
+    spat_impacts : str, list of str, or None
+        Spatial impacts to report: ``"simple"``, ``"full"``, ``"power"`` or
+        ``"all"`` (or a list), as ``spreg``. ``"full"`` and ``"power"`` are
+        matrix-free (see :mod:`torchspreg.impacts`).
     vm : bool
         Include the variance-covariance matrix in the summary.
     spat_diag : bool
@@ -54,6 +56,11 @@ class ML_Lag(SpregFacade):
         Floating dtype (float64 by default; float32 on MPS).
     vm_traces : {"auto", "dense", "stochastic"}
         How the information-matrix traces are computed (dense up to n = 5000).
+    impacts_kw : dict, optional
+        Options for :func:`torchspreg.impacts.spatial_impacts`: ``durbin``
+        (``"spreg"`` or ``"lesage-pace"``), ``draws`` (simulated standard
+        errors), ``series``, ``how``, ``probes``, ... The defaults reproduce
+        ``spreg``.
     **logdet_kw
         Options for ``"cheb"``/``"mc"`` (``order``, ``probes``, ``probe_batch``,
         ``seed``).
@@ -79,7 +86,12 @@ class ML_Lag(SpregFacade):
     z_stat : list of tuple
         z statistics and p-values.
     sp_multipliers : dict
-        Spatial multipliers (when ``spat_impacts`` is set).
+        Spatial multipliers ``(adi, aii, ati)`` by method (when
+        ``spat_impacts`` is set).
+    impacts : dict
+        :class:`torchspreg.impacts.Impacts` by method, with simulated standard
+        errors when ``impacts_kw["draws"]`` is set (when ``spat_impacts`` is
+        set).
     summary : str
         spreg-formatted summary.
     torch_fit : MLFit
@@ -119,6 +131,7 @@ class ML_Lag(SpregFacade):
         device=None,
         dtype=None,
         vm_traces="auto",
+        impacts_kw=None,
         **logdet_kw,
     ):
         C.check_unsupported(slx_lags, regimes)
@@ -168,5 +181,11 @@ class ML_Lag(SpregFacade):
         self._ml_criteria()
         self._set_output(self.name_x, ["o"] + ["x"] * (len(self.name_x) - 2) + ["rho"])
         self.other_top = self._spatial_pr2() + self._ml_top()
-        impacts = self._impacts(spat_impacts, slx_lags, slx_vars)
+        impacts = self._impacts(
+            spat_impacts,
+            op,
+            slx_lags,
+            slx_vars,
+            **{"logdet": model.logdet, **(impacts_kw or {})},
+        )
         self._summarize(vm=vm, other_end=impacts, latex=latex)
