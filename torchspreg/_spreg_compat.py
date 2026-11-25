@@ -43,6 +43,7 @@ REUSED: dict[str, tuple[str, tuple[str, ...]]] = {
     "output": ("spreg.output", ("reg", "vm", "other_end", "robust", "latex")),
     "_nonspat_top": ("spreg.output", ("reg", "ml")),
     "_spat_pseudo_r2": ("spreg.output", ("reg",)),
+    "_summary_dwh": ("spreg.output", ("reg",)),
     "_summary_impacts": (
         "spreg.output",
         ("reg", "w", "spat_impacts", "slx_lags", "slx_vars"),
@@ -82,6 +83,21 @@ VENDORED: dict[str, str] = {
     ),
     "spreg.utils.RegressionProps_basic": (
         "SpregFacade._set_fit: arrays come back from the torch fit"
+    ),
+    "spreg.output._spat_diag_out": (
+        "torchspreg.twosls._ak_summary (type 'yend'): spreg's spDcache needs a "
+        "libpysal W and forms (W' + W) W"
+    ),
+    "spreg.diagnostics_sp.akTest": (
+        "torchspreg.diagnostics_sp.akTest / AKtest: from one product W [u, Z] "
+        "and the exact traces S0, S1"
+    ),
+    "spreg.diagnostics.dwh": (
+        "torchspreg.diagnostics.dwh: first stages and the augmented regression "
+        "from the Gram of [Z, H, y], without a pass over the data"
+    ),
+    "spreg.user_output.flex_wx": (
+        "torchspreg.twosls._slx: W^j X through the WeightsOperator on the device"
     ),
     "spreg.sputils.spmultiplier": (
         "simple_impacts: 'simple' impacts need only n, never the weights"

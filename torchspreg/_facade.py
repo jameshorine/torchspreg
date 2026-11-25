@@ -36,6 +36,8 @@ spreg helper                                torchspreg
 ``diagnostics_tsls.pr2_aspatial``           reused (``pr2``, in the summary)
 ``diagnostics_tsls.pr2_spatial``            reused (``pr2_e``)
 ``diagnostics.akaike`` / ``schwarz``        reused
+``_summary_dwh``                            reused (TSLS)
+``_spat_diag_out`` ('yend')                 vendored (``twosls._ak_summary``)
 ==========================================  ================================
 
 The full list with the parameters torchspreg passes is
