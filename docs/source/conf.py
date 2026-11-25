@@ -9,8 +9,8 @@ sys.path.insert(0, os.path.abspath("../.."))
 import torchspreg  # noqa: E402
 
 project = "torchspreg"
-author = "James Horine & PySAL Developers"
-copyright = "2026-, James Horine & PySAL Developers"  # noqa: A001
+author = "James Horine"
+copyright = "2026, James Horine"  # noqa: A001
 release = getattr(torchspreg, "__version__", "dev")
 version = release.split("+")[0]
 

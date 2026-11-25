@@ -1,12 +1,12 @@
 {
-  "created_utc": "2026-11-25T08:13:23+00:00",
+  "created_utc": "2026-11-25T09:20:00+00:00",
   "benchmark": "california",
   "command": "python benchmarks/california.py --devices cpu mps --spreg --ties 12",
   "environment": {
     "cpu": "Apple M2",
     "cpu_count": 8,
     "gpu": "Apple GPU (MPS)",
-    "memory_gb": 24.0,
+    "memory_gib": 24.0,
     "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
     "python": "3.14.7",
     "torch_threads": 4,
@@ -18,7 +18,8 @@
       "libpysal": "4.15.1",
       "spreg": "1.9.2"
     },
-    "git_commit": "1237b22ef5dbbae15e9bba4d0f99fd8f09996287",
+    "git_commit": "84240516d00529ed40607b7eac250eddd21936fa",
+    "torchspreg_from_checkout": true,
     "code_modified": false
   },
   "paper": {
@@ -26,7 +27,7 @@
     "doi": "10.1016/S0167-7152(96)00140-X"
   },
   "data": {
-    "citation": "Pace, R. K. (1999). houses.zip: 20,640 California census block groups, 1990 U.S. Census [Data set]. StatLib Datasets Archive, Carnegie Mellon University. Submitted 9 November 1999.",
+    "citation": "Pace, R. K. (1999). houses.zip [Data set]. StatLib Datasets Archive, Carnegie Mellon University.",
     "url": "https://lib.stat.cmu.edu/datasets/houses.zip",
     "source_used": {
       "url": "https://lib.stat.cmu.edu/datasets/houses.zip",
@@ -36,8 +37,8 @@
   },
   "equation": "ln(median value) = b1 + b2 income + b3 income^2 + b4 income^3 + b5 ln(median age) + b6 ln(total rooms/population) + b7 ln(bedrooms/population) + b8 ln(population/households) + b9 ln(households)  [Pace & Barry 1997, eq. 8]",
   "weights": {
-    "definition": "equal weights on the m nearest neighbours in longitude/latitude, rows sum to one; ties among coincident block groups broken by row order",
-    "reference": "Pace & Barry (1997), eqs. 6-7",
+    "definition": "binary m-nearest-neighbour relation in longitude/latitude (squared distances compared exactly on the 0.01-degree grid; every tie at the m-th distance, between coincident or equidistant block groups, broken by row order, lowest row first), then row-standardized",
+    "reference": "Pace & Barry (1997): equations 6-7, with exactly m neighbours per row as section III's sparsity implies",
     "m": 4,
     "symmetrized": false,
     "links": 82560,
@@ -91,9 +92,9 @@
   "results": [
     {
       "dtype": "float64",
-      "setup_s": 0.005369165999582037,
-      "fit_s": 1.0336128339986317,
-      "warm_total_s": 1.0042970829817932,
+      "setup_s": 0.007132499973522499,
+      "fit_s": 1.282791833014926,
+      "warm_total_s": 1.280748791003134,
       "spatial": 0.857294849725362,
       "se_spatial": 0.0026627901500383866,
       "betas": [
@@ -127,16 +128,17 @@
         "t3_se": 590.5656197491309
       },
       "traces_how": "stochastic",
-      "peak_rss_gb": 0.4557342529296875,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.36464033275842667,
       "model": "error",
       "method": "lu",
       "device": "cpu",
       "label": "lu cpu",
-      "total_s": 1.0389819999982137
+      "total_s": 1.2899243329884484
     },
     {
-      "skipped": "cheb needs a symmetric neighbour relation",
-      "peak_rss_gb": 0.4292449951171875,
+      "skipped": "cheb needs W similar to a symmetric matrix",
+      "peak_memory_gib": 0.335602767765522,
       "model": "error",
       "method": "cheb",
       "device": "cpu",
@@ -144,9 +146,9 @@
     },
     {
       "dtype": "float64",
-      "setup_s": 0.2125173749809619,
-      "fit_s": 0.40120737499091774,
-      "warm_total_s": 0.6256070420204196,
+      "setup_s": 0.2727695830108132,
+      "fit_s": 0.478423832973931,
+      "warm_total_s": 0.6255270830006339,
       "spatial": 0.8574585186936016,
       "se_spatial": 0.002660449709064844,
       "betas": [
@@ -180,20 +182,21 @@
         "t3_se": 592.0740081258323
       },
       "traces_how": "stochastic",
-      "peak_rss_gb": 0.4500885009765625,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.3564310595393181,
       "model": "error",
       "method": "mc",
       "device": "cpu",
       "label": "mc cpu",
-      "total_s": 0.6137247499718796,
+      "total_s": 0.7511934159847442,
       "d_spatial_in_se": 0.06146521468740068,
       "max_d_beta_in_se": 0.01024310534878226
     },
     {
       "dtype": "float32",
-      "setup_s": 0.18864316699909978,
-      "fit_s": 0.10007783299079165,
-      "warm_total_s": 0.1426427909755148,
+      "setup_s": 0.1803917080105748,
+      "fit_s": 0.09180345799541101,
+      "warm_total_s": 0.12781325000105426,
       "spatial": 0.8574591721378704,
       "se_spatial": 0.00266043879338316,
       "betas": [
@@ -227,19 +230,20 @@
         "t3_se": 592.0800688481384
       },
       "traces_how": "stochastic",
-      "peak_rss_gb": 0.5720367431640625,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.3862011805176735,
       "model": "error",
       "method": "mc",
       "device": "mps",
       "label": "mc mps",
-      "total_s": 0.2887209999898914,
+      "total_s": 0.2721951660059858,
       "d_spatial_in_se": 0.06171061302222482,
       "max_d_beta_in_se": 0.010559415784471038
     },
     {
       "dtype": "float64",
       "setup_s": 0.0,
-      "fit_s": 95.55453016702086,
+      "fit_s": 100.59708654100541,
       "warm_total_s": null,
       "spatial": 0.857294784880307,
       "se_spatial": 0.0026586098824801295,
@@ -266,20 +270,20 @@
         0.0022138414905319703
       ],
       "logll": 346.5625422034973,
-      "peak_rss_gb": 7.9616546630859375,
+      "peak_memory_gib": 10.067177303135395,
       "model": "error",
       "method": "spreg LU",
       "device": "cpu",
       "label": "spreg LU",
-      "total_s": 95.55453016702086,
+      "total_s": 100.59708654100541,
       "d_spatial_in_se": 2.43522964028291e-05,
       "max_d_beta_in_se": 4.060909585903406e-06
     },
     {
       "dtype": "float64",
-      "setup_s": 0.009799999999813735,
-      "fit_s": 0.6511892920243554,
-      "warm_total_s": 0.5872484579740558,
+      "setup_s": 0.0053305829933378845,
+      "fit_s": 0.6150541249953676,
+      "warm_total_s": 0.5969305830076337,
       "spatial": 0.7098420548960316,
       "se_spatial": 0.00373067166277855,
       "betas": [
@@ -313,16 +317,17 @@
         "t3_se": 127.25026596007841
       },
       "traces_how": "stochastic",
-      "peak_rss_gb": 0.45428466796875,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.36355698108673096,
       "model": "lag",
       "method": "lu",
       "device": "cpu",
       "label": "lu cpu",
-      "total_s": 0.6609892920241691
+      "total_s": 0.6203847079887055
     },
     {
-      "skipped": "cheb needs a symmetric neighbour relation",
-      "peak_rss_gb": 0.42913818359375,
+      "skipped": "cheb needs W similar to a symmetric matrix",
+      "peak_memory_gib": 0.3355875089764595,
       "model": "lag",
       "method": "cheb",
       "device": "cpu",
@@ -330,9 +335,9 @@
     },
     {
       "dtype": "float64",
-      "setup_s": 0.21127395902294666,
-      "fit_s": 0.24976991597213782,
-      "warm_total_s": 0.4308243750128895,
+      "setup_s": 0.22316287498688325,
+      "fit_s": 0.2519343340245541,
+      "warm_total_s": 0.4430533330014441,
       "spatial": 0.7099315464987993,
       "se_spatial": 0.0037295621975430475,
       "betas": [
@@ -366,20 +371,21 @@
         "t3_se": 127.33217344435467
       },
       "traces_how": "stochastic",
-      "peak_rss_gb": 0.4513702392578125,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.35273849964141846,
       "model": "lag",
       "method": "mc",
       "device": "cpu",
       "label": "mc cpu",
-      "total_s": 0.4610438749950845,
+      "total_s": 0.47509720901143737,
       "d_spatial_in_se": 0.023988067258931513,
       "max_d_beta_in_se": 0.02069132256690147
     },
     {
       "dtype": "float32",
-      "setup_s": 0.5234631670173258,
-      "fit_s": 0.11471529098344035,
-      "warm_total_s": 0.1689967499987688,
+      "setup_s": 0.234303709003143,
+      "fit_s": 0.08354049999616109,
+      "warm_total_s": 0.15116666600806639,
       "spatial": 0.709931512243244,
       "se_spatial": 0.0037295128919209155,
       "betas": [
@@ -413,19 +419,20 @@
         "t3_se": 127.33222780711861
       },
       "traces_how": "stochastic",
-      "peak_rss_gb": 0.573883056640625,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.3869488388299942,
       "model": "lag",
       "method": "mc",
       "device": "mps",
       "label": "mc mps",
-      "total_s": 0.6381784580007661,
+      "total_s": 0.3178442089993041,
       "d_spatial_in_se": 0.023978885117382307,
       "max_d_beta_in_se": 0.020719413409761515
     },
     {
       "dtype": "float64",
       "setup_s": 0.0,
-      "fit_s": 94.22071129200049,
+      "fit_s": 107.64315995801007,
       "warm_total_s": null,
       "spatial": 0.7098420549457282,
       "se_spatial": 0.003726802777998272,
@@ -452,12 +459,12 @@
         0.002302671808070065
       ],
       "logll": 327.92386245753005,
-      "peak_rss_gb": 10.131591796875,
+      "peak_memory_gib": 10.063591465353966,
       "model": "lag",
       "method": "spreg LU",
       "device": "cpu",
       "label": "spreg LU",
-      "total_s": 94.22071129200049,
+      "total_s": 107.64315995801007,
       "d_spatial_in_se": 1.3321081209107318e-08,
       "max_d_beta_in_se": 1.1447751429896975e-08
     }
@@ -526,9 +533,21 @@
       "random (seed 8)": 0.8517278629025808,
       "random (seed 9)": 0.8521617275226535,
       "random (seed 10)": 0.8517572976481744,
-      "random (seed 11)": 0.8524653075649766
+      "random (seed 11)": 0.8524653075649766,
+      "by location, random (seed 1000)": 0.847184669350022,
+      "by location, random (seed 1001)": 0.8458917291436666,
+      "by location, random (seed 1002)": 0.8464239566553405,
+      "by location, random (seed 1003)": 0.8469048871227971,
+      "by location, random (seed 1004)": 0.8465882871167499,
+      "by location, random (seed 1005)": 0.8481682796577955,
+      "by location, random (seed 1006)": 0.8469069837911489,
+      "by location, random (seed 1007)": 0.8453218192952778,
+      "by location, random (seed 1008)": 0.8472573827029293,
+      "by location, random (seed 1009)": 0.845642482997379,
+      "by location, random (seed 1010)": 0.8464494512850979,
+      "by location, random (seed 1011)": 0.8467977289842845
     },
-    "min": 0.8503318340936378,
+    "min": 0.8453218192952778,
     "max": 0.857294849725362
   }
 }

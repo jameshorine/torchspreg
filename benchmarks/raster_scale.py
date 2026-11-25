@@ -7,10 +7,10 @@ contiguity W (n = side^2):
     error: y = X beta + (I - rho W)^{-1} e
 
 Each model is fitted with the matrix-free Chebyshev log-determinant
-(method="cheb", the default) on each device; every fit runs in a fresh
-process, which records its own time and peak memory. --spreg also times
-spreg.ML_Lag / ML_Error (method="LU"), which forms the n x n inverse of
-I - rho W for the standard errors and is therefore only feasible for small n.
+(method="cheb", the default) on each device. Each configuration runs in a
+fresh process, which records its own times and peak memory. --spreg also
+times spreg.ML_Lag / ML_Error (method="LU"), which inverts I - rho W in full
+for the standard errors and is therefore only feasible for small n.
 
 Results are written to benchmarks/results/raster-<side>x<side>-<machine>.json.
 
@@ -30,22 +30,29 @@ import warnings
 from contextlib import redirect_stdout
 
 import numpy as np
-import torch
 from _common import (
     command_line,
+    cuda_peak_gib,
+    device_type,
     environment,
+    fmt_memory,
     machine_slug,
     run_isolated,
     sync,
     write_json,
 )
 
-from torchspreg import RasterWeights, resolvent
+# torch and torchspreg are imported inside the functions: every fit process
+# re-imports this module, and the spreg fits should not load them
 
 BETA = np.array([1.0, 2.0, -1.0])
 
 
 def simulate(side: int, rho: float, model: str, seed: int = 0):
+    import torch
+
+    from torchspreg import RasterWeights, resolvent
+
     rng = np.random.default_rng(seed)
     op = RasterWeights(np.ones((side, side), dtype=bool), contiguity="rook")
     n = op.n
@@ -54,14 +61,16 @@ def simulate(side: int, rho: float, model: str, seed: int = 0):
     xb = torch.from_numpy(X @ BETA)
     lag = model == "lag"
     y = resolvent(op, rho, xb + eps) if lag else xb + resolvent(op, rho, eps)
-    return X, y.numpy().reshape(-1, 1)
+    return X, y.numpy().reshape(-1, 1), op.to_scipy()
 
 
 def fit_torchspreg(model, method, device, side, y, X, kw, repeat):
-    from torchspreg import PrecisionWarning, SpatialError, SpatialLag
+    import torch
+
+    from torchspreg import PrecisionWarning, RasterWeights, SpatialError, SpatialLag
 
     cls = SpatialLag if model == "lag" else SpatialError
-    dtype = torch.float32 if device == "mps" else torch.float64
+    dtype = torch.float32 if device_type(device) == "mps" else torch.float64
     mask = np.ones((side, side), dtype=bool)
     times = []
     for _ in range(repeat):
@@ -88,15 +97,15 @@ def fit_torchspreg(model, method, device, side, y, X, kw, repeat):
         "std_err": se[:-1],
         "logll": float(fit.logll),
         "logdet_error_bound": fit.logdet_error_bound,
+        "cuda_peak_gib": cuda_peak_gib(device),
     }
 
 
-def fit_spreg(model, side, y, X):
+def fit_spreg(model, W, y, X):
     import spreg
     from libpysal.graph import Graph
 
-    op = RasterWeights(np.ones((side, side), dtype=bool), "rook")
-    w = Graph.from_sparse(op.to_scipy()).transform("r").to_W()
+    w = Graph.from_sparse(W).transform("r").to_W()
     cls = spreg.ML_Lag if model == "lag" else spreg.ML_Error
     t0 = time.perf_counter()
     with warnings.catch_warnings(), redirect_stdout(io.StringIO()):
@@ -118,20 +127,22 @@ def fit_spreg(model, side, y, X):
 
 
 def _report(r):
+    if "skipped" in r:
+        print(f"  {r['label']:10s} skipped: {r['skipped']}")
+        return
     r["total_s"] = r["setup_s"] + r["fit_s"]
     warm = f"{r['warm_total_s']:6.2f}s" if r["warm_total_s"] is not None else "      -"
     bound = r.get("logdet_error_bound")
     print(
         f"  {r['label']:10s} {r['dtype']:8s} {r['total_s']:7.2f}s {warm}  "
         f"spatial = {r['spatial']:.5f} (se {r['se_spatial']:.5f})  "
-        f"betas = {np.round(np.asarray(r['betas']), 4)}  "
-        f"memory {r['peak_rss_gb']:.2f} GB"
+        f"betas = {np.round(np.asarray(r['betas']), 4)}  memory {fmt_memory(r)}"
         + (f"  logdet bound {bound:.1e}" if bound is not None else "")
     )
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0], allow_abbrev=False)
     ap.add_argument("--side", type=int, default=1000)
     ap.add_argument("--rho", type=float, default=0.7)
     ap.add_argument("--models", nargs="+", default=["lag", "error"])
@@ -147,7 +158,7 @@ def main():
     kw = {"order": args.order, "probes": args.probes}
     results = []
     for model in args.models:
-        X, y = simulate(args.side, args.rho, model)
+        X, y, W = simulate(args.side, args.rho, model)
         n = y.shape[0]
         print(
             f"\n{model.upper()} model, {args.side}x{args.side} raster (n = {n:,}), "
@@ -175,7 +186,7 @@ def main():
             _report(r)
             results.append(r)
         if args.spreg:
-            r = run_isolated(fit_spreg, model, args.side, y, X)
+            r = run_isolated(fit_spreg, model, W, y, X)
             r.update(model=model, method="spreg LU", device="cpu", label="spreg LU")
             _report(r)
             results.append(r)
