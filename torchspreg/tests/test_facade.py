@@ -151,3 +151,13 @@ def test_slx_names_and_columns(columbus):
     assert k_lagged == 1 and xs.shape == (49, 5) and tuple(X.shape) == (49, 5)
     np.testing.assert_array_equal(xs[:, :3], toy.x)
     np.testing.assert_allclose(xs[:, 3], toy.op.to_scipy() @ toy.x[:, 2])
+
+
+def test_public_exports():
+    assert torchspreg.__all__ == sorted(torchspreg.__all__)
+    assert all(hasattr(torchspreg, name) for name in torchspreg.__all__)
+    for module in ("diagnostics", "diagnostics_sp", "robust", "impacts"):
+        mod = getattr(torchspreg, module)
+        assert all(hasattr(mod, name) for name in mod.__all__)
+    assert torchspreg.spatial_lags is torchspreg.models.spatial_lags
+    assert torchspreg.Impacts is torchspreg.impacts.Impacts
