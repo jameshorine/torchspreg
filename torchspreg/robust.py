@@ -26,8 +26,8 @@ import scipy.sparse as sp
 import torch
 from scipy.spatial import cKDTree
 
-from ._config import resolve_device_dtype, to_cpu64, to_device
-from .operators import SparseWeights, WeightsOperator, _to_csr
+from ._config import as_cpu64, resolve_device_dtype, to_cpu64, to_device
+from .operators import WeightsOperator, _to_csr, _to_torch_sparse
 
 __all__ = [
     "KernelWeights",
@@ -50,12 +50,17 @@ _KERNELS = {
 }
 
 
-class KernelWeights(SparseWeights):
+class KernelWeights:
     """Kernel weights ``K`` for HAC covariance, as a sparse operator.
 
     The diagonal may be non-zero and all values must lie in ``[0, 1]``
     (spreg's rule for ``gwk``; :func:`check_robust` also requires a unit
     diagonal). ``K @ X`` is ``libpysal.weights.lag_spatial(K, X)``.
+
+    This is deliberately not a :class:`~torchspreg.operators.WeightsOperator`:
+    kernel weights are not spatial weights ``W`` (spreg rejects a ``Kernel``
+    as ``w``), and ``as_operator`` rejects them through :attr:`sparse` because
+    of their non-zero diagonal.
 
     Parameters
     ----------
@@ -63,7 +68,7 @@ class KernelWeights(SparseWeights):
         Square ``n x n`` kernel weights. A libpysal ``Graph`` kernel needs its
         self-weights assigned, e.g.
         ``Graph.build_kernel(pts, kernel="triangular", k=5,
-        bandwidth="adaptive").assign_self_weight(1)``.
+        bandwidth="adaptive").assign_self_weight(1)``. The input is copied.
     device : str or torch.device, optional
         Device for products with ``K``. Defaults to CPU.
     dtype : torch.dtype, optional
@@ -71,6 +76,12 @@ class KernelWeights(SparseWeights):
 
     Attributes
     ----------
+    n : int
+        Number of observations.
+    device : torch.device
+        Device of products with ``K``.
+    dtype : torch.dtype
+        Floating dtype of those products.
     unit_diagonal : bool
         Every diagonal entry equals one.
     function : str or None
@@ -99,16 +110,43 @@ class KernelWeights(SparseWeights):
     function: str | None = None
     bandwidth: np.ndarray | None = None
 
-    def __init__(self, K, device=None, dtype=None, *, _structure=None):
-        csr = K if isinstance(K, sp.csr_array) else _to_csr(K)
+    def __init__(self, K, device=None, dtype=None):
+        csr = sp.csr_array(_to_csr(K), copy=True)  # never alter the caller's
         if csr.shape[0] != csr.shape[1]:
             raise ValueError(f"kernel weights must be square, got shape {csr.shape}")
+        csr.sum_duplicates()
+        csr.eliminate_zeros()
+        csr.sort_indices()
         if not np.all(np.isfinite(csr.data)):
             raise ValueError("kernel weights contain non-finite values")
         if csr.nnz and (csr.data.min() < 0.0 or csr.data.max() > 1.0):
             raise ValueError("kernel weights must lie in [0, 1]")
-        super().__init__(csr, device, dtype, _structure=_structure)
-        self.unit_diagonal = bool(np.all(self._csr.diagonal() == 1.0))
+        self._csr, self.n = csr, csr.shape[0]
+        self.device, self.dtype = resolve_device_dtype(device, dtype)
+        self._K = _to_torch_sparse(csr, self.device, self.dtype)
+        self.unit_diagonal = bool(np.all(csr.diagonal() == 1.0))
+
+    @property
+    def sparse(self) -> sp.csr_array:
+        """``K`` as a SciPy CSR array (libpysal's ``W.sparse``)."""
+        return self._csr
+
+    def to_scipy(self) -> sp.csr_array:
+        """A copy of ``K`` as a SciPy CSR array."""
+        return self._csr.copy()
+
+    def matmat(self, X: torch.Tensor) -> torch.Tensor:
+        """Return ``K @ X`` for ``X`` of shape ``(n,)`` or ``(n, p)``.
+
+        ``X`` must be on :attr:`device` with :attr:`dtype`.
+        """
+        if X.shape[0] != self.n:
+            raise ValueError(f"expected {self.n} rows, got {X.shape[0]}")
+        out = torch.sparse.mm(self._K, X.reshape(self.n, -1).contiguous())
+        return out.reshape(X.shape)
+
+    def __matmul__(self, X: torch.Tensor) -> torch.Tensor:
+        return self.matmat(X)
 
     @classmethod
     def from_coordinates(
@@ -179,6 +217,8 @@ class KernelWeights(SparseWeights):
             coords = get_points_array(coords.geometry)
         X = np.asarray(coords, dtype=np.float64)
         n = X.shape[0]
+        if bandwidth is None and not 1 <= k < n:
+            raise ValueError(f"k must be between 1 and n - 1 = {n - 1}, got {k}")
         tree = cKDTree(X, leafsize=10)  # libpysal's leaf size: same tie-breaks
         if bandwidth is None:
             dist, nbr = tree.query(X, k=k + 1, workers=-1)
@@ -203,9 +243,10 @@ class KernelWeights(SparseWeights):
         return op
 
     def to(self, device=None, dtype=None) -> KernelWeights:
+        """Copy to another device and/or dtype (``None`` keeps the current)."""
         device = self.device if device is None else device
         dtype = self.dtype if dtype is None else dtype
-        op = KernelWeights(self._csr, device, dtype, _structure=self._structure)
+        op = KernelWeights(self._csr, device, dtype)
         op.function, op.bandwidth = self.function, self.bandwidth
         return op
 
@@ -303,13 +344,13 @@ def _tensor(a) -> torch.Tensor:
 
 def _cpu64(a) -> np.ndarray:
     if isinstance(a, torch.Tensor):
-        return to_cpu64(a.detach()).numpy()
+        return as_cpu64(a)
     return np.asarray(a.toarray() if sp.issparse(a) else a, dtype=np.float64)
 
 
-def _bread(reg) -> np.ndarray:
+def _bread(reg, tsls: bool) -> np.ndarray:
     """``P`` of the sandwich: ``varb Z'H(H'H)^-1`` for 2SLS, ``(X'X)^-1`` for OLS."""
-    if hasattr(reg, "zthhthi"):
+    if tsls:
         return _cpu64(reg.varb) @ _cpu64(reg.zthhthi)
     return _cpu64(reg.xtxi)
 
@@ -341,7 +382,7 @@ def robust_psi0(X, u, gwk=None, device=None, dtype=None) -> np.ndarray:
     if X.ndim == 1:
         X = X.reshape(-1, 1)
     if device is None and dtype is None:
-        if isinstance(gwk, WeightsOperator):
+        if isinstance(gwk, (KernelWeights, WeightsOperator)):
             device, dtype = gwk.device, gwk.dtype
         elif X.is_floating_point():
             device, dtype = X.device, X.dtype
@@ -394,7 +435,7 @@ def robust_vm(reg, gwk=None, sig2n_k=False, device=None, dtype=None) -> np.ndarr
         n = getattr(reg, "n", X.shape[0])
         k = getattr(reg, "k", (reg.varb if tsls else reg.xtxi).shape[0])
         psi0 = psi0 * (n / (n - k))
-    psi1 = _bread(reg)
+    psi1 = _bread(reg, tsls)
     return psi1 @ psi0 @ psi1.T
 
 
@@ -427,6 +468,6 @@ def hac_multi(reg, gwk, constant=False, device=None, dtype=None) -> None:
     for c, m in enumerate(reg.multi):
         r = reg.multi[m]
         r.robust, r.name_gwk = "hac", reg.name_gwk
-        psi1 = _bread(r)
+        psi1 = _bread(r, hasattr(r, "zthhthi"))
         r.vm = psi1 @ psi0 @ psi1.T
         reg.vm[c * kr : (c + 1) * kr, c * kr : (c + 1) * kr] = r.vm

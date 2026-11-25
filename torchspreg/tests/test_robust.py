@@ -14,6 +14,7 @@ from libpysal.graph import Graph
 from libpysal.weights import Kernel
 from libpysal.weights.util import get_points_array
 
+from torchspreg.operators import as_operator
 from torchspreg.robust import (
     KernelWeights,
     as_kernel,
@@ -198,9 +199,21 @@ def test_kernel_validation_and_conversion():
     assert K32.function == "triangular" and K32.bandwidth is K.bandwidth
     with pytest.raises(ValueError, match="observations"):
         as_kernel(K, n=50)
-    # not row-standardized and a unit diagonal: no warning (filterwarnings=error)
-    assert not K.row_standardized and K.unit_diagonal
-    assert "KernelWeights(n=49" in repr(K)
+    assert K.unit_diagonal and "KernelWeights(n=49" in repr(K)
+    with pytest.raises(ValueError, match="between 1 and n - 1"):
+        KernelWeights.from_coordinates(np.zeros((3, 2)), k=3)
+    # kernel weights are not spatial weights: as_operator rejects them
+    with pytest.raises(ValueError, match="diagonal"):
+        as_operator(K)
+    # the caller's matrix is never altered (explicit zeros, unsorted indices)
+    A = sp.csr_array(
+        (np.array([1.0, 0.0, 0.5, 1.0]), np.array([0, 1, 0, 1]), np.array([0, 2, 4]))
+    )
+    A.has_sorted_indices = False
+    before = (A.indptr.copy(), A.indices.copy(), A.data.copy())
+    np.testing.assert_array_equal(KernelWeights(A).to_scipy().toarray(), A.toarray())
+    for x, y in zip(before, (A.indptr, A.indices, A.data), strict=True):
+        np.testing.assert_array_equal(x, y)
 
 
 def test_check_robust():
