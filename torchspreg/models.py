@@ -8,7 +8,9 @@ with :math:`\varepsilon \sim N(0, \sigma^2 I)`. Both are fitted by maximizing
 the concentrated log-likelihood over the spatial parameter on (-1, 1) with the
 same bounded scalar search ``spreg`` uses. After a one-off pass over the data
 on the device, every likelihood evaluation costs ``O(k^3)`` on the CPU, so the
-search itself never touches ``n``-length data.
+search itself never touches ``n``-length data. Adding spatial lags of the
+regressors (:func:`spatial_lags`) to ``X`` gives the spatial Durbin and
+SLX-error models.
 
 Standard errors come from the analytic information matrix (Anselin, 1988), in
 the exact form ``spreg`` uses, with the traces it needs computed either
@@ -21,15 +23,17 @@ import math
 from dataclasses import dataclass, field
 
 import numpy as np
+import scipy.sparse as sp
 import torch
 from scipy.optimize import minimize_scalar
+from scipy.stats import chi2
 
 from ._config import CPU64, as_cpu64, to_cpu64, to_device
 from .logdet import LogDet, make_logdet
-from .operators import WeightsOperator, as_operator
+from .operators import SparseWeights, WeightsOperator, as_operator
 from .solve import Traces, info_traces, resolvent
 
-__all__ = ["MLFit", "SpatialLag", "SpatialError"]
+__all__ = ["MLFit", "SpatialLag", "SpatialError", "spatial_lags", "comfac_test"]
 
 _LN2PI = math.log(2.0 * math.pi)
 
@@ -129,6 +133,173 @@ def _gram(Z: torch.Tensor) -> np.ndarray:
 
 def _sum_sq(v: torch.Tensor) -> float:
     return float(_gram(v.reshape(-1, 1))[0, 0])
+
+
+def _lag_operator(w, lags, device, dtype) -> WeightsOperator:
+    if isinstance(w, WeightsOperator):
+        return as_operator(w, device=device, dtype=dtype)
+    from libpysal.weights import Kernel
+
+    if not isinstance(w, Kernel):
+        return as_operator(w, device=device, dtype=dtype)
+    # spreg lets kernel weights define first-order lags, with a zero diagonal
+    if lags > 1:
+        raise ValueError("higher-order lags are not supported for kernel weights")
+    K = sp.csr_array(w.sparse, dtype=np.float64)
+    K.setdiag(0.0)
+    return SparseWeights(K, device=device, dtype=dtype)
+
+
+def _lag_names(names, lags):
+    return [f"W{'' if j == 1 else j}_{s}" for j in range(1, lags + 1) for s in names]
+
+
+def spatial_lags(
+    w,
+    X,
+    lags: int = 1,
+    vars="All",  # noqa: A002 (spreg's slx_vars, named as in the spec)
+    split_at: int | None = None,
+    names=None,
+    panel: bool = False,
+    device=None,
+    dtype=None,
+):
+    r"""Spatial lags :math:`[WX, W^2X, \dots, W^{\text{lags}}X]` on the device.
+
+    Each order costs one product with ``W``; no ``n x n`` object is formed.
+    This is ``spreg``'s ``get_lags`` / ``get_lags_split`` with the names of
+    ``set_name_spatial_lags`` (``W_x``, ``W2_x``, ...), and the builder used by
+    the SLX, spatial Durbin and SLX-error specifications.
+
+    Parameters
+    ----------
+    w : Graph, W, sparse matrix, or WeightsOperator
+        Spatial weights. libpysal ``Kernel`` weights are accepted for
+        ``lags = 1`` and used with a zero diagonal, as in ``spreg``.
+    X : array-like or torch.Tensor, shape (n, k) or (n * T, k)
+        Variables to lag, without a constant.
+    lags : int
+        Highest lag order (at least 1).
+    vars : "All" or list of bool
+        Which columns of ``X`` to lag (``spreg``'s ``slx_vars``).
+    split_at : int, optional
+        Split the orders into ``1..split_at`` and ``split_at+1..lags``, as
+        ``spreg``'s ``get_lags_split`` (used for instrument lags, ``q_lags``).
+    names : list of str, optional
+        Names of the columns of ``X`` (``var_1``, ``var_2``, ... by default).
+    panel : bool
+        ``X`` stacks ``T`` periods of ``n`` rows each (period-major); each
+        period is lagged separately, i.e. with :math:`I_T \otimes W`.
+    device, dtype
+        Device and dtype; by default those of ``w`` (an operator) or ``X`` (a
+        tensor), else the CPU in float64.
+
+    Returns
+    -------
+    lagged : torch.Tensor or tuple of torch.Tensor
+        Shape ``(rows, k_lagged * lags)`` with all lags of order 1 grouped
+        first; with ``split_at``, the pair ``(low, high)``.
+    lag_names : list of str or tuple of list
+        Matching names; with ``split_at``, a pair of lists.
+
+    Examples
+    --------
+    >>> import numpy as np, scipy.sparse as sp, torch
+    >>> W = sp.csr_array(np.array([[0, 1.0], [1.0, 0]]))
+    >>> X = torch.tensor([[1.0, 3.0], [2.0, 5.0]], dtype=torch.float64)
+    >>> WX, names = spatial_lags(W, X, 2, vars=[True, False], names=["a", "b"])
+    >>> WX.flatten().tolist(), names
+    ([2.0, 1.0, 1.0, 2.0], ['W_a', 'W2_a'])
+    """
+    lags = int(lags)
+    if lags < 1:
+        raise ValueError("lags must be at least 1")
+    if split_at is not None and not 0 < split_at < lags:
+        raise ValueError("split_at must satisfy 0 < split_at < lags")
+    if isinstance(w, WeightsOperator):
+        device = w.device if device is None else device
+        dtype = w.dtype if dtype is None else dtype
+    elif isinstance(X, torch.Tensor):
+        device = X.device if device is None else device
+        if dtype is None and X.is_floating_point():
+            dtype = X.dtype
+    op = _lag_operator(w, lags, device, dtype)
+    if isinstance(X, torch.Tensor):  # keep the autograd graph
+        X_t = to_device(X.reshape(X.shape[0], -1), op.device, op.dtype)
+    else:
+        X_t = _as_column_tensor(X, op.device, op.dtype, "X")
+    rows, k = X_t.shape
+    names = [f"var_{j + 1}" for j in range(k)] if names is None else list(names)
+    if len(names) != k:
+        raise ValueError(f"{len(names)} names for {k} columns")
+    if not (isinstance(vars, str) and vars.lower() == "all"):
+        keep = [bool(v) for v in vars]
+        if len(keep) != k:
+            raise ValueError("vars must have one boolean per column of X")
+        X_t = X_t[:, torch.tensor(keep, device=X_t.device)]
+        names = [s for s, v in zip(names, keep, strict=True) if v]
+        k = len(names)
+    T = rows // op.n if panel else 1
+    if rows != T * op.n:
+        want = f"a multiple of {op.n}" if panel else str(op.n)
+        raise ValueError(f"X has {rows} rows; expected {want}")
+
+    # periods side by side as columns, so one product lags all of them
+    Z = X_t.reshape(T, op.n, k).permute(1, 0, 2).reshape(op.n, T * k)
+    out = []
+    for _ in range(lags):
+        Z = op.matmat(Z)
+        out.append(Z.reshape(op.n, T, k).permute(1, 0, 2).reshape(rows, k))
+    all_names = _lag_names(names, lags)
+    if split_at is None:
+        return torch.cat(out, dim=1), all_names
+    cut = split_at * k
+    return (
+        (torch.cat(out[:split_at], dim=1), torch.cat(out[split_at:], dim=1)),
+        (all_names[:cut], all_names[cut:]),
+    )
+
+
+def comfac_test(rho, beta, gamma, vm):
+    r"""Wald test of the spatial common factor hypothesis.
+
+    Tests :math:`H_0: \gamma = -\rho\beta` in the spatial Durbin model
+    :math:`y = \rho Wy + X\beta + WX\gamma + \varepsilon` (Burridge, 1981;
+    Anselin, 1988, pp. 226-229), as ``spreg.diagnostics_sp.comfac_test``.
+    This is ``k x k`` algebra on the fit's covariance matrix.
+
+    Parameters
+    ----------
+    rho : float
+        Spatial autoregressive coefficient.
+    beta : array-like, shape (k,) or (k, 1)
+        Coefficients of the lagged regressors (without the constant).
+    gamma : array-like, shape (k,) or (k, 1)
+        Coefficients of their spatial lags.
+    vm : array-like, shape (2k + 1, 2k + 1)
+        Covariance matrix of ``(beta, gamma, rho)`` in that order.
+
+    Returns
+    -------
+    stat : float
+        Wald statistic, chi-squared with ``k`` degrees of freedom under H0.
+    pvalue : float
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> stat, p = comfac_test(0.5, [1.0], [-0.5], np.eye(3))
+    >>> float(stat), float(p)
+    (0.0, 1.0)
+    """
+    beta = np.asarray(beta, dtype=np.float64).reshape(-1, 1)
+    gamma = np.asarray(gamma, dtype=np.float64).reshape(-1, 1)
+    k = beta.shape[0]
+    g = rho * beta + gamma
+    G = np.vstack([rho * np.eye(k), np.eye(k), beta.T])
+    stat = (g.T @ np.linalg.solve(G.T @ np.asarray(vm, np.float64) @ G, g))[0, 0]
+    return np.float64(stat), np.float64(chi2.sf(stat, k))
 
 
 class _SpatialML:

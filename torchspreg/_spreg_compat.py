@@ -10,10 +10,15 @@ from __future__ import annotations
 import contextlib
 import io
 
+import numpy as np
 import spreg.diagnostics as DIAG  # noqa: N812
 import spreg.user_output as USER  # noqa: N812
+import torch
 from spreg.output import _nonspat_top, _spat_pseudo_r2, _summary_impacts, output
 from spreg.utils import RegressionPropsVM, RegressionPropsY, set_warn
+
+from ._config import to_device
+from .models import comfac_test, spatial_lags
 
 __all__ = [
     "DIAG",
@@ -24,6 +29,8 @@ __all__ = [
     "quiet_output",
     "simple_impacts",
     "check_unsupported",
+    "flex_wx",
+    "spat_diag_out",
     "SUPPORTED_METHODS",
     "_nonspat_top",
     "_spat_pseudo_r2",
@@ -62,16 +69,44 @@ def simple_impacts(reg, n: int, spat_impacts, slx_lags: int, slx_vars):
     return _summary_impacts(reg, _NShim(n), spat_impacts, slx_lags, slx_vars)
 
 
-def check_unsupported(slx_lags: int, regimes) -> None:
-    if slx_lags:
-        raise NotImplementedError(
-            "slx_lags > 0 (spatial Durbin / SLX-error) is not supported in "
-            "torchspreg v0.1; use spreg for these models."
-        )
+def check_unsupported(regimes) -> None:
     if regimes is not None:
-        raise NotImplementedError(
-            "regimes are not supported in torchspreg v0.1; use spreg."
+        raise NotImplementedError("regimes are not supported in torchspreg; use spreg.")
+
+
+def flex_wx(op, x_constant, name_x, slx_lags: int, slx_vars):
+    """``spreg.user_output.flex_wx`` on the operator's device.
+
+    Returns ``x_constant`` with the spatial lags of its non-constant columns
+    appended (a tensor on ``op.device``), the extended names, and the number of
+    lagged variables. As in spreg, ``slx_vars`` other than a list means "All".
+    """
+    X = torch.as_tensor(np.asarray(x_constant, dtype=np.float64))
+    X = to_device(X, op.device, op.dtype)
+    sel = slx_vars if isinstance(slx_vars, list) else "All"
+    WX, names = spatial_lags(op, X[:, 1:], slx_lags, vars=sel, names=name_x[1:])
+    return torch.cat([X, WX], dim=1), name_x + names, len(names) // slx_lags
+
+
+def spat_diag_out(reg) -> str:
+    """spreg's ML spatial-dependence block (``_spat_diag_out(..., 'yend', ml=True)``).
+
+    Sets ``reg.cfh_test`` when ``slx_lags == 1`` and ``slx_vars`` is "All", as
+    spreg; the test is k x k algebra on ``reg.vm``, so ``w`` is never touched.
+    """
+    out = "\nDIAGNOSTICS FOR SPATIAL DEPENDENCE\n"
+    out += "TEST                              DF         VALUE           PROB\n"
+    if reg.slx_lags == 1 and not isinstance(reg.slx_vars, list):
+        vt = reg.output["var_type"]
+        ix, iw, ir = (reg.output.index[vt == t].tolist() for t in ("x", "wx", "rho"))
+        idx = ix + iw + ir
+        reg.cfh_test = comfac_test(
+            reg.rho, reg.betas[ix], reg.betas[iw], reg.vm[np.ix_(idx, idx)]
         )
+        stat, p = reg.cfh_test
+        name = "Common Factor Hypothesis Test"
+        out += f"{name:<27s}    {len(iw):2d}   {stat:12.3f}        {p:9.4f}\n"
+    return out
 
 
 def check_method(method: str) -> str:
