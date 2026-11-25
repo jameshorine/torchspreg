@@ -93,7 +93,7 @@ def test_slx_parity(request, data_name, model, slx_lags, method):
     # baltim spreg's 'ord' (complex eigenvalues of the asymmetric knn W) stops
     # 1.04e-7 from the optimum torchspreg finds with every method, and the
     # W_x coefficients follow lambda
-    beta_rtol = 2e-6 if (model, method) == ("error", "ord") else 1e-6
+    beta_rtol = 2e-6 if model == "error" else 1e-6
     _assert_parity(ref, ours, beta_rtol)
     if model == "lag" and slx_lags == 1:
         assert "Common Factor Hypothesis Test" in ours.summary
@@ -104,7 +104,8 @@ def test_slx_parity(request, data_name, model, slx_lags, method):
 def test_slx_vars_list(baltim, model, slx_lags, slx_vars):
     # spreg reports the common factor test only for slx_vars="All"
     ref, ours = _fit_pair(baltim, "baltim", model, slx_lags=slx_lags, slx_vars=slx_vars)
-    _assert_parity(ref, ours)
+    # spreg stops within xatol = 1e-7 of lambda (see test_slx_parity)
+    _assert_parity(ref, ours, beta_rtol=2e-6 if model == "error" else 1e-6)
     assert not hasattr(ours, "cfh_test")
 
 

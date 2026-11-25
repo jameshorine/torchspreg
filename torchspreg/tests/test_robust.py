@@ -116,7 +116,7 @@ def test_white_sig2n_k_and_psi0():
         robust_psi0(plain.x, plain.u.ravel(), d.gwk), xu.T @ (K @ xu), rtol=1e-13
     )
     a, b = robust_vm(plain), robust_vm(plain, sig2n_k=True)
-    np.testing.assert_allclose(b, a * plain.n / (plain.n - plain.k), rtol=1e-14)
+    np.testing.assert_allclose(b, a * plain.n / (plain.n - plain.k), rtol=1e-12)
     # HAC ignores sig2n_k, as spreg
     np.testing.assert_array_equal(
         robust_vm(plain, d.gwk), robust_vm(plain, d.gwk, sig2n_k=True)

@@ -189,7 +189,9 @@ class _WShim:
     """The attributes of a libpysal W that spreg's MoranRes reads."""
 
     def __init__(self, W):
-        self.sparse = sp.csr_matrix(W)
+        with warnings.catch_warnings():  # libpysal's W.sparse is a csr_matrix
+            warnings.simplefilter("ignore", DeprecationWarning)
+            self.sparse = sp.csr_matrix(W)
         self.n = W.shape[0]
         self.s0 = W.sum()
         self.s1 = 0.5 * ((W + W.T) ** 2).sum()
