@@ -280,6 +280,36 @@ def test_float32_accelerator(device):
         np.testing.assert_allclose(m32[k], m64[k], rtol=1e-4, err_msg=k)
 
 
+def _smooth_data(side):
+    """Trend and slow-wave covariates on a rook raster: W X is nearly X."""
+    op = RasterWeights(np.ones((side, side), bool), "rook")
+    i, j = np.meshgrid(np.arange(side), np.arange(side), indexing="ij")
+    rng = np.random.default_rng(0)
+    X = np.column_stack(
+        [np.ones(op.n), i.ravel() / side, np.sin(j.ravel() / 30.0), rng.random(op.n)]
+    )
+    y = X @ [1.0, 2.0, -1.0, 0.5] + rng.standard_normal(op.n)
+    u = y - X @ np.linalg.lstsq(X, y, rcond=None)[0]
+    return op, u, y, X
+
+
+@pytest.mark.parametrize("device", ["cpu", *ACCEL])
+def test_smooth_covariates(device):
+    """V'MV by projection: no cancellation when W X is close to span(X)."""
+    op, u, y, X = _smooth_data(300)
+    V = op.to_scipy() @ X[:, 1:]
+    MV = V - X @ np.linalg.lstsq(X, V, rcond=None)[0]
+    u = u - X @ np.linalg.lstsq(X, u, rcond=None)[0]
+    g = MV.T @ u
+    ref = g @ np.linalg.solve(MV.T @ MV, g) / (u @ u / op.n)
+    a = lm_tests(u, y, X, op)
+    np.testing.assert_allclose(a["lmwx"][0], ref, rtol=1e-9)
+    # float32: rounding the inputs alone moves these statistics by ~1e-4
+    b = lm_tests(u, y, X, op.to(device, torch.float32))
+    for t in LM_TESTS:
+        np.testing.assert_allclose(b[t][0], a[t][0], rtol=2e-3, err_msg=t)
+
+
 @pytest.mark.slow
 @pytest.mark.parametrize("device", ["cpu", *ACCEL])
 def test_scale_raster(device):

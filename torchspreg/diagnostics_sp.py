@@ -3,17 +3,20 @@ r"""Matrix-free spatial diagnostics for OLS residuals.
 Counterparts of :mod:`spreg.diagnostics_sp`: the ten Lagrange multiplier (score)
 tests of ``spreg.LMtests`` and Moran's I of the residuals (``spreg.MoranRes``).
 spreg forms sparse products such as ``(W' + W) W`` and ``(W + W') / 2``; here the
-only ``n``-length work is one product of ``W`` with ``[u, y, X]`` (``k + 2``
-columns), one product of ``W'`` with ``X`` for the variance of Moran's I, and
-the Gram matrices of those columns. Everything else is ``k x k`` or scalar
-algebra in float64 on the CPU, with the exact traces ``s0`` and ``s1`` of the
-:class:`~torchspreg.WeightsOperator`. No ``n x n`` object is formed, so the
-tests run on a :class:`~torchspreg.RasterWeights` with millions of cells, on
-any device.
+only products with the weights are one product of ``W`` with ``[u, y, X]``
+(``k + 2`` columns) and one product of ``W'`` with ``X`` for the variance of
+Moran's I. The other ``n``-length work is Gram matrices and the projection of
+``V = [W \hat y, W X]`` off the columns of ``X``. Everything else is ``k x k``
+or scalar algebra in float64 on the CPU, with the exact traces ``s0`` and ``s1``
+of the :class:`~torchspreg.WeightsOperator`. No ``n x n`` object is formed, so
+the tests run on a :class:`~torchspreg.RasterWeights` with millions of cells,
+on any device.
 
-The annihilator :math:`M = I - X (X'X)^{-1} X'` enters only through quadratic
-forms, :math:`V' M V = V'V - (X'V)' (X'X)^{-1} (X'V)`, and the predicted values
-only through :math:`W \hat y = (W X) b`.
+The annihilator :math:`M = I - X (X'X)^{-1} X'` enters only through
+:math:`MV = V - X (X'X)^{-1} X'V`, an ``n x (1 + k_x)`` residual computed on the
+device (the Gram form :math:`V'V - (X'V)'(X'X)^{-1}(X'V)` cancels when ``WX`` is
+close to the span of ``X``), and the predicted values only through
+:math:`W \hat y = (W X) b`.
 """
 
 from __future__ import annotations
@@ -118,7 +121,7 @@ class SpatialDiagCache:
         if Z.shape[0] != w.n:
             raise ValueError(f"weights have {w.n} rows but the data have {Z.shape[0]}")
         self.n, self.k = X.shape
-        self._X, self._has_y = X, y is not None
+        self._u, self._X, self._has_y = u, X, y is not None
         p = Z.shape[1]
         with torch.no_grad():
             WZ = w.matmat(Z)
@@ -164,16 +167,13 @@ class SpatialDiagCache:
             raise ValueError("the LM tests need y; build the cache with y")
         tests = _select_tests(tests)
         G, s, T = self._G, self.sig2n, self.w.s1
-        ix, iwx = self._ix, self._iwx
         lag = _lag_columns(x_lag, self._X)
         kx = lag.size
         # V = [W yhat, W X_lag] = WX L
         L = np.zeros((self.k, 1 + kx))
         L[:, 0] = self.betas
         L[lag, np.arange(1, 1 + kx)] = 1.0
-        XtV = G[ix, iwx] @ L
-        VtMV = L.T @ G[iwx, iwx] @ L - XtV.T @ self.xtxi @ XtV
-        utV = G[self._iu, iwx] @ L  # [u'W yhat, (W X_lag)'u]
+        utV, VtMV = self._project(L)  # [u'W yhat, u'W X_lag], V'MV
         uWu = self.utwu / s
         uWy = float(G[self._iu, self._iwy]) / s
         # u'Wy - u'Wu = u'W yhat, taken directly to avoid cancellation in float32
@@ -201,6 +201,23 @@ class SpatialDiagCache:
             out["rlmdurlag"] = _chi2(spd - lmwx, 1)
             out["lmslxerr"] = _chi2(out["lme"][0] + lmwx, kx + 1)
         return {t: out[t] for t in LM_TESTS if t in tests}
+
+    def _project(self, L: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """``u'V`` and ``V'MV`` for ``V = (W X) L``, from ``MV`` on the device.
+
+        The Gram forms ``V'V - (X'V)'(X'X)^-1 (X'V)`` and ``u'V`` cancel
+        catastrophically when ``WX`` is close to the span of ``X`` (smooth
+        covariates on a raster), so ``MV`` is formed by projection with one
+        refinement step, and ``u'V = u'MV`` since ``u`` is orthogonal to ``X``.
+        """
+        with torch.no_grad():
+            X = self._X
+            R = self.wx @ torch.from_numpy(L).to(X.device, X.dtype)
+            for _ in range(2):
+                XtR = to_cpu64(X.T @ R).numpy()
+                R = R - X @ torch.from_numpy(self.xtxi @ XtR).to(X.device, X.dtype)
+            G = _gram(torch.cat([self._u, R], dim=1))
+        return G[0, 1:], G[1:, 1:]
 
     def moran_i(self) -> float:
         """Moran's I of the residuals, ``n u'Wu / (S0 u'u)``."""
