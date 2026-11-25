@@ -1,0 +1,79 @@
+---
+jupytext:
+  text_representation:
+    format_name: myst
+kernelspec:
+  display_name: Python 3
+  language: python
+  name: python3
+---
+
+# Quick start: a drop-in for spreg
+
+`torchspreg.ML_Lag` and `torchspreg.ML_Error` take the same arguments as their
+`spreg` counterparts and expose the same attributes and summary. With the exact
+log-determinant methods (`"full"`, `"lu"`, `"ord"`) they reproduce spreg.
+
+```{code-cell} ipython3
+import contextlib
+import io
+import warnings
+
+import geopandas as gpd
+import libpysal
+import numpy as np
+import pandas as pd
+import spreg
+from libpysal.graph import Graph
+
+import torchspreg
+
+warnings.filterwarnings("ignore", category=FutureWarning)
+
+gdf = gpd.read_file(libpysal.examples.get_path("columbus.shp"))
+w = Graph.build_contiguity(gdf, rook=False).transform("r")
+y = gdf[["HOVAL"]].to_numpy()
+x = gdf[["INC", "CRIME"]].to_numpy()
+names = dict(name_y="HOVAL", name_x=["INC", "CRIME"], name_ds="columbus", name_w="queen")
+```
+
+## Spatial lag
+
+```{code-cell} ipython3
+lag = torchspreg.ML_Lag(y, x, w, **names)
+print(lag.summary)
+```
+
+The same model in spreg:
+
+```{code-cell} ipython3
+with contextlib.redirect_stdout(io.StringIO()):  # spreg prints its class name
+    ref = spreg.ML_Lag(y, x, w.to_W(), **names)
+pd.DataFrame(
+    {"spreg": ref.betas.ravel(), "torchspreg": lag.betas.ravel(),
+     "spreg se": ref.std_err, "torchspreg se": lag.std_err},
+    index=lag.name_x,
+)
+```
+
+## Spatial error
+
+```{code-cell} ipython3
+err = torchspreg.ML_Error(y, x, w, **names)
+with contextlib.redirect_stdout(io.StringIO()):
+    ref_err = spreg.ML_Error(y, x, w.to_W(), **names)
+print(f"lambda: torchspreg {err.lam:.6f}   spreg {ref_err.lam:.6f}")
+print(f"logll:  torchspreg {err.logll:.6f}   spreg {ref_err.logll:.6f}")
+```
+
+## Matrix-free methods
+
+`method="cheb"` replaces the exact log-determinant with a Chebyshev expansion
+that never forms an `n x n` matrix. On a small dataset the estimate is
+indistinguishable from the exact one:
+
+```{code-cell} ipython3
+cheb = torchspreg.ML_Lag(y, x, w, method="cheb", **names)
+print(f"rho: full {lag.rho:.5f}   cheb {cheb.rho:.5f}")
+print("truncation bound at the estimate:", cheb.torch_fit.logdet_error_bound)
+```

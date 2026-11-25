@@ -1,0 +1,154 @@
+{
+  "created_utc": "2026-11-25T08:20:34+00:00",
+  "benchmark": "raster_scale",
+  "command": "python benchmarks/raster_scale.py --side 1000 --devices cpu mps",
+  "environment": {
+    "cpu": "Apple M2",
+    "cpu_count": 8,
+    "gpu": "Apple GPU (MPS)",
+    "memory_gb": 24.0,
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "python": "3.14.7",
+    "torch_threads": 4,
+    "packages": {
+      "torch": "2.15.0",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "pandas": "3.1.1",
+      "libpysal": "4.15.1",
+      "spreg": "1.9.2"
+    },
+    "git_commit": "1237b22ef5dbbae15e9bba4d0f99fd8f09996287",
+    "code_modified": false
+  },
+  "design": {
+    "side": 1000,
+    "n": 1000000,
+    "weights": "rook contiguity, row-standardized",
+    "rho": 0.7,
+    "beta": [
+      1.0,
+      2.0,
+      -1.0
+    ],
+    "x": "x1, x2 ~ N(0, 1); e ~ N(0, 1); seed 0"
+  },
+  "settings": {
+    "method": "cheb",
+    "logdet_kw": {
+      "order": 120,
+      "probes": 32
+    },
+    "devices": [
+      "cpu",
+      "mps"
+    ],
+    "repeat": 2
+  },
+  "results": [
+    {
+      "dtype": "float64",
+      "setup_s": 11.927050084021175,
+      "fit_s": 3.3982914999942295,
+      "warm_total_s": 14.903229999996256,
+      "spatial": 0.7005073368825072,
+      "se_spatial": 0.0004724676729376121,
+      "betas": [
+        0.9969086518216073,
+        1.9991877568108174,
+        -0.9989496751663286
+      ],
+      "std_err": [
+        0.0018677586316747118,
+        0.001027973131551688,
+        0.0010066104750066274
+      ],
+      "logll": -1491108.5618286324,
+      "logdet_error_bound": 2.7352778473625015e-43,
+      "peak_rss_gb": 1.5521240234375,
+      "model": "lag",
+      "method": "cheb",
+      "device": "cpu",
+      "label": "cheb cpu",
+      "total_s": 15.325341584015405
+    },
+    {
+      "dtype": "float32",
+      "setup_s": 5.099408583017066,
+      "fit_s": 1.0389363339927513,
+      "warm_total_s": 6.100848083005985,
+      "spatial": 0.700507379589508,
+      "se_spatial": 0.0004724662153349327,
+      "betas": [
+        0.9969085247656699,
+        1.9991878928350786,
+        -0.9989499158635677
+      ],
+      "std_err": [
+        0.001867752194212103,
+        0.001027968984758304,
+        0.001006606400516752
+      ],
+      "logll": -1491108.4424026906,
+      "logdet_error_bound": 2.735306283310604e-43,
+      "peak_rss_gb": 0.8373260498046875,
+      "model": "lag",
+      "method": "cheb",
+      "device": "mps",
+      "label": "cheb mps",
+      "total_s": 6.138344917009817
+    },
+    {
+      "dtype": "float64",
+      "setup_s": 11.814451875019586,
+      "fit_s": 3.369522416993277,
+      "warm_total_s": 14.154470749985194,
+      "spatial": 0.700804894667454,
+      "se_spatial": 0.0008845778458199766,
+      "betas": [
+        0.9953408689836363,
+        1.999357570507333,
+        -0.9991146271871223
+      ],
+      "std_err": [
+        0.003340470035742146,
+        0.000944071992060992,
+        0.0009430763641545108
+      ],
+      "logll": -1491108.6328104422,
+      "logdet_error_bound": 2.9407529019327253e-43,
+      "peak_rss_gb": 1.4515838623046875,
+      "model": "error",
+      "method": "cheb",
+      "device": "cpu",
+      "label": "cheb cpu",
+      "total_s": 15.183974292012863
+    },
+    {
+      "dtype": "float32",
+      "setup_s": 5.282582499989076,
+      "fit_s": 1.0692058330168948,
+      "warm_total_s": 6.3022622499847785,
+      "spatial": 0.7008051212735014,
+      "se_spatial": 0.0008845774999338966,
+      "betas": [
+        0.9953409470512184,
+        1.9993579235522572,
+        -0.9991142453542743
+      ],
+      "std_err": [
+        0.0033404588809778863,
+        0.0009440680014484656,
+        0.0009430723546445443
+      ],
+      "logll": -1491107.6994503916,
+      "logdet_error_bound": 2.9409151213536608e-43,
+      "peak_rss_gb": 0.83074951171875,
+      "model": "error",
+      "method": "cheb",
+      "device": "mps",
+      "label": "cheb mps",
+      "total_s": 6.35178833300597
+    }
+  ]
+}

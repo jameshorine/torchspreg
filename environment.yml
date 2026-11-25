@@ -1,0 +1,32 @@
+name: torchspreg
+channels:
+  - conda-forge
+dependencies:
+  - python=3.14
+  # required (conda-forge names PyTorch "pytorch"; on PyPI it is "torch")
+  - libpysal>=4.15
+  - numpy>=2.1
+  - pandas>=2.3
+  - pytorch>=2.10
+  - scipy>=1.14
+  - spreg>=1.9
+  # raster
+  - numba
+  - xarray
+  # testing / formatting
+  - pre-commit
+  - pytest
+  - pytest-cov
+  - pytest-doctestplus
+  - pytest-xdist
+  - ruff
+  # docs / notebooks
+  - ipykernel
+  - matplotlib
+  - myst-nb
+  - sphinx
+  - sphinx-copybutton
+  - sphinxcontrib-bibtex
+  - pip
+  - pip:
+      - sphinx-immaterial

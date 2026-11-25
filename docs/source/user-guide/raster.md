@@ -1,0 +1,90 @@
+---
+jupytext:
+  text_representation:
+    format_name: myst
+kernelspec:
+  display_name: Python 3
+  language: python
+  name: python3
+---
+
+# Raster scale
+
+`RasterWeights` represents row-standardized rook or queen contiguity on a grid as
+a stencil, so no weights matrix is stored. Combined with the matrix-free
+Chebyshev log-determinant, ML estimation scales to millions of cells.
+
+```{code-cell} ipython3
+import time
+
+import numpy as np
+import torch
+
+from torchspreg import RasterWeights, SpatialLag, resolvent
+
+rng = np.random.default_rng(42)
+side = 300
+mask = rng.random((side, side)) > 0.03           # 3% nodata cells
+op = RasterWeights(mask, contiguity="queen")
+n = op.n
+print(op, f"isolates={op.n_isolates}, components={op.n_unit}")
+```
+
+Simulate $y = \rho W y + X\beta + \varepsilon$ with $\rho = 0.6$. The resolvent
+$(I - \rho W)^{-1}$ is applied matrix-free:
+
+```{code-cell} ipython3
+X = np.column_stack([np.ones(n), rng.standard_normal((n, 2))])
+beta, rho = np.array([1.0, 2.0, -1.0]), 0.6
+y = resolvent(op, rho, torch.from_numpy(X @ beta + rng.standard_normal(n))).numpy()
+```
+
+```{code-cell} ipython3
+t0 = time.perf_counter()
+fit = SpatialLag(op, method="cheb").fit(y, X)
+print(f"n = {n:,}   fitted in {time.perf_counter() - t0:.2f}s")
+print("estimates:", np.round(fit.betas.ravel(), 4), "   truth:", np.r_[beta, rho])
+print("std. errors:", np.round(fit.std_err, 4))
+print("log-det truncation bound:", f"{fit.logdet_error_bound:.1e}")
+print("trace method:", fit.traces.how, f"(t3 Monte Carlo s.e. {fit.traces.t3_se:.2f})")
+```
+
+The log-determinant is estimated from random probes. Refitting with
+different probe seeds moves $\hat\rho$ by a small fraction of its standard
+error, so the Monte Carlo noise does not affect inference:
+
+```{code-cell} ipython3
+rhos = [SpatialLag(op, method="cheb", seed=s).fit(y, X).spatial for s in range(4)]
+print("rho-hat across probe seeds:", np.round(rhos, 5))
+print(f"spread / s.e. = {np.ptp(rhos) / fit.std_err[-1]:.3f}")
+```
+
+## From an xarray raster
+
+`RasterWeights.from_dataarray` drops nodata cells with the same rule as
+`libpysal.graph.Graph.build_raster_contiguity`, and orders observations the
+same way:
+
+```{code-cell} ipython3
+import xarray as xr
+
+da = xr.DataArray(
+    np.where(mask, y.reshape(-1)[0], -9999.0)[:50, :60],
+    dims=("y", "x"),
+    coords={"y": np.arange(50.0)[::-1], "x": np.arange(60.0)},
+    attrs={"nodata": -9999.0},
+)
+op_xr = RasterWeights.from_dataarray(da, contiguity="queen")
+op_xr
+```
+
+## On a GPU
+
+Pass `device="cuda"` or `device="mps"`. On Apple silicon the `n`-length work
+runs in float32, because Metal has no float64. The likelihood search and
+information matrix still use float64 on the CPU.
+
+```python
+op_gpu = RasterWeights(mask, contiguity="queen", device="mps")
+fit_gpu = SpatialLag(op_gpu, method="cheb").fit(y, X)
+```

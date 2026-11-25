@@ -1,0 +1,18 @@
+name: py313_torchspreg-oldest
+channels:
+  - conda-forge
+dependencies:
+  - python=3.13
+  # required (floors pinned)
+  - libpysal=4.15.0
+  - numpy=2.1.0
+  - pandas=2.3.0
+  - pytorch=2.10.0
+  - scipy=1.14.1
+  - spreg=1.9.0
+  # testing
+  - codecov
+  - pytest
+  - pytest-cov
+  - pytest-doctestplus
+  - pytest-xdist
