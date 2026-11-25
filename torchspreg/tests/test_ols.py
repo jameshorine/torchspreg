@@ -138,6 +138,17 @@ def test_slx_parity(columbus, slx_lags, slx_vars):
     assert ours.name_x[-1].startswith("W2_" if slx_lags == 2 else "W_")
 
 
+def test_slx_with_kernel_weights(columbus):
+    # spreg's check_weights zeroes the kernel diagonal for slx_lags=1, and
+    # check_spat_diag disables the spatial diagnostics with a warning
+    K = _kernel("columbus")
+    args = (columbus["y"], columbus["x"], K)
+    _, ours = assert_spreg_parity(
+        spreg.OLS, OLS, args, dict(slx_lags=1, spat_diag=True), tol=FIT_TOL
+    )
+    assert "kernel weights" in ours.warning and not hasattr(ours, "lm_error")
+
+
 # spreg's LaTeX table passes copy= to pandas (deprecated in pandas 3)
 @pytest.mark.filterwarnings("ignore:The copy keyword is deprecated")
 def test_pandas_constant_and_latex(columbus):

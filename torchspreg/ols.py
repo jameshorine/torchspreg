@@ -47,6 +47,7 @@ from dataclasses import dataclass
 
 import numpy as np
 import torch
+from libpysal import weights as lps_weights
 
 from . import _spreg_compat as C  # noqa: N812
 from . import diagnostics as D  # noqa: N812
@@ -790,6 +791,10 @@ class OLS(BaseOLS):
         y, x, _, _ = self._check_data(
             y, x, name_y=name_y, name_x=name_x, name_ds=name_ds
         )
+        if slx_lags == 1 and isinstance(w, lps_weights.Kernel):
+            # spreg's check_weights(allow_wk=True): kernel weights lag X
+            # without the unit diagonal
+            w = lps_weights.fill_diagonal(w, val=0.0)
         with warnings.catch_warnings():  # OLS needs no row-standardized W
             warnings.filterwarnings("ignore", "The weights are not row-standardized")
             op = self._set_weights(
