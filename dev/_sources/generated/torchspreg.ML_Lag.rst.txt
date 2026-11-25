@@ -1,0 +1,8 @@
+﻿torchspreg.ML\_Lag
+==================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: ML_Lag
+   :members:
+   :show-inheritance:
