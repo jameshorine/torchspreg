@@ -22,7 +22,7 @@ import numpy as np
 import spreg.diagnostics as DIAG  # noqa: N812
 import spreg.user_output as USER  # noqa: N812
 import torch
-from spreg.utils import RegressionPropsVM, RegressionPropsY, set_warn
+from spreg.utils import RegressionPropsVM, RegressionPropsY, iter_msg, set_warn
 
 from . import impacts as I  # noqa: N812
 from ._config import as_cpu64, to_device
@@ -39,6 +39,7 @@ __all__ = [
     "check_method",
     "check_unsupported",
     "flex_wx",
+    "iter_msg",
     "name_w",
     "quiet_output",
     "set_warn",
@@ -53,6 +54,7 @@ REUSED: dict[str, tuple[str, tuple[str, ...]]] = {
     "_nonspat_top": ("spreg.output", ("reg", "ml")),
     "_spat_pseudo_r2": ("spreg.output", ("reg",)),
     "_summary_dwh": ("spreg.output", ("reg",)),
+    "_summary_iteration": ("spreg.output", ("reg",)),
     "_summary_impacts": (
         "spreg.output",
         ("reg", "w", "spat_impacts", "slx_lags", "slx_vars"),
@@ -62,6 +64,7 @@ REUSED: dict[str, tuple[str, tuple[str, ...]]] = {
     "akaike": ("spreg.diagnostics", ("reg",)),
     "schwarz": ("spreg.diagnostics", ("reg",)),
     "set_warn": ("spreg.utils", ("reg", "warn")),
+    "iter_msg": ("spreg.utils", ("iteration", "max_iter")),
     "RegressionPropsY": ("spreg.utils", ()),
     "RegressionPropsVM": ("spreg.utils", ()),
     "check_arrays": ("spreg.user_output", ()),
@@ -155,6 +158,41 @@ VENDORED: dict[str, str] = {
     "spreg.robust.robust_vm (OLS)": (
         "ols._fit: the same sandwich from shifted columns [X - 1c', 1] summed "
         "over row blocks (float32-safe); HAC through KernelWeights.matmat"
+    ),
+    "spreg.error_sp._momentsGM_Error": (
+        "error_sp.moments_kp98: two products with W and the exact tr(W'W), "
+        "without forming W'W"
+    ),
+    "spreg.utils._moments2eqs": (
+        "error_sp.moments_2eqs: A1 applied matrix-free (A1Operator)"
+    ),
+    "spreg.utils.optim_moments": (
+        "error_sp.optim_moments: same L-BFGS-B start, scaling and bounds, "
+        "on the k x k moments"
+    ),
+    "spreg.utils.get_spFilter": (
+        "error_sp.spatial_filter: on the device, panels without kron(I_T, W)"
+    ),
+    "spreg.utils.set_endog": (
+        "error_sp._set_endog: lags with WeightsOperator products (needs a W)"
+    ),
+    "spreg.user_output.flex_wx": (
+        "error_sp._flex_wx: lags with WeightsOperator products (needs a W)"
+    ),
+    "spreg.utils.sp_att": (
+        "error_sp._sp_att: (I - rho W)^-1 by the matrix-free resolvent"
+    ),
+    "spreg.error_sp_het.get_vc_het": (
+        "error_sp_het.psi_het: Hadamard forms of W, no A1 E A1 product"
+    ),
+    "spreg.error_sp_het.get_vm_het": (
+        "error_sp_het._vm_het: Sigma as a vector, Grams on the device"
+    ),
+    "spreg.error_sp_het.get_a1a2": (
+        "error_sp_het._Het.a1a2: transposed resolvent instead of inverse_prod"
+    ),
+    "spreg.error_sp_het.get_Omega_GS2SLS": (
+        "error_sp_het._omega_gs2sls: H'Sigma H and H'Sigma [a1 a2] as Grams"
     ),
 }
 
