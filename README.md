@@ -91,16 +91,62 @@ loss.backward()
 
 ## Methods
 
-| `method` | log-determinant | scale | device | differentiable |
-|---|---|---|---|---|
-| `"full"` | dense `slogdet` (as spreg) | n ≲ 5,000 | CPU | yes |
-| `"ord"` | eigenvalues (Ord, 1975; as spreg) | n ≲ 5,000 | CPU | yes |
-| `"lu"` | sparse LU (as spreg) | n ≲ 10⁵ | CPU | no |
-| `"cheb"` | Chebyshev + Hutchinson, deflated | any n | CPU / MPS / CUDA | yes |
-| `"mc"` | Taylor + Monte Carlo (Barry & Pace, 1999) | any n | CPU / MPS / CUDA | yes |
+The likelihood of both models contains the log-determinant log|I − ρW|, and
+the optimizer needs it at every value of ρ it tries. For large n this term is
+the whole cost of ML estimation. The `method` argument chooses how it is
+computed:
 
-`"cheb"` needs weights with a real spectrum, such as row-standardized
-contiguity. `"mc"` covers everything else, for example k-nearest neighbours.
+| `method` | log-determinant | exact? | scale | device | differentiable |
+|---|---|---|---|---|---|
+| `"full"` | dense determinant (as spreg) | yes | n ≲ 5,000 | CPU | yes |
+| `"ord"` | eigenvalues (Ord, 1975; as spreg) | yes | n ≲ 5,000 | CPU | yes |
+| `"lu"` | sparse LU factorization (as spreg) | yes | n ≲ 10⁵ | CPU | no |
+| `"cheb"` | Chebyshev series (Pace & LeSage, 2004) | no, error bounded | any n | CPU / MPS / CUDA | yes |
+| `"mc"` | power series, Monte Carlo (Barry & Pace, 1999) | no | any n | CPU / MPS / CUDA | yes |
+
+* **`"full"`: dense determinant.** Forms I − ρW as a dense n × n matrix and
+  computes its log-determinant (an LU factorization, `torch.linalg.slogdet`)
+  at every trial ρ. Exact; O(n³) time and O(n²) memory per evaluation.
+* **`"ord"`: eigenvalues.** Computes the eigenvalues ω₁, …, ωₙ of W once; then
+  log|I − ρW| = Σᵢ log(1 − ρωᵢ) costs O(n) per trial ρ. Exact; the one-off
+  eigendecomposition is O(n³).
+* **`"lu"`: sparse LU factorization.** Factors the sparse matrix I − ρW into
+  triangular factors L and U (SciPy's SuperLU, with a fill-reducing ordering)
+  at every trial ρ, and sums log|Uᵢᵢ|. Exact. Its cost depends on how much the
+  factors fill in: about a second at n = 20,000 with nearest-neighbour
+  weights. This is the approach of Pace & Barry (1997).
+* **`"cheb"`: Chebyshev approximation.** Expands log(1 − ρx) in Chebyshev
+  polynomials Tⱼ(x), whose coefficients are known in closed form. Summed over
+  the eigenvalues of W this gives
+  log|I − ρW| = −n log(1 + a²) − 2 Σⱼ (aʲ/j) tr Tⱼ(W), with
+  a = ρ / (1 + √(1 − ρ²)). The traces tr Tⱼ(W) are computed once, before the
+  search: the first three exactly, the rest with Hutchinson's (1990)
+  estimator, which averages zᵀBz over random ±1 vectors z (32 by default) to
+  estimate tr(B). The eigenvalues +1, −1 and 0, which the graph structure
+  determines, are handled exactly. The series is cut after 120 terms, with a
+  guaranteed bound on the error that adds (`logdet_error_bound`). Only
+  products W·v are needed, so it runs on any device and at any n. It needs W
+  with real eigenvalues, such as row-standardized weights with a symmetric
+  neighbour relation (contiguity).
+* **`"mc"`: Monte Carlo approximation.** Uses the power series
+  log|I − ρW| = −Σⱼ (ρʲ/j) tr(Wʲ), cut after 100 terms, with the traces
+  estimated as for `"cheb"`. It converges more slowly than `"cheb"` as |ρ|
+  approaches 1, but it works for any row-standardized W, including
+  k-nearest-neighbour weights.
+
+Because `"cheb"` and `"mc"` estimate the traces with random vectors, their
+log-likelihood values carry a small random error, typically under 2 units at
+n = 20,000. Their estimates of ρ and β are affected far less (see
+[Benchmarks](#benchmarks)). Use an exact method where the log-likelihood value
+itself matters, for example in likelihood-ratio tests.
+
+**Standard errors** need three traces of M = W(I − ρW)⁻¹: tr(M), tr(M²) and
+tr(MᵀM). Up to n = 5,000 they are computed exactly from M. Above that, they are
+estimated with random vectors and matrix-free solves (`vm_traces`); for the
+differentiable methods, tr(M) and tr(M²) come exactly from derivatives of the
+log-determinant. With `"lu"` above n = 5,000 all three are estimated, so its
+standard errors agree with spreg's to about 0.1%, while its estimates and
+log-likelihood agree to every digit.
 
 ## Validation
 
@@ -187,17 +233,29 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). The project follows the
 
 ## References
 
-* Anselin, L. (1988). *Spatial Econometrics: Methods and Models.* Kluwer.
-* Barry, R. P., & Pace, R. K. (1999). Monte Carlo estimates of the log determinant
-  of large sparse matrices. *Linear Algebra and its Applications*, 289, 41–54.
-* Ord, K. (1975). Estimation methods for models of spatial interaction. *JASA*, 70, 120–126.
-* Pace, R. K., & Barry, R. (1997). Sparse spatial autoregressions. *Statistics &
-  Probability Letters*, 33, 291–297.
-* Pace, R. K., & LeSage, J. P. (2004). Chebyshev approximation of log-determinants
-  of spatial weight matrices. *Computational Statistics & Data Analysis*, 45, 179–196.
-* Hutchinson, M. F. (1990). A stochastic estimator of the trace of the influence
-  matrix for Laplacian smoothing splines. *Communications in Statistics*, 19, 433–450.
-
+* Anselin, L. (1988). *Spatial Econometrics: Methods and Models.* Kluwer
+  Academic. <https://doi.org/10.1007/978-94-015-7799-1>
+* Barry, R. P., & Pace, R. K. (1999). Monte Carlo estimates of the log
+  determinant of large sparse matrices. *Linear Algebra and its
+  Applications*, 289(1–3), 41–54.
+  <https://doi.org/10.1016/S0024-3795(97)10009-X>
+* Hutchinson, M. F. (1990). A stochastic estimator of the trace of the
+  influence matrix for Laplacian smoothing splines. *Communications in
+  Statistics – Simulation and Computation*, 19(2), 433–450.
+  <https://doi.org/10.1080/03610919008812866>
+* Ord, K. (1975). Estimation methods for models of spatial interaction.
+  *Journal of the American Statistical Association*, 70(349), 120–126.
+  <https://doi.org/10.1080/01621459.1975.10480272>
+* Pace, R. K. (1999). *houses.zip*: 20,640 California census block groups,
+  1990 U.S. Census [Data set]. StatLib Datasets Archive, Carnegie Mellon
+  University. <https://lib.stat.cmu.edu/datasets/houses.zip>
+* Pace, R. K., & Barry, R. (1997). Sparse spatial autoregressions.
+  *Statistics & Probability Letters*, 33(3), 291–297.
+  <https://doi.org/10.1016/S0167-7152(96)00140-X>
+* Pace, R. K., & LeSage, J. P. (2004). Chebyshev approximation of
+  log-determinants of spatial weight matrices. *Computational Statistics &
+  Data Analysis*, 45(2), 179–196.
+  <https://doi.org/10.1016/S0167-9473(02)00321-3>
 ## License
 
 BSD 3-Clause. See [LICENSE](LICENSE).

@@ -1,30 +1,43 @@
-"""California housing benchmark (Pace & Barry, 1997): ML spatial lag and error.
+"""California housing benchmark (Pace & Barry, 1997): ML spatial error and lag.
 
-The data are the 20,640 California block groups from the 1990 Census that Pace
-& Barry (1997) used to show that sparse methods make spatial autoregressions of
-this size feasible on a personal computer; their fit took 19 minutes.
+Data
+    20,640 California census block groups from the 1990 U.S. Census, deposited
+    in StatLib by R. Kelley Pace: https://lib.stat.cmu.edu/datasets/houses.zip
+Paper
+    Pace, R. K., & Barry, R. (1997). Sparse spatial autoregressions. Statistics
+    & Probability Letters, 33(3), 291-297.
+    https://doi.org/10.1016/S0167-7152(96)00140-X
+Reference equation (Pace & Barry, 1997, eq. 8)
+    ln(median value) = b1 + b2 income + b3 income^2 + b4 income^3
+                       + b5 ln(median age) + b6 ln(total rooms / population)
+                       + b7 ln(bedrooms / population)
+                       + b8 ln(population / households) + b9 ln(households)
+Spatial models
+    error (the paper's model): y = X b + u,  u = lambda W u + e
+    lag (not in the paper):    y = rho W y + X b + e,   with e ~ N(0, s2 I)
+Weights (Pace & Barry, 1997, eqs. 6-7)
+    Equal weights on each block group's 4 nearest neighbours in longitude /
+    latitude, rows summing to one. Ties among block groups that share their
+    coordinates are broken by row order, which the paper does not specify.
 
-* Model: ln(median house value) on a cubic in median income and five log ratios,
-  as in the paper. Before fitting, the script reproduces the paper's OLS table
-  (coefficients and t-statistics, 4 decimals).
-* Weights: k nearest neighbours between block-group centroids in
-  longitude/latitude, row-standardized. The coordinates are rounded to 0.01
-  degrees, so 12,403 block groups share a centroid with another one; such
-  groups are all linked to each other (``coplanar="clique"``). ``--symmetrize``
-  makes the neighbour relation symmetric, which ``method="cheb"`` requires.
-* Reference: torchspreg's ``method="lu"``, which uses the exact sparse-LU
-  log-determinant (as spreg's ``method="LU"``). ``--spreg`` also runs spreg.
+The script checks the data and the specification first: it reproduces the
+OLS column of the paper's Table 1 exactly and stops otherwise. It then fits
+both models with each method; every fit runs in a fresh process, which
+records its own time and peak memory. The spatial error estimates are
+compared with the SAR column of Table 1.
 
-The data (537 kB) are downloaded once from StatLib, where Pace deposited them,
-checked against a SHA-256 hash, and cached in the user cache directory (or in
-``--data-dir`` / ``$TORCHSPREG_DATA``). scikit-learn's copy of the same data is
-used if StatLib is unreachable.
+Methods (see README.md): "lu" is the exact sparse-LU log-determinant (the
+reference); "cheb" (Chebyshev) and "mc" (Monte Carlo) are matrix-free
+approximations; "spreg" is spreg.ML_Error / ML_Lag with method="LU".
+
+Results are written to benchmarks/results/california-<m>nn[-sym]-<machine>.json.
+The data (537 kB) are downloaded once, checked against a SHA-256 hash and
+cached in the user cache directory (or --data-dir / $TORCHSPREG_DATA).
 
 Usage
 -----
-python benchmarks/california.py
-python benchmarks/california.py --k 8 --symmetrize --devices cpu mps
-python benchmarks/california.py --models lag --methods lu --spreg
+python benchmarks/california.py --devices cpu mps --spreg --ties 12
+python benchmarks/california.py --symmetrize --devices cpu mps --spreg
 """
 
 from __future__ import annotations
@@ -33,7 +46,6 @@ import argparse
 import hashlib
 import io
 import os
-import resource
 import sys
 import tarfile
 import time
@@ -47,11 +59,39 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import platformdirs
-import torch
+import scipy.sparse as sp
+from _common import (
+    command_line,
+    environment,
+    machine_slug,
+    run_isolated,
+    sync,
+    write_json,
+)
 from libpysal.graph import Graph
+from scipy.spatial import cKDTree
 
-from torchspreg import PrecisionWarning, SpatialError, SpatialLag, as_operator
-
+PAPER = {
+    "citation": (
+        "Pace, R. K., & Barry, R. (1997). Sparse spatial autoregressions. "
+        "Statistics & Probability Letters, 33(3), 291-297."
+    ),
+    "doi": "10.1016/S0167-7152(96)00140-X",
+}
+DATA = {
+    "citation": (
+        "Pace, R. K. (1999). houses.zip: 20,640 California census block groups, "
+        "1990 U.S. Census [Data set]. StatLib Datasets Archive, Carnegie Mellon "
+        "University. Submitted 9 November 1999."
+    ),
+    "url": "https://lib.stat.cmu.edu/datasets/houses.zip",
+}
+EQUATION = (
+    "ln(median value) = b1 + b2 income + b3 income^2 + b4 income^3 "
+    "+ b5 ln(median age) + b6 ln(total rooms/population) "
+    "+ b7 ln(bedrooms/population) + b8 ln(population/households) "
+    "+ b9 ln(households)  [Pace & Barry 1997, eq. 8]"
+)
 COLUMNS = [
     "value",
     "income",
@@ -67,12 +107,12 @@ SOURCES = [
     # Pace's deposit: a text header (description, OLS table) and 9 columns in
     # the order of COLUMNS
     (
-        "https://lib.stat.cmu.edu/datasets/houses.zip",
+        DATA["url"],
         "8b18f0a01cf9c99a65174d18fa582aa31971dfe55a26ad794f3299937c3708d7",
         "houses.zip",
     ),
-    # scikit-learn's mirror (fetch_california_housing): the same values, as CSV
-    # with the columns in a different order
+    # scikit-learn's copy of the same file (fetch_california_housing): the
+    # same values, as CSV with the columns in a different order
     (
         "https://ndownloader.figshare.com/files/5976036",
         "aaa5c9a6afe2225cc2aed2723682ae403280c4a3695a2ddda4ffb5d8215ea681",
@@ -90,7 +130,7 @@ NAMES = [
     "ln(population/households)",
     "ln(households)",
 ]
-# Pace & Barry (1997) OLS estimates as published with the data: (beta, t)
+# Pace & Barry (1997), Table 1: (beta, t) for OLS and for the SAR (error) model
 PAPER_OLS = [
     (11.4939, 275.7518),
     (0.4790, 45.7768),
@@ -102,7 +142,23 @@ PAPER_OLS = [
     (-0.4077, -20.8762),
     (0.0477, 13.0792),
 ]
-MODELS = {"lag": SpatialLag, "error": SpatialError}
+PAPER_SAR = [
+    (11.6637, 402.5925),
+    (0.0349, 4.7104),
+    (0.0100, 8.4280),
+    (-0.0007, -12.2444),
+    (-0.0421, -11.0942),
+    (0.3098, 24.5768),
+    (-0.1926, -11.8049),
+    (-0.0342, -2.3582),
+    (0.0034, 1.5569),
+]
+PAPER_ALPHA = 0.8536
+WEIGHTS_DEFINITION = (
+    "equal weights on the m nearest neighbours in longitude/latitude, rows sum "
+    "to one; ties among coincident block groups broken by row order"
+)
+SYMMETRIZED = "; then symmetrized (i, j linked if either is a neighbour of the other)"
 
 
 # ---------------------------------------------------------------------------
@@ -150,8 +206,8 @@ def _parse(path: Path) -> np.ndarray:
     return csv[:, [8, 7, 2, 3, 4, 5, 6, 1, 0]]
 
 
-def load_california(data_dir: str | None = None) -> pd.DataFrame:
-    """The Pace & Barry (1997) California block-group data (20,640 x 9)."""
+def load_california(data_dir: str | None = None) -> tuple[pd.DataFrame, dict]:
+    """The Pace & Barry (1997) data (20,640 x 9) and the source used."""
     cache = _cache_dir(data_dir)
     errors = []
     for url, sha256, name in SOURCES:
@@ -162,12 +218,12 @@ def load_california(data_dir: str | None = None) -> pd.DataFrame:
             continue
         if values.shape != (20640, 9):
             raise ValueError(f"{name}: unexpected shape {values.shape}")
-        return pd.DataFrame(values, columns=COLUMNS)
+        return pd.DataFrame(values, columns=COLUMNS), {"url": url, "sha256": sha256}
     raise OSError("could not download the data:\n  " + "\n  ".join(errors))
 
 
 def design(df: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
-    """y and X (with constant) of the Pace & Barry (1997) model."""
+    """y and X (with constant) of Pace & Barry (1997), eq. 8."""
     inc = df["income"].to_numpy()
     pop = df["population"].to_numpy()
     y = np.log(df["value"].to_numpy())[:, None]
@@ -187,165 +243,299 @@ def design(df: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
     return y, X
 
 
-def check_ols(y: np.ndarray, X: np.ndarray) -> None:
-    """Reproduce the published OLS table to its 4 decimals."""
+def check_ols(y: np.ndarray, X: np.ndarray) -> dict:
+    """Reproduce the OLS column of Table 1 to its 4 decimals, or stop."""
     beta, *_ = np.linalg.lstsq(X, y[:, 0], rcond=None)
     e = y[:, 0] - X @ beta
     s2 = e @ e / (X.shape[0] - X.shape[1])
     t = beta / np.sqrt(s2 * np.diag(np.linalg.inv(X.T @ X)))
     paper = np.array(PAPER_OLS)
-    ok = np.allclose(beta, paper[:, 0], atol=5e-5) and np.allclose(
-        t, paper[:, 1], atol=5e-5
+    ok = bool(
+        np.allclose(beta, paper[:, 0], atol=5e-5)
+        and np.allclose(t, paper[:, 1], atol=5e-5)
     )
-    print(f"OLS reproduces Pace & Barry (1997), 9 coefficients and t: {ok}")
+    print(f"OLS reproduces Pace & Barry (1997), Table 1 (9 b and t): {ok}")
     if not ok:
         for name, b, tt, (pb, pt) in zip(NAMES, beta, t, PAPER_OLS, strict=True):
             print(f"  {name:26s} {b:9.4f} ({pb:9.4f})  t {tt:9.4f} ({pt:9.4f})")
         sys.exit("data or model specification differ from the paper")
+    return {"matches_paper": ok, "beta": beta, "t": t}
 
 
-def weights(df: pd.DataFrame, k: int, symmetrize: bool) -> Graph:
-    lonlat = df[["longitude", "latitude"]].to_numpy()
-    g = Graph.build_knn(lonlat, k=k, coplanar="clique")
-    if symmetrize:
-        A = g.sparse
-        g = Graph.from_sparse(((A + A.T) > 0).astype(float))
-    return g.transform("r")
+def adjacency(df: pd.DataFrame, m: int = 4, tie_key=None) -> sp.csr_array:
+    """Binary m-nearest-neighbour adjacency of Pace & Barry (1997), eqs. 6-7.
+
+    Distances are Euclidean in longitude/latitude, as in the paper. The
+    coordinates lie on a 0.01-degree grid, so they are compared in grid units,
+    where squared distances are exact integers. Every row gets exactly ``m``
+    neighbours (the paper's D has m n non-zeros, 0.019%). Ties at the m-th
+    distance are broken by ``tie_key`` (default: row order).
+    """
+    n = len(df)
+    key = np.arange(n) if tie_key is None else np.asarray(tie_key)
+    grid = np.rint(df[["longitude", "latitude"]].to_numpy() * 100).astype(np.int64)
+    tree = cKDTree(grid)
+    dist, _ = tree.query(grid, k=m + 1)  # column m: m-th nearest other point
+    radius = dist[:, m] * (1 + 1e-9) + 1e-9
+    cols = np.empty((n, m), dtype=np.int64)
+    for i, js in enumerate(tree.query_ball_point(grid, r=radius)):
+        js = np.asarray(js)
+        js = js[js != i]
+        d2 = ((grid[js] - grid[i]) ** 2).sum(axis=1)
+        cols[i] = js[np.lexsort((key[js], d2))][:m]
+    rows = np.repeat(np.arange(n), m)
+    return sp.csr_array((np.ones(n * m), (rows, cols.ravel())), shape=(n, n))
+
+
+def symmetrized(A: sp.csr_array) -> sp.csr_array:
+    """i and j are neighbours if either is among the other's nearest."""
+    return sp.csr_array(((A + A.T) > 0).astype(float))
+
+
+def _graph(A: sp.csr_array) -> Graph:
+    return Graph.from_sparse(A).transform("r")
 
 
 # ---------------------------------------------------------------------------
-# fits
+# fits (each runs in a fresh process; see _common.run_isolated)
 # ---------------------------------------------------------------------------
-def _sync(device: str) -> None:
-    if device == "cuda":
-        torch.cuda.synchronize()
-    elif device == "mps":
-        torch.mps.synchronize()
+def fit_torchspreg(model, method, device, y, X, A, kw, repeat):
+    import torch
 
+    from torchspreg import PrecisionWarning, SpatialError, SpatialLag, as_operator
 
-def _peak_rss_gb() -> float:
-    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    return rss / 2**30 if sys.platform == "darwin" else rss / 2**20
-
-
-HEADER = (
-    f"  {'method':11s} {'dtype':8s} {'setup':>7s} {'fit':>8s}  {'spatial':>8s} "
-    f"{'se':>8s} {'logll':>10s}   {'|d sp|/se':>9s} {'max|d b|/se':>11s}"
-)
-
-
-def _fit(cls, g, method, device, y, X, kw):
+    cls = SpatialLag if model == "lag" else SpatialError
     dtype = torch.float32 if device == "mps" else torch.float64
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", PrecisionWarning)
-        t0 = time.perf_counter()
-        op = as_operator(g, device=device, dtype=dtype)
-        if method == "cheb" and not op.symmetrizable:
-            return None
-        est = cls(op, method=method, **({} if method == "lu" else kw))
-        _sync(device)
-        t1 = time.perf_counter()
-        fit = est.fit(y, X)
-        _sync(device)
-        t2 = time.perf_counter()
-    se = fit.std_err
+    g = _graph(A)
+    times = []
+    for _ in range(repeat):
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", PrecisionWarning)
+            t0 = time.perf_counter()
+            op = as_operator(g, device=device, dtype=dtype)
+            if method == "cheb" and not op.symmetrizable:
+                return {"skipped": "cheb needs a symmetric neighbour relation"}
+            est = cls(op, method=method, **({} if method == "lu" else kw))
+            sync(device)
+            t1 = time.perf_counter()
+            fit = est.fit(y, X)
+            sync(device)
+            t2 = time.perf_counter()
+        times.append((t1 - t0, t2 - t1))
+    se = np.asarray(fit.std_err)
+    tr = fit.traces
     return {
-        "label": f"{method} {device}",
-        "dtype": str(dtype).replace("torch.", ""),
-        "setup": t1 - t0,
-        "fit": t2 - t1,
-        "spatial": fit.spatial,
-        "se": se[-1],
-        "b": fit.betas[:-1, 0],
-        "b_se": se[:-1],
-        "logll": fit.logll,
+        "dtype": str(dtype).removeprefix("torch."),
+        "setup_s": times[0][0],
+        "fit_s": times[0][1],
+        "warm_total_s": min(s + f for s, f in times[1:]) if repeat > 1 else None,
+        "spatial": float(fit.spatial),
+        "se_spatial": float(se[-1]),
+        "betas": fit.betas[:-1, 0],
+        "std_err": se[:-1],
+        "logll": float(fit.logll),
+        "logdet_error_bound": fit.logdet_error_bound,
+        "traces": {"t1": tr.t1, "t2": tr.t2, "t3": tr.t3, "t3_se": tr.t3_se},
+        "traces_how": tr.how,
     }
 
 
-def _spreg_fit(name, g, y, X):
+def fit_spreg(model, y, X, A):
     import spreg
 
-    cls = spreg.ML_Lag if name == "lag" else spreg.ML_Error
-    w = g.to_W()
+    cls = spreg.ML_Lag if model == "lag" else spreg.ML_Error
+    w = _graph(A).to_W()
     t0 = time.perf_counter()
     with warnings.catch_warnings(), redirect_stdout(io.StringIO()):
         warnings.simplefilter("ignore")
         m = cls(y, X[:, 1:], w, method="LU")
     t1 = time.perf_counter()
+    se = np.asarray(m.std_err)
     return {
-        "label": "spreg LU",
         "dtype": "float64",
-        "setup": 0.0,
-        "fit": t1 - t0,
-        "spatial": float(np.squeeze(m.rho if name == "lag" else m.lam)),
-        "se": float(m.std_err[-1]),
-        "b": m.betas[:-1, 0],
+        "setup_s": 0.0,
+        "fit_s": t1 - t0,
+        "warm_total_s": None,
+        "spatial": float(np.squeeze(m.rho if model == "lag" else m.lam)),
+        "se_spatial": float(se[-1]),
+        "betas": m.betas[:-1, 0],
+        "std_err": se[:-1],
         "logll": float(m.logll),
     }
 
 
-def _print(r, ref=None):
+HEADER = (
+    f"  {'method':10s} {'dtype':7s} {'first':>7s} {'warm':>6s}  {'spatial':>8s} "
+    f"{'se':>8s} {'logll':>9s}  {'|d sp|':>6s} {'|d b|':>6s}  {'memory':>7s}"
+)
+
+
+def _report(r, ref):
+    if "skipped" in r:
+        print(f"  {r['label']:10s} skipped: {r['skipped']}")
+        return
+    r["total_s"] = r["setup_s"] + r["fit_s"]
+    warm = f"{r['warm_total_s']:5.2f}s" if r["warm_total_s"] is not None else "     -"
     line = (
-        f"  {r['label']:11s} {r['dtype']:8s} {r['setup']:6.2f}s {r['fit']:7.2f}s  "
-        f"{r['spatial']:8.5f} {r['se']:8.5f} {r['logll']:10.2f}"
+        f"  {r['label']:10s} {r['dtype']:7s} {r['total_s']:6.2f}s {warm}  "
+        f"{r['spatial']:8.5f} {r['se_spatial']:8.5f} {r['logll']:9.2f}"
     )
-    if ref is not None:
-        d_sp = abs(r["spatial"] - ref["spatial"]) / ref["se"]
-        d_b = np.max(np.abs(r["b"] - ref["b"]) / ref["b_se"])
-        line += f"   {d_sp:9.3f} {d_b:11.3f}"
-    print(line)
+    if ref is not None and r is not ref:
+        r["d_spatial_in_se"] = abs(r["spatial"] - ref["spatial"]) / ref["se_spatial"]
+        r["max_d_beta_in_se"] = float(
+            np.max(np.abs(np.asarray(r["betas"]) - ref["betas"]) / ref["std_err"])
+        )
+        line += f"  {r['d_spatial_in_se']:6.3f} {r['max_d_beta_in_se']:6.3f}"
+    else:
+        line += f"  {'ref':>6s} {'':6s}"
+    print(line + f"  {r['peak_rss_gb']:5.2f}GB")
 
 
-def run_model(name, y, X, g, methods, devices, kw, spreg_compare):
-    cls = MODELS[name]
-    print(f"\n{name.upper()} model (ref = lu cpu: exact sparse-LU log-determinant)")
-    print(HEADER)
-    ref = _fit(cls, g, "lu", "cpu", y, X, kw)
-    _print(ref)
-    for method in methods:
-        if method == "lu":  # CPU only, and already the reference
-            continue
-        for device in devices:
-            r = _fit(cls, g, method, device, y, X, kw)
-            if r is None:
-                print(f"  {method:11s} skipped: needs --symmetrize")
-                break
-            _print(r, ref)
-    if spreg_compare:
-        _print(_spreg_fit(name, g, y, X), ref)
+def replication(ref: dict) -> dict:
+    """The spatial error fit against the SAR column of Table 1."""
+    b = np.asarray(ref["betas"])
+    t = b / np.asarray(ref["std_err"])
+    paper = np.array(PAPER_SAR)
+    out = {
+        "lambda": ref["spatial"],
+        "paper_alpha": PAPER_ALPHA,
+        "max_abs_d_beta": float(np.max(np.abs(b - paper[:, 0]))),
+        "beta": b,
+        "t": t,
+        "paper_beta": paper[:, 0],
+        "paper_t": paper[:, 1],
+    }
+    print(
+        f"\nvs Pace & Barry (1997), Table 1 (SAR): lambda {ref['spatial']:.4f} "
+        f"(paper {PAPER_ALPHA}); coefficients within "
+        f"{out['max_abs_d_beta']:.4f} of the paper's"
+    )
+    return out
+
+
+def tie_sensitivity(df, y, X, m, reps) -> dict:
+    """Spatial error lambda when ties are broken in random orders."""
+    from torchspreg import SpatialError, as_operator
+
+    n = len(df)
+    lams = []
+    for s in range(reps):
+        key = np.random.default_rng(s).permutation(n)
+        op = as_operator(_graph(adjacency(df, m, tie_key=key)))
+        lams.append(float(SpatialError(op, method="lu").fit(y, X).spatial))
+    out = {"seeds": list(range(reps)), "lambda": lams}
+    print(
+        f"ties broken in {reps} random orders: lambda {min(lams):.4f}-"
+        f"{max(lams):.4f} (paper {PAPER_ALPHA})"
+    )
+    return out
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--k", type=int, default=4, help="nearest neighbours")
-    ap.add_argument("--symmetrize", action="store_true")
-    ap.add_argument("--models", nargs="+", default=["lag", "error"])
+    ap.add_argument("--k", type=int, default=4, help="nearest neighbours (m)")
+    ap.add_argument(
+        "--symmetrize",
+        action="store_true",
+        help="make the neighbour relation symmetric (needed by cheb)",
+    )
+    ap.add_argument("--models", nargs="+", default=["error", "lag"])
     ap.add_argument("--methods", nargs="+", default=["lu", "cheb", "mc"])
     ap.add_argument("--devices", nargs="+", default=["cpu"])
     ap.add_argument("--probes", type=int, default=32)
     ap.add_argument("--order", type=int, default=None)
-    ap.add_argument("--data-dir", default=None)
+    ap.add_argument("--repeat", type=int, default=3, help="fits per process")
     ap.add_argument("--spreg", action="store_true", help="also run spreg (LU)")
+    ap.add_argument("--ties", type=int, default=0, help="random tie-breaks to try")
+    ap.add_argument("--data-dir", default=None)
+    ap.add_argument("--output", default=None, help="JSON path")
     args = ap.parse_args()
 
-    df = load_california(args.data_dir)
+    df, source = load_california(args.data_dir)
     y, X = design(df)
-    check_ols(y, X)
-    t0 = time.perf_counter()
-    g = weights(df, args.k, args.symmetrize)
-    card = g.cardinalities.to_numpy()
+    ols = check_ols(y, X)
+    A = adjacency(df, args.k)
+    weights_definition = WEIGHTS_DEFINITION
+    if args.symmetrize:
+        A = symmetrized(A)
+        weights_definition += SYMMETRIZED
+    card = np.diff(A.indptr)
     print(
-        f"n = {len(df):,}, k = {X.shape[1]} regressors; W: {args.k}-NN"
-        f"{' (symmetrized)' if args.symmetrize else ''}, neighbours "
-        f"{card.min()}-{card.max()} (median {int(np.median(card))}), "
-        f"built in {time.perf_counter() - t0:.2f}s"
+        f"n = {len(df):,}, {X.shape[1]} regressors; W: {args.k} nearest neighbours"
+        f"{', symmetrized' if args.symmetrize else ''} ({A.nnz:,} links, "
+        f"{card.min()}-{card.max()} per row)"
     )
     kw = {"probes": args.probes}
     if args.order is not None:
         kw["order"] = args.order
-    for name in args.models:
-        run_model(name, y, X, g, args.methods, args.devices, kw, args.spreg)
-    print(f"\npeak resident memory: {_peak_rss_gb():.2f} GB")
+
+    results, repl = [], None
+    for model in args.models:
+        print(f"\n{model.upper()} model; differences in standard errors of lu")
+        print(HEADER)
+        ref = run_isolated(fit_torchspreg, model, "lu", "cpu", y, X, A, kw, args.repeat)
+        ref.update(model=model, method="lu", device="cpu", label="lu cpu")
+        _report(ref, ref)
+        results.append(ref)
+        for method in args.methods:
+            if method == "lu":  # CPU only, and already the reference
+                continue
+            for device in args.devices:
+                r = run_isolated(
+                    fit_torchspreg, model, method, device, y, X, A, kw, args.repeat
+                )
+                label = f"{method} {device}"
+                r.update(model=model, method=method, device=device, label=label)
+                _report(r, ref)
+                results.append(r)
+                if "skipped" in r:
+                    break
+        if args.spreg:
+            r = run_isolated(fit_spreg, model, y, X, A)
+            r.update(model=model, method="spreg LU", device="cpu", label="spreg LU")
+            _report(r, ref)
+            results.append(r)
+        if model == "error" and not args.symmetrize and args.k == 4:
+            repl = replication(ref)
+
+    ties = None
+    if args.ties and not args.symmetrize and args.k == 4:
+        ties = tie_sensitivity(df, y, X, args.k, args.ties)
+
+    name = f"california-{args.k}nn{'-sym' if args.symmetrize else ''}"
+    path = write_json(
+        f"{name}-{machine_slug(args.devices)}",
+        {
+            "benchmark": "california",
+            "command": command_line(),
+            "environment": environment(args.devices),
+            "paper": PAPER,
+            "data": {**DATA, "source_used": source, "n": len(df)},
+            "equation": EQUATION,
+            "weights": {
+                "definition": weights_definition,
+                "reference": "Pace & Barry (1997), eqs. 6-7",
+                "m": args.k,
+                "symmetrized": args.symmetrize,
+                "links": int(A.nnz),
+                "neighbours_min": int(card.min()),
+                "neighbours_max": int(card.max()),
+            },
+            "settings": {
+                "models": args.models,
+                "methods": args.methods,
+                "devices": args.devices,
+                "logdet_kw": kw,
+                "repeat": args.repeat,
+            },
+            "ols_check": ols,
+            "results": results,
+            "replication_table1_sar": repl,
+            "tie_sensitivity": ties,
+        },
+        args.output,
+    )
+    print(f"\nwrote {os.path.relpath(path)}")
 
 
 if __name__ == "__main__":
