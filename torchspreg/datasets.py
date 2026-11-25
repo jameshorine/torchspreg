@@ -21,6 +21,7 @@ https://doi.org/10.1016/S0167-7152(96)00140-X
 from __future__ import annotations
 
 import hashlib
+import http.client
 import os
 import tarfile
 import urllib.error
@@ -47,8 +48,9 @@ COLUMNS = (
     "latitude",
     "longitude",
 )
-# (url, sha256, file name); the first is Pace's deposit, the second
-# scikit-learn's copy of the same values (CSV, columns in another order)
+# (url, sha256, file name). The first is Pace's deposit. The second is the
+# archive behind scikit-learn's fetch_california_housing: the same values in
+# the same row order, as CSV with the columns in another order.
 SOURCES = (
     (
         "https://lib.stat.cmu.edu/datasets/houses.zip",
@@ -97,7 +99,9 @@ class CaliforniaHousing:
     frame : pandas.DataFrame, shape (20640, 9)
         The data as deposited: median house value, median income, median
         housing age, total rooms, total bedrooms, population, households, and
-        the latitude and longitude of each block group's centroid.
+        the latitude and longitude of each block group's centroid. All
+        California block groups of the 1990 Census except those that reported
+        a zero for any of these variables.
     y : numpy.ndarray, shape (20640, 1)
         ln(median house value).
     X : numpy.ndarray, shape (20640, 9)
@@ -105,14 +109,16 @@ class CaliforniaHousing:
     names : tuple of str
         Names of the columns of ``X``.
     w : libpysal.graph.Graph
-        The paper's weights (its equations 6 and 7): equal weights on each
-        block group's 4 nearest neighbours, rows summing to one. See
-        :func:`pace_barry_weights`.
+        Equal weights on each block group's 4 nearest neighbours, rows summing
+        to one (the paper's equations 6 and 7, with exactly 4 neighbours per
+        row; see :func:`pace_barry_weights`).
     table1 : pandas.DataFrame
         The paper's Table 1: OLS and spatial error (SAR) coefficients and t
         statistics.
     alpha : float
         The paper's estimate of the spatial error parameter, 0.8536.
+    source : dict
+        URL and SHA-256 of the file the data were read from.
     """
 
     frame: pd.DataFrame
@@ -121,6 +127,7 @@ class CaliforniaHousing:
     names: tuple
     w: object
     table1: pd.DataFrame
+    source: dict
     alpha: float = PAPER_ALPHA
 
 
@@ -148,6 +155,8 @@ def _fetch(url: str, sha256: str, path: Path) -> Path:
     except urllib.error.HTTPError as e:
         e.close()
         raise OSError(f"{url}: HTTP {e.code}") from None
+    except http.client.HTTPException as e:  # e.g. a download cut off
+        raise OSError(f"{url}: {e!r}") from None
     digest = hashlib.sha256(data).hexdigest()
     if digest != sha256:
         raise OSError(f"{url}: SHA-256 {digest} does not match {sha256}")
@@ -172,7 +181,7 @@ def _parse(path: Path) -> np.ndarray:
     return csv[:, [8, 7, 2, 3, 4, 5, 6, 1, 0]]
 
 
-def _load_frame(data_home=None, sources=SOURCES) -> pd.DataFrame:
+def _load_frame(data_home=None, sources=SOURCES) -> tuple[pd.DataFrame, dict]:
     home = _data_home(data_home)
     errors = []
     for url, sha256, name in sources:
@@ -181,7 +190,8 @@ def _load_frame(data_home=None, sources=SOURCES) -> pd.DataFrame:
         except OSError as e:  # URLError is an OSError
             errors.append(f"{url}: {e}")
             continue
-        return pd.DataFrame(values, columns=list(COLUMNS))
+        frame = pd.DataFrame(values, columns=list(COLUMNS))
+        return frame, {"url": url, "sha256": sha256}
     raise OSError("could not download the data:\n  " + "\n  ".join(errors))
 
 
@@ -211,7 +221,9 @@ def pace_barry_weights(longitude, latitude, m=4, *, grid=0.01, tie_order=None):
 
     Each observation gives equal weight, ``1 / m``, to its ``m`` nearest other
     observations by Euclidean distance in longitude and latitude, so rows sum
-    to one.
+    to one. Every row has exactly ``m`` neighbours, as the paper's sparsity
+    (``m n`` non-zeros, section III) implies; read literally, its equation 6
+    would also keep every observation tied at the ``m``-th distance.
 
     Parameters
     ----------
@@ -225,9 +237,9 @@ def pace_barry_weights(longitude, latitude, m=4, *, grid=0.01, tie_order=None):
         California coordinates lie on a 0.01-degree grid. ``None`` compares
         the coordinates as given.
     tie_order : array_like, shape (n,), optional
-        Among observations at the same distance, those with the smaller
-        ``tie_order`` come first. Defaults to row order. The paper does not
-        say how it broke ties.
+        Among observations at the same distance, whether at the same location
+        or not, those with the smaller ``tie_order`` come first. Defaults to
+        row order. The paper does not say how it broke ties.
 
     Returns
     -------
@@ -270,8 +282,9 @@ def california_housing(data_home=None, m=4) -> CaliforniaHousing:
     """Load the California housing data of Pace & Barry (1997).
 
     The 20,640 California census block groups of the 1990 U.S. Census that
-    Pace & Barry (1997) used for their spatial error model, with the
-    regression of their equation (8):
+    Pace & Barry (1997) used for their spatial error model (all block groups
+    except those that reported a zero for any variable), with the regression
+    of their equation (8):
 
         ln(median value) = b1 + b2 income + b3 income^2 + b4 income^3
                            + b5 ln(median age) + b6 ln(total rooms / population)
@@ -296,7 +309,8 @@ def california_housing(data_home=None, m=4) -> CaliforniaHousing:
     Notes
     -----
     The file is Pace's deposit in the StatLib archive (Pace, 1999). If StatLib
-    cannot be reached, scikit-learn's copy of the same values is used. Either
+    cannot be reached, the archive behind scikit-learn's
+    ``fetch_california_housing``, which holds the same values, is used. Either
     is checked against a SHA-256 hash.
 
     Examples
@@ -306,7 +320,7 @@ def california_housing(data_home=None, m=4) -> CaliforniaHousing:
     >>> data.X.shape  # doctest: +SKIP
     (20640, 9)
     """
-    frame = _load_frame(data_home)
+    frame, source = _load_frame(data_home)
     if frame.shape != (20640, 9):
         raise ValueError(f"unexpected data shape {frame.shape}")
     y, X = _design(frame)
@@ -314,4 +328,4 @@ def california_housing(data_home=None, m=4) -> CaliforniaHousing:
     table1 = pd.DataFrame(
         _TABLE1, index=list(NAMES), columns=["ols_beta", "ols_t", "sar_beta", "sar_t"]
     )
-    return CaliforniaHousing(frame, y, X, NAMES, w, table1)
+    return CaliforniaHousing(frame, y, X, NAMES, w, table1, source)

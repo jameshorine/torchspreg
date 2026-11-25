@@ -59,7 +59,8 @@ def test_bad_hash_is_rejected_and_next_source_used(tmp_path):
         (src.as_uri(), "0" * 64, "houses.zip"),  # wrong hash
         (src.as_uri(), sha, "copy.zip"),
     )
-    frame = datasets._load_frame(home, sources=sources)
+    frame, source = datasets._load_frame(home, sources=sources)
+    assert source == {"url": src.as_uri(), "sha256": sha}
     assert list(frame.columns) == list(datasets.COLUMNS)
     np.testing.assert_allclose(frame.to_numpy(), ROWS)
     assert not (home / "houses.zip").exists()  # nothing cached from a bad source
@@ -67,8 +68,43 @@ def test_bad_hash_is_rejected_and_next_source_used(tmp_path):
     # a second call reads the cache, even with the source gone
     src.unlink()
     np.testing.assert_allclose(
-        datasets._load_frame(home, sources=sources[1:]).to_numpy(), ROWS
+        datasets._load_frame(home, sources=sources[1:])[0].to_numpy(), ROWS
     )
+
+
+def test_cut_off_download_falls_back(tmp_path, monkeypatch):
+    import http.client
+    import urllib.request
+
+    src = tmp_path / "src" / "houses.zip"
+    src.parent.mkdir()
+    _statlib_zip(src)
+    sha = hashlib.sha256(src.read_bytes()).hexdigest()
+    real_urlopen = urllib.request.urlopen
+
+    class CutOff:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def read(self):
+            raise http.client.IncompleteRead(b"partial")
+
+    def urlopen(url, timeout=60):
+        if url.startswith("https://cut.example"):
+            return CutOff()
+        return real_urlopen(url, timeout=timeout)
+
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    sources = (
+        ("https://cut.example/houses.zip", sha, "houses.zip"),
+        (src.as_uri(), sha, "copy.zip"),
+    )
+    frame, source = datasets._load_frame(tmp_path / "home", sources=sources)
+    assert source["url"] == src.as_uri()
+    np.testing.assert_allclose(frame.to_numpy(), ROWS)
 
 
 def test_all_sources_failing_reports_each(tmp_path):
