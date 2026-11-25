@@ -6,7 +6,6 @@ import numpy as np
 import pandas as pd
 
 from . import _spreg_compat as C  # noqa: N812
-from ._config import as_cpu64
 from .models import SpatialError
 from .operators import as_operator
 
@@ -122,8 +121,9 @@ class ML_Error(C.RegressionPropsY, C.RegressionPropsVM):
         X = x_constant
         self.title = "ML SPATIAL ERROR"
         if slx_lags > 0:
-            X, name_x, _ = C.flex_wx(op, x_constant, name_x, slx_lags, slx_vars)
-            x_constant = as_cpu64(X)
+            X, x_constant, name_x, _ = C.flex_wx(
+                op, x_constant, name_x, slx_lags, slx_vars
+            )
             self.title += " WITH SLX (SLX-Error)"
         # spreg's title keeps the method as typed (before upper-casing)
         self.title += " (METHOD = " + method + ")"

@@ -17,7 +17,7 @@ import torch
 from spreg.output import _nonspat_top, _spat_pseudo_r2, _summary_impacts, output
 from spreg.utils import RegressionPropsVM, RegressionPropsY, set_warn
 
-from ._config import to_device
+from ._config import as_cpu64, to_device
 from .models import comfac_test, spatial_lags
 
 __all__ = [
@@ -78,14 +78,17 @@ def flex_wx(op, x_constant, name_x, slx_lags: int, slx_vars):
     """``spreg.user_output.flex_wx`` on the operator's device.
 
     Returns ``x_constant`` with the spatial lags of its non-constant columns
-    appended (a tensor on ``op.device``), the extended names, and the number of
-    lagged variables. As in spreg, ``slx_vars`` other than a list means "All".
+    appended, both as a tensor on ``op.device`` (for the fit) and as a float64
+    array that keeps the original columns exact (spreg's ``x``), the extended
+    names, and the number of lagged variables. As in spreg, ``slx_vars`` other
+    than a list means "All".
     """
-    X = torch.as_tensor(np.asarray(x_constant, dtype=np.float64))
-    X = to_device(X, op.device, op.dtype)
+    x_constant = np.asarray(x_constant, dtype=np.float64)
+    X = to_device(torch.from_numpy(x_constant), op.device, op.dtype)
     sel = slx_vars if isinstance(slx_vars, list) else "All"
     WX, names = spatial_lags(op, X[:, 1:], slx_lags, vars=sel, names=name_x[1:])
-    return torch.cat([X, WX], dim=1), name_x + names, len(names) // slx_lags
+    bigx = np.hstack([x_constant, as_cpu64(WX)])
+    return torch.cat([X, WX], dim=1), bigx, name_x + names, len(names) // slx_lags
 
 
 def spat_diag_out(reg) -> str:

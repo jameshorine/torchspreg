@@ -6,7 +6,6 @@ import numpy as np
 import pandas as pd
 
 from . import _spreg_compat as C  # noqa: N812
-from ._config import as_cpu64
 from .models import SpatialLag
 from .operators import as_operator
 
@@ -148,9 +147,10 @@ class ML_Lag(C.RegressionPropsY, C.RegressionPropsVM):
         kx = len(name_x)
         X = x_constant
         if slx_lags > 0:
-            X, name_x, kw = C.flex_wx(op, x_constant, name_x, slx_lags, slx_vars)
+            X, x_constant, name_x, kw = C.flex_wx(
+                op, x_constant, name_x, slx_lags, slx_vars
+            )
             spat_diag = spat_diag and kw == kx - 1
-            x_constant = as_cpu64(X)
 
         # spreg's 'ord' replaces W by its symmetric similar matrix when the
         # neighbour pattern is symmetric, which makes tr(M'M) equal tr(M^2)

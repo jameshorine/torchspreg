@@ -89,9 +89,10 @@ def _assert_parity(ref, ours, beta_rtol=1e-6):
 def test_slx_parity(request, data_name, model, slx_lags, method):
     data = request.getfixturevalue(data_name)
     ref, ours = _fit_pair(data, data_name, model, method, slx_lags=slx_lags)
-    # spreg's ML_Error passes tol= to the bounded search, which ignores it
-    # (xatol stays 1e-5): its 'ord' lambda sits 1e-7 from the optimum that
-    # torchspreg finds with every method, and W_x coefficients follow lambda
+    # both bounded searches stop within xatol = epsilon = 1e-7 of lambda; on
+    # baltim spreg's 'ord' (complex eigenvalues of the asymmetric knn W) stops
+    # 1.04e-7 from the optimum torchspreg finds with every method, and the
+    # W_x coefficients follow lambda
     beta_rtol = 2e-6 if (model, method) == ("error", "ord") else 1e-6
     _assert_parity(ref, ours, beta_rtol)
     if model == "lag" and slx_lags == 1:
@@ -177,6 +178,9 @@ def test_spatial_lags_match_get_lags(xw, lags):
 
 def test_spatial_lags_vars_and_default_names(xw):
     x, w = xw
+    WX, names = spatial_lags(w, x, 1, vars=None)
+    np.testing.assert_allclose(_np(WX), get_lags(w, x, 1), rtol=1e-12)
+    assert names == ["W_var_1", "W_var_2", "W_var_3"]
     WX, names = spatial_lags(w, x, 2, vars=[False, True, True])
     np.testing.assert_allclose(_np(WX), get_lags(w, x[:, 1:], 2), rtol=1e-12)
     assert names == ["W_var_2", "W_var_3", "W2_var_2", "W2_var_3"]
@@ -230,6 +234,17 @@ def test_spatial_lags_device(xw, device):
     WX, _ = spatial_lags(op, x, 2)
     assert WX.device.type == device and WX.dtype == dtype
     np.testing.assert_allclose(_np(WX), get_lags(w, x, 2), rtol=1e-5, atol=1e-5)
+
+
+@pytest.mark.parametrize("device", ACCEL)
+@pytest.mark.parametrize("model", ["lag", "error"])
+def test_slx_facade_device(columbus, model, device):
+    y, x, g = columbus["y"], columbus["x"], columbus["graph"]
+    m = MODELS[model][1](y, x, g, slx_lags=1, device=device, dtype=device_dtype(device))
+    ref = MODELS[model][0](y, x, columbus["w"], slx_lags=1)
+    np.testing.assert_array_equal(m.x[:, :3], ref.x[:, :3])  # user's x kept exact
+    np.testing.assert_allclose(m.x, ref.x, rtol=1e-5)
+    np.testing.assert_allclose(m.betas, ref.betas, rtol=1e-4)
 
 
 def test_spatial_lags_differentiable(xw):

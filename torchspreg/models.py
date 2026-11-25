@@ -181,8 +181,9 @@ def spatial_lags(
         Variables to lag, without a constant.
     lags : int
         Highest lag order (at least 1).
-    vars : "All" or list of bool
-        Which columns of ``X`` to lag (``spreg``'s ``slx_vars``).
+    vars : "All", None or list of bool
+        Which columns of ``X`` to lag (``spreg``'s ``slx_vars``); "All" or
+        None lags every column.
     split_at : int, optional
         Split the orders into ``1..split_at`` and ``split_at+1..lags``, as
         ``spreg``'s ``get_lags_split`` (used for instrument lags, ``q_lags``).
@@ -233,7 +234,7 @@ def spatial_lags(
     names = [f"var_{j + 1}" for j in range(k)] if names is None else list(names)
     if len(names) != k:
         raise ValueError(f"{len(names)} names for {k} columns")
-    if not (isinstance(vars, str) and vars.lower() == "all"):
+    if not (vars is None or isinstance(vars, str) and vars.lower() == "all"):
         keep = [bool(v) for v in vars]
         if len(keep) != k:
             raise ValueError("vars must have one boolean per column of X")
