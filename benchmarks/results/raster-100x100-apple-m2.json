@@ -1,0 +1,205 @@
+{
+  "created_utc": "2026-11-25T08:04:57+00:00",
+  "benchmark": "raster_scale",
+  "command": "python benchmarks/raster_scale.py --side 100 --devices cpu mps --spreg",
+  "environment": {
+    "cpu": "Apple M2",
+    "cpu_count": 8,
+    "gpu": "Apple GPU (MPS)",
+    "memory_gb": 24.0,
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "python": "3.14.7",
+    "torch_threads": 4,
+    "packages": {
+      "torchspreg": "0.1.dev1+g0b196b9a3",
+      "torch": "2.15.0",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "pandas": "3.1.1",
+      "libpysal": "4.15.1",
+      "spreg": "1.9.2"
+    },
+    "git_commit": "8f7acc45b70a37a9480c6716bfd1f73d10c406dc",
+    "git_dirty": true
+  },
+  "design": {
+    "side": 100,
+    "n": 10000,
+    "weights": "rook contiguity, row-standardized",
+    "rho": 0.7,
+    "beta": [
+      1.0,
+      2.0,
+      -1.0
+    ],
+    "x": "x1, x2 ~ N(0, 1); e ~ N(0, 1); seed 0"
+  },
+  "settings": {
+    "method": "cheb",
+    "logdet_kw": {
+      "order": 120,
+      "probes": 32
+    },
+    "devices": [
+      "cpu",
+      "mps"
+    ],
+    "repeat": 2
+  },
+  "results": [
+    {
+      "dtype": "float64",
+      "setup_s": 0.06893470798968337,
+      "fit_s": 0.05051329202251509,
+      "warm_total_s": 0.08928608300630003,
+      "spatial": 0.7018731187119923,
+      "se_spatial": 0.00464581953752336,
+      "betas": [
+        0.9964764545150242,
+        1.9865506077881605,
+        -0.9982877125489369
+      ],
+      "std_err": [
+        0.018542304146986863,
+        0.010340509045548367,
+        0.010074749968210164
+      ],
+      "logll": -14914.125328613763,
+      "logdet_error_bound": 3.813294872560026e-45,
+      "peak_rss_gb": 0.430908203125,
+      "model": "lag",
+      "method": "cheb",
+      "device": "cpu",
+      "label": "cheb cpu",
+      "total_s": 0.11944800001219846
+    },
+    {
+      "dtype": "float32",
+      "setup_s": 0.5151230829942506,
+      "fit_s": 0.08420733400271274,
+      "warm_total_s": 0.15967575000831857,
+      "spatial": 0.7018730252673382,
+      "se_spatial": 0.004645820194601039,
+      "betas": [
+        0.9964768892517273,
+        1.9865507784705259,
+        -0.9982876273423881
+      ],
+      "std_err": [
+        0.018542308746654825,
+        0.0103405097589274,
+        0.010074750729579673
+      ],
+      "logll": -14914.127751029338,
+      "logdet_error_bound": 3.813208136726765e-45,
+      "peak_rss_gb": 0.5581512451171875,
+      "model": "lag",
+      "method": "cheb",
+      "device": "mps",
+      "label": "cheb mps",
+      "total_s": 0.5993304169969633
+    },
+    {
+      "dtype": "float64",
+      "setup_s": 0.0,
+      "fit_s": 19.1834622080205,
+      "warm_total_s": null,
+      "spatial": 0.7018630981989596,
+      "se_spatial": 0.004643603477129379,
+      "betas": [
+        0.9965101318301848,
+        1.9865560546573662,
+        -0.9982900241006812
+      ],
+      "std_err": [
+        0.018536038969346882,
+        0.010340234067404213,
+        0.010074715977172636
+      ],
+      "logll": -14914.279406157752,
+      "peak_rss_gb": 6.4600067138671875,
+      "model": "lag",
+      "method": "spreg LU",
+      "device": "cpu",
+      "label": "spreg LU",
+      "total_s": 19.1834622080205
+    },
+    {
+      "dtype": "float64",
+      "setup_s": 0.07690887499484234,
+      "fit_s": 0.0381325000198558,
+      "warm_total_s": 0.0978487080137711,
+      "spatial": 0.6928155502539001,
+      "se_spatial": 0.008901711413127086,
+      "betas": [
+        1.0090577997356258,
+        1.9871342707299515,
+        -0.9999771054797781
+      ],
+      "std_err": [
+        0.03258100624608728,
+        0.009575302435464193,
+        0.00945151493245085
+      ],
+      "logll": -14913.742865422939,
+      "logdet_error_bound": 4.203287971436699e-46,
+      "peak_rss_gb": 0.431976318359375,
+      "model": "error",
+      "method": "cheb",
+      "device": "cpu",
+      "label": "cheb cpu",
+      "total_s": 0.11504137501469813
+    },
+    {
+      "dtype": "float32",
+      "setup_s": 0.17584962502587587,
+      "fit_s": 0.04620170799898915,
+      "warm_total_s": 0.10060199999134056,
+      "spatial": 0.6928156808996029,
+      "se_spatial": 0.0089017092420055,
+      "betas": [
+        1.009057484469955,
+        1.9871344372562272,
+        -0.9999770465345479
+      ],
+      "std_err": [
+        0.03258101797756719,
+        0.009575301905367001,
+        0.009451514004614796
+      ],
+      "logll": -14913.738076870191,
+      "logdet_error_bound": 4.203421712881421e-46,
+      "peak_rss_gb": 0.555816650390625,
+      "model": "error",
+      "method": "cheb",
+      "device": "mps",
+      "label": "cheb mps",
+      "total_s": 0.22205133302486502
+    },
+    {
+      "dtype": "float64",
+      "setup_s": 0.0,
+      "fit_s": 18.722543791984208,
+      "warm_total_s": null,
+      "spatial": 0.6927778516827597,
+      "se_spatial": 0.008886908737344832,
+      "betas": [
+        1.0090575585917267,
+        1.9871343275692208,
+        -0.999976999905951
+      ],
+      "std_err": [
+        0.03257731403333311,
+        0.009575445204773428,
+        0.00945166098622275
+      ],
+      "logll": -14913.892618296366,
+      "peak_rss_gb": 6.4603424072265625,
+      "model": "error",
+      "method": "spreg LU",
+      "device": "cpu",
+      "label": "spreg LU",
+      "total_s": 18.722543791984208
+    }
+  ]
+}
