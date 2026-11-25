@@ -193,6 +193,24 @@ def test_base_tsls_parity(use_h, robust):
     assert isinstance(tens.z, torch.Tensor) and isinstance(tens.u, np.ndarray)
     np.testing.assert_allclose(tens.betas, ref.betas, rtol=1e-10)
     np.testing.assert_allclose(tens.vm, ref.vm, rtol=1e-10)
+    for attr in ("mean_y", "std_y"):  # spreg's np.mean / np.std fail on tensors
+        assert getattr(tens, attr) == pytest.approx(getattr(ref, attr), rel=1e-12)
+
+
+@pytest.mark.parametrize("device", ["cpu", *ACCEL])
+def test_base_tsls_mixed_inputs(device):
+    """NumPy and tensor inputs together: z and h follow the tensor's device."""
+    d = _data()
+    x = np.hstack([np.ones((49, 1)), d["x"]])
+    dtype = device_dtype(device)
+    t = lambda a: torch.tensor(a, dtype=dtype, device=device)  # noqa: E731
+    ref = spreg.twosls.BaseTSLS(d["y"], x, d["yend"], q=d["q"])
+    reg = BaseTSLS(t(d["y"]), x, t(d["yend"]), q=d["q"])
+    assert reg.z.device.type == device and reg.z.dtype == dtype
+    assert isinstance(reg.h, np.ndarray) and reg.device.type == device
+    rtol = 1e-10 if dtype == torch.float64 else 1e-4
+    np.testing.assert_allclose(reg.betas, ref.betas, rtol=rtol)
+    assert reg.mean_y == pytest.approx(ref.mean_y, rel=rtol)
 
 
 def test_base_tsls_errors():

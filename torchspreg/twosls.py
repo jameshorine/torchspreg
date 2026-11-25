@@ -209,13 +209,20 @@ def _is_float_tensor(a) -> bool:
 
 
 def _hstack(a, b):
-    """``[a, b]`` as NumPy, or on the device when either is a tensor."""
-    if isinstance(a, torch.Tensor) or isinstance(b, torch.Tensor):
-        ta = a if isinstance(a, torch.Tensor) else torch.tensor(np.asarray(a))
-        tb = b if isinstance(b, torch.Tensor) else torch.tensor(np.asarray(b))
-        tb = tb.reshape(tb.shape[0], -1).to(ta.device, ta.dtype)
-        return torch.cat([ta.reshape(ta.shape[0], -1), tb], dim=1)
-    return np.hstack((a, b))
+    """``[a, b]`` as NumPy, or on the device and dtype of the tensor operand."""
+    ref = a if isinstance(a, torch.Tensor) else b
+    if not isinstance(ref, torch.Tensor):
+        return np.hstack((a, b))
+
+    dtype = ref.dtype if ref.is_floating_point() else torch.float64
+
+    def col(t):
+        if not isinstance(t, torch.Tensor):
+            t = torch.from_numpy(np.asarray(t, dtype=np.float64))
+        t = t.to(dtype).to(ref.device)  # cast first: MPS has no float64
+        return t.reshape(t.shape[0], -1)
+
+    return torch.cat([col(a), col(b)], dim=1)
 
 
 class BaseTSLS(SpregFacade):
@@ -347,6 +354,32 @@ class BaseTSLS(SpregFacade):
         if robust:
             self.vm = robust_vm(self, gwk, sig2n_k, device=device, dtype=dtype)
         self.sig2 = self.sig2n_k if sig2n_k else self.sig2n
+
+    def _y_stat(self, key: str, f):
+        """spreg's cached ``mean_y`` / ``std_y``, also for a tensor ``y``."""
+        cache = self.__dict__.setdefault("_cache", {})
+        if key not in cache:
+            y = self.y
+            cache[key] = f(as_cpu64(y) if isinstance(y, torch.Tensor) else y)
+        return cache[key]
+
+    @property
+    def mean_y(self) -> float:
+        """Mean of ``y``."""
+        return self._y_stat("mean_y", np.mean)
+
+    @mean_y.setter
+    def mean_y(self, val) -> None:
+        self.__dict__.setdefault("_cache", {})["mean_y"] = val
+
+    @property
+    def std_y(self) -> float:
+        """Standard deviation of ``y`` (``ddof=1``)."""
+        return self._y_stat("std_y", lambda y: np.std(y, ddof=1))
+
+    @std_y.setter
+    def std_y(self, val) -> None:
+        self.__dict__.setdefault("_cache", {})["std_y"] = val
 
     @property
     def pfora1a2(self) -> np.ndarray:
