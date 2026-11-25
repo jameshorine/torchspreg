@@ -54,6 +54,9 @@ def _fit_pair(data, data_name, model, method="full", **kw):
     return ref, ours
 
 
+SLX_BETA_RTOL = 1e-5
+
+
 def _assert_parity(ref, ours, beta_rtol=1e-6):
     ref_attrs = {a for a in vars(ref) if not a.startswith("_")}
     assert not ref_attrs - set(vars(ours)), ref_attrs - set(vars(ours))
@@ -89,12 +92,11 @@ def _assert_parity(ref, ours, beta_rtol=1e-6):
 def test_slx_parity(request, data_name, model, slx_lags, method):
     data = request.getfixturevalue(data_name)
     ref, ours = _fit_pair(data, data_name, model, method, slx_lags=slx_lags)
-    # both bounded searches stop within xatol = epsilon = 1e-7 of lambda; on
-    # baltim spreg's 'ord' (complex eigenvalues of the asymmetric knn W) stops
-    # 1.04e-7 from the optimum torchspreg finds with every method, and the
-    # W_x coefficients follow lambda
-    beta_rtol = 2e-6 if model == "error" else 1e-6
-    _assert_parity(ref, ours, beta_rtol)
+    # both bounded searches stop within xatol = epsilon = 1e-7 of the spatial
+    # parameter, and the W_x coefficients follow it: across BLAS builds the
+    # coefficients differ by up to about 6e-6 relative (1e-7 on baltim's
+    # asymmetric knn W with 'ord'), so parity is checked at 1e-5
+    _assert_parity(ref, ours, SLX_BETA_RTOL)
     if model == "lag" and slx_lags == 1:
         assert "Common Factor Hypothesis Test" in ours.summary
 
@@ -104,8 +106,8 @@ def test_slx_parity(request, data_name, model, slx_lags, method):
 def test_slx_vars_list(baltim, model, slx_lags, slx_vars):
     # spreg reports the common factor test only for slx_vars="All"
     ref, ours = _fit_pair(baltim, "baltim", model, slx_lags=slx_lags, slx_vars=slx_vars)
-    # spreg stops within xatol = 1e-7 of lambda (see test_slx_parity)
-    _assert_parity(ref, ours, beta_rtol=2e-6 if model == "error" else 1e-6)
+    # spreg stops within xatol = 1e-7 of the spatial parameter (see test_slx_parity)
+    _assert_parity(ref, ours, beta_rtol=SLX_BETA_RTOL)
     assert not hasattr(ours, "cfh_test")
 
 
