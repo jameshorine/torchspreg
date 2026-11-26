@@ -2,6 +2,7 @@ changelog:
   exclude:
     labels:
       - ignore-for-release
+      - release
   categories:
     - title: Bug Fixes
       labels:
@@ -9,12 +10,21 @@ changelog:
     - title: Enhancements
       labels:
         - enhancement
+        - estimator
+        - diagnostic
+        - impacts
+        - matrix-free
+        - panel
+        - regimes
+        - sur
+        - probit
     - title: Documentation
       labels:
         - documentation
     - title: Maintenance
       labels:
-        - maintenance
+        - infrastructure
+        - test
         - dependencies
     - title: Other Changes
       labels:

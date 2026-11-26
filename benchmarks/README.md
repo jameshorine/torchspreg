@@ -17,6 +17,10 @@ computation and [spreg](https://github.com/pysal/spreg).
   included; loading the data and building the weights graph excluded. MPS
   fits, whose first fit also loads GPU kernels, also show the fastest later
   fit (*warm*); for CPU fits it is in the JSON.
+* **Precision:** MPS has no float64, so MPS fits run their `n`-length work
+  (products with W, trace probes) in float32; CPU, CUDA and spreg fits run in
+  float64. The optimizer and information matrix use float64 on the CPU on
+  every device.
 * **Memory:** the process's peak in GiB (2³⁰ bytes), interpreter and libraries
   included. On macOS this is the peak physical footprint, which includes the
   GPU's share of the shared memory; on Linux the peak resident memory, with
@@ -138,7 +142,7 @@ Symmetrized weights:
 
 `"lu"` and spreg: same estimates and log-likelihood (paper's weights:
 λ̂ = 0.85729, log-likelihood 346.56), standard errors within 0.2%;
-77 to 260 times faster and 27 to 48 times
+78 to 261 times faster and 28 to 48 times
 less memory.
 
 ```bash

@@ -49,5 +49,5 @@ pinned in `ci/313-oldest.yaml`.
 
 Releases are cut by tagging `vX.Y.Z` on `main`. The `release.yml` workflow
 builds the distributions, creates a GitHub release with generated notes, and
-publishes to PyPI through trusted publishing. The conda-forge feedstock picks up
-new versions automatically.
+publishes to PyPI through trusted publishing. A conda-forge recipe
+(staged-recipes) will follow the first PyPI release.

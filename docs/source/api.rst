@@ -75,3 +75,11 @@ Example data
    datasets.california_housing
    datasets.pace_barry_weights
    datasets.CaliforniaHousing
+
+Warnings
+--------
+
+.. autosummary::
+   :toctree: generated/
+
+   PrecisionWarning
