@@ -13,6 +13,10 @@ results of {mod}`spreg`.
 
 installation
 user-guide/quickstart
+user-guide/simulation
+user-guide/ols
+user-guide/gmm
+user-guide/durbin
 user-guide/california
 user-guide/raster
 user-guide/differentiable
