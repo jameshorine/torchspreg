@@ -83,6 +83,26 @@ for name, (args, kw) in fits.items():
 pd.DataFrame(rows).T
 ```
 
+## Spatial lag: GM_Lag and ML_Lag
+
+{class}`~torchspreg.GM_Lag` estimates the spatial lag model by spatial
+two-stage least squares {cite:p}`kelejian1998`: $W y$ is instrumented by
+$W X$ and $W^2 X$. It needs no log-determinant and no normality; ML is more
+efficient when the errors are normal.
+
+```{code-cell} ipython3
+ml = torchspreg.ML_Lag(y, x, w, **names)
+gm = torchspreg.GM_Lag(y, x, w=w, w_lags=2, **names)
+pd.DataFrame(
+    {"ML_Lag": ml.betas[:, 0], "ML std. error": ml.std_err,
+     "GM_Lag": gm.betas[:, 0], "GM std. error": gm.std_err},
+    index=gm.name_z,
+).round(3)
+```
+
+The estimates agree within one GM standard error, and the IV standard errors
+are larger, most for $\rho$.
+
 ## Why heteroskedasticity matters
 
 Simulate 100 samples of a spatial error model whose error variance grows with
