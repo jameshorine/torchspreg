@@ -182,6 +182,19 @@ VENDORED: dict[str, str] = {
     "spreg.utils.sp_att": (
         "error_sp._sp_att: (I - rho W)^-1 by the matrix-free resolvent"
     ),
+    "spreg.utils.set_endog (GM_Lag)": (
+        "twosls_sp.set_endog: W y and W^j X by WeightsOperator products; with "
+        "yend and slx_lags the instruments start at W^(s+1) X unless "
+        "spreg_compat=True"
+    ),
+    "spreg.utils.sp_att (GM_Lag)": (
+        "twosls_sp.sp_att: (I - rho W)^-1 (predy - rho W y) by one resolvent "
+        "solve on the device, with hard_bound"
+    ),
+    "spreg.output._spat_diag_out (GM_Lag)": (
+        "GM_Lag._spat_diag: the AK test from W [u, Z] and S1, and the common "
+        "factor test on vm, without a libpysal W"
+    ),
     "spreg.error_sp_het.get_vc_het": (
         "error_sp_het.psi_het: Hadamard forms of W, no A1 E A1 product"
     ),
