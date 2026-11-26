@@ -372,7 +372,7 @@ class SpatialLag(_SpatialML):
     w : libpysal.graph.Graph, libpysal.weights.W, sparse matrix, or WeightsOperator
         Row-standardized spatial weights.
     method : {"auto", "full", "ord", "lu", "cheb", "mc"}
-        Log-determinant method (see :func:`torchspreg.logdet.make_logdet`).
+        Log-determinant method (see :func:`torchspreg.make_logdet`).
     device : str or torch.device, optional
         Device for ``n``-length work (``"cpu"``, ``"cuda"``, ``"mps"``).
     dtype : torch.dtype, optional
@@ -382,7 +382,7 @@ class SpatialLag(_SpatialML):
     vm_traces : {"auto", "dense", "stochastic"}
         How to compute the information-matrix traces.
     tr3 : {"exact", "symmetrized"}
-        See :func:`torchspreg.solve.info_traces`.
+        See :func:`torchspreg.info_traces`.
     trace_probes : int
         Hutchinson probes for stochastic traces.
     **logdet_kw
