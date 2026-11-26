@@ -921,6 +921,27 @@ class RasterWeights(WeightsOperator):
         )
 
 
+def spreg_matmat(op: WeightsOperator, X: torch.Tensor) -> torch.Tensor:
+    """``W X`` with spreg's rounding for CPU float64 sparse weights.
+
+    For a :class:`SparseWeights` on the CPU and float64 ``X`` without gradient,
+    the product goes through SciPy's CSR kernel, the call spreg makes, so the
+    result is bit-identical to spreg's on every platform; ``torch.sparse.mm``
+    sums in a build-dependent order (1-2 ulp apart), which iterative moment
+    solvers can amplify. Every other case uses ``op.matmat``.
+    """
+    csr = getattr(op, "_csr", None)
+    if (
+        csr is not None
+        and op.device.type == "cpu"
+        and X.device.type == "cpu"
+        and X.dtype == torch.float64
+        and not (X.requires_grad and torch.is_grad_enabled())
+    ):
+        return torch.from_numpy(np.asarray(csr @ X.numpy()))
+    return op.matmat(X)
+
+
 # ---------------------------------------------------------------------------
 # GM moment operators
 # ---------------------------------------------------------------------------

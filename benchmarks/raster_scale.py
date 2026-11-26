@@ -5,6 +5,9 @@ contiguity W (n = side^2):
     X = [1, x1, x2] with x1, x2 ~ N(0, 1), beta = (1, 2, -1), e ~ N(0, 1)
     lag:   y = (I - rho W)^{-1} (X beta + e)
     error: y = X beta + (I - rho W)^{-1} e
+The data come from torchspreg.dgp (make_x, make_error, dgp_lag, dgp_sperror),
+drawn from numpy.random.default_rng(seed), so spreg.dgp with the same
+generator gives the same draws.
 
 Each model is fitted with the matrix-free Chebyshev log-determinant
 (method="cheb", the default) on each device. Each configuration runs in a
@@ -78,19 +81,22 @@ LU_AUTO_MAX_N = 10**5
 
 
 def simulate(side: int, rho: float, model: str, seed: int = 0):
-    import torch
-
-    from torchspreg import RasterWeights, resolvent
+    from torchspreg import RasterWeights, dgp
 
     rng = np.random.default_rng(seed)
     op = RasterWeights(np.ones((side, side), dtype=bool), contiguity="rook")
     n = op.n
-    X = np.column_stack([np.ones(n), rng.standard_normal((n, 2))])
-    eps = torch.from_numpy(rng.standard_normal(n))
-    xb = torch.from_numpy(X @ BETA)
-    lag = model == "lag"
-    y = resolvent(op, rho, xb + eps) if lag else xb + resolvent(op, rho, eps)
-    return X, y.numpy().reshape(-1, 1), op.to_scipy()
+    x = dgp.make_x(rng, n, mu=(0, 0), varu=(1, 1), method="normal")
+    u = dgp.make_error(rng, n)
+    xb = dgp.make_xb(x, BETA)
+    # "auto" is the Chebyshev resolvent, faster at n = 10^6 than spreg's
+    # default power expansion ("power_exp", the Neumann series)
+    if model == "lag":
+        y = dgp.dgp_lag(u, xb, op, rho=rho, imethod="auto")
+    else:
+        y = dgp.dgp_sperror(u, xb, op, lam=rho, imethod="auto")
+    X = np.column_stack([np.ones(n), x.numpy()])
+    return X, y.numpy(), op.to_scipy()
 
 
 def fit_torchspreg(model, method, device, side, y, X, kw, warmup, repeat):
