@@ -35,15 +35,16 @@ dependencies = [
     "libpysal>=4.15",
     "numpy>=2.1",
     "pandas>=2.3",
-    "scipy>=1.14",
+    "scipy>=1.14.1",
     "spreg>=1.9",
     "torch>=2.10",
 ]
 
 [project.optional-dependencies]
-raster = ["xarray>=2024.10", "numba>=0.60"]
+raster = ["xarray>=2024.10"]
 tests = [
-    "numba>=0.60",
+    "numba>=0.61; python_version < '3.14'",
+    "numba>=0.63; python_version >= '3.14'",
     "pytest",
     "pytest-cov",
     "pytest-doctestplus",
@@ -51,16 +52,19 @@ tests = [
     "xarray>=2024.10",
 ]
 docs = [
+    "geopandas",
+    "ipykernel",
+    "matplotlib",
     "myst-nb",
     "sphinx",
     "sphinx-copybutton",
     "sphinx-immaterial",
     "sphinxcontrib-bibtex",
+    "torchspreg[raster]",
 ]
 dev = ["pre-commit", "ruff", "torchspreg[tests]"]
 
 [project.urls]
-Home = "https://github.com/jameshorine/torchspreg"
 Repository = "https://github.com/jameshorine/torchspreg"
 Issues = "https://github.com/jameshorine/torchspreg/issues"
 
