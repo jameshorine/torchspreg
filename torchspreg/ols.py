@@ -55,7 +55,7 @@ from ._config import as_cpu64, resolve_device_dtype, to_device
 from ._facade import SpregFacade
 from .diagnostics_sp import SpatialDiagCache
 from .models import _as_column_tensor
-from .operators import WeightsOperator
+from .operators import WeightsOperator, spreg_matmat
 from .robust import as_kernel, check_robust
 
 __all__ = ["OLSFit", "fit_ols", "BaseOLS", "BaseWLS", "OLS"]
@@ -842,7 +842,7 @@ class OLS(BaseOLS):
         with torch.no_grad():
             lag, lags = X[:, torch.from_numpy(cols).to(X.device)], []
             for _ in range(slx_lags):
-                lag = op.matmat(lag)
+                lag = spreg_matmat(op, lag)
                 lags.append(lag)
             WX = torch.cat(lags, dim=1)
         self.name_x += C.USER.set_name_spatial_lags(names, slx_lags)

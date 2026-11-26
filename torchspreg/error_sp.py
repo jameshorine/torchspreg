@@ -55,7 +55,7 @@ from scipy import optimize
 from . import _spreg_compat as C  # noqa: N812
 from ._config import as_cpu64, to_device
 from ._facade import SpregFacade
-from .operators import A1Operator, WeightsOperator
+from .operators import A1Operator, WeightsOperator, spreg_matmat
 from .solve import resolvent
 
 __all__ = [
@@ -109,7 +109,7 @@ def _lags(op: WeightsOperator, X: torch.Tensor, lags: int) -> list[torch.Tensor]
     """``[W X, W^2 X, ..., W^lags X]`` (spreg ``get_lags``, one block each)."""
     out, cur = [], X
     for _ in range(lags):
-        cur = op.matmat(cur)
+        cur = spreg_matmat(op, cur)
         out.append(cur)
     return out
 
@@ -141,7 +141,7 @@ def spatial_filter(op: WeightsOperator, lam: float, B: torch.Tensor) -> torch.Te
     if T * n != B.shape[0]:
         raise ValueError(f"B has {B.shape[0]} rows, not a multiple of n = {n}")
     if T == 1:
-        return B - lam * op.matmat(B)
+        return B - lam * spreg_matmat(op, B)
     Bm = B.reshape(T, n, -1)
     p = Bm.shape[2]
     blocks = Bm.permute(1, 0, 2).reshape(n, T * p).contiguous()
@@ -181,8 +181,8 @@ def moments_kp98(op: WeightsOperator, u) -> list[np.ndarray]:
     n = op.n
     with torch.no_grad():
         u = _dev(u, op)
-        wu = op.matmat(u)
-        wwu = op.matmat(wu)
+        wu = spreg_matmat(op, u)
+        wwu = spreg_matmat(op, wu)
         # one product each, in spreg's orientation (see _cross)
         u2, uwu, wu2 = _cross(u, u)[0, 0], _cross(u, wu)[0, 0], _cross(wu, wu)[0, 0]
         uwwu, wwu2 = _cross(u, wwu)[0, 0], _cross(wwu, wwu)[0, 0]
@@ -234,8 +234,8 @@ def moments_2eqs(a1: A1Operator, op: WeightsOperator, u) -> list[np.ndarray]:
     n = float(op.n)
     with torch.no_grad():
         u = _dev(u, op)
-        wu = op.matmat(u)
-        wwu = op.matmat(wu)
+        wu = spreg_matmat(op, u)
+        wwu = spreg_matmat(op, wu)
         A = a1.matmat(torch.cat([u, wu], 1))
         V = torch.cat([u, wu, wwu], 1)
         S = _cross(V, V)
@@ -441,7 +441,7 @@ def _finish(op, y, Z, b, lam, vm, **extra) -> GMFit:
     """Predictions, residuals and filtered residuals back to NumPy once."""
     predy = _times(Z, b)
     u = y - predy
-    e_f = u - lam * op.matmat(u)
+    e_f = u - lam * spreg_matmat(op, u)
     return GMFit(
         betas=np.vstack((b, np.array([[lam]]))),
         lam=float(lam),
@@ -533,7 +533,7 @@ def _set_endog(op, yt, xt, yendt, qt, w_lags, lag_q, slx_lags, mask):
     with ``yend`` the instruments lag ``W^(slx+1) X`` again, and the SLX
     variable selection is applied to the lags of every order.
     """
-    yl = op.matmat(yt)
+    yl = spreg_matmat(op, yt)
     lag_x = None
     if yendt is not None:
         if slx_lags > 0:
