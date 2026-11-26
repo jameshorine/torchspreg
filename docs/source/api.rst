@@ -228,3 +228,11 @@ Simulation
    dgp.make_bin
    dgp.make_heterror
    dgp.make_vmult
+
+Warnings
+--------
+
+.. autosummary::
+   :toctree: generated/
+
+   PrecisionWarning

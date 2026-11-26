@@ -8,12 +8,12 @@ dependencies:
   - numpy>=2.1
   - pandas>=2.3
   - pytorch>=2.10
-  - scipy>=1.14
+  - scipy>=1.14.1
   - spreg>=1.9
   # raster
-  - numba
   - xarray
   # testing / formatting
+  - numba
   - pre-commit
   - pytest
   - pytest-cov
