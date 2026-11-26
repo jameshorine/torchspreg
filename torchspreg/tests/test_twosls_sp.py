@@ -356,6 +356,9 @@ def test_errors():
         GM_Lag(y, x, w=g, slx_lags=1, slx_vars="some")
     with pytest.raises(ValueError, match="slx_lags"):
         GM_Lag(y, x, w=g, slx_lags=-1)
+    # spreg silently uses one lag for w_lags = 0 and leaves name_q empty
+    with pytest.raises(ValueError, match="w_lags must be a positive int"):
+        GM_Lag(y, x, w=g, w_lags=0)
     with pytest.raises(ValueError, match="together"):
         BaseGM_Lag(y, np.hstack([np.ones((49, 1)), x]), yend=x[:, :1], w=g)
     with pytest.raises(ValueError, match="robust"):

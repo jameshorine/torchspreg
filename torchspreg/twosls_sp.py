@@ -55,7 +55,7 @@ from ._config import as_cpu64
 from .diagnostics_sp import SpatialDiagCache
 from .error_sp import _check_slx, _dev, _lags
 from .models import comfac_test
-from .operators import WeightsOperator, as_operator
+from .operators import WeightsOperator, as_operator, spreg_matmat
 from .robust import as_kernel, check_robust
 from .solve import resolvent
 from .twosls import BaseTSLS, _ak_summary, _is_float_tensor
@@ -83,8 +83,9 @@ def set_endog(
 ):
     r"""Spatial lag of ``y`` and the spatial instruments (``spreg.utils.set_endog``).
 
-    Every product is one :meth:`~torchspreg.WeightsOperator.matmat` on the
-    device of ``op``.
+    Every product is one product with ``W`` on the device of ``op`` (SciPy's
+    CSR kernel for CPU float64 sparse weights, as spreg; see
+    :func:`~torchspreg.operators.spreg_matmat`).
 
     Parameters
     ----------
@@ -132,8 +133,10 @@ def set_endog(
     >>> yend.shape, q.shape, wx
     (torch.Size([9, 1]), torch.Size([9, 4]), None)
     """
+    if not isinstance(w_lags, int | np.integer) or w_lags < 1:
+        raise ValueError(f"w_lags must be a positive int, got {w_lags!r}")
     mask = _check_slx(slx_lags, slx_vars, x.shape[1]) if slx_lags else None
-    yl = op.matmat(y)
+    yl = spreg_matmat(op, y)
     lag_x = None
     if yend is not None:
         if slx_lags > 0:
@@ -484,7 +487,7 @@ class GM_Lag(BaseGM_Lag):
     --------
     >>> import geopandas as gpd, libpysal
     >>> from libpysal.graph import Graph
-    >>> from torchspreg.twosls_sp import GM_Lag
+    >>> from torchspreg import GM_Lag
     >>> gdf = gpd.read_file(libpysal.examples.get_path("columbus.shp"))
     >>> w = Graph.build_contiguity(gdf, rook=False).transform("r")
     >>> y, x = gdf[["HOVAL"]], gdf[["INC", "CRIME"]]
