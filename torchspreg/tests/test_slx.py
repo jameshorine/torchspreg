@@ -69,6 +69,8 @@ def _assert_parity(ref, ours, beta_rtol=1e-6):
             np.testing.assert_allclose(b, a, rtol=rtol, atol=atol * scale, err_msg=attr)
         elif isinstance(a, float | np.floating):
             assert b == pytest.approx(a, rel=rtol, abs=atol), attr
+        elif isinstance(a, str):  # formatted report blocks: numbers to rtol
+            _assert_summary_close(a, b)
         else:
             assert a == b, attr
     np.testing.assert_allclose(ours.betas, ref.betas, rtol=beta_rtol, atol=1e-8)
