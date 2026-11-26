@@ -19,7 +19,7 @@
     
     
       
-        <title>torchspreg</title>
+        <title>torchspreg 0.1.dev29</title>
       
     
     
@@ -78,7 +78,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="#" title="torchspreg" class="md-header__button md-logo" aria-label="torchspreg" data-md-component="logo">
+    <a href="#" title="torchspreg 0.1.dev29" class="md-header__button md-logo" aria-label="torchspreg 0.1.dev29" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -91,7 +91,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg
+            torchspreg 0.1.dev29
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -240,6 +240,23 @@
   
   
     <li class="md-tabs__item">
+      <a href="user-guide/california.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Spatial error model:<wbr> California housing</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
       <a href="user-guide/raster.html" class="md-tabs__link">
         
   
@@ -325,12 +342,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="#" title="torchspreg" class="md-nav__button md-logo" aria-label="torchspreg" data-md-component="logo">
+    <a href="#" title="torchspreg 0.1.dev29" class="md-nav__button md-logo" aria-label="torchspreg 0.1.dev29" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg
+    torchspreg 0.1.dev29
   </label>
   
     <div class="md-nav__source">
@@ -384,6 +401,29 @@
   
   <span class="md-ellipsis">
     <span>Quick start:<wbr> a drop-<wbr>in for spreg</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="user-guide/california.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial error model:<wbr> California housing</span>
     
   </span>
   
@@ -525,7 +565,7 @@
 raster scale, with millions of observations, on CPU, Apple silicon (MPS) and
 CUDA. It is built to work with the PySAL ecosystem. It takes <code class="docutils literal notranslate"><span class="pre">libpysal</span></code>
 weights, and its <code class="docutils literal notranslate"><span class="pre">ML_Lag</span></code> and <code class="docutils literal notranslate"><span class="pre">ML_Error</span></code> classes reproduce the interface and
-results of <code class="xref py py-mod docutils literal notranslate"><span class="pre">spreg</span></code>.</p>
+results of <a class="reference external" href="https://pysal.org/spreg/">spreg</a>.</p>
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a><ul>
@@ -536,6 +576,14 @@ results of <code class="xref py py-mod docutils literal notranslate"><span class
 <li class="toctree-l2"><a class="reference internal" href="user-guide/quickstart.html#spatial-lag">Spatial lag</a></li>
 <li class="toctree-l2"><a class="reference internal" href="user-guide/quickstart.html#spatial-error">Spatial error</a></li>
 <li class="toctree-l2"><a class="reference internal" href="user-guide/quickstart.html#matrix-free-methods">Matrix-free methods</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="user-guide/california.html">Spatial error model: California housing</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="user-guide/california.html#model">Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="user-guide/california.html#ols-table-1">OLS: Table 1</a></li>
+<li class="toctree-l2"><a class="reference internal" href="user-guide/california.html#spatial-error-table-1">Spatial error: Table 1</a></li>
+<li class="toctree-l2"><a class="reference internal" href="user-guide/california.html#matrix-free">Matrix-free</a></li>
+<li class="toctree-l2"><a class="reference internal" href="user-guide/california.html#beyond-the-paper-spatial-lag">Beyond the paper: spatial lag</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="user-guide/raster.html">Raster scale</a><ul>
@@ -551,6 +599,8 @@ results of <code class="xref py py-mod docutils literal notranslate"><span class
 <li class="toctree-l2"><a class="reference internal" href="api.html#log-determinants">Log-determinants</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api.html#solves-and-traces">Solves and traces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api.html#differentiable-losses">Differentiable losses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api.html#example-data">Example data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api.html#warnings">Warnings</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="references.html">References</a></li>
@@ -596,7 +646,7 @@ results of <code class="xref py py-mod docutils literal notranslate"><span class
       <div class="md-copyright">
   
     <div class="md-footer-copyright__highlight">
-        &#169; Copyright 2026-, James Horine &amp; PySAL Developers.
+        &#169; Copyright 2026, James Horine.
         
     </div>
   

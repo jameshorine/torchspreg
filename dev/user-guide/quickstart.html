@@ -14,14 +14,14 @@
         <link rel="prev" href="../installation.html">
       
       
-        <link rel="next" href="raster.html">
+        <link rel="next" href="california.html">
       
       
       <link rel="icon" href="">
     
     
       
-        <title>Quick start: a drop-in for spreg - torchspreg</title>
+        <title>Quick start: a drop-in for spreg - torchspreg 0.1.dev29</title>
       
     
     
@@ -85,7 +85,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg" class="md-header__button md-logo" aria-label="torchspreg" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.dev29" class="md-header__button md-logo" aria-label="torchspreg 0.1.dev29" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -98,7 +98,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg
+            torchspreg 0.1.dev29
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -249,6 +249,23 @@
   
   
     <li class="md-tabs__item">
+      <a href="california.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Spatial error model:<wbr> California housing</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
       <a href="raster.html" class="md-tabs__link">
         
   
@@ -334,12 +351,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg" class="md-nav__button md-logo" aria-label="torchspreg" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.dev29" class="md-nav__button md-logo" aria-label="torchspreg 0.1.dev29" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg
+    torchspreg 0.1.dev29
   </label>
   
     <div class="md-nav__source">
@@ -467,6 +484,29 @@
   
 </nav>
       
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="california.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial error model:<wbr> California housing</span>
+    
+  </span>
+  
+
+      </a>
     </li>
   
 
@@ -655,6 +695,12 @@ log-determinant methods (<code class="docutils literal notranslate"><span class=
 <span class="kn">import</span><span class="w"> </span><span class="nn">torchspreg</span>
 
 <span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="ne">FutureWarning</span><span class="p">)</span>
+<span class="c1"># spreg.ML_Error passes tol= to scipy's bounded minimizer</span>
+<span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span>
+    <span class="s2">"ignore"</span><span class="p">,</span>
+    <span class="n">message</span><span class="o">=</span><span class="s2">"Method 'bounded' does not support relative tolerance"</span><span class="p">,</span>
+    <span class="n">category</span><span class="o">=</span><span class="ne">RuntimeWarning</span><span class="p">,</span>
+<span class="p">)</span>
 
 <span class="n">gdf</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">read_file</span><span class="p">(</span><span class="n">libpysal</span><span class="o">.</span><span class="n">examples</span><span class="o">.</span><span class="n">get_path</span><span class="p">(</span><span class="s2">"columbus.shp"</span><span class="p">))</span>
 <span class="n">w</span> <span class="o">=</span> <span class="n">Graph</span><span class="o">.</span><span class="n">build_contiguity</span><span class="p">(</span><span class="n">gdf</span><span class="p">,</span> <span class="n">rook</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="s2">"r"</span><span class="p">)</span>
@@ -796,10 +842,6 @@ Impacts computed using the 'simple' method.
 logll:  torchspreg -199.768699   spreg -199.768699
 </code></pre></div>
 </div>
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>/home/runner/micromamba/envs/torchspreg-docs/lib/python3.14/site-packages/spreg/ml_error.py:184: RuntimeWarning: Method 'bounded' does not support relative tolerance in x; defaulting to absolute tolerance.
-  res = minimize_scalar(
-</code></pre></div>
-</div>
 </div>
 </div>
 <h2 id="matrix-free-methods">Matrix-free methods<a class="headerlink" href="#matrix-free-methods" title="Link to this heading">¶</a></h2>
@@ -861,7 +903,7 @@ truncation bound at the estimate: 1.799668099219147e-128
       <div class="md-copyright">
   
     <div class="md-footer-copyright__highlight">
-        &#169; Copyright 2026-, James Horine &amp; PySAL Developers.
+        &#169; Copyright 2026, James Horine.
         
     </div>
   

@@ -21,7 +21,7 @@
     
     
       
-        <title>Differentiable spatial likelihoods - torchspreg</title>
+        <title>Differentiable spatial likelihoods - torchspreg 0.1.dev29</title>
       
     
     
@@ -80,7 +80,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg" class="md-header__button md-logo" aria-label="torchspreg" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.dev29" class="md-header__button md-logo" aria-label="torchspreg 0.1.dev29" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -93,7 +93,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg
+            torchspreg 0.1.dev29
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -242,6 +242,23 @@
   
   
     <li class="md-tabs__item">
+      <a href="california.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Spatial error model:<wbr> California housing</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
       <a href="raster.html" class="md-tabs__link">
         
   
@@ -329,12 +346,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg" class="md-nav__button md-logo" aria-label="torchspreg" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.dev29" class="md-nav__button md-logo" aria-label="torchspreg 0.1.dev29" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg
+    torchspreg 0.1.dev29
   </label>
   
     <div class="md-nav__source">
@@ -388,6 +405,29 @@
   
   <span class="md-ellipsis">
     <span>Quick start:<wbr> a drop-<wbr>in for spreg</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="california.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial error model:<wbr> California housing</span>
     
   </span>
   
@@ -532,8 +572,8 @@
   
 
 <h1 id="differentiable-spatial-likelihoods">Differentiable spatial likelihoods<a class="headerlink" href="#differentiable-spatial-likelihoods" title="Link to this heading">¶</a></h1>
-<p>Everything in torchspreg is differentiable, including the log-Jacobian
-<span class="math notranslate nohighlight">\(\log|I - \rho W|\)</span>. <code class="docutils literal notranslate"><span class="pre">torchspreg.nn.SpatialLagNLL</span></code> is the negative
+<p>The log-Jacobian <span class="math notranslate nohighlight">\(\log|I - \rho W|\)</span> is differentiable with every method except
+<code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code>. <code class="docutils literal notranslate"><span class="pre">torchspreg.nn.SpatialLagNLL</span></code> is the negative
 log-likelihood of</p>
 <div class="math notranslate nohighlight">
 \[ y = \rho W y + f(X) + \varepsilon \]</div>
@@ -654,7 +694,7 @@ spatial likelihood (<span class="math notranslate nohighlight">\(\sigma^2\)</spa
       <div class="md-copyright">
   
     <div class="md-footer-copyright__highlight">
-        &#169; Copyright 2026-, James Horine &amp; PySAL Developers.
+        &#169; Copyright 2026, James Horine.
         
     </div>
   

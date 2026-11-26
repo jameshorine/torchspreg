@@ -1,0 +1,6 @@
+﻿torchspreg.datasets.california\_housing
+=======================================
+
+.. currentmodule:: torchspreg.datasets
+
+.. autofunction:: california_housing
