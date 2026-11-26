@@ -6,8 +6,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches:
-      - "*"
   schedule:
     - cron: "59 23 * * 3"
   workflow_dispatch:
@@ -24,6 +22,7 @@ jobs:
     permissions:
       contents: read
     strategy:
+      # 7 jobs; codecov.yml after_n_builds must equal this count
       matrix:
         os: [ubuntu-latest]
         environment-file:
@@ -83,4 +82,6 @@ jobs:
         uses: codecov/codecov-action@v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./coverage.xml
+          disable_search: true
           name: ${{ matrix.os }}-${{ matrix.environment-file }}

@@ -4,12 +4,7 @@ on:
   push:
     tags:
       - "v*"
-  workflow_dispatch:
-    inputs:
-      version:
-        description: Manual release
-        required: false
-        type: string
+  workflow_dispatch: # from a branch: build + twine check only
 
 permissions: {}
 
@@ -35,6 +30,12 @@ jobs:
           python -m build
           twine check --strict dist/*
 
+      - name: CITATION.cff version matches the tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          TAG: ${{ github.ref_name }}
+        run: test "$(sed -n 's/^version: //p' CITATION.cff)" = "${TAG#v}"
+
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: dist
@@ -42,7 +43,8 @@ jobs:
 
   github-release:
     name: Create GitHub release
-    needs: build
+    needs: [build, pypi-publish]
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
       contents: write # MANDATORY for creating the GitHub release
@@ -61,6 +63,7 @@ jobs:
   pypi-publish:
     name: Publish to PyPI
     needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     environment:
       name: pypi
