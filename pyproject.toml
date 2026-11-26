@@ -123,6 +123,8 @@ filterwarnings = [
     # spreg, libpysal and pandas still use them. Filtered by module, so the same
     # calls in torchspreg still fail the tests.
     "ignore:.* is being replaced by:DeprecationWarning:(spreg|libpysal|pandas)",
+    # tests that build csr_matrix inputs, as libpysal does, to call spreg directly
+    "ignore:.* is being replaced by:DeprecationWarning:test_",
     # spreg.sputils.spinv passes CSR to splu / spsolve
     "ignore:splu converted its input to CSC format:Warning",
     "ignore:spsolve is more efficient when sparse b is in the CSC:Warning",

@@ -96,11 +96,13 @@ The tests compare every attribute of `spreg.ML_Lag` and `spreg.ML_Error`
 matrix-free estimators against the exact ones within their error bounds, and
 check `RasterWeights` against libpysal.
 
-## Scope (v0.1)
+## Scope
 
-ML lag and error models, spreg's "simple" impacts, and `torchspreg.nn`
-losses. Planned: matrix-free LM diagnostics, full impacts, SLX and spatial
-Durbin models, GMM.
+ML lag and error models, with SLX terms (`slx_lags`: spatial Durbin and
+SLX-error) and the common factor test; spreg's "simple", "full" and "power"
+impacts, matrix-free (`torchspreg.impacts`); matrix-free LM tests and Moran's I
+of OLS residuals; White and HAC covariance; and `torchspreg.nn` losses.
+Planned: GMM.
 
 ## Contributing
 

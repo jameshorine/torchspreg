@@ -39,6 +39,36 @@ pre-commit install
   GitHub-hosted runners have no usable MPS or CUDA device, so run
   `pytest -m "mps or cuda"` locally before submitting device-specific changes.
 
+## Adding an estimator
+
+A spreg-compatible estimator is a subclass of `torchspreg._facade.SpregFacade`
+that writes only its fit; `torchspreg/ml_lag.py` is the reference example.
+
+1. Use the spreg class name and `title`, and accept spreg's arguments plus
+   `device`, `dtype` and any torch-only options. spreg's summary branches on
+   the class name (`OLS` gets t statistics and R-squared, other models z
+   statistics and a pseudo R-squared).
+2. Call `self._check_data(y, x, yend, q, name_y=..., ...)` for spreg's input
+   checks and names, then `self._set_weights(w, name_w, device=..., dtype=...)`
+   for a `WeightsOperator` (never densified).
+3. Fit on the torch core. Return n-length arrays to NumPy float64 once; keep
+   nothing `n x n`.
+4. Store the results with `self._set_fit(fit, op, betas=..., u=..., ...)`
+   (this also sets `torch_fit`, `device` and `dtype`), append the
+   model-specific names and call `self._set_output(names, var_types)`.
+5. Build `other_top` from the base helpers (`_ml_top`, `_spatial_pr2`,
+   `_impacts`, ...) and finish with `self._summarize(vm=vm, latex=latex)`.
+6. Test parity with `assert_spreg_parity` from `torchspreg/tests/_parity.py`:
+   it compares every public attribute, the summary text and the `output`
+   table with the spreg class on `libpysal.examples` data.
+
+A new spreg helper the facade calls goes in `REUSED` in
+`torchspreg/_spreg_compat.py` with the parameters torchspreg passes, so that
+`test_facade.py::test_spreg_helper_drift` catches a change in spreg. CI runs it
+against the latest spreg release and spreg `main`. A helper reimplemented
+instead (because spreg's version needs a libpysal `W` or densifies) goes in
+`VENDORED` with the reason.
+
 ## Dependency policy
 
 torchspreg follows [SPEC 0](https://scientific-python.org/specs/spec-0000/)
