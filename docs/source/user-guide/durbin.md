@@ -67,7 +67,7 @@ The methods differ only in the average direct multiplier
 $\operatorname{tr}\big((I - \rho W)^{-1}\big)/n$:
 
 - `"simple"` sets it to 1;
-- `"full"` computes it exactly, from eigenvalues for small $n$ or from
+- `"full"` computes it from eigenvalues at small $n$ and estimates it with
   stochastic traces at large $n$;
 - `"power"` sums its series $\sum_p \rho^p \operatorname{tr}(W^p)/n$.
 

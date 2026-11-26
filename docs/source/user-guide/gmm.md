@@ -60,8 +60,8 @@ error for $\lambda$.
 ## Endogenous regressors and SARAR
 
 Treat `CRIME` as endogenous, with distance to the CBD as its instrument, then
-add a spatial lag of `HOVAL` (instrumented by `W_INC` and `W_DISCBD`). Each
-fit is compared with spreg's:
+add a spatial lag of `HOVAL` (instrumented by `W_INC` and `W_DISCBD`). All
+four fits are compared with spreg's:
 
 ```{code-cell} ipython3
 inc, crime, discbd = gdf[["INC"]].to_numpy(), gdf[["CRIME"]].to_numpy(), gdf[["DISCBD"]].to_numpy()
@@ -86,7 +86,7 @@ pd.DataFrame(rows).T
 ## Why heteroskedasticity matters
 
 Simulate 100 samples of a spatial error model whose error variance grows with
-$x$ ({doc}`simulation`), and fit both estimators to each:
+$x^2$ ({doc}`simulation`), and fit both estimators to each:
 
 ```{code-cell} ipython3
 op = RasterWeights(np.ones((40, 40), dtype=bool), contiguity="queen")

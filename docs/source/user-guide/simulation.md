@@ -117,5 +117,5 @@ print(f"n = {big.n:,} in {time.perf_counter() - t0:.2f} s")
 {func}`~torchspreg.dgp.make_vmult` and
 {func}`~torchspreg.dgp.make_heterror` scale the errors
 ({doc}`gmm` uses them). {func}`~torchspreg.dgp.make_bin` and
-{func}`~torchspreg.dgp.dgp_probit` threshold at the sample mean, not at 0, as
-spreg does.
+{func}`~torchspreg.dgp.dgp_probit` threshold at the sample mean, as spreg
+does, not at 0.
