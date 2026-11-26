@@ -496,9 +496,18 @@ def fmt_check(r: dict) -> str:
 
 
 def equivalence_failures(results) -> list[str]:
-    """``model label`` of each result whose equivalence check failed."""
+    """``model label`` (and n, k when present) of each failed equivalence check."""
     return [
-        f"{r.get('model', '')} {r.get('label', '')}".strip()
+        " ".join(
+            str(x)
+            for x in (
+                r.get("model", ""),
+                r.get("label", ""),
+                f"n = {r['n']:,}" if "n" in r else "",
+                f"k = {r['k']}" if "k" in r else "",
+            )
+            if x
+        )
         for r in results
         if r.get("equivalence") and not r["equivalence"]["passed"]
     ]

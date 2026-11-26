@@ -187,8 +187,8 @@ def main():
     ap.add_argument(
         "--repeat",
         type=int,
-        default=15,
-        help="timed fits per torchspreg configuration (default 15)",
+        default=30,
+        help="timed fits per torchspreg configuration (default 30)",
     )
     ap.add_argument(
         "--repeat-spreg",
@@ -315,7 +315,11 @@ def main():
             del X, y, W
         save(complete=False)
 
-    s = speedups(results, baseline=SPREG, keys=("model", "n", "k"))
+    # failed checks do not count towards the speedups
+    checked = [
+        r for r in results if not r.get("equivalence") or r["equivalence"]["passed"]
+    ]
+    s = speedups(checked, baseline=SPREG, keys=("model", "n", "k"))
     if s:
         print(f"\nspeedup over {SPREG} (ratio of median times)")
         for q in s["ratios"]:
@@ -326,6 +330,17 @@ def main():
         print(f"  geometric mean {s['geometric_mean']:.1f}x")
     path = save(complete=True)
     print(f"\nwrote {os.path.relpath(path)}")
+    # below --lu-max-n every fit should run; a skip there is a failure
+    # (spreg above --spreg-max-n is skipped by design)
+    unexpected = [
+        f"{r['model']} {r['label']} n = {r['n']:,} k = {r['k']}: {r['skipped']}"
+        for r in results
+        if "skipped" in r
+        and r["n"] <= args.lu_max_n
+        and not (r["method"] == SPREG and r["n"] > args.spreg_max_n)
+    ]
+    if unexpected:
+        sys.exit("unexpected skips:\n  " + "\n  ".join(unexpected))
     exit_on_failures(results)
 
 
