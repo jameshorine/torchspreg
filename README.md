@@ -1,50 +1,32 @@
 # torchspreg
 
 [![Continuous Integration](https://github.com/jameshorine/torchspreg/actions/workflows/testing.yml/badge.svg)](https://github.com/jameshorine/torchspreg/actions/workflows/testing.yml)
-[![codecov](https://codecov.io/gh/jameshorine/torchspreg/branch/main/graph/badge.svg)](https://codecov.io/gh/jameshorine/torchspreg)
 [![SPEC 0 — Minimum Supported Dependencies](https://img.shields.io/badge/SPEC-0-green?labelColor=%23004811&color=%235CA038)](https://scientific-python.org/specs/spec-0000/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
 **Matrix-free, differentiable spatial econometrics in PyTorch.**
 
-torchspreg estimates the maximum-likelihood spatial lag and spatial error models
-at raster scale, with millions of observations, on CPU, Apple silicon (MPS) and
-CUDA. It is built to work with the [PySAL](https://pysal.org) ecosystem:
+Maximum-likelihood spatial lag and spatial error models for millions of
+observations, on CPU, Apple silicon (MPS) and CUDA. Built for
+[PySAL](https://pysal.org):
 
-* It takes `libpysal.graph.Graph` or `libpysal.weights.W` weights.
-* Its `ML_Lag` and `ML_Error` classes have the same interface, attributes and
-  summary as [`spreg`](https://github.com/pysal/spreg).
-* With spreg's own log-determinant methods (`"full"`, `"ord"`, `"lu"`) it
-  reproduces spreg's estimates exactly.
-
-## Why
-
-Exact ML estimation forms dense n × n matrices, for the log-determinant
-log|I − ρW| and for the standard errors, which stops being feasible somewhere in
-the tens of thousands of observations. torchspreg never forms them:
-
-* **Matrix-free.** The log-determinant and the standard errors need only
-  products W·v, so they run on GPUs and at any n.
-* **Fast search.** After one pass over the data, each likelihood evaluation
-  costs O(k³) for k regressors, whatever n is.
-* **Rasters.** `RasterWeights` applies rook or queen contiguity as a stencil,
-  without storing a weights matrix, and matches libpysal's
-  `Graph.build_raster_contiguity` exactly.
-* **Differentiable.** The spatial likelihood can be the loss of any torch model
-  (`torchspreg.nn`).
+* takes `libpysal` `Graph` or `W` weights;
+* `ML_Lag` and `ML_Error` have [spreg](https://github.com/pysal/spreg)'s
+  interface, attributes and summary;
+* reproduces spreg's estimates exactly, 78 to 261 times faster on real
+  data ([benchmarks](#benchmarks)).
 
 ## Installation
 
 ```bash
-pip install torchspreg            # PyPI ("torch")
-conda install -c conda-forge torchspreg   # conda-forge ("pytorch"); after the first release
+pip install torchspreg
 ```
 
-For rasters from `xarray`, install the extra: `pip install "torchspreg[raster]"`.
+`pip install "torchspreg[raster]"` adds `xarray` rasters.
 
 ## Quick start
 
-A drop-in replacement for `spreg`:
+A drop-in for spreg:
 
 ```python
 import geopandas as gpd, libpysal, torchspreg
@@ -52,98 +34,86 @@ from libpysal.graph import Graph
 
 gdf = gpd.read_file(libpysal.examples.get_path("columbus.shp"))
 w = Graph.build_contiguity(gdf, rook=False).transform("r")
-
-m = torchspreg.ML_Lag(
-    gdf[["HOVAL"]].to_numpy(),
-    gdf[["INC", "CRIME"]].to_numpy(),
-    w,
-    name_y="HOVAL",
-    name_x=["INC", "CRIME"],
-)
-print(m.summary)  # same report as spreg.ML_Lag(...).summary
+m = torchspreg.ML_Lag(gdf[["HOVAL"]].to_numpy(), gdf[["INC", "CRIME"]].to_numpy(), w)
+print(m.summary)  # same report as spreg.ML_Lag
 ```
 
-At scale, on a GPU:
+A raster on a GPU:
 
 ```python
+import numpy as np
 from torchspreg import RasterWeights, SpatialLag
 
-op = RasterWeights(mask, contiguity="rook", device="mps")  # or "cuda"
-fit = SpatialLag(op, method="cheb").fit(y, X)  # y: (n,), X: (n, k)
-fit.betas, fit.std_err, fit.logdet_error_bound
+rng = np.random.default_rng(0)
+mask = rng.random((500, 500)) > 0.03  # True = valid cell
+n = int(mask.sum())
+X = np.column_stack([np.ones(n), rng.standard_normal((n, 2))])
+y = X @ [1.0, 2.0, -1.0] + rng.standard_normal(n)
+
+op = RasterWeights(mask, contiguity="rook", device="mps")  # or "cuda", "cpu"
+fit = SpatialLag(op, method="cheb").fit(y, X)
 ```
 
-As a differentiable loss:
+A differentiable loss:
 
 ```python
+import torch
 from torchspreg.nn import SpatialLagNLL
 
-nll = SpatialLagNLL(op)  # matrix-free log-Jacobian
-loss = nll(y, net(X), torch.tanh(raw_rho))  # y = ρWy + f(X) + ε
+y_t, X_t = torch.from_numpy(y), torch.from_numpy(X)
+net = torch.nn.Linear(3, 1).double()  # any torch module
+raw_rho = torch.zeros((), dtype=torch.float64, requires_grad=True)
+loss = SpatialLagNLL(op)(y_t, net(X_t), torch.tanh(raw_rho))  # y = ρWy + f(X) + ε
 loss.backward()
 ```
 
 ## Methods
 
-The `method` argument chooses how the log-determinant log|I − ρW| is computed.
-The optimizer needs it at every value of ρ it tries, and for large n it is the
-whole cost of ML estimation.
+`method` sets how the log-determinant log|I − ρW| is computed. Every method
+runs with `device="cpu"`, `"mps"` or `"cuda"`; the exact ones compute the
+log-determinant itself on the CPU.
 
-| `method` | log-determinant | exact | scale | device |
+| `method` | log-determinant | exact | n | log-determinant on |
 |---|---|---|---|---|
-| `"full"` | dense LU factorization of I − ρW at every trial ρ (as spreg) | yes | n ≲ 5,000 | CPU |
-| `"ord"` | eigenvalues of W, computed once (Ord, 1975; as spreg) | yes | n ≲ 5,000 | CPU |
-| `"lu"` | sparse LU factorization of I − ρW at every trial ρ (Pace & Barry, 1997; as spreg) | yes | n ≲ 10⁵ | CPU |
-| `"cheb"` | Chebyshev series with randomized trace estimates (Pace & LeSage, 2004) | no; error bounded | any n | CPU, MPS, CUDA |
-| `"mc"` | power series with randomized trace estimates (Barry & Pace, 1999) | no | any n | CPU, MPS, CUDA |
+| `"full"` | dense LU of I − ρW at each trial ρ (as spreg) | yes | ≲ 5,000 | CPU |
+| `"ord"` | eigenvalues of W, once (Ord, 1975; as spreg) | yes | ≲ 5,000 | CPU |
+| `"lu"` | sparse LU of I − ρW at each trial ρ (Pace & Barry, 1997; as spreg) | yes | ≲ 10⁵ | CPU |
+| `"cheb"` | Chebyshev series, randomized traces (Pace & LeSage, 2004) | no | any | the fit's device |
+| `"mc"` | power series, randomized traces (Barry & Pace, 1999) | no | any | the fit's device |
 
-`"cheb"` needs W with real eigenvalues, that is a symmetric neighbour relation
-such as contiguity; `"mc"` accepts any row-standardized W, such as k nearest
-neighbours. Their trace estimates add a small random error to the
-log-likelihood value but barely move the estimates; use an exact method where
-the log-likelihood value itself matters, as in likelihood-ratio tests. The
-[benchmarks](benchmarks/README.md#methods) define each method in full and
-measure these errors.
-
-## Validation
-
-* The test suite compares every attribute of `spreg.ML_Lag` and
-  `spreg.ML_Error` (names, types, shapes and values) on columbus with queen
-  weights (as `W` and as `Graph`) and baltim with k-nearest-neighbour weights,
-  for `"full"`, `"ord"` and `"lu"`, to spreg's own optimizer tolerance
-  (rtol 1e-6).
-* It checks the matrix-free estimators against the exact ones within their
-  error bounds, `RasterWeights` against libpysal, and float32 MPS fits against
-  CPU float64 fits.
-* The [California benchmark](benchmarks/README.md#california-housing-pace--barry-1997)
-  reproduces the published OLS estimates of Pace & Barry (1997) exactly.
+`"cheb"` needs W similar to a symmetric matrix: symmetric, or row-standardized
+from a symmetric binary relation such as contiguity. `"mc"` takes any
+row-standardized W. Definitions and accuracy:
+[benchmarks/README.md](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/README.md#methods).
 
 ## Benchmarks
 
-On an Apple M2, one fit per fresh process
-([details and results](benchmarks/README.md)):
+Apple M2, each configuration in a fresh process ([details](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/README.md)):
 
 | data | n | spreg `"LU"` | torchspreg |
 |---|---:|---|---|
-| California housing, spatial error | 20,640 | 96 s, 8.0 GB | 1.0 s, 0.46 GB (`"lu"`, CPU: same estimates) |
-| simulated raster, spatial lag | 1,000,000 | not feasible (dense n × n inverse) | 6.1 s, 0.84 GB (`"cheb"`, MPS); 15 s on CPU |
+| California housing¹, spatial error | 20,640 | 101 s, 10.1 GiB | `"lu"`: 1.3 s, 0.36 GiB, same estimates |
+| simulated raster, spatial lag | 10⁶ | not feasible | `"cheb"`: 6.4 s, 1.66 GiB (MPS, float32); 16 s, 1.46 GiB (CPU, float64) |
 
-The California data are the 20,640 census block groups of Pace (1999), deposited
-with StatLib, from Pace & Barry (1997). The model is the paper's equation (8):
-the log median house value on a cubic in median income, the log median housing
-age, and the logs of rooms per person, bedrooms per person, persons per
-household and households, with the paper's 4-nearest-neighbour weights.
+¹ Data: Pace (1999). Model: equation (8) of Pace & Barry (1997), with their
+4-nearest-neighbour weights.
+
+## Validation
+
+The tests compare every attribute of `spreg.ML_Lag` and `spreg.ML_Error`
+(columbus and baltim; `"full"`, `"ord"`, `"lu"`; rtol 1e-6), check the
+matrix-free estimators against the exact ones within their error bounds, and
+check `RasterWeights` against libpysal.
 
 ## Scope (v0.1)
 
-v0.1 includes the ML spatial lag and spatial error models, spreg's "simple"
-impacts, and the differentiable `nn` losses. Planned: matrix-free LM
-diagnostics, full impacts with stochastic traces, SLX and spatial Durbin
-models, and GMM estimators.
+ML lag and error models, spreg's "simple" impacts, and `torchspreg.nn`
+losses. Planned: matrix-free LM diagnostics, full impacts, SLX and spatial
+Durbin models, GMM.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). The project follows the
+See [CONTRIBUTING.md](https://github.com/jameshorine/torchspreg/blob/main/CONTRIBUTING.md). The project follows the
 [PySAL code of conduct](https://github.com/pysal/governance/blob/main/conduct/code_of_conduct.rst).
 
 ## References
@@ -168,4 +138,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). The project follows the
 
 ## License
 
-BSD 3-Clause. See [LICENSE](LICENSE).
+BSD 3-Clause. See [LICENSE](https://github.com/jameshorine/torchspreg/blob/main/LICENSE).

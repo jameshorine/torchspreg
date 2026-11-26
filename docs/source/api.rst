@@ -65,3 +65,21 @@ Differentiable losses
 
    nn.SpatialLagNLL
    nn.SpatialErrorNLL
+
+Example data
+------------
+
+.. autosummary::
+   :toctree: generated/
+
+   datasets.california_housing
+   datasets.pace_barry_weights
+   datasets.CaliforniaHousing
+
+Warnings
+--------
+
+.. autosummary::
+   :toctree: generated/
+
+   PrecisionWarning

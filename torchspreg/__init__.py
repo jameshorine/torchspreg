@@ -3,13 +3,14 @@
 The torch-native core lives in :mod:`torchspreg.models` (``SpatialLag``,
 ``SpatialError``), :mod:`torchspreg.operators`, :mod:`torchspreg.logdet`,
 :mod:`torchspreg.solve` and :mod:`torchspreg.nn`. ``ML_Lag`` and ``ML_Error``
-mirror the interface of the corresponding ``spreg`` classes.
+mirror the interface of the corresponding ``spreg`` classes. Example data are in
+:mod:`torchspreg.datasets`.
 """
 
 import contextlib
 from importlib.metadata import PackageNotFoundError, version
 
-from . import nn
+from . import datasets, nn
 from ._config import PrecisionWarning
 from .logdet import (
     ChebLogDet,
@@ -44,6 +45,7 @@ __all__ = [
     "Traces",
     "WeightsOperator",
     "as_operator",
+    "datasets",
     "info_traces",
     "make_logdet",
     "nn",
