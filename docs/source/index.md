@@ -17,6 +17,8 @@ user-guide/simulation
 user-guide/ols
 user-guide/gmm
 user-guide/durbin
+user-guide/panels
+user-guide/spsearch
 user-guide/california
 user-guide/raster
 user-guide/differentiable

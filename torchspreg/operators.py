@@ -339,6 +339,28 @@ class WeightsOperator:
             self.estimate_se["diag_wtw"] = v.std(axis=1, ddof=1) / math.sqrt(v.shape[1])
         return cache["diag_wtw"]
 
+    # -- regimes ---------------------------------------------------------------
+    def restrict(self, labels, transform: str = "r") -> WeightsOperator:
+        """Keep only the links within regimes (block-diagonal ``W``).
+
+        See :func:`torchspreg.regimes.restrict`.
+
+        Parameters
+        ----------
+        labels : array-like or torch.Tensor, shape (n,)
+            Regime of each observation.
+        transform : {"r", "b", "o"}
+            Row-standardize, binarize or keep the kept weights.
+
+        Returns
+        -------
+        WeightsOperator
+            On the same device, with exact structure facts and traces.
+        """
+        from .regimes import restrict
+
+        return restrict(self, labels, transform)
+
     # -- conversion ------------------------------------------------------------
     def to(self, device=None, dtype=None) -> WeightsOperator:  # pragma: no cover
         """Return a copy of the operator on another device or dtype."""
