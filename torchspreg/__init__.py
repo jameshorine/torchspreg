@@ -19,6 +19,7 @@ from . import (
     datasets,
     dgp,
     diagnostics,
+    diagnostics_panel,
     diagnostics_sp,
     error_sp,
     error_sp_het,
@@ -31,8 +32,16 @@ from . import (
     robust,
     spsearch,
     twosls,
+    twosls_regimes,
 )
 from ._config import PrecisionWarning
+from .diagnostics_panel import (
+    panel_lm_tests,
+    panel_LMerror,
+    panel_LMlag,
+    panel_rLMerror,
+    panel_rLMlag,
+)
 from .diagnostics_sp import LMtests, MoranRes, lm_tests, moran_res
 from .error_sp import GM_Combo, GM_Endog_Error, GM_Error
 from .error_sp_het import GM_Combo_Het, GM_Endog_Error_Het, GM_Error_Het
@@ -47,8 +56,8 @@ from .logdet import (
     TaylorLogDet,
     make_logdet,
 )
-from .ml_error import ML_Error
-from .ml_lag import ML_Lag
+from .ml_error import ML_Error, ML_Error_Regimes
+from .ml_lag import ML_Lag, ML_Lag_Regimes
 from .models import MLFit, SpatialError, SpatialLag, comfac_test, spatial_lags
 from .ols import OLS, BaseOLS, BaseWLS, OLSFit, fit_ols
 from .ols_regimes import OLS_Regimes
@@ -65,6 +74,7 @@ from .robust import KernelWeights, as_kernel, robust_vm
 from .solve import Traces, info_traces, resolvent
 from .spsearch import gets_gns, gets_sdm, stge_classic, stge_kb, stge_pre
 from .twosls import TSLS, BaseTSLS, TSLSFit, tsls_fit
+from .twosls_regimes import TSLS_Regimes
 from .twosls_sp import BaseGM_Lag, GM_Lag
 
 __all__ = [
@@ -95,7 +105,9 @@ __all__ = [
     "LogDet",
     "MLFit",
     "ML_Error",
+    "ML_Error_Regimes",
     "ML_Lag",
+    "ML_Lag_Regimes",
     "MoranRes",
     "Multipliers",
     "OLS",
@@ -112,6 +124,7 @@ __all__ = [
     "SpatialLag",
     "TSLS",
     "TSLSFit",
+    "TSLS_Regimes",
     "TaylorLogDet",
     "Traces",
     "WeightsOperator",
@@ -121,6 +134,7 @@ __all__ = [
     "datasets",
     "dgp",
     "diagnostics",
+    "diagnostics_panel",
     "diagnostics_sp",
     "error_sp",
     "error_sp_het",
@@ -137,6 +151,11 @@ __all__ = [
     "ols",
     "ols_regimes",
     "panel",
+    "panel_LMerror",
+    "panel_LMlag",
+    "panel_lm_tests",
+    "panel_rLMerror",
+    "panel_rLMlag",
     "regimes",
     "resolvent",
     "robust",
@@ -150,6 +169,7 @@ __all__ = [
     "stge_pre",
     "tsls_fit",
     "twosls",
+    "twosls_regimes",
 ]
 
 with contextlib.suppress(PackageNotFoundError):

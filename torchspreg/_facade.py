@@ -51,12 +51,16 @@ The full list with the parameters torchspreg passes is
 
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
+import torch
 
 from . import _spreg_compat as C  # noqa: N812
+from ._config import as_cpu64, to_device
+from .models import spatial_lags
 from .operators import WeightsOperator, as_operator
 
-__all__ = ["SpregFacade"]
+__all__ = ["RegimeResult", "SpregFacade"]
 
 
 class SpregFacade(C.RegressionPropsY, C.RegressionPropsVM):
@@ -320,3 +324,66 @@ class SpregFacade(C.RegressionPropsY, C.RegressionPropsVM):
             Format the coefficient table for LaTeX.
         """
         C.quiet_output(reg=self, vm=vm, robust=robust, other_end=other_end, latex=latex)
+
+    # -- regimes -----------------------------------------------------------------
+    def _regimes_slx(self, op, x, name_x, slx_lags, slx_vars):
+        """spreg's ``flex_wx(..., constant=False)`` in a regimes model.
+
+        ``x`` has no constant; the lags use the full weights, with spreg's
+        warning. Returns ``x`` with the lags appended (float64) and the names.
+        """
+        if not slx_lags:
+            return x, name_x
+        sel = slx_vars if isinstance(slx_vars, list) else "All"
+        X = to_device(torch.from_numpy(np.ascontiguousarray(x)), op.device, op.dtype)
+        WX, names = spatial_lags(op, X, slx_lags, vars=sel, names=name_x)
+        C.set_warn(
+            self, "WX is computed using the complete W, i.e. not trimmed by regimes."
+        )
+        return np.hstack([x, as_cpu64(WX)]), name_x + names
+
+    def _stack_regimes(self, results: dict, regi_ids: dict, arrays, frames: dict):
+        """Stack separate regime fits as spreg's ``*_Regimes_Multi``.
+
+        Sets ``kryd``, ``kf``, ``nr``, ``betas``, ``vm`` (block diagonal), the
+        n-length ``arrays`` in the original order, ``name_y``, ``name_x``,
+        ``output`` (from each regime's ``frames`` table), ``multi``, ``chow``,
+        ``torch_fit``, ``device`` and ``dtype``. Needs ``kr``.
+        """
+        from .regimes import Chow
+
+        self.kryd, self.kf, self.nr = 0, 0, len(results)
+        kr = self.kr
+        self.vm = np.zeros((self.nr * kr, self.nr * kr), float)
+        self.betas = np.zeros((self.nr * kr, 1), float)
+        for a in arrays:
+            setattr(self, a, np.zeros((self.n, 1), float))
+        self.name_y, self.name_x = [], []
+        cols = ["var_names", "var_type", "regime", "equation"]
+        self.output = pd.DataFrame(columns=cols)
+        for c, (r, res) in enumerate(results.items()):
+            blk = slice(c * kr, (c + 1) * kr)
+            self.vm[blk, blk] = res.vm
+            self.betas[blk] = res.betas
+            for a in arrays:
+                getattr(self, a)[regi_ids[r]] = getattr(res, a)
+            self.name_y += res.name_y  # a string: spreg extends by characters
+            self.name_x += res.name_x
+            self.output = pd.concat([self.output, frames[r]], ignore_index=True)
+        self.multi = results
+        self.chow = Chow(self)
+        self.torch_fit = {r: res.torch_fit for r, res in results.items()}
+        self.device, self.dtype = res.device, res.dtype
+
+
+class RegimeResult(SpregFacade):
+    """One regime's model in a separate-regimes fit (an entry of ``multi``).
+
+    Carries spreg's attributes of that regime's ``BaseML_Lag`` or
+    ``BaseML_Error`` (``betas``, ``vm``, ``u``, ``name_x``, ``title``, ...)
+    and ``torch_fit``.
+    """
+
+    def __init__(self, **attrs):
+        for key, val in attrs.items():
+            setattr(self, key, val)
