@@ -8,8 +8,9 @@ renames or removes breaks only the facades that use it (and the named test
 runs against the latest spreg release and spreg ``main``.
 
 Helpers whose spreg version would densify or require a libpysal ``W`` are
-vendored instead (:data:`VENDORED`); the impacts report, for example, comes
-from the matrix-free :mod:`torchspreg.impacts`.
+reimplemented instead and listed in :data:`REIMPLEMENTED` (spreg function:
+how torchspreg does it); the impacts report, for example, comes from the
+matrix-free :mod:`torchspreg.impacts`. No spreg code runs for these.
 """
 
 from __future__ import annotations
@@ -30,10 +31,10 @@ from .models import comfac_test, spatial_lags
 
 __all__ = [
     "DIAG",
+    "REIMPLEMENTED",
     "REUSED",
     "SUPPORTED_METHODS",
     "USER",
-    "VENDORED",
     "RegressionPropsVM",
     "RegressionPropsY",
     "check_method",
@@ -97,7 +98,7 @@ REUSED: dict[str, tuple[str, tuple[str, ...]]] = {
 }
 
 #: spreg helpers torchspreg replaces, and why.
-VENDORED: dict[str, str] = {
+REIMPLEMENTED: dict[str, str] = {
     "spreg.user_output.check_weights": (
         "torchspreg.operators.as_operator: any weights (Graph, W, sparse, "
         "WeightsOperator) without building a libpysal W or densifying"
