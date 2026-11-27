@@ -84,9 +84,16 @@ REUSED: dict[str, tuple[str, tuple[str, ...]]] = {
     "set_name_q": ("spreg.user_output", ("name_q", "q")),
     "set_name_h": ("spreg.user_output", ("name_x", "name_q")),
     "set_name_yend_sp": ("spreg.user_output", ("name_y",)),
-    "set_name_spatial_lags": ("spreg.user_output", ("names", "w_lags")),
-    "set_name_q_sp": ("spreg.user_output", ("name_x", "w_lags", "name_q", "lag_q")),
+    "set_name_spatial_lags": ("spreg.user_output", ("names", "w_lags", "slx_vars")),
+    "set_name_q_sp": (
+        "spreg.user_output",
+        ("name_x", "w_lags", "name_q", "lag_q", "force_all"),
+    ),
     "set_name_w": ("spreg.user_output", ("name_w", "w")),
+    "_sp_effects": (
+        "spreg.sputils",
+        ("reg", "variables", "spmult", "slx_lags", "slx_vars"),
+    ),
 }
 
 #: spreg helpers torchspreg replaces, and why.
@@ -290,7 +297,7 @@ VENDORED: dict[str, str] = {
         "SpatialError.fit(design=..., wx='split'): (W X)_r from the regime Grams "
         "of [Z, W Z], without the n x K design"
     ),
-    "spreg.output._summary_impacts (regimes)": (
+    "spreg.output._summary_impacts (ML regimes)": (
         "regime_impact_selection + summary_impacts: spreg's selection of the "
         "regime coefficients, multipliers from torchspreg.impacts"
     ),
@@ -319,6 +326,29 @@ VENDORED: dict[str, str] = {
     ),
     "spreg.diagnostics_sp.akTest (TSLS_Regimes)": (
         "RegimeTSLSFit.ak_test: u'WZ from one product W'u and segment sums"
+    ),
+    "spreg.twosls_sp_regimes.GM_Lag_Regimes": (
+        "torchspreg.twosls_sp_regimes.GM_Lag_Regimes: W y and the instruments by "
+        "products with the block-diagonal regime operator; separate fits batched "
+        "by regime_tsls (no w_subset per regime, no multiprocessing)"
+    ),
+    "spreg.utils.set_endog_sparse": (
+        "twosls_sp.set_endog on the union of the regime W's: W_r y_r and "
+        "W_r X_r of every regime from one product (spreg's duplicates "
+        "instruments for w_lags >= 3)"
+    ),
+    "spreg.twosls_sp_regimes.GM_Lag_Regimes.sp_att_reg": (
+        "GM_Lag_Regimes._rho_by_regime: one resolvent solve per regime on its "
+        "restricted operator"
+    ),
+    "spreg.output._summary_impacts (GM_Lag_Regimes)": (
+        "GM_Lag_Regimes._pooled_impacts: torchspreg.impacts.spmultiplier on the "
+        "operator; spreg's _sp_effects with spreg_compat, else by name and by "
+        "regime with regime_lag_sep"
+    ),
+    "spreg.output._spat_diag_out (GM_Lag_Regimes)": (
+        "twosls_sp_regimes._diag_out: AK from W [u, Z] on the (regime) "
+        "operator and the common factor test on vm"
     ),
     "spreg.diagnostics_panel.panel_LMlag, panel_LMerror, panel_rLMlag, "
     "panel_rLMerror": (

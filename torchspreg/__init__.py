@@ -76,6 +76,7 @@ from .spsearch import gets_gns, gets_sdm, stge_classic, stge_kb, stge_pre
 from .twosls import TSLS, BaseTSLS, TSLSFit, tsls_fit
 from .twosls_regimes import TSLS_Regimes
 from .twosls_sp import BaseGM_Lag, GM_Lag
+from .twosls_sp_regimes import GM_Lag_Regimes
 
 __all__ = [
     "A1Operator",
@@ -98,6 +99,7 @@ __all__ = [
     "GM_Error_Het",
     "GM_Error_Hom",
     "GM_Lag",
+    "GM_Lag_Regimes",
     "Impacts",
     "KernelWeights",
     "LMtests",
@@ -170,6 +172,7 @@ __all__ = [
     "tsls_fit",
     "twosls",
     "twosls_regimes",
+    "twosls_sp_regimes",
 ]
 
 with contextlib.suppress(PackageNotFoundError):
