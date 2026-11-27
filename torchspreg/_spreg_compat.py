@@ -42,6 +42,8 @@ __all__ = [
     "iter_msg",
     "name_w",
     "quiet_output",
+    "regime_impact_selection",
+    "regime_spat_diag_out",
     "set_warn",
     "spat_diag_out",
     "summary_impacts",
@@ -262,6 +264,50 @@ VENDORED: dict[str, str] = {
     "spreg.regimes.Wald": (
         "torchspreg.regimes.Wald: accepts an array q (spreg's `if not q` raises)"
     ),
+    "spreg.regimes._get_weighted_var": (
+        "torchspreg.regimes.regime_ols: group-wise FGLS from regime-weighted "
+        "segment Grams, without rescaling y and X"
+    ),
+    "spreg.ols_regimes.OLS_Regimes._ols_regimes_multi": (
+        "OLS_Regimes._fit_multi: batched per-regime solves from segment Grams "
+        "(no processes); per-regime diagnostics on the device"
+    ),
+    "spreg.robust.robust_vm (OLS_Regimes)": (
+        "torchspreg.regimes.regime_ols: White from per-regime Grams of Z o u; "
+        "HAC from the n p-entry sparse X o u"
+    ),
+    "spreg.output._nonspat_mid (OLS_Regimes)": (
+        "ols_regimes._het_tests: Breusch-Pagan, Koenker-Bassett and White from "
+        "the sparse regime design; White only over products that can be non-zero, "
+        "with the rank of the regressors"
+    ),
+    "spreg.output._nonspat_top (OLS_Regimes)": (
+        "ols_regimes._f_stat: spreg's F test from predy (the constant may be "
+        "per regime)"
+    ),
+    "spreg.output._spat_diag_out (OLS_Regimes)": (
+        "OLS_Regimes._spat_diag: LM tests from W [u, y, predy] on any operator, "
+        "Moran's moments from W X of the sparse design; no Koley-Bera tests"
+    ),
+    "spreg.regimes.check_const_regi": (
+        "torchspreg.regimes.check_const_regi: per-regime ranges from one "
+        "scatter_reduce on the device"
+    ),
+    "spreg.ml_error.BaseML_Error.get_x_lag": (
+        "SpatialError.fit(design=..., wx='split'): (W X)_r from the regime Grams "
+        "of [Z, W Z], without the n x K design"
+    ),
+    "spreg.output._summary_impacts (ML regimes)": (
+        "regime_impact_selection + summary_impacts: spreg's selection of the "
+        "regime coefficients, multipliers from torchspreg.impacts"
+    ),
+    "spreg.output._spat_diag_out (ML regimes)": (
+        "regime_spat_diag_out: the common factor test on vm, without a W"
+    ),
+    "spreg.ml_lag_regimes._work, spreg.ml_error_regimes._work_error": (
+        "torchspreg.regimes.separate_ml: one SpatialLag or SpatialError per "
+        "regime operator, on the device"
+    ),
     "spreg.twosls_regimes.TSLS_Regimes": (
         "torchspreg.twosls_regimes.regime_tsls: H'H, Z'H and H'y assembled from "
         "segment Grams of [1, x, yend, q], no n x (k R) design in the fit"
@@ -295,7 +341,7 @@ VENDORED: dict[str, str] = {
         "GM_Lag_Regimes._rho_by_regime: one resolvent solve per regime on its "
         "restricted operator"
     ),
-    "spreg.output._summary_impacts (regimes)": (
+    "spreg.output._summary_impacts (GM_Lag_Regimes)": (
         "GM_Lag_Regimes._pooled_impacts: torchspreg.impacts.spmultiplier on the "
         "operator; spreg's _sp_effects with spreg_compat, else by name and by "
         "regime with regime_lag_sep"
@@ -303,6 +349,12 @@ VENDORED: dict[str, str] = {
     "spreg.output._spat_diag_out (GM_Lag_Regimes)": (
         "twosls_sp_regimes._diag_out: AK from W [u, Z] on the (regime) "
         "operator and the common factor test on vm"
+    ),
+    "spreg.diagnostics_panel.panel_LMlag, panel_LMerror, panel_rLMlag, "
+    "panel_rLMerror": (
+        "torchspreg.diagnostics_panel: I_T kron W by PanelOperator, (W yhat)'M "
+        "(W yhat) by projection and exact traces; spreg forms the dense NT x NT "
+        "annihilator and calls w.full()"
     ),
 }
 
@@ -351,14 +403,48 @@ def _impact_selection(reg, slx_lags: int, slx_vars) -> np.ndarray:
     return S
 
 
-def summary_impacts(reg, op, spat_impacts, slx_lags=0, slx_vars="All", **kw):
+def regime_impact_selection(reg, slx_lags: int):
+    """``S`` and names for the impacts of a pooled regimes model.
+
+    spreg's ``_summary_impacts(..., regimes=True)``: the ``x`` coefficients
+    other than the regime constants, and for lag ``j`` the coefficient
+    ``j * m`` places further on, ``m`` being the number of those variables in
+    the first regime (``_sp_effects``).
+    """
+    out = reg.output
+    var = out[out["var_type"] == "x"]
+    var = var[~var["var_names"].str.endswith("_CONSTANT")]
+    idx = var.index.to_numpy()
+    k = idx.size
+    S = np.zeros((k * (slx_lags + 1) + 1, len(out)))
+    S[np.arange(k), idx] = 1.0
+    if slx_lags:
+        chunk = int((var["regime"] == out["regime"].iloc[0]).sum())
+        for j in range(slx_lags):
+            S[k * (j + 1) + np.arange(k), idx + (j + 1) * chunk] = 1.0
+    S[-1, np.flatnonzero(out["var_type"].to_numpy() == "rho")] = 1.0
+    return S, list(var["var_names"])
+
+
+def summary_impacts(
+    reg,
+    op,
+    spat_impacts,
+    slx_lags=0,
+    slx_vars="All",
+    *,
+    selection=None,
+    names=None,
+    **kw,
+):
     """spreg's impacts report (``spreg.output._summary_impacts``), matrix-free.
 
     Returns ``(sp_multipliers, text, impacts)``: spreg's dictionary of
     ``(adi, aii, ati)`` by method, the summary text, and a dictionary of
-    :class:`torchspreg.impacts.Impacts` by method. ``kw`` is passed to
-    :func:`torchspreg.impacts.spatial_impacts` (``durbin``, ``draws``,
-    ``series``, ``how``, ``logdet``, ...).
+    :class:`torchspreg.impacts.Impacts` by method. ``selection`` and ``names``
+    (from :func:`regime_impact_selection`) replace the coefficient selection.
+    ``kw`` is passed to :func:`torchspreg.impacts.spatial_impacts`
+    (``durbin``, ``draws``, ``series``, ``how``, ``logdet``, ...).
     """
     methods = [spat_impacts] if isinstance(spat_impacts, str) else spat_impacts
     methods = [m.lower() for m in methods]
@@ -371,10 +457,11 @@ def summary_impacts(reg, op, spat_impacts, slx_lags=0, slx_vars="All", **kw):
         return None, text, {}
     if "all" in methods:
         methods = ["simple", "full", "power"]
-    S = _impact_selection(reg, slx_lags, slx_vars)
+    S = _impact_selection(reg, slx_lags, slx_vars) if selection is None else selection
     params = S @ np.asarray(reg.betas, dtype=np.float64).ravel()
     k = (S.shape[0] - 1) // (slx_lags + 1)
-    names = list(reg.output.loc[reg.output["var_type"] == "x", "var_names"])
+    if names is None:
+        names = list(reg.output.loc[reg.output["var_type"] == "x", "var_names"])
     kw.setdefault("_backend_cache", {})  # eigenvalues or moments shared by methods
     if kw.get("draws"):
         kw["cov"] = S @ np.asarray(reg.vm, dtype=np.float64) @ S.T
@@ -441,6 +528,32 @@ def spat_diag_out(reg) -> str:
         vt = reg.output["var_type"]
         ix, iw, ir = (reg.output.index[vt == t].tolist() for t in ("x", "wx", "rho"))
         idx = ix + iw + ir
+        reg.cfh_test = comfac_test(
+            reg.rho, reg.betas[ix], reg.betas[iw], reg.vm[np.ix_(idx, idx)]
+        )
+        stat, p = reg.cfh_test
+        name = "Common Factor Hypothesis Test"
+        out += f"{name:<27s}    {len(iw):2d}   {stat:12.3f}        {p:9.4f}\n"
+    return out
+
+
+def regime_spat_diag_out(reg, slx_vars="All") -> str:
+    """spreg's ML spatial-dependence block for a pooled regimes model.
+
+    The common factor test pairs the ``x`` coefficients of every regime (then
+    the global ones) with the regime ``wx`` coefficients, as spreg's
+    ``_spat_diag_out``. spreg runs it for any ``slx_vars`` (and fails when
+    some ``x`` are not lagged); here it is skipped then.
+    """
+    out = "\nDIAGNOSTICS FOR SPATIAL DEPENDENCE\n"
+    out += "TEST                              DF         VALUE           PROB\n"
+    if reg.slx_lags == 1 and not isinstance(slx_vars, list):
+        o = reg.output
+        iw = o.index[(o["var_type"] == "wx") & (o["regime"] != "_Global")].tolist()
+        ix = []
+        for m in o["regime"].unique():
+            ix.extend(o.index[(o["regime"] == m) & (o["var_type"] == "x")].tolist())
+        idx = ix + iw + o.index[o["var_type"] == "rho"].tolist()
         reg.cfh_test = comfac_test(
             reg.rho, reg.betas[ix], reg.betas[iw], reg.vm[np.ix_(idx, idx)]
         )

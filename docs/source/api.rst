@@ -10,10 +10,13 @@ spreg-compatible models
    :toctree: generated/
 
    OLS
+   OLS_Regimes
    TSLS
    TSLS_Regimes
    ML_Lag
    ML_Error
+   ML_Lag_Regimes
+   ML_Error_Regimes
    GM_Lag
    GM_Lag_Regimes
    GM_Error
@@ -183,6 +186,18 @@ Matrix-free LM tests and Moran's I of the residuals
 .. autodata:: torchspreg.diagnostics_sp.LM_TESTS
    :no-value:
 
+Pooled-panel LM tests without the dense ``NT x NT`` annihilator
+(:mod:`torchspreg.diagnostics_panel`, ``spreg.diagnostics_panel``).
+
+.. autosummary::
+   :toctree: generated/
+
+   panel_LMlag
+   panel_LMerror
+   panel_rLMlag
+   panel_rLMerror
+   panel_lm_tests
+
 Specification search
 --------------------
 
@@ -229,11 +244,11 @@ observation-level impacts (:mod:`torchspreg.impacts`,
    impacts.spatial_impacts
    impacts.i_multipliers
 
-Regimes
--------
+Spatial regimes
+---------------
 
-Regime-restricted weights, the regime design without the ``n x (k R)`` sparse
-matrix, and Chow and Wald tests (:mod:`torchspreg.regimes`,
+:class:`OLS_Regimes`, regime-restricted weights, the regime design without the
+``n x (k R)`` sparse matrix, and Chow and Wald tests (:mod:`torchspreg.regimes`,
 ``spreg.regimes``).
 
 .. autosummary::
@@ -251,6 +266,7 @@ matrix, and Chow and Wald tests (:mod:`torchspreg.regimes`,
    regimes.regime_ols
    regimes.RegimeOLSFit
    regimes.stack_multi
+   regimes.separate_ml
    regimes.check_reg_list
    regimes.check_regimes
    regimes.check_regi_args

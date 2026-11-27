@@ -158,6 +158,7 @@ def test_public_exports():
     assert all(hasattr(torchspreg, name) for name in torchspreg.__all__)
     for module in (
         "diagnostics",
+        "diagnostics_panel",
         "diagnostics_sp",
         "robust",
         "impacts",

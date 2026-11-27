@@ -25,6 +25,12 @@ Implicit regime design
     are spreg's. :func:`regime_ols` fits spreg's ``OLS_Regimes`` (pooled,
     group-wise heteroskedastic or separate) from those Grams.
 
+ML models
+    :class:`~torchspreg.SpatialLag` and :class:`~torchspreg.SpatialError` fit
+    a pooled regime design (``design=``); :func:`separate_ml` fits one model
+    per regime operator. The spreg facades are
+    :class:`~torchspreg.ML_Lag_Regimes` and :class:`~torchspreg.ML_Error_Regimes`.
+
 Tests
     :class:`Chow`, :class:`Wald`, :func:`wald_test`, :func:`buildR` and
     :func:`buildR1var` are spreg's, with spreg's ``Wald`` fixed to accept an
@@ -73,6 +79,7 @@ from .operators import (
     _to_csr,
     _wtw_offsets,
 )
+from .robust import as_kernel
 
 __all__ = [
     # weights
@@ -95,6 +102,7 @@ __all__ = [
     "RegimeOLSFit",
     "regime_ols",
     "stack_multi",
+    "separate_ml",
     # tests
     "Chow",
     "Wald",
@@ -442,10 +450,12 @@ def _subset(op: WeightsOperator, ids: np.ndarray, transform: str) -> WeightsOper
         sub = np.zeros(op.mask.size, dtype=bool)
         sub[flat] = True
         sub = sub.reshape(op.shape)
-        if isinstance(op, RegimeRasterWeights):
-            return RegimeRasterWeights(
-                sub, op._labels[sub], op.contiguity, op.device, op.dtype
-            )
+        labels = op._labels[sub] if isinstance(op, RegimeRasterWeights) else None
+        if ids.size:  # crop to the bounding box: products cost O(box), not O(H W)
+            rows, cols = np.flatnonzero(sub.any(1)), np.flatnonzero(sub.any(0))
+            sub = sub[rows[0] : rows[-1] + 1, cols[0] : cols[-1] + 1]
+        if labels is not None:
+            return RegimeRasterWeights(sub, labels, op.contiguity, op.device, op.dtype)
         return RasterWeights(sub, op.contiguity, op.device, op.dtype)
     W = op.to_scipy()[ids][:, ids]
     W = sp.csr_array(W)
@@ -1351,6 +1361,64 @@ class RegimeDesign:
             f[pos] += wts[k] * seg.xty[k][j]
         return f
 
+    def expanded_gram(self, seg: SegmentGram, layout) -> np.ndarray:
+        """Gram of a column block layout, assembled from regime Grams.
+
+        Parameters
+        ----------
+        seg : SegmentGram
+            Per-regime Grams of ``A = [Z, ...]`` (``seg.xtx`` only).
+        layout : list of tuple
+            Output blocks in order: ``("x", c)`` expands the ``p`` columns of
+            ``A`` from ``c`` by this design (``K`` columns), ``("g", c, m)``
+            keeps ``m`` columns from ``c`` as they are.
+
+        Returns
+        -------
+        numpy.ndarray
+            float64, square, of side the total block width.
+
+        Examples
+        --------
+        The Gram of ``[X, y]`` for the expanded ``X``:
+
+        >>> import numpy as np
+        >>> d = RegimeDesign([0, 0, 1], k=0, constant_regi="many")
+        >>> seg = d.segment_gram(np.array([[1.0, 2.0], [1.0, 3.0], [1.0, 5.0]]))
+        >>> d.expanded_gram(seg, [("x", 0), ("g", 1, 1)])
+        array([[ 2.,  0.,  5.],
+               [ 0.,  1.,  5.],
+               [ 5.,  5., 38.]])
+        """
+        width = sum(self.K if b[0] == "x" else b[2] for b in layout)
+        G = np.zeros((width, width))
+        for k, pos, j in self._blocks():
+            P, J, off = [], [], 0
+            for b in layout:
+                if b[0] == "x":
+                    P.append(off + pos)
+                    J.append(b[1] + j)
+                    off += self.K
+                else:
+                    P.append(off + np.arange(b[2]))
+                    J.append(b[1] + np.arange(b[2]))
+                    off += b[2]
+            P, J = np.concatenate(P), np.concatenate(J)
+            G[np.ix_(P, P)] += seg.xtx[k][np.ix_(J, J)]
+        return G
+
+    def expand_dense(self, Z: torch.Tensor) -> torch.Tensor:
+        """The ``n x K`` design as a dense tensor on the device of ``Z``.
+
+        Column ``c`` is ``Z[:, j]`` masked to its regime (global columns are
+        not masked). For models that need ``W X_r`` (memory ``O(n K)``).
+        """
+        idx = self._index(Z.device)
+        j = torch.as_tensor(self.cols[:, 0], device=Z.device)
+        r = torch.as_tensor(self.cols[:, 1], device=Z.device)
+        keep = (idx[:, None] == r[None, :]) | (r[None, :] < 0)
+        return Z[:, j] * keep.to(Z.dtype)
+
     def coef_matrix(self, betas) -> np.ndarray:
         """Coefficients by regime and column of ``Z``, shape ``(nr, p)``."""
         b = np.asarray(betas, dtype=np.float64).reshape(-1)[: self.K]
@@ -1386,20 +1454,31 @@ class RegimeDesign:
     def expand(self, Z) -> sp.csr_array:
         """The explicit ``n x K`` sparse design (spreg's ``regimeX_setup``).
 
-        For checks at small ``n``; the estimators never form it.
+        ``n p`` stored values, as many as ``Z``. The fits never form it; the
+        :class:`~torchspreg.OLS_Regimes` diagnostics use it on the CPU.
         """
-        Zn = as_cpu64(Z) if isinstance(Z, torch.Tensor) else np.asarray(Z, float)
-        j, r = self.cols[:, 0], self.cols[:, 1]
-        rows, cols, vals = [], [], []
-        for c in range(self.K):
-            sel = np.arange(self.n) if r[c] < 0 else np.flatnonzero(self.index == r[c])
-            rows.append(sel)
-            cols.append(np.full(sel.size, c))
-            vals.append(Zn[sel, j[c]])
-        return sp.csr_array(
-            (np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))),
-            shape=(self.n, self.K),
-        )
+        return _expand(Z, self.index, self.cols)
+
+
+def _expand(Z, index: np.ndarray, cols: np.ndarray) -> sp.csr_array:
+    """Sparse ``n x m`` matrix with column ``c`` equal to ``Z[:, cols[c, 0]]`` on
+    the rows of regime ``cols[c, 1]`` (every row when it is ``-1``), else 0."""
+    Zn = as_cpu64(Z) if isinstance(Z, torch.Tensor) else np.asarray(Z, float)
+    n = index.size
+    j, r = cols[:, 0], cols[:, 1]
+    ids = _regime_ids(index, int(max(index.max(initial=-1), r.max(initial=-1)) + 1))
+    rows, cc, vals = [], [], []
+    for c in range(len(cols)):
+        sel = np.arange(n) if r[c] < 0 else ids[r[c]]
+        rows.append(sel)
+        cc.append(np.full(sel.size, c))
+        vals.append(Zn[sel, j[c]])
+    if not rows:
+        return sp.csr_array((n, 0))
+    return sp.csr_array(
+        (np.concatenate(vals), (np.concatenate(rows), np.concatenate(cc))),
+        shape=(n, len(cols)),
+    )
 
 
 # ===========================================================================
@@ -1436,6 +1515,15 @@ class RegimeOLSFit:
         ``u``, ``predy``, ``sig2``, ``n``, ``k`` and ``name_x``.
     warn : str or None
         spreg's warning for removed variables.
+    xtx, xtxi : numpy.ndarray or None
+        ``X'X`` of the (unweighted) regime design and its inverse; ``None`` for
+        separate fits.
+    robust : {None, "white", "hac"}
+        Covariance estimator of ``vm``.
+    utu_ols : float or None
+        Group-wise fits: ``u'u`` of the first-stage OLS.
+    seg : SegmentGram
+        Per-regime Grams of ``[Z, y]``.
     """
 
     betas: np.ndarray
@@ -1454,6 +1542,11 @@ class RegimeOLSFit:
     method: str
     multi: dict = field(default_factory=dict)
     warn: str | None = None
+    xtx: np.ndarray | None = None
+    xtxi: np.ndarray | None = None
+    robust: str | None = None
+    utu_ols: float | None = None
+    seg: SegmentGram | None = None
 
 
 @dataclass
@@ -1469,7 +1562,7 @@ class _RegimeFit:
 
 
 def _residuals(design: RegimeDesign, Z, yt, betas):
-    """``predy``, ``u`` (float64 NumPy) and the per-regime ``u'u``."""
+    """``predy``, ``u`` (float64 NumPy), per-regime ``u'u``, ``u`` on the device."""
     idx = design._index(Z.device)
     with torch.no_grad():
         predy_t = design.predict(Z, betas)
@@ -1477,7 +1570,30 @@ def _residuals(design: RegimeDesign, Z, yt, betas):
         u2 = u_t.to(_acc_dtype(Z.device))[:, None] ** 2
         utu_r = torch.zeros(design.nr, 1, device=Z.device, dtype=u2.dtype)
         utu_r = as_cpu64(utu_r.index_add_(0, idx, u2)).ravel()
-    return as_cpu64(predy_t).reshape(-1, 1), as_cpu64(u_t).reshape(-1, 1), utu_r
+    predy, u = as_cpu64(predy_t).reshape(-1, 1), as_cpu64(u_t).reshape(-1, 1)
+    return predy, u, utu_r, u_t
+
+
+def _robust_label(robust, gwk) -> str | None:
+    """spreg's rule: any ``robust`` is robust; ``gwk`` makes it HAC."""
+    if robust is None:
+        return None
+    return "white" if gwk is None else "hac"
+
+
+def _psi_pooled(design: RegimeDesign, Z, u_t, gwk) -> np.ndarray:
+    """``(X o u)' K (X o u)`` of the regime design (``K = I`` without ``gwk``).
+
+    White: per-regime Grams of ``Z o u`` on the device. HAC: the ``n p``
+    stored values of ``X o u`` times the sparse kernel on the CPU.
+    """
+    with torch.no_grad():
+        Zu = Z * u_t[:, None]
+        if gwk is None:
+            return design.gram(design.segment_gram(Zu))
+    K = as_kernel(gwk, design.n).to_scipy()
+    Xu = design.expand(Zu)
+    return np.asarray((Xu.T @ (K @ Xu)).toarray())
 
 
 def regime_ols(
@@ -1486,6 +1602,8 @@ def regime_ols(
     design: RegimeDesign,
     *,
     regime_err_sep=False,
+    robust=None,
+    gwk=None,
     sig2n_k=True,
     device=None,
     dtype=None,
@@ -1494,8 +1612,7 @@ def regime_ols(
 
     The per-regime Grams are accumulated on the device; the coefficients come
     from ``(K, K)`` (pooled) or ``nr`` batched ``(p, p)`` (separate) solves in
-    float64 on the CPU. The estimates are spreg's ``OLS_Regimes`` (no robust
-    covariance, no SLX).
+    float64 on the CPU. The estimates are spreg's ``OLS_Regimes`` (no SLX).
 
     Parameters
     ----------
@@ -1508,10 +1625,17 @@ def regime_ols(
     regime_err_sep : bool
         As spreg: with ``constant_regi="many"`` and every variable by regime,
         one regression per regime (variables constant within a regime are
-        removed, :func:`check_const_regi`); otherwise group-wise
-        heteroskedastic FGLS. ``False`` fits one pooled regression.
+        removed, :func:`check_const_regi`); otherwise, without ``robust``,
+        group-wise heteroskedastic FGLS. ``False`` fits one pooled regression.
+    robust : {None, "white", "hac", "ogmm"}
+        As spreg: any value gives White standard errors, HAC when ``gwk`` is
+        given (pooled fits; separate fits use White). ``"hac"`` turns
+        ``regime_err_sep`` off.
+    gwk : kernel weights, optional
+        Anything :func:`~torchspreg.robust.as_kernel` accepts.
     sig2n_k : bool
-        Error variance with ``n - k`` (``True``) or ``n`` degrees of freedom.
+        Error variance with ``n - k`` (``True``) or ``n`` degrees of freedom;
+        White's ``Psi`` is scaled by ``n / (n - k)`` with ``True``.
     device, dtype
         Where the n-length work runs (default: the device and dtype of ``x``
         for a tensor, else CPU float64).
@@ -1520,8 +1644,22 @@ def regime_ols(
     -------
     RegimeOLSFit
     """
+    return _regime_ols(
+        y, x, design, regime_err_sep, robust, gwk, sig2n_k, device, dtype
+    )[0]
+
+
+def _regime_ols(y, x, design, regime_err_sep, robust, gwk, sig2n_k, device, dtype):
+    """:func:`regime_ols`, also returning ``Z`` and ``u`` on the device."""
     if design.k_yend:
         raise ValueError("regime_ols has no endogenous variables")
+    robust = robust.lower() if robust else None
+    if robust not in (None, "white", "hac", "ogmm"):
+        raise ValueError("robust must be None, 'white', 'hac' or 'ogmm'")
+    if robust == "hac":
+        if gwk is None:
+            raise ValueError("HAC requires kernel weights gwk")
+        regime_err_sep = False
     separate = bool(
         regime_err_sep and design.constant_regi == "many" and design.kf == 0
     )
@@ -1544,6 +1682,7 @@ def regime_ols(
     yt = to_device(yt.detach().reshape(-1), Z.device, Z.dtype)
     seg = design.segment_gram(Z, yt)
     counts = seg.counts
+    label = _robust_label(robust, gwk)
     common = dict(
         n=design.n,
         k=design.K,
@@ -1553,34 +1692,48 @@ def regime_ols(
         nr=design.nr,
         design=design,
         warn=warn,
+        seg=seg,
     )
     if separate:
-        return _separate_ols(design, Z, yt, seg, sig2n_k, common)
+        fit, u_t = _separate_ols(design, Z, yt, seg, sig2n_k, robust, common)
+        return fit, Z, u_t
     G = design.gram(seg)
+    Gi = np.linalg.inv(G)
     betas = np.linalg.solve(G, design.cross(seg)).reshape(-1, 1)
-    predy, u, utu_r = _residuals(design, Z, yt, betas)
+    predy, u, utu_r, u_t = _residuals(design, Z, yt, betas)
     utu = float(utu_r.sum())
     dof = design.n - design.K if sig2n_k else design.n
-    if not regime_err_sep:
+    common.update(xtx=G, xtxi=Gi)
+    if not regime_err_sep or robust is not None:
         sig2 = utu / dof
-        return RegimeOLSFit(
+        if label is None:
+            vm = sig2 * Gi
+        else:
+            psi = _psi_pooled(design, Z, u_t, gwk if label == "hac" else None)
+            if label == "white" and sig2n_k:
+                psi = psi * (design.n / (design.n - design.K))
+            vm = Gi @ psi @ Gi
+        fit = RegimeOLSFit(
             betas=betas,
-            vm=sig2 * np.linalg.inv(G),
+            vm=vm,
             u=u,
             predy=predy,
             sig2=sig2,
             utu=utu,
             method="pooled",
+            robust=label,
             **common,
         )
+        return fit, Z, u_t
     # spreg's _get_weighted_var: y and X scaled by 1 / sigma_r, then OLS
     sig_r = utu_r / (counts - design.K if sig2n_k else counts)
     G2 = design.gram(seg, 1.0 / sig_r)
     betas = np.linalg.solve(G2, design.cross(seg, 1.0 / sig_r)).reshape(-1, 1)
-    predy, u, utu_r = _residuals(design, Z, yt, betas)
+    utu_ols = utu
+    predy, u, utu_r, u_t = _residuals(design, Z, yt, betas)
     utu = float(utu_r.sum())
     sig2_w = float((utu_r / sig_r).sum()) / dof
-    return RegimeOLSFit(
+    fit = RegimeOLSFit(
         betas=betas,
         vm=sig2_w * np.linalg.inv(G2),
         u=u,
@@ -1588,36 +1741,46 @@ def regime_ols(
         sig2=utu / design.n,  # spreg's RegressionProps_basic
         utu=utu,
         method="groupwise",
+        utu_ols=utu_ols,
         **common,
     )
+    return fit, Z, u_t
 
 
-def _separate_ols(design, Z, yt, seg, sig2n_k, common) -> RegimeOLSFit:
+def _separate_ols(design, Z, yt, seg, sig2n_k, robust, common):
     """One regression per regime from the regime Grams (batched solves)."""
     b = np.linalg.solve(seg.xtx, seg.xty[..., None])[..., 0]
     betas = b.reshape(-1, 1)
-    predy, u, utu_r = _residuals(design, Z, yt, betas)
+    predy, u, utu_r, u_t = _residuals(design, Z, yt, betas)
     p = design.p
     sig2 = utu_r / (seg.counts - p if sig2n_k else seg.counts)
     xtxi = np.linalg.inv(seg.xtx)
+    if robust is None:
+        V = sig2[:, None, None] * xtxi
+    else:  # White per regime (spreg's BaseOLS on each regime)
+        with torch.no_grad():
+            psi = design.segment_gram(Z * u_t[:, None]).xtx
+        if sig2n_k:
+            psi = psi * (seg.counts / (seg.counts - p))[:, None, None]
+        V = xtxi @ psi @ xtxi
     vm = np.zeros((design.K, design.K))
     multi = {}
     ids = _regime_ids(design.index, design.nr)
     base = ["CONSTANT", *design.var_names]
     for k, r in enumerate(design.regimes_set):
         blk = slice(k * p, (k + 1) * p)
-        vm[blk, blk] = sig2[k] * xtxi[k]
+        vm[blk, blk] = V[k]
         multi[r] = _RegimeFit(
             betas=b[k].reshape(-1, 1),
-            vm=vm[blk, blk].copy(),
+            vm=V[k].copy(),
             u=u[ids[k]],
             predy=predy[ids[k]],
-            sig2=float(sig2[k]),
+            sig2=np.float64(sig2[k]),
             n=int(seg.counts[k]),
             k=p,
             name_x=[f"{r}_{v}" for v in base],
         )
-    return RegimeOLSFit(
+    fit = RegimeOLSFit(
         betas=betas,
         vm=vm,
         u=u,
@@ -1626,8 +1789,10 @@ def _separate_ols(design, Z, yt, seg, sig2n_k, common) -> RegimeOLSFit:
         utu=float(utu_r.sum()),
         method="separate",
         multi=multi,
+        robust=None if robust is None else "white",
         **common,
     )
+    return fit, u_t
 
 
 def stack_multi(multi: dict, regimes_set, index, n: int | None = None) -> dict:
@@ -1673,6 +1838,74 @@ def stack_multi(multi: dict, regimes_set, index, n: int | None = None) -> dict:
             if key in out:
                 out[key][ids[k]] = np.asarray(getattr(res, key)).reshape(-1, 1)
     return out
+
+
+def separate_ml(
+    model: str,
+    w_regi_i: dict,
+    regi_ids: dict,
+    y,
+    X,
+    *,
+    method: str = "auto",
+    tr3: str = "exact",
+    **kw,
+) -> dict:
+    """One ML spatial fit per regime, each on its own weights.
+
+    The fits of spreg's ``ML_Lag_Regimes`` / ``ML_Error_Regimes`` with
+    ``regime_lag_sep`` / ``regime_err_sep``: every regime has its own
+    coefficients, spatial parameter and log-determinant (exact per block, or
+    Chebyshev / Monte Carlo on the regime operator). Data are sliced on the
+    device of each operator.
+
+    Parameters
+    ----------
+    model : {"lag", "error"}
+    w_regi_i : dict
+        ``{tag: WeightsOperator}``, e.g. from :func:`w_regimes`.
+    regi_ids : dict
+        ``{tag: positions}`` of each regime's observations.
+    y : array-like or torch.Tensor, shape (n,) or (n, 1)
+    X : array-like or torch.Tensor, shape (n, k)
+        Regressors, the constant included.
+    method : str
+        Log-determinant method (:func:`torchspreg.make_logdet`).
+    tr3 : {"exact", "symmetrized", "spreg"}
+        See :func:`torchspreg.info_traces`; ``"spreg"`` symmetrizes for
+        ``method="ord"`` when a regime's neighbour pattern is symmetric, as
+        spreg does.
+    **kw
+        Passed to :class:`~torchspreg.SpatialLag` or
+        :class:`~torchspreg.SpatialError` (``epsilon``, ``vm_traces``,
+        ``order``, ``probes``, ...).
+
+    Returns
+    -------
+    dict
+        ``{tag: (estimator, MLFit)}`` in the order of ``w_regi_i``.
+    """
+    from .models import SpatialError, SpatialLag
+
+    cls = {"lag": SpatialLag, "error": SpatialError}[model]
+    out = {}
+    for r, op in w_regi_i.items():
+        ids = torch.as_tensor(np.asarray(regi_ids[r], dtype=np.int64))
+        y_r = _take(y, ids, op)
+        X_r = _take(X, ids, op)
+        t = tr3
+        if tr3 == "spreg":
+            t = "symmetrized" if method == "ord" and op.symmetric_pattern else "exact"
+        est = cls(op, method=method, tr3=t, **kw)
+        out[r] = (est, est.fit(y_r, X_r))
+    return out
+
+
+def _take(a, ids: torch.Tensor, op: WeightsOperator) -> torch.Tensor:
+    """Rows ``ids`` of ``a`` as a tensor on the device and dtype of ``op``."""
+    t = a.detach() if isinstance(a, torch.Tensor) else _tensor(a)
+    t = t.reshape(-1, 1) if t.ndim == 1 else t
+    return to_device(t[ids.to(t.device)], op.device, op.dtype)
 
 
 # ===========================================================================
