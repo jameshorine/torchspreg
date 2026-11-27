@@ -271,34 +271,34 @@ def demean_panel(arr, n: int, t: int, phi: float = 0):
     return out.reshape(arr.shape)
 
 
-def _column_var(dem_x) -> tuple[np.ndarray, np.ndarray]:
-    """Population variance of each column and a float32-aware threshold."""
+def _column_var(dem_x, x=None) -> tuple[np.ndarray, np.ndarray]:
+    """Population variance of each demeaned column and its threshold.
+
+    spreg's absolute ``1e-12`` assumes float64. On a float32 tensor the
+    demeaning leaves rounding noise of order ``eps * |x|`` in a time-invariant
+    column, so with the undemeaned ``x`` the threshold is raised to
+    ``(64 eps max|x|)^2`` per column.
+    """
     if isinstance(dem_x, torch.Tensor):
         X = dem_x.detach().reshape(dem_x.shape[0], -1)
         acc = torch.float32 if X.device.type == "mps" else torch.float64
-        X = X.to(acc)
-        var = to_cpu64(X.var(0, unbiased=False)).numpy()
+        var = to_cpu64(X.to(acc).var(0, unbiased=False)).numpy()
         eps = torch.finfo(dem_x.dtype).eps
-        scale = to_cpu64(X.abs().amax(0)).numpy() if X.shape[0] else 0.0
     else:
         X = np.asarray(dem_x, dtype=np.float64).reshape(np.shape(dem_x)[0], -1)
-        var, eps, scale = np.var(X, axis=0), np.finfo(np.float64).eps, 0.0
-    # float32 demeaning leaves rounding noise of order eps * |x| in a
-    # time-invariant column; spreg's absolute 1e-12 assumes float64
-    tol = (
-        _TIME_INV_TOL
-        if eps < 1e-10
-        else np.maximum(_TIME_INV_TOL, (64 * eps * scale) ** 2)
-    )
-    return var, tol
+        var, eps = np.var(X, axis=0), np.finfo(np.float64).eps
+    if eps < 1e-10 or x is None or X.shape[0] == 0:
+        return var, np.full_like(var, _TIME_INV_TOL)
+    x = torch.as_tensor(x).detach().reshape(X.shape[0], -1)
+    scale = to_cpu64(x.abs().amax(0)).numpy()
+    return var, np.maximum(_TIME_INV_TOL, (64 * eps * scale) ** 2)
 
 
-def time_inv_check(dem_x, name_x) -> None:
+def time_inv_check(dem_x, name_x, x=None) -> None:
     """Reject time-invariant regressors after the within transformation.
 
     ``spreg.panel_utils.time_inv_check``: a demeaned column with variance at
-    most ``1e-12`` cannot be estimated by fixed effects. On a float32 tensor
-    the threshold also covers the rounding of the demeaning.
+    most ``1e-12`` cannot be estimated by fixed effects.
 
     Parameters
     ----------
@@ -306,13 +306,17 @@ def time_inv_check(dem_x, name_x) -> None:
         Demeaned regressors.
     name_x : list of str
         Their names.
+    x : ndarray or torch.Tensor, shape (n * t, k), optional
+        The regressors before demeaning. For a float32 ``dem_x`` their
+        magnitude raises the threshold above the rounding of the demeaning
+        (``(64 eps max|x|)^2``); without them float32 noise can pass.
 
     Raises
     ------
     ValueError
         Naming the time-invariant variables.
     """
-    var, tol = _column_var(dem_x)
+    var, tol = _column_var(dem_x, x)
     invalid = np.flatnonzero(var <= tol)
     if invalid.size > 0:
         names = [name_x[i] for i in invalid]
@@ -590,7 +594,9 @@ def prepare_panel(
                 op, X[:, start:], slx_lags, vars=sel, names=names
             )
         bigx = np.hstack([bigx, as_cpu64(WX)])
-        X = torch.cat([X, WX], dim=1)
+        # on the CPU in float64, share bigx instead of holding a second copy
+        cpu64 = X.device.type == "cpu" and X.dtype == torch.float64
+        X = torch.from_numpy(bigx) if cpu64 else torch.cat([X, WX], dim=1)
         name_x = list(name_x) + lag_names
     kwx = bigx.shape[1] - kx
     return PanelData(
@@ -1021,7 +1027,7 @@ class PanelFE(_PanelFacade):
         NT, k = data.x.shape
         Y, X = data.Y, data.X
         Yd, Xd = demean_panel(Y, N, T), demean_panel(X, N, T)
-        time_inv_check(Xd, self.name_x)
+        time_inv_check(Xd, self.name_x, X)
         fit = _ols(Yd, Xd)
         del Yd, Xd
         b = to_device(torch.from_numpy(fit.betas), X.device, X.dtype)
@@ -1157,7 +1163,7 @@ class PanelRE(_PanelFacade):
 
         # within estimation on the time-varying columns
         Xd = demean_panel(X, N, T)
-        var, tol = _column_var(Xd)
+        var, tol = _column_var(Xd, X)
         valid = var > tol
         n_valid = int(valid.sum())
         beta_fe = xtxi_fe = None

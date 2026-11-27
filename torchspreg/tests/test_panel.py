@@ -259,11 +259,25 @@ def test_time_inv_check(PU):
         TP.time_inv_check(dem, ["region", "z"])
     assert str(ours.value) == str(ref.value)
     TP.time_inv_check(dem[:, 1:], ["z"])
-    # float32 tensors: rounding noise of a large time-invariant column
-    x32 = torch.from_numpy(x * 1e4).to(torch.float32)
+    # float32 tensors: the demeaning leaves rounding noise (variance ~1e-7
+    # here) in a large time-invariant column; the undemeaned x sets the scale
+    N, T = 1000, 7
+    region = np.tile(rng.normal(size=(N, 1)) * 1e3 + 5e3, (T, 1))
+    x32 = torch.from_numpy(np.hstack([region, rng.normal(size=(N * T, 1))]))
+    x32 = x32.to(torch.float32)
+    d32 = TP.demean_panel(x32, N, T)
+    assert d32[:, 0].double().var() > 1e-12  # spreg's threshold misses it
     with pytest.raises(ValueError, match="region"):
-        TP.time_inv_check(TP.demean_panel(x32, N, T), ["region", "z"])
-    TP.time_inv_check(TP.demean_panel(x32[:, 1:], N, T), ["z"])
+        TP.time_inv_check(d32, ["region", "z"], x32)
+    TP.time_inv_check(d32[:, 1:], ["z"], x32[:, 1:])
+    # PanelFE and PanelRE pass x: float32 drops the column as float64 does
+    y = (x32[:, 1:].double() + torch.from_numpy(rng.normal(size=(N * T, 1)))).numpy()
+    W = sp.diags_array([np.ones(N - 1), np.ones(N - 1)], offsets=[-1, 1])
+    with pytest.raises(ValueError, match="detected: var_1\\."):
+        TP.PanelFE(y, x32.double().numpy(), W, dtype=torch.float32)
+    re32 = TP.PanelRE(y, x32.double().numpy(), W, dtype=torch.float32)
+    re64 = TP.PanelRE(y, x32.double().numpy(), W)
+    assert re32.hausman_df == re64.hausman_df == 1
 
 
 def test_check_panel_wide_long(PU, ncovr):
