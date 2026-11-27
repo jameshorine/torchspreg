@@ -22,6 +22,29 @@ spreg-compatible models
    GM_Combo_Het
    GMM_Error
 
+Panels
+------
+
+Non-spatial panel estimators and data preparation (:mod:`torchspreg.panel`,
+``spreg.panel``); :class:`PanelOperator` applies :math:`I_T \otimes W`
+period by period.
+
+.. autosummary::
+   :toctree: generated/
+
+   PooledOLS
+   PanelFE
+   PanelRE
+   PanelOperator
+   panel.prepare_panel
+   panel.PanelData
+   panel.PanelFit
+   panel.check_panel
+   panel.demean_panel
+   panel.panel_means
+   panel.time_inv_check
+   panel.hausman
+
 Base estimators
 ---------------
 

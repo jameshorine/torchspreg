@@ -204,6 +204,24 @@ VENDORED: dict[str, str] = {
     "spreg.error_sp_het.get_a1a2": (
         "error_sp_het._Het.a1a2: transposed resolvent instead of inverse_prod"
     ),
+    "spreg.panel_utils.prepare_panel": (
+        "panel.prepare_panel: takes any weights; SLX lags by PanelOperator"
+    ),
+    "spreg.panel_utils.check_panel": (
+        "panel.check_panel: the number of units instead of a libpysal W"
+    ),
+    "spreg.panel_utils.demean_panel": (
+        "panel.demean_panel: means of a (T, N, k) view, no kron(J_T, I_N)"
+    ),
+    "spreg.panel_utils.time_inv_check": (
+        "panel.time_inv_check: also on tensors, with a float32 threshold"
+    ),
+    "spreg.utils.get_lags (panel)": (
+        "panel.PanelOperator: W per period on (N, T p) blocks, no kron(I_T, W)"
+    ),
+    "spreg.output._nonspat_mid (PooledOLS)": (
+        "PooledOLS._nonspat_mid: torchspreg.diagnostics on the device"
+    ),
     "spreg.error_sp_het.get_Omega_GS2SLS": (
         "error_sp_het._omega_gs2sls: H'Sigma H and H'Sigma [a1 a2] as Grams"
     ),

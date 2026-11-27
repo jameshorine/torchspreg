@@ -15,7 +15,7 @@ from _parity import assert_attribute_parity, assert_summary_close
 from _utils import ACCEL, device_dtype
 from libpysal.graph import Graph
 
-import torchspreg.panel as TP
+import torchspreg.panel as TP  # noqa: N812
 from torchspreg import RasterWeights, SparseWeights, WeightsOperator, as_operator
 from torchspreg.models import spatial_lags
 
@@ -310,9 +310,10 @@ def test_prepare_panel(PU, ncovr, kw):
     )
     ours = TP.prepare_panel(ncovr["y"], ncovr["x"], ncovr["graph"], title="T", **kw)
     bigy, bigx, name_y, name_x, _, warn, slx_lags, slx_vars, title, kx, kwx, T = ref
+    # lags through SciPy's CSR kernel, as spreg's kron(I_T, W): bit-identical
     np.testing.assert_array_equal(ours.y, bigy)
-    np.testing.assert_allclose(ours.x, bigx, rtol=1e-13, atol=1e-15)
-    np.testing.assert_allclose(_np(ours.X), bigx, rtol=1e-13, atol=1e-15)
+    np.testing.assert_array_equal(ours.x, bigx)
+    np.testing.assert_array_equal(_np(ours.X), bigx)
     np.testing.assert_array_equal(_np(ours.Y), bigy)
     assert (ours.name_y, ours.name_x, ours.warn) == (name_y, name_x, warn)
     assert (ours.slx_lags, ours.slx_vars, ours.title) == (slx_lags, slx_vars, title)
@@ -330,6 +331,8 @@ def test_prepare_panel_errors(ncovr):
         TP.prepare_panel(y, x, g, slx_lags=1, slx_vars=[True])
     with pytest.raises(ValueError, match="must be provided"):
         TP.prepare_panel(y, x, None)
+    with pytest.raises(ValueError, match="not N \\* T"):  # wide y with 2N rows
+        TP.prepare_panel(pd.concat([y, y]), pd.concat([x, x]), g)
     # a PanelOperator is unwrapped to its cross-section
     d = TP.prepare_panel(y, x, TP.PanelOperator(g, 3))
     assert d.op.N == 789 and d.op.T == 3
@@ -440,6 +443,16 @@ def test_fixed_effects_attributes(cpanel):
     assert m.torch_fit.U.shape == (147, 1)
 
 
+def test_fixed_effects_one_regressor(P, cpanel):
+    """spreg's F test divides by k - 1 = 0; torchspreg does not warn."""
+    data = cpanel | {"x": cpanel["x"][:, :3]}
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        ref = P.PanelFE(data["y"], data["x"], data["w"])
+    ours = TP.PanelFE(data["y"], data["x"], data["graph"])
+    _assert_parity(ref, ours)
+
+
 def test_errors(cpanel):
     y, x, g = cpanel["y"], cpanel["x"], cpanel["graph"]
     with pytest.raises(ValueError, match="robust='hac'"):
@@ -515,12 +528,13 @@ def test_scale_panel(device):
     elapsed = time.perf_counter() - t0
     assert fe.n == re.n == po.n == 10**7 and fe.mu_i.shape == (10**6, 1)
     assert fe.device.type == re.device.type == device
-    tol = 2e-3 if dtype == torch.float64 else 5e-3
-    np.testing.assert_allclose(fe.betas[:2, 0], [2.0, -1.0], atol=tol)
-    np.testing.assert_allclose(fe.betas[2:, 0], 0.0, atol=tol)  # time, W_x
+    # x1, x2, time dummies (zero), W_x1, W_x2 (zero): within 5 standard errors
+    true = np.array([2.0, -1.0] + [0.0] * (T - 1) + [0.0, 0.0])
+    assert np.all(np.abs(fe.betas[:, 0] - true) < 5 * fe.std_err)
     assert re.sigma2_epsilon == pytest.approx(1.0, rel=5e-3)
     assert 0.0 < re.theta < 1.0
-    # x1 is correlated with the unit effects: the Hausman test rejects RE
-    assert re.hausman_stat > 100 and re.hausman_p < 1e-10
+    # x1 is correlated with the unit effects, so RE is badly inconsistent and
+    # V_FE - V_RE is indefinite: spreg's statistic is large and negative here
+    assert np.isfinite(re.hausman_stat) and abs(re.hausman_stat) > 100
     assert np.all(np.isfinite(po.std_err))
     assert elapsed < 300

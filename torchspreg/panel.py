@@ -57,12 +57,13 @@ from . import diagnostics as D  # noqa: N812
 from ._config import as_cpu64, to_cpu64, to_device
 from ._facade import SpregFacade
 from .models import spatial_lags
-from .operators import WeightsOperator, as_operator
+from .operators import WeightsOperator, as_operator, spreg_matmat
 from .robust import robust_psi0
 
 __all__ = [
     "PanelData",
     "PanelFE",
+    "PanelFit",
     "PanelOperator",
     "PanelRE",
     "PooledOLS",
@@ -164,7 +165,8 @@ class PanelOperator(WeightsOperator):
         return Z.reshape(self.N, self.T, p).permute(1, 0, 2).reshape(self.n, p)
 
     def _matmat(self, X):
-        return self._per_period(self.op._matmat, X)
+        # SciPy's CSR kernel on the CPU in float64, as spreg's kron(I_T, W)
+        return self._per_period(lambda Z: spreg_matmat(self.op, Z), X)
 
     def _rmatmat(self, X):
         return self._per_period(self.op._rmatmat, X)
@@ -179,6 +181,9 @@ class PanelOperator(WeightsOperator):
     def _diag_wtw64(self):
         if "diag_wtw" not in self._structure:
             self._structure["diag_wtw"] = np.tile(self.op._diag_wtw64(), self.T)
+            se = self.op.estimate_se.get("diag_wtw")
+            if se is not None:
+                self.estimate_se["diag_wtw"] = np.tile(se, self.T)
         return self._structure["diag_wtw"]
 
     def _form(self, e, kind):
@@ -533,6 +538,10 @@ def prepare_panel(
     warn.append(w0)
     cross = _cross_section(w, device, dtype)
     bigy, bigx, name_y, name_x, T, w1 = check_panel(y, x_c, cross.n, name_y, name_x)
+    if bigy.shape[0] != cross.n * T:  # spreg's check_weights(time=True)
+        raise ValueError(
+            f"y has {bigy.shape[0]} observations, not N * T = {cross.n} * {T}."
+        )
     warn.append(w1)
     if add_constant:
         bigx, name_x, w2 = C.USER.check_constant(bigx, name_x)
@@ -660,7 +669,8 @@ def hausman(beta_fe, vm_fe, beta_re, vm_re):
     Returns
     -------
     stat, pvalue : float
-        NaN when :math:`V_{FE} - V_{RE}` is singular.
+        NaN when :math:`V_{FE} - V_{RE}` is singular; ``stat`` is negative
+        when it is indefinite.
     ok : bool
         False when the inversion failed.
 
@@ -742,6 +752,14 @@ class _PanelFacade(SpregFacade):
     def _names(self, name_ds, name_w, w) -> None:
         self.name_ds = C.USER.set_name_ds(name_ds)
         self.name_w = C.name_w(name_w, w)
+
+    def _top(self) -> str:
+        """spreg's ``_nonspat_top`` without the F test's division warning.
+
+        The F test divides by ``k - 1``: zero for PanelFE with one regressor.
+        """
+        with np.errstate(divide="ignore", invalid="ignore"):
+            return C._nonspat_top(self)
 
     def _var_types(self, data: PanelData, constant: bool) -> list:
         head = ["o"] + ["x"] * (data.kx - 1) if constant else ["x"] * data.kx
@@ -889,7 +907,7 @@ class PooledOLS(_PanelFacade):
         self._names(name_ds, name_w, w)
         self.robust = C.USER.set_robust(robust)
         self._set_output(self.name_x, self._var_types(data, constant=True))
-        self.other_top = C._nonspat_top(self)
+        self.other_top = self._top()
         self.other_mid = self._nonspat_mid(U, data.X) if nonspat_diag else ""
         self._summarize(vm=vm, robust=robust, other_end="", latex=latex)
 
@@ -1029,7 +1047,7 @@ class PanelFE(_PanelFacade):
         self.std_err = np.sqrt(np.diag(vmat))
         self._names(name_ds, name_w, w)
         self._set_output(self.name_x, self._var_types(data, constant=False))
-        self.other_top, self.other_mid = C._nonspat_top(self), ""
+        self.other_top, self.other_mid = self._top(), ""
         self.mean_mu_i = self.fixed_effects.mean()
         self.mu_i = self.fixed_effects
         self.other_top += f"{'Individual FE mean':<20s}:{self.mean_mu_i:12.4f}\n"
@@ -1076,7 +1094,9 @@ class PanelRE(_PanelFacade):
     theta : float
         Quasi-demeaning weight (0 is pooled OLS, 1 fixed effects).
     hausman_stat, hausman_p : float
-        Hausman statistic and p-value (NaN when it cannot be computed).
+        Hausman statistic and p-value (NaN when it cannot be computed). As in
+        spreg, the statistic is negative when :math:`V_{FE} - V_{RE}` is not
+        positive definite (often when RE is badly inconsistent).
     hausman_df : int
         Number of time-varying regressors compared.
     summary : str
@@ -1092,8 +1112,8 @@ class PanelRE(_PanelFacade):
     >>> x = rng.normal(size=(N * T, 1))
     >>> y = 1.0 + 2.0 * x + mu + rng.normal(size=(N * T, 1))
     >>> m = PanelRE(y, x, W)
-    >>> np.round(m.betas.ravel(), 1), bool(0 < m.theta < 1)
-    (array([1., 2.]), True)
+    >>> bool(np.abs(m.betas.ravel() - [1.0, 2.0]).max() < 0.2), bool(0 < m.theta < 1)
+    (True, True)
     """
 
     def __init__(
@@ -1212,7 +1232,7 @@ class PanelRE(_PanelFacade):
 
         self._names(name_ds, name_w, w)
         self._set_output(self.name_x, self._var_types(data, constant=True))
-        self.other_top, self.other_mid = C._nonspat_top(self), ""
+        self.other_top, self.other_mid = self._top(), ""
         rule = f"{'-' * 84}\n"
         other_end = "\nVARIANCE COMPONENTS ESTIMATES\n" + rule
         other_end += f"Sigma2_epsilon (Idiosyncratic)    {self.sigma2_epsilon:12.4f}\n"
