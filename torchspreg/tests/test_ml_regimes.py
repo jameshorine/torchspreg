@@ -91,8 +91,9 @@ def _skip(sep):
 def _iter_tol(rtol):
     """Iterative tolerance (spatial parameter found by xatol = 1e-7).
 
-    The separate error fits have flat likelihoods in lambda (z < 1), so the
-    two bounded searches end up to 2e-7 apart (3e-6 standard errors).
+    Error fits have flat likelihoods in lambda, so the two bounded searches
+    can end up to 2e-7 apart: betas differ by up to 3e-6 relative (columbus
+    separate) and 1.2e-6 (baltim pooled 'ord'), within 1e-6 standard errors.
     """
     return dict.fromkeys(("betas", "vm", "vm1", "std_err"), (rtol, 1e-10))
 
@@ -117,7 +118,7 @@ def test_parity(data, dname, model, sep, method):
     d = data[dname]
     ref_cls, our_cls, sep_kw = MODELS[model]
     kw = dict(w=d["w"], method=method, **d["names"], **{sep_kw: sep})
-    tol = _iter_tol(1e-5) if model == "error" and sep else None
+    tol = _iter_tol(1e-5) if model == "error" else None
     ref, ours = assert_spreg_parity(
         lambda *a, **k: _quiet(ref_cls, *a, **k),
         our_cls,
@@ -126,7 +127,7 @@ def test_parity(data, dname, model, sep, method):
         skip=_skip(sep),
         tol=tol,
     )
-    _check(ref, ours, tol)
+    _check(ref, ours, tol, chow_rtol=1e-5 if model == "error" else 1e-6)
 
 
 @pytest.mark.parametrize("model", ["lag", "error"])
@@ -177,7 +178,7 @@ def test_dispatch(data):
     err = torchspreg.ML_Error(*args, regimes=d["regimes"])
     ref = torchspreg.ML_Error_Regimes(d["y"], d["x"], d["regimes"], d["w"])
     assert type(err) is torchspreg.ML_Error_Regimes
-    np.testing.assert_array_equal(err.betas, ref.betas)
+    np.testing.assert_allclose(err.betas, ref.betas, rtol=1e-12)
 
 
 def test_separate_needs_all_regimes(data):

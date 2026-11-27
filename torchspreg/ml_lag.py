@@ -295,7 +295,7 @@ class ML_Lag_Regimes(SpregFacade):
 
     Attributes
     ----------
-    betas : array, shape (K + 1, 1) or (nr (k + 1), 1)
+    betas : array, shape (K + 1, 1) or (nr kr, 1)
         Coefficients by regime (spreg's order), then rho; for separate fits,
         each regime's coefficients and rho.
     rho : float
@@ -307,7 +307,8 @@ class ML_Lag_Regimes(SpregFacade):
         Chow tests that each coefficient (and all jointly) is equal across
         regimes.
     kr, kf, kryd, nr : int
-        spreg's regime counts.
+        spreg's regime counts (separate fits: ``kr`` coefficients per regime,
+        the constant and the spatial parameter included).
     multi : dict
         Separate fits: ``{regime: RegimeResult}`` with spreg's per-regime
         attributes (``betas``, ``rho``, ``vm``, ``summary`` parts, ``w``, ...).

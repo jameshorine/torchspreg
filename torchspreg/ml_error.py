@@ -239,7 +239,7 @@ class ML_Error_Regimes(SpregFacade):
 
     Attributes
     ----------
-    betas : array, shape (K + 1, 1) or (nr (k + 1), 1)
+    betas : array, shape (K + 1, 1) or (nr kr, 1)
         Coefficients by regime, then lambda (separate fits: per regime).
     lam : float
         Global lambda (pooled fits).
@@ -249,7 +249,8 @@ class ML_Error_Regimes(SpregFacade):
     chow : torchspreg.regimes.Chow
         Chow tests across regimes (lambda included for separate fits).
     kr, kf, kryd, nr : int
-        spreg's regime counts.
+        spreg's regime counts (separate fits: ``kr`` coefficients per regime,
+        the constant and the spatial parameter included).
     multi : dict
         Separate fits: ``{regime: RegimeResult}``.
     x : scipy.sparse.csr_array, shape (n, K)
