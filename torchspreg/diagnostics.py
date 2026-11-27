@@ -1,9 +1,10 @@
 r"""Fit statistics and specification tests for linear regression.
 
 The counterparts of :mod:`spreg.diagnostics` for the non-spatial part of the
-OLS report: F, t and z tests, :math:`R^2`, information criteria and likelihood
-ratio tests, and the Jarque-Bera, Breusch-Pagan, Koenker-Bassett and White
-tests, the condition index and variance inflation factors.
+OLS report: F, t and z tests, :math:`R^2`, information criteria, likelihood
+ratio tests, the Durbin-Wu-Hausman test of 2SLS, and the Jarque-Bera,
+Breusch-Pagan, Koenker-Bassett and White tests, the condition index and
+variance inflation factors.
 
 The functions take arrays or tensors (``y``, ``X``, residuals ``u``, the
 coefficient covariance ``vm``) or the small Gram of ``[X, y]`` instead of a
@@ -53,6 +54,7 @@ __all__ = [
     "akaike",
     "schwarz",
     "likratiotest",
+    "dwh",
     "vm_trace_se",
     "condition_index",
     "jarque_bera",
@@ -502,6 +504,77 @@ def likratiotest(
         out["interval"] = (lo, hi)
         out["p-value interval"] = (chisqprob(hi, df), chisqprob(lo, df))
     return out
+
+
+def dwh(gram, k: int, kstar: int, n: int) -> tuple[float, float]:
+    r"""Durbin-Wu-Hausman test of the endogeneity of regressors.
+
+    ``spreg.diagnostics.dwh`` from the Gram of ``[Z, H, y]``: the ``kstar``
+    first-stage fits :math:`\hat Y_e = H (H'H)^{-1} H'Y_e` and the augmented
+    regression of ``y`` on :math:`[Z, \hat Y_e]` are all linear maps of that
+    Gram, so no pass over the data is needed. The statistic is the
+    :func:`f_stat` that the coefficients of :math:`\hat Y_e` are zero
+    (Davidson and MacKinnon 1993, sec. 7.9). A significant value points to
+    endogeneity.
+
+    Parameters
+    ----------
+    gram : array_like, shape (k + l + 1, k + l + 1)
+        Gram matrix of ``[Z, H, y]``: the ``k`` regressors ``Z = [X, Y_e]``
+        with the ``kstar`` endogenous ones last, the ``l`` instruments ``H``
+        and the dependent variable (see :func:`gram`; repeated columns are
+        fine).
+    k : int
+        Columns of ``Z``.
+    kstar : int
+        Endogenous variables (the last ``kstar`` columns of ``Z``).
+    n : int
+        Number of observations.
+
+    Returns
+    -------
+    tuple of float
+        F statistic (``kstar`` and ``n - k - kstar`` degrees of freedom) and
+        p-value.
+
+    References
+    ----------
+    Durbin, J. (1954). Errors in variables. *Review of the International
+    Statistical Institute* 22, 23-32.
+
+    Wu, D.-M. (1973). Alternative tests of independence between stochastic
+    regressors and disturbances. *Econometrica* 41(4), 733-750.
+
+    Hausman, J. A. (1978). Specification tests in econometrics.
+    *Econometrica* 46(6), 1251-1271.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> rng = np.random.default_rng(0)
+    >>> n = 400
+    >>> q, v = rng.normal(size=(2, n))
+    >>> x = np.column_stack([np.ones(n), rng.normal(size=n)])
+    >>> yend = q + v
+    >>> y = x @ [1.0, 2.0] + yend + v + rng.normal(size=n)  # yend is endogenous
+    >>> z, h = np.column_stack([x, yend]), np.column_stack([x, q])
+    >>> F, p = dwh(gram(np.hstack([z, h]), y), k=3, kstar=1, n=n)
+    >>> bool(p < 1e-6)
+    True
+    """
+    G = np.asarray(gram, dtype=np.float64)
+    m = G.shape[0]
+    if not 0 < kstar <= k < m - 1:
+        raise ValueError(f"need 0 < kstar <= k < {m - 1}, got k={k}, kstar={kstar}")
+    ih = np.arange(k, m - 1)
+    hth = G[np.ix_(ih, ih)]
+    # first stage: Y_e on H
+    pi = np.linalg.solve(hth, G[ih, k - kstar : k])
+    L = np.zeros((m, k + kstar + 1))
+    L[:k, :k] = np.eye(k)
+    L[ih, k : k + kstar] = pi
+    L[-1, -1] = 1.0
+    return f_stat(L.T @ G @ L, n, df=kstar)
 
 
 def vm_trace_se(fit) -> np.ndarray:

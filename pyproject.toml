@@ -35,15 +35,16 @@ dependencies = [
     "libpysal>=4.15",
     "numpy>=2.1",
     "pandas>=2.3",
-    "scipy>=1.14",
+    "scipy>=1.14.1",
     "spreg>=1.9",
     "torch>=2.10",
 ]
 
 [project.optional-dependencies]
-raster = ["xarray>=2024.10", "numba>=0.60"]
+raster = ["xarray>=2024.10"]
 tests = [
-    "numba>=0.60",
+    "numba>=0.61; python_version < '3.14'",
+    "numba>=0.63; python_version >= '3.14'",
     "pytest",
     "pytest-cov",
     "pytest-doctestplus",
@@ -51,16 +52,19 @@ tests = [
     "xarray>=2024.10",
 ]
 docs = [
+    "geopandas",
+    "ipykernel",
+    "matplotlib",
     "myst-nb",
     "sphinx",
     "sphinx-copybutton",
     "sphinx-immaterial",
     "sphinxcontrib-bibtex",
+    "torchspreg[raster]",
 ]
 dev = ["pre-commit", "ruff", "torchspreg[tests]"]
 
 [project.urls]
-Home = "https://github.com/jameshorine/torchspreg"
 Repository = "https://github.com/jameshorine/torchspreg"
 Issues = "https://github.com/jameshorine/torchspreg/issues"
 
@@ -103,29 +107,5 @@ ignore_errors = true
 [tool.pytest.ini_options]
 addopts = "--strict-markers"
 testpaths = ["torchspreg/tests"]
-markers = [
-    "mps: requires an Apple MPS device",
-    "cuda: requires a CUDA device",
-    "slow: long-running test",
-]
-filterwarnings = [
-    "error",
-    # torch emits this whenever a sparse CSR tensor is constructed
-    "ignore:Sparse CSR tensor support is in beta:UserWarning",
-    # --- upstream warnings raised inside spreg (the reference implementation) ---
-    # ML_Error passes tol= to the bounded scalar minimizer
-    "ignore:Method 'bounded' does not support relative tolerance:RuntimeWarning",
-    # spreg.output uses DataFrame methods with inplace=True (pandas >= 3.1)
-    "ignore:The inplace keyword in DataFrame:Warning",
-    # spreg.w_utils.symmetrize sets ndarray.shape (numpy >= 2.5)
-    "ignore:Setting the shape on a NumPy array has been deprecated:DeprecationWarning",
-    # scipy 2.0 (dev) deprecates the sparse *_matrix classes and identity/eye/diags;
-    # spreg, libpysal and pandas still use them. Filtered by module, so the same
-    # calls in torchspreg still fail the tests.
-    "ignore:.* is being replaced by:DeprecationWarning:(spreg|libpysal|pandas)",
-    # tests that build csr_matrix inputs, as libpysal does, to call spreg directly
-    "ignore:.* is being replaced by:DeprecationWarning:test_",
-    # spreg.sputils.spinv passes CSR to splu / spsolve
-    "ignore:splu converted its input to CSC format:Warning",
-    "ignore:spsolve is more efficient when sparse b is in the CSC:Warning",
-]
+# markers and filterwarnings live in torchspreg/tests/conftest.py, so they also
+# apply to the installed test suite (pytest --pyargs torchspreg)
