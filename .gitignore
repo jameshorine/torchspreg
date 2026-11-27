@@ -23,6 +23,7 @@ coverage.xml
 htmlcov/
 
 # Tooling caches
+.asv/
 .ruff_cache/
 .mypy_cache/
 .ipynb_checkpoints/
@@ -37,3 +38,9 @@ jupyter_execute/
 .DS_Store
 .idea/
 .vscode/
+
+# Local agent / scratch state
+.claude/worktrees/
+.claude/settings.local.json
+_audit/
+.env
