@@ -316,14 +316,17 @@ def test_coloured_stochastic_probes(holes, columbus_data, kind):
     assert "distance" not in plain.attrs and split.attrs["distance"] == 2
     se = split["SE Direct"].to_numpy()
     assert se.mean() < 0.25 * plain["SE Direct"].mean()
-    z = (split["Direct"].to_numpy() - exact) / se
+    err = split["Direct"].to_numpy() - exact
+    alone = se == 0  # the only observation of its colour: exact
+    np.testing.assert_allclose(err[alone], 0.0, atol=1e-12)
+    z = err[~alone] / se[~alone]
     assert np.abs(z).max() < 5.0 and 0.5 < np.mean(z**2) < 2.0
 
 
 def test_auto_picks_probing_at_large_n():
     op = RasterWeights(np.ones((80, 80), bool), "rook")
     out = i_multipliers(op, 0.4)
-    assert out.attrs["diag"] == "probing" and out.attrs["distance"] == 2
+    assert out.attrs["diag"] == "probing" and out.attrs["distance"] == 4
 
 
 # -- devices and scale ---------------------------------------------------------------

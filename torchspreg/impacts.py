@@ -675,6 +675,7 @@ def spatial_impacts(
 I_MODELS = ("lag", "slx", "kernel", "power", "exponential")
 DIAG_METHODS = ("auto", "exact", "probing", "stochastic")
 _EXACT_BATCH = 256  # unit vectors per solve on the exact path
+_PROBING_DISTANCE = 4  # default colouring distance of diag="probing"
 
 
 def _as_csr(w) -> sp.csr_array:
@@ -799,7 +800,7 @@ def _inverse_diag(op, apply, how, *, distance=None, probes=64, probe_batch=32, s
         colour, batch = np.arange(n), max(probe_batch, _EXACT_BATCH)
     else:
         colour, batch = (
-            _colouring(op, 2 if distance is None else distance, seed),
+            _colouring(op, distance or _PROBING_DISTANCE, seed),
             probe_batch,
         )
     k = int(colour.max()) + 1 if n else 0
@@ -884,27 +885,27 @@ def i_multipliers(
         DataFrame or Series is kept). Defaults to an ``int32`` column ``"ID"``
         of sequence numbers, as ``spreg``.
     diag : {"auto", "exact", "probing", "stochastic"}
-        Diagonal of :math:`A^{-1}` for ``"lag"``.
-        ``"exact"`` solves for every unit vector, in batches (``n`` right-hand
-        sides). ``"probing"`` solves once per colour of a colouring in which
-        observations of the same colour are more than ``distance`` links
-        apart: periodic on a :class:`~torchspreg.RasterWeights` grid
-        (``(distance + 1)^2`` colours), greedy on a sparse graph. It is exact
-        for every term :math:`\rho^p W^p` with ``p <= distance``; for a
-        row-standardized, non-negative ``W`` the error of each entry is at most
-        :math:`|\rho|^{d+1}/(1-|\rho|)` with ``d = distance``, recorded in
-        ``attrs["direct_bound"]`` (the actual error is far smaller, but grows
-        with :math:`|\rho|`). ``"stochastic"`` averages :math:`z \odot A^{-1}
-        z` over ``probes`` Rademacher vectors ``z`` (Bekas, Kokiopoulou and
-        Saad, 2007) and adds a column ``"SE Direct"`` with the Monte Carlo
-        standard errors. It is unbiased; given a ``distance``, every probe is
-        split over the colours of the probing colouring (one solve per
-        colour), which removes the entries within ``distance`` links from its
-        variance. ``"auto"`` is exact for ``n <= 5000``, otherwise probing for
-        raster and sparse weights and stochastic for other operators.
+        Diagonal of :math:`A^{-1}` for ``"lag"``:
+
+        - ``"exact"``: one solve per unit vector, in batches.
+        - ``"probing"``: one solve per colour of a colouring in which
+          observations of a colour are more than ``distance`` links apart
+          (periodic on a :class:`~torchspreg.RasterWeights` grid, greedy
+          otherwise). Exact for the terms :math:`\rho^p W^p`, ``p <=
+          distance``. For a row-standardized, non-negative ``W`` each entry is
+          within :math:`|\rho|^{d+1}/(1-|\rho|)` (``attrs["direct_bound"]``);
+          the actual error is far smaller (relative 2e-3 at ``rho = 0.6``,
+          ``d = 4``, on a raster) but grows with :math:`|\rho|`.
+        - ``"stochastic"``: mean of :math:`z \odot A^{-1} z` over ``probes``
+          Rademacher vectors (Bekas, Kokiopoulou and Saad, 2007), unbiased,
+          with Monte Carlo standard errors in ``"SE Direct"``. With a
+          ``distance``, each probe is split over the probing colours, which
+          removes the entries within ``distance`` links from the variance.
+        - ``"auto"``: exact for ``n <= 5000``; otherwise probing for raster and
+          sparse weights, stochastic for other operators.
     distance : int, optional
-        Colouring distance, at least 1: 2 by default for ``"probing"``; none
-        (plain Rademacher probes) by default for ``"stochastic"``.
+        Colouring distance, at least 1. Default 4 for ``"probing"``, none
+        (plain probes) for ``"stochastic"``.
     probes : int
         Rademacher probes for ``diag="stochastic"``.
     probe_batch : int
@@ -991,7 +992,7 @@ def i_multipliers(
             if distance is not None:
                 attrs["distance"] = distance
         elif how == "probing":
-            distance = 2 if distance is None else distance
+            distance = distance or _PROBING_DISTANCE
             attrs["distance"] = distance
             if op.row_standardized:
                 attrs["direct_bound"] = abs(rho) ** (distance + 1) / (1 - abs(rho))
