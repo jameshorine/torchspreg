@@ -1,0 +1,111 @@
+---
+jupytext:
+  text_representation:
+    format_name: myst
+kernelspec:
+  display_name: Python 3
+  language: python
+  name: python3
+---
+
+# Spatial regimes
+
+With regimes, coefficients differ between groups of observations
+{cite:p}`anselin1990`. {class}`~torchspreg.ML_Lag_Regimes` and
+{class}`~torchspreg.ML_Error_Regimes` mirror spreg's classes:
+
+| Option | Coefficients | Spatial parameter | Log-determinant |
+|---|---|---|---|
+| default (pooled) | by regime (or global, `cols2regi`) | one, global | full $W$ |
+| `regime_lag_sep` / `regime_err_sep` | by regime | one per regime | per regime, on its own $W_r$ |
+
+Pooled fits keep the regime design implicit (an integer regime index and
+per-regime Grams, {class}`~torchspreg.regimes.RegimeDesign`); separate fits
+run one model per regime operator ({func}`~torchspreg.regimes.separate_ml`).
+Both accept the matrix-free `"cheb"` and `"mc"` methods.
+
+```{code-cell} ipython3
+import time
+import warnings
+
+import geopandas as gpd
+import libpysal
+import numpy as np
+import pandas as pd
+import torch
+from libpysal.graph import Graph
+
+import torchspreg
+from torchspreg import RasterWeights
+
+warnings.filterwarnings("ignore", category=FutureWarning)
+
+gdf = gpd.read_file(libpysal.examples.get_path("columbus.shp"))
+w = Graph.build_contiguity(gdf, rook=False).transform("r")
+y = gdf[["HOVAL"]].to_numpy()
+x = gdf[["INC", "CRIME"]].to_numpy()
+names = dict(name_y="HOVAL", name_x=["INC", "CRIME"], name_regimes="NSA")
+```
+
+## Pooled model and Chow tests
+
+`ML_Lag(..., regimes=...)` returns the same model. The Chow tests ask whether
+each coefficient, and all of them jointly, are equal across regimes:
+
+```{code-cell} ipython3
+lag = torchspreg.ML_Lag_Regimes(y, x, gdf["NSA"], w, **names)
+print(lag.summary)
+pd.DataFrame(lag.chow.regi, index=lag.name_x_r[:3], columns=["chi2", "p"])
+```
+
+## Separate models
+
+`regime_lag_sep=True` also lets rho vary. Each regime uses the weights
+among its own observations (spreg's `w_regimes`):
+
+```{code-cell} ipython3
+sep = torchspreg.ML_Lag_Regimes(y, x, gdf["NSA"], w, regime_lag_sep=True, **names)
+pd.DataFrame({r: m.betas.ravel() for r, m in sep.multi.items()},
+             index=["CONSTANT", "INC", "CRIME", "rho"]).round(3)
+```
+
+## The spatial error filter
+
+In the pooled error model $(I - \lambda W)$ filters the regime design. spreg
+lags the full columns and then splits them by regime, $(WX)_r$, not
+$W X_r$; the two differ where neighbours lie in another regime.
+`spreg_compat=True` (the default) reproduces spreg; `False` fits the model as
+written:
+
+```{code-cell} ipython3
+fits = {c: torchspreg.ML_Error_Regimes(y, x, gdf["NSA"], w, spreg_compat=c, **names)
+        for c in (True, False)}
+pd.DataFrame({f"spreg_compat={c}": m.betas.ravel() for c, m in fits.items()},
+             index=fits[True].name_x).round(4)
+```
+
+## At raster scale
+
+Four quadrant regimes on a 500 × 500 raster, each with its own rho. The
+separate fits use Chebyshev log-determinants on each quadrant's operator:
+
+```{code-cell} ipython3
+side = 500
+op = RasterWeights(np.ones((side, side), dtype=bool), contiguity="queen")
+rows, cols = np.indices((side, side))
+regimes = ((rows >= side // 2) * 2 + (cols >= side // 2)).ravel()
+rho = np.array([0.3, 0.5, 0.6, 0.4])
+rng = np.random.default_rng(0)
+xs = rng.normal(size=(op.n, 1))
+xb = 1.0 + 2.0 * xs[:, 0] + rng.normal(size=op.n)
+blocks = op.restrict(regimes)  # links within quadrants only
+ys = xb.copy()
+for _ in range(80):  # y = (I - rho_r W_r)^-1 (X b + e)
+    ys = xb + rho[regimes] * blocks.matmat(torch.from_numpy(ys[:, None])).numpy().ravel()
+
+t0 = time.perf_counter()
+big = torchspreg.ML_Lag_Regimes(ys[:, None], xs, regimes, op, method="cheb",
+                                regime_lag_sep=True, spat_impacts=None)
+print(f"n = {op.n:,} in {time.perf_counter() - t0:.1f} s")
+pd.DataFrame({"rho": big.betas[2::3].ravel(), "true": rho}).round(3)
+```

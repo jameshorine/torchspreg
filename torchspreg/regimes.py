@@ -25,6 +25,12 @@ Implicit regime design
     are spreg's. :func:`regime_ols` fits spreg's ``OLS_Regimes`` (pooled,
     group-wise heteroskedastic or separate) from those Grams.
 
+ML models
+    :class:`~torchspreg.SpatialLag` and :class:`~torchspreg.SpatialError` fit
+    a pooled regime design (``design=``); :func:`separate_ml` fits one model
+    per regime operator. The spreg facades are
+    :class:`~torchspreg.ML_Lag_Regimes` and :class:`~torchspreg.ML_Error_Regimes`.
+
 Tests
     :class:`Chow`, :class:`Wald`, :func:`wald_test`, :func:`buildR` and
     :func:`buildR1var` are spreg's, with spreg's ``Wald`` fixed to accept an
@@ -95,6 +101,7 @@ __all__ = [
     "RegimeOLSFit",
     "regime_ols",
     "stack_multi",
+    "separate_ml",
     # tests
     "Chow",
     "Wald",
@@ -442,10 +449,12 @@ def _subset(op: WeightsOperator, ids: np.ndarray, transform: str) -> WeightsOper
         sub = np.zeros(op.mask.size, dtype=bool)
         sub[flat] = True
         sub = sub.reshape(op.shape)
-        if isinstance(op, RegimeRasterWeights):
-            return RegimeRasterWeights(
-                sub, op._labels[sub], op.contiguity, op.device, op.dtype
-            )
+        labels = op._labels[sub] if isinstance(op, RegimeRasterWeights) else None
+        if ids.size:  # crop to the bounding box: products cost O(box), not O(H W)
+            rows, cols = np.flatnonzero(sub.any(1)), np.flatnonzero(sub.any(0))
+            sub = sub[rows[0] : rows[-1] + 1, cols[0] : cols[-1] + 1]
+        if labels is not None:
+            return RegimeRasterWeights(sub, labels, op.contiguity, op.device, op.dtype)
         return RasterWeights(sub, op.contiguity, op.device, op.dtype)
     W = op.to_scipy()[ids][:, ids]
     W = sp.csr_array(W)
@@ -1351,6 +1360,64 @@ class RegimeDesign:
             f[pos] += wts[k] * seg.xty[k][j]
         return f
 
+    def expanded_gram(self, seg: SegmentGram, layout) -> np.ndarray:
+        """Gram of a column block layout, assembled from regime Grams.
+
+        Parameters
+        ----------
+        seg : SegmentGram
+            Per-regime Grams of ``A = [Z, ...]`` (``seg.xtx`` only).
+        layout : list of tuple
+            Output blocks in order: ``("x", c)`` expands the ``p`` columns of
+            ``A`` from ``c`` by this design (``K`` columns), ``("g", c, m)``
+            keeps ``m`` columns from ``c`` as they are.
+
+        Returns
+        -------
+        numpy.ndarray
+            float64, square, of side the total block width.
+
+        Examples
+        --------
+        The Gram of ``[X, y]`` for the expanded ``X``:
+
+        >>> import numpy as np
+        >>> d = RegimeDesign([0, 0, 1], k=0, constant_regi="many")
+        >>> seg = d.segment_gram(np.array([[1.0, 2.0], [1.0, 3.0], [1.0, 5.0]]))
+        >>> d.expanded_gram(seg, [("x", 0), ("g", 1, 1)])
+        array([[ 2.,  0.,  5.],
+               [ 0.,  1.,  5.],
+               [ 5.,  5., 38.]])
+        """
+        width = sum(self.K if b[0] == "x" else b[2] for b in layout)
+        G = np.zeros((width, width))
+        for k, pos, j in self._blocks():
+            P, J, off = [], [], 0
+            for b in layout:
+                if b[0] == "x":
+                    P.append(off + pos)
+                    J.append(b[1] + j)
+                    off += self.K
+                else:
+                    P.append(off + np.arange(b[2]))
+                    J.append(b[1] + np.arange(b[2]))
+                    off += b[2]
+            P, J = np.concatenate(P), np.concatenate(J)
+            G[np.ix_(P, P)] += seg.xtx[k][np.ix_(J, J)]
+        return G
+
+    def expand_dense(self, Z: torch.Tensor) -> torch.Tensor:
+        """The ``n x K`` design as a dense tensor on the device of ``Z``.
+
+        Column ``c`` is ``Z[:, j]`` masked to its regime (global columns are
+        not masked). For models that need ``W X_r`` (memory ``O(n K)``).
+        """
+        idx = self._index(Z.device)
+        j = torch.as_tensor(self.cols[:, 0], device=Z.device)
+        r = torch.as_tensor(self.cols[:, 1], device=Z.device)
+        keep = (idx[:, None] == r[None, :]) | (r[None, :] < 0)
+        return Z[:, j] * keep.to(Z.dtype)
+
     def coef_matrix(self, betas) -> np.ndarray:
         """Coefficients by regime and column of ``Z``, shape ``(nr, p)``."""
         b = np.asarray(betas, dtype=np.float64).reshape(-1)[: self.K]
@@ -1673,6 +1740,74 @@ def stack_multi(multi: dict, regimes_set, index, n: int | None = None) -> dict:
             if key in out:
                 out[key][ids[k]] = np.asarray(getattr(res, key)).reshape(-1, 1)
     return out
+
+
+def separate_ml(
+    model: str,
+    w_regi_i: dict,
+    regi_ids: dict,
+    y,
+    X,
+    *,
+    method: str = "auto",
+    tr3: str = "exact",
+    **kw,
+) -> dict:
+    """One ML spatial fit per regime, each on its own weights.
+
+    The fits of spreg's ``ML_Lag_Regimes`` / ``ML_Error_Regimes`` with
+    ``regime_lag_sep`` / ``regime_err_sep``: every regime has its own
+    coefficients, spatial parameter and log-determinant (exact per block, or
+    Chebyshev / Monte Carlo on the regime operator). Data are sliced on the
+    device of each operator.
+
+    Parameters
+    ----------
+    model : {"lag", "error"}
+    w_regi_i : dict
+        ``{tag: WeightsOperator}``, e.g. from :func:`w_regimes`.
+    regi_ids : dict
+        ``{tag: positions}`` of each regime's observations.
+    y : array-like or torch.Tensor, shape (n,) or (n, 1)
+    X : array-like or torch.Tensor, shape (n, k)
+        Regressors, the constant included.
+    method : str
+        Log-determinant method (:func:`torchspreg.make_logdet`).
+    tr3 : {"exact", "symmetrized", "spreg"}
+        See :func:`torchspreg.info_traces`; ``"spreg"`` symmetrizes for
+        ``method="ord"`` when a regime's neighbour pattern is symmetric, as
+        spreg does.
+    **kw
+        Passed to :class:`~torchspreg.SpatialLag` or
+        :class:`~torchspreg.SpatialError` (``epsilon``, ``vm_traces``,
+        ``order``, ``probes``, ...).
+
+    Returns
+    -------
+    dict
+        ``{tag: (estimator, MLFit)}`` in the order of ``w_regi_i``.
+    """
+    from .models import SpatialError, SpatialLag
+
+    cls = {"lag": SpatialLag, "error": SpatialError}[model]
+    out = {}
+    for r, op in w_regi_i.items():
+        ids = torch.as_tensor(np.asarray(regi_ids[r], dtype=np.int64))
+        y_r = _take(y, ids, op)
+        X_r = _take(X, ids, op)
+        t = tr3
+        if tr3 == "spreg":
+            t = "symmetrized" if method == "ord" and op.symmetric_pattern else "exact"
+        est = cls(op, method=method, tr3=t, **kw)
+        out[r] = (est, est.fit(y_r, X_r))
+    return out
+
+
+def _take(a, ids: torch.Tensor, op: WeightsOperator) -> torch.Tensor:
+    """Rows ``ids`` of ``a`` as a tensor on the device and dtype of ``op``."""
+    t = a.detach() if isinstance(a, torch.Tensor) else _tensor(a)
+    t = t.reshape(-1, 1) if t.ndim == 1 else t
+    return to_device(t[ids.to(t.device)], op.device, op.dtype)
 
 
 # ===========================================================================

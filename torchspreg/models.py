@@ -135,6 +135,44 @@ def _sum_sq(v: torch.Tensor) -> float:
     return float(_gram(v.reshape(-1, 1))[0, 0])
 
 
+class _Columns:
+    """Regressors of a fit: an ``(n, k)`` matrix or an implicit regime design.
+
+    With a :class:`~torchspreg.regimes.RegimeDesign`, ``X`` holds its ``p``
+    columns ``Z`` and the ``K`` coefficients vary by regime; Grams come from
+    per-regime segment sums and ``X b`` from a gather, so the ``n x K``
+    design is never formed.
+    """
+
+    def __init__(self, X: torch.Tensor, design=None):
+        self.X, self.design = X, design
+        if design is None:
+            self.k = X.shape[1]
+            return
+        if tuple(X.shape) != (design.n, design.p):
+            raise ValueError(
+                f"with a design, X must be its columns Z of shape "
+                f"({design.n}, {design.p}); got {tuple(X.shape)}"
+            )
+        self.k = design.K
+
+    def gram(self, *extra: torch.Tensor) -> np.ndarray:
+        """Gram of ``[X, extra...]``; ``extra`` columns do not vary by regime."""
+        A = torch.cat([self.X, *extra], dim=1)
+        if self.design is None:
+            return _gram(A)
+        p = self.design.p
+        seg = self.design.segment_gram(A)
+        return self.design.expanded_gram(seg, [("x", 0), ("g", p, A.shape[1] - p)])
+
+    def predict(self, b: np.ndarray) -> torch.Tensor:
+        """``X b`` as an ``(n, 1)`` tensor on the device of ``X``."""
+        if self.design is None:
+            bt = torch.from_numpy(np.ascontiguousarray(b, dtype=np.float64))
+            return self.X @ to_device(bt.reshape(-1, 1), self.X.device, self.X.dtype)
+        return self.design.predict(self.X, b).reshape(-1, 1)
+
+
 def _lag_operator(w, lags, device, dtype) -> WeightsOperator:
     if isinstance(w, WeightsOperator):
         return as_operator(w, device=device, dtype=dtype)
@@ -402,7 +440,7 @@ class SpatialLag(_SpatialML):
 
     model = "lag"
 
-    def fit(self, y, X) -> MLFit:
+    def fit(self, y, X, design=None) -> MLFit:
         """Fit the model.
 
         Parameters
@@ -410,27 +448,29 @@ class SpatialLag(_SpatialML):
         y : array-like or torch.Tensor, shape (n,) or (n, 1)
             Dependent variable.
         X : array-like or torch.Tensor, shape (n, k)
-            Regressors, including a constant column if wanted.
+            Regressors, including a constant column if wanted. With
+            ``design``, its columns ``Z`` (:meth:`RegimeDesign.columns
+            <torchspreg.regimes.RegimeDesign.columns>`).
+        design : torchspreg.regimes.RegimeDesign, optional
+            Coefficients by regime, rho global. The ``n x K`` regime design
+            is never formed.
 
         Returns
         -------
         MLFit
+            ``betas`` in the design's coefficient order, then rho.
         """
         y_t, X_t = self._prepare(y, X)
-        n, k = X_t.shape
+        n = X_t.shape[0]
+        cols = _Columns(X_t, design)
+        k = cols.k
         Wy = self.op.matmat(y_t)
 
-        G = _gram(torch.cat([X_t, y_t, Wy], dim=1))
+        G = cols.gram(y_t, Wy)
         XtX = G[:k, :k]
         b0 = np.linalg.solve(XtX, G[:k, k])
         b1 = np.linalg.solve(XtX, G[:k, k + 1])
-        E = torch.cat(
-            [
-                y_t - X_t @ self._to_device(b0[:, None]),
-                Wy - X_t @ self._to_device(b1[:, None]),
-            ],
-            dim=1,
-        )
+        E = torch.cat([y_t - cols.predict(b0), Wy - cols.predict(b1)], dim=1)
         GE = _gram(E)
         e00, e01, e11 = GE[0, 0], GE[0, 1], GE[1, 1]
 
@@ -447,11 +487,11 @@ class SpatialLag(_SpatialML):
         b = b0 - rho * b1
         u_t = E[:, :1] - rho * E[:, 1:2]
         sig2 = _sum_sq(u_t) / n
-        xb = X_t @ self._to_device(b[:, None])
+        xb = cols.predict(b)
         predy_e_t = resolvent(self.op, rho, xb)
 
         q = self.op.matmat(predy_e_t)
-        Gq = _gram(torch.cat([X_t, q], dim=1))
+        Gq = cols.gram(q)
         Xq, qq = Gq[:k, k], Gq[k, k]
         tr = self._traces(rho)
 
@@ -531,7 +571,7 @@ class SpatialError(_SpatialML):
 
     model = "error"
 
-    def fit(self, y, X) -> MLFit:
+    def fit(self, y, X, design=None, wx: str = "lag") -> MLFit:
         """Fit the model.
 
         Parameters
@@ -539,17 +579,40 @@ class SpatialError(_SpatialML):
         y : array-like or torch.Tensor, shape (n,) or (n, 1)
             Dependent variable.
         X : array-like or torch.Tensor, shape (n, k)
-            Regressors, including a constant column if wanted.
+            Regressors, including a constant column if wanted. With
+            ``design``, its columns ``Z``.
+        design : torchspreg.regimes.RegimeDesign, optional
+            Coefficients by regime, lambda global.
+        wx : {"lag", "split"}
+            Filtered regressors with ``design``. ``"lag"``: :math:`W X_r`, the
+            lag of each regime's columns (the model as written; forms the
+            ``n x K`` design). ``"split"``: :math:`(W X)_r`, the lag of the
+            full columns split by regime, as ``spreg.ML_Error_Regimes``
+            (``get_x_lag``); no ``n x K`` array. Ignored without ``design``.
 
         Returns
         -------
         MLFit
+            ``betas`` in the design's coefficient order, then lambda.
         """
+        if wx not in ("lag", "split"):
+            raise ValueError(f"wx must be 'lag' or 'split', got {wx!r}")
         y_t, X_t = self._prepare(y, X)
-        n, k = X_t.shape
+        n = X_t.shape[0]
+        if design is not None and wx == "lag":
+            _Columns(X_t, design)  # shape check
+            X_t, design = design.expand_dense(X_t), None
+        cols = _Columns(X_t, design)
+        k = cols.k
         WX = self.op.matmat(X_t)
         Wy = self.op.matmat(y_t)
-        G = _gram(torch.cat([X_t, y_t, WX, Wy], dim=1))
+        if design is None:
+            G = _gram(torch.cat([X_t, y_t, WX, Wy], dim=1))
+        else:  # [X, y, WX, Wy] from the regime Grams of [Z, WZ, y, Wy]
+            p = design.p
+            seg = design.segment_gram(torch.cat([X_t, WX, y_t, Wy], dim=1))
+            layout = [("x", 0), ("g", 2 * p, 1), ("x", p), ("g", 2 * p + 1, 1)]
+            G = design.expanded_gram(seg, layout)
         ix, iy = slice(0, k), k
         iwx, iwy = slice(k + 1, 2 * k + 1), 2 * k + 1
         XX, Xy = G[ix, ix], G[ix, iy]
@@ -575,7 +638,7 @@ class SpatialError(_SpatialML):
         logll = -float(res.fun) - 0.5 * n * _LN2PI - 0.5 * n
         XsXs, b, _ = parts(lam)
 
-        u_t = y_t - X_t @ self._to_device(b[:, None])
+        u_t = y_t - cols.predict(b)
         ef_t = u_t - lam * self.op.matmat(u_t)
         sig2 = _sum_sq(ef_t) / n
         varb = sig2 * np.linalg.inv(XsXs)

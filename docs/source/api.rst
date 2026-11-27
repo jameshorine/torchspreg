@@ -13,6 +13,8 @@ spreg-compatible models
    TSLS
    ML_Lag
    ML_Error
+   ML_Lag_Regimes
+   ML_Error_Regimes
    GM_Lag
    GM_Error
    GM_Endog_Error
@@ -249,6 +251,7 @@ matrix, and Chow and Wald tests (:mod:`torchspreg.regimes`,
    regimes.regime_ols
    regimes.RegimeOLSFit
    regimes.stack_multi
+   regimes.separate_ml
    regimes.check_reg_list
    regimes.check_regimes
    regimes.check_regi_args
