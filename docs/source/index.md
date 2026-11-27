@@ -20,6 +20,7 @@ user-guide/durbin
 user-guide/california
 user-guide/raster
 user-guide/differentiable
+benchmarks
 api
 references
 ```
