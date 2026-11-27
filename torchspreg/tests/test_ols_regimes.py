@@ -165,6 +165,31 @@ def test_parity_cols2regi(name, cols2regi):
             ),
         )
         _assert_parity(ref, ours)
+        # some coefficients fixed: group-wise FGLS
+        ref, ours = _fit_both(name, dict(cols2regi=cols2regi, constant_regi=c, vm=True))
+        assert ours.torch_fit.method == "groupwise"
+        _assert_parity(ref, ours)
+
+
+@pytest.mark.parametrize(
+    ("regime_err_sep", "constant_regi", "robust"),
+    [
+        (True, "many", None),
+        (True, "many", "white"),
+        (True, "one", None),
+        (False, "many", "white"),
+        (False, "one", "ogmm"),
+    ],
+)
+def test_parity_sig2n(regime_err_sep, constant_regi, robust):
+    """``sig2n_k=False`` (and ``"ogmm"``, White in spreg's OLS)."""
+    kw = dict(
+        regime_err_sep=regime_err_sep,
+        constant_regi=constant_regi,
+        robust=robust,
+        sig2n_k=False,
+    )
+    _assert_parity(*_fit_both("baltim", kw))
 
 
 @pytest.mark.parametrize("regime_err_sep", [True, False])
