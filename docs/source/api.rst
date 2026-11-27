@@ -176,8 +176,9 @@ White and spatial HAC covariance (:mod:`torchspreg.robust`,
 Impacts
 -------
 
-Matrix-free spatial multipliers and direct, indirect and total impacts
-(:mod:`torchspreg.impacts`, ``spreg.sputils.spmultiplier``).
+Matrix-free spatial multipliers, direct, indirect and total impacts, and
+observation-level impacts (:mod:`torchspreg.impacts`,
+``spreg.sputils.spmultiplier`` and ``i_multipliers``).
 
 .. autosummary::
    :toctree: generated/
@@ -186,6 +187,7 @@ Matrix-free spatial multipliers and direct, indirect and total impacts
    impacts.Impacts
    impacts.spmultiplier
    impacts.spatial_impacts
+   impacts.i_multipliers
 
 Differentiable losses
 ---------------------

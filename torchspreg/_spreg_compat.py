@@ -128,6 +128,10 @@ VENDORED: dict[str, str] = {
         "torchspreg.impacts.spmultiplier: 'full' and 'power' multipliers from "
         "eigenvalues or trace moments, without the dense inverse or powers of W"
     ),
+    "spreg.sputils.i_multipliers": (
+        "torchspreg.impacts.i_multipliers: row and column sums from two "
+        "resolvent solves, the diagonal by probing or Rademacher probes"
+    ),
     "spreg.sputils._sp_effects": (
         "torchspreg.impacts.spatial_impacts: direct, indirect and total "
         "effects, spatial Durbin included (spreg or LeSage-Pace convention)"

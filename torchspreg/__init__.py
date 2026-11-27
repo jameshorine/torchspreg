@@ -31,7 +31,7 @@ from .diagnostics_sp import LMtests, MoranRes, lm_tests, moran_res
 from .error_sp import GM_Combo, GM_Endog_Error, GM_Error
 from .error_sp_het import GM_Combo_Het, GM_Endog_Error_Het, GM_Error_Het
 from .error_sp_hom import GM_Combo_Hom, GM_Endog_Error_Hom, GM_Error_Hom, GMM_Error
-from .impacts import Impacts, Multipliers, spatial_impacts, spmultiplier
+from .impacts import Impacts, Multipliers, i_multipliers, spatial_impacts, spmultiplier
 from .logdet import (
     ChebLogDet,
     DenseLogDet,
@@ -111,6 +111,7 @@ __all__ = [
     "error_sp",
     "error_sp_het",
     "fit_ols",
+    "i_multipliers",
     "impacts",
     "info_traces",
     "lm_tests",
