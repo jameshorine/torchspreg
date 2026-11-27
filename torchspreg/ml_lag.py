@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import numpy as np
+import pandas as pd
 
 from . import _spreg_compat as C  # noqa: N812
-from ._facade import SpregFacade
+from . import regimes as R  # noqa: N812
+from ._facade import RegimeResult, SpregFacade
 from .models import SpatialLag
 
-__all__ = ["ML_Lag"]
+__all__ = ["ML_Lag", "ML_Lag_Regimes"]
 
 
 class ML_Lag(SpregFacade):
@@ -32,8 +34,9 @@ class ML_Lag(SpregFacade):
         (:func:`torchspreg.spatial_lags`).
     slx_vars : "All" or list of bool
         Which columns of ``x`` are lagged.
-    regimes : None
-        Must be None (regimes are not supported).
+    regimes : list, array or Series, optional
+        Regime of each observation: the object becomes an
+        :class:`ML_Lag_Regimes` (its options pass through ``**logdet_kw``).
     method : {"full", "lu", "ord", "cheb", "mc"}
         Log-determinant method. ``"full"``, ``"lu"`` and ``"ord"`` are exact
         and reproduce spreg; ``"cheb"`` and ``"mc"`` are matrix-free and scale
@@ -148,7 +151,32 @@ class ML_Lag(SpregFacade):
         impacts_kw=None,
         **logdet_kw,
     ):
-        C.check_unsupported(regimes)
+        if regimes is not None:  # as spreg: become ML_Lag_Regimes
+            self.__class__ = ML_Lag_Regimes
+            self.__init__(
+                y=y,
+                x=x,
+                regimes=regimes,
+                w=w,
+                slx_lags=slx_lags,
+                slx_vars=slx_vars,
+                method=method,
+                epsilon=epsilon,
+                spat_impacts=spat_impacts,
+                vm=vm,
+                spat_diag=spat_diag,
+                name_y=name_y,
+                name_x=name_x,
+                name_w=name_w,
+                name_ds=name_ds,
+                latex=latex,
+                device=device,
+                dtype=dtype,
+                vm_traces=vm_traces,
+                impacts_kw=impacts_kw,
+                **logdet_kw,
+            )
+            return
         method = C.check_method(method)
         y, x, _, _ = self._check_data(
             y, x, name_y=name_y, name_x=name_x, name_ds=name_ds
@@ -211,3 +239,324 @@ class ML_Lag(SpregFacade):
         )
         other_end += impacts or ""
         self._summarize(vm=vm, other_end=other_end or None, latex=latex)
+
+
+class ML_Lag_Regimes(SpregFacade):
+    """ML spatial lag and Durbin models with regimes, with spreg's interface.
+
+    A drop-in counterpart of :class:`spreg.ML_Lag_Regimes`. By default the
+    coefficients vary by regime and rho is global; the regime design stays
+    implicit (:class:`torchspreg.regimes.RegimeDesign`), so the fit forms
+    nothing ``n x K``. With ``regime_lag_sep=True`` each regime is a separate
+    model on its own weights (:func:`torchspreg.regimes.w_regimes`), with its
+    own rho and log-determinant (:func:`torchspreg.regimes.separate_ml`).
+
+    Parameters
+    ----------
+    y : array, shape (n, 1)
+        Dependent variable.
+    x : array, shape (n, k)
+        Independent variables, excluding the constant.
+    regimes : list, array or Series, shape (n,)
+        Regime of each observation.
+    w : libpysal.graph.Graph, libpysal.weights.W, sparse matrix, or WeightsOperator
+        Spatial weights (row-standardized).
+    constant_regi : {"many", "one"}
+        A constant per regime or one global constant.
+    cols2regi : "all" or list of bool
+        Which variables of ``x`` (then of its spatial lags) vary by regime.
+    method : {"full", "lu", "ord", "cheb", "mc"}
+        Log-determinant method (see :class:`torchspreg.ML_Lag`).
+    epsilon : float
+        Tolerance on rho for the bounded scalar search.
+    slx_lags : int
+        Spatial lags of ``x`` (spatial Durbin model), built from the full
+        ``W`` as in spreg.
+    slx_vars : "all" or list of bool
+        Which columns of ``x`` are lagged.
+    regime_lag_sep : bool
+        One model per regime (needs ``constant_regi="many"`` and
+        ``cols2regi="all"``).
+    cores : bool
+        Ignored (spreg's multiprocessing option).
+    spat_diag : bool
+        With ``slx_lags == 1``, report the common factor test.
+    spat_impacts : str, list of str, or None
+        Spatial impacts, as :class:`torchspreg.ML_Lag` (the full ``W``
+        for pooled fits, each regime's weights for separate fits).
+    vm : bool
+        Include the variance-covariance matrix in the summary.
+    name_y, name_x, name_w, name_ds, name_regimes : str or list, optional
+        Names for the summary.
+    latex : bool
+        LaTeX summary tables.
+    device, dtype, vm_traces, impacts_kw, **logdet_kw
+        See :class:`torchspreg.ML_Lag`.
+
+    Attributes
+    ----------
+    betas : array, shape (K + 1, 1) or (nr kr, 1)
+        Coefficients by regime (spreg's order), then rho; for separate fits,
+        each regime's coefficients and rho.
+    rho : float
+        Global rho (pooled fits).
+    vm, vm1, u, predy, predy_e, e_pred, logll, sig2, aic, schwarz, pr2, pr2_e
+        As :class:`torchspreg.ML_Lag` (separate fits: ``vm`` block diagonal,
+        per-regime statistics in ``multi``).
+    chow : torchspreg.regimes.Chow
+        Chow tests that each coefficient (and all jointly) is equal across
+        regimes.
+    kr, kf, kryd, nr : int
+        spreg's regime counts (separate fits: ``kr`` coefficients per regime,
+        the constant and the spatial parameter included).
+    multi : dict
+        Separate fits: ``{regime: RegimeResult}`` with spreg's per-regime
+        attributes (``betas``, ``rho``, ``vm``, ``summary`` parts, ``w``, ...).
+    x : scipy.sparse.csr_array, shape (n, K)
+        The regime design (pooled fits; built for output only).
+    summary : str
+        spreg-formatted summary.
+    torch_fit : MLFit or dict of MLFit
+        The underlying torchspreg result(s).
+
+    Examples
+    --------
+    >>> import geopandas as gpd, libpysal, torchspreg
+    >>> from libpysal.graph import Graph
+    >>> gdf = gpd.read_file(libpysal.examples.get_path("columbus.shp"))
+    >>> w = Graph.build_contiguity(gdf, rook=False).transform("r")
+    >>> y = gdf[["HOVAL"]].to_numpy()
+    >>> x = gdf[["INC", "CRIME"]].to_numpy()
+    >>> m = torchspreg.ML_Lag_Regimes(y, x, gdf["NSA"], w, name_x=["INC", "CRIME"])
+    >>> m.name_x[-1], round(float(m.rho), 4)
+    ('_Global_W_dep_var', 0.1453)
+    >>> round(float(m.chow.joint[0]), 3)
+    7.998
+    """
+
+    def __init__(
+        self,
+        y,
+        x,
+        regimes,
+        w=None,
+        constant_regi="many",
+        cols2regi="all",
+        method="full",
+        epsilon=0.0000001,
+        slx_lags=0,
+        slx_vars="all",
+        regime_lag_sep=False,
+        cores=False,  # noqa: ARG002 (spreg's multiprocessing option)
+        spat_diag=True,
+        spat_impacts="simple",
+        vm=False,
+        name_y=None,
+        name_x=None,
+        name_w=None,
+        name_ds=None,
+        name_regimes=None,
+        latex=False,
+        device=None,
+        dtype=None,
+        vm_traces="auto",
+        impacts_kw=None,
+        **logdet_kw,
+    ):
+        method_u = C.check_method(method)
+        self.n = n = C.USER.check_arrays(y, x)
+        y, name_y = C.USER.check_y(y, n, name_y)
+        op = self._set_weights(w, name_w, device=device, dtype=dtype)
+        self.name_y = name_y = C.USER.set_name_y(name_y)
+        x_constant, name_x, warn = C.USER.check_constant(x, name_x, just_rem=True)
+        C.set_warn(self, warn)
+        name_x = C.USER.set_name_x(name_x, x_constant, constant=True)
+        k0 = x_constant.shape[1]
+        x_constant, name_x = self._regimes_slx(
+            op, x_constant, name_x, slx_lags, slx_vars
+        )
+        kwx = x_constant.shape[1] - k0
+        name_wy = C.USER.set_name_yend_sp(name_y)
+        self.name_x_r = C.USER.set_name_x(name_x, x_constant) + [name_wy]
+        self.method, self.epsilon = method, epsilon
+        regimes, name_regimes = R.check_reg_list(regimes, name_regimes, n)
+        self.name_regimes = C.USER.set_name_ds(name_regimes)
+        self.constant_regi = constant_regi
+        cols2regi = R.check_cols2regi(
+            constant_regi, cols2regi, x_constant, add_cons=False
+        )
+        self.cols2regi = cols2regi
+        self.regimes_set, index = R.regime_index(regimes)
+        self.regimes = regimes
+        self.regime_lag_sep = regime_lag_sep
+        self.name_ds = C.USER.set_name_ds(name_ds)
+        R.check_regimes(self.regimes_set, n, x_constant.shape[1])
+        fit_kw = dict(epsilon=epsilon, vm_traces=vm_traces, **logdet_kw)
+        out_kw = dict(vm=vm, latex=latex, impacts_kw=impacts_kw)
+
+        if regime_lag_sep:
+            if not (set(cols2regi) == {True} and constant_regi == "many"):
+                raise ValueError(
+                    "All variables must vary by regimes if regime_lag_sep = True."
+                )
+            cols2regi += [True]
+            w_i, regi_ids, warn = R.w_regimes(
+                op,
+                regimes,
+                self.regimes_set,
+                transform=R._spreg_transform(w, op, True),
+                get_ids=True,
+                min_n=len(cols2regi) + 1,
+            )
+            C.set_warn(self, warn)
+            self.y = y
+            names = dict(name_y=name_y, name_w=name_w, name_ds=name_ds)
+            self._multi(
+                y, x_constant, name_x, index, w_i, regi_ids, slx_lags, slx_vars,
+                method_u, spat_diag, spat_impacts, names, fit_kw, out_kw,
+            )  # fmt: skip
+            return
+
+        cols2regi += [False]
+        design = R.RegimeDesign(
+            regimes,
+            k=x_constant.shape[1],
+            constant_regi=constant_regi,
+            cols2regi=cols2regi[:-1],
+            name_x=name_x,
+            regimes_set=self.regimes_set,
+        )
+        Z = design.columns(x_constant, device=op.device, dtype=op.dtype)
+        tr3 = "symmetrized" if method_u == "ORD" and op.symmetric_pattern else "exact"
+        model = SpatialLag(op, method=method_u.lower(), tr3=tr3, **fit_kw)
+        fit = model.fit(y, Z, design=design)
+        self._set_fit(
+            fit,
+            op,
+            y=y,
+            x=design.expand(design.columns(x_constant)),
+            rho=np.float64(fit.spatial),
+            logll=np.float64(fit.logll),
+            betas=fit.betas,
+            u=fit.u,
+            predy=fit.predy,
+            predy_e=fit.extra["predy_e"],
+            e_pred=fit.extra["e_pred"],
+            vm1=fit.vm1,
+            vm=fit.vm,
+        )
+        self.sig2 = self.sig2n
+        self.name_x = design.name_x + ["_Global_" + name_wy]
+        self.kr, self.kf, self.kryd, self.nr = (
+            design.kr,
+            design.kf + 1,  # rho is a global coefficient in the Chow tests
+            design.kryd,
+            design.nr,
+        )
+        self.k += 1
+        self.chow = R.Chow(self)
+        self._ml_criteria()
+        self.output = pd.DataFrame(self.name_x, columns=["var_names"])
+        self.output["regime"] = design.x_rlist + ["_Global"]
+        self.output["var_type"] = design.x_types + ["rho"]
+        self.output["equation"] = 0
+        self.slx_lags = slx_lags
+        diag_out = None
+        kind = "SPATIAL DURBIN" if slx_lags > 0 else "SPATIAL LAG"
+        self.title = f"MAXIMUM LIKELIHOOD {kind} - REGIMES (METHOD = {method})"
+        if slx_lags > 0:
+            fixed_wx = cols2regi[-(kwx + 1) : -1].count(False)
+            kwx -= fixed_wx
+            out = self.output
+            if kwx > 0:
+                for m in self.regimes_set:
+                    sel = (out["regime"] == str(m)) & out["var_type"].isin(["x", "o"])
+                    out.loc[out[sel].index[-kwx:], "var_type"] = "wx"
+            if fixed_wx > 0:
+                out.loc[out.index[-(fixed_wx + 1) : -1], "var_type"] = "wx"
+            if spat_diag and slx_lags == 1:
+                diag_out = C.regime_spat_diag_out(self, slx_vars)
+        if spat_impacts:
+            S, imp_names = C.regime_impact_selection(self, slx_lags)
+            self.sp_multipliers, text, self.impacts = C.summary_impacts(
+                self,
+                op,
+                spat_impacts,
+                slx_lags,
+                selection=S,
+                names=imp_names,
+                **{"logdet": model.logdet, **(impacts_kw or {})},
+            )
+            diag_out = (diag_out or "") + text
+        self.other_top = self._spatial_pr2() + self._ml_top()
+        self._summarize(vm=vm, other_end=diag_out, latex=latex)
+
+    def _multi(
+        self, y, x, name_x, index, w_i, regi_ids, slx_lags, slx_vars, method_u,
+        spat_diag, spat_impacts, names, fit_kw, out_kw,
+    ):  # fmt: skip
+        """spreg's ``ML_Lag_Regimes_Multi``: one ML lag model per regime."""
+        x, name_x, warn = R.check_const_regi(x, name_x, index, self.regimes_set)
+        C.set_warn(self, warn)
+        name_x = name_x + [C.USER.set_name_yend_sp(names["name_y"])]
+        fits = R.separate_ml(
+            "lag", w_i, regi_ids, y, x, method=method_u.lower(), tr3="spreg", **fit_kw
+        )
+        kind = "SPATIAL DURBIN" if slx_lags > 0 else "SPATIAL LAG"
+        results, frames = {}, {}
+        for r, (est, fit) in fits.items():
+            ids = regi_ids[r]
+            res = RegimeResult()
+            res._set_fit(
+                fit,
+                est.op,
+                y=y[ids],
+                x=x[ids],
+                method=self.method,
+                epsilon=self.epsilon,
+                logll=np.float64(fit.logll),
+                betas=fit.betas,
+                u=fit.u,
+                predy=fit.predy,
+                predy_e=fit.extra["predy_e"],
+                e_pred=fit.extra["e_pred"],
+                vm1=fit.vm1,
+                vm=fit.vm,
+            )
+            res.sig2 = res.sig2n
+            res.title = (
+                f"MAXIMUM LIKELIHOOD {kind} - REGIME {r} (METHOD = {self.method})"
+            )
+            res.name_ds = names["name_ds"]
+            res.name_y = f"{r}_{names['name_y']}"
+            res.name_x = [f"{r}_{v}" for v in name_x]
+            res.name_w = names["name_w"]
+            res.name_regimes = self.name_regimes
+            res.k += 1  # rho, for the degrees of freedom and criteria
+            res._ml_criteria()
+            res.slx_lags, res.slx_vars = slx_lags, slx_vars
+            res.w = est.op
+            res.rho = res.betas[-1]
+            res.other_top = res._spatial_pr2() + res._ml_top()
+            res.other_mid = ""
+            if slx_lags > 0:
+                kx = (len(res.name_x) - 1) // (slx_lags + 1)
+                types = ["o"] + ["x"] * kx + ["wx"] * kx * slx_lags + ["rho"]
+            else:
+                types = ["o"] + ["x"] * (len(res.name_x) - 2) + ["rho"]
+            res._set_output(res.name_x, types)
+            res.output["regime"], res.output["equation"] = r, r
+            frames[r] = res.output
+            if spat_diag and slx_lags == 1:
+                res.other_mid += res._ml_spat_diag()
+            if spat_impacts:
+                kw = {"logdet": est.logdet, **(out_kw["impacts_kw"] or {})}
+                res.other_mid += res._impacts(
+                    spat_impacts, est.op, slx_lags, slx_vars, **kw
+                )
+            results[r] = res
+        self.kr = len(name_x)
+        self.name_x_r = name_x
+        arrays = ("u", "predy", "predy_e", "e_pred")
+        self._stack_regimes(results, regi_ids, arrays, frames)
+        self._summarize(vm=out_kw["vm"], other_end=False, latex=out_kw["latex"])

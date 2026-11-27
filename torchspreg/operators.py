@@ -339,6 +339,28 @@ class WeightsOperator:
             self.estimate_se["diag_wtw"] = v.std(axis=1, ddof=1) / math.sqrt(v.shape[1])
         return cache["diag_wtw"]
 
+    # -- regimes ---------------------------------------------------------------
+    def restrict(self, labels, transform: str = "r") -> WeightsOperator:
+        """Keep only the links within regimes (block-diagonal ``W``).
+
+        See :func:`torchspreg.regimes.restrict`.
+
+        Parameters
+        ----------
+        labels : array-like or torch.Tensor, shape (n,)
+            Regime of each observation.
+        transform : {"r", "b", "o"}
+            Row-standardize, binarize or keep the kept weights.
+
+        Returns
+        -------
+        WeightsOperator
+            On the same device, with exact structure facts and traces.
+        """
+        from .regimes import restrict
+
+        return restrict(self, labels, transform)
+
     # -- conversion ------------------------------------------------------------
     def to(self, device=None, dtype=None) -> WeightsOperator:  # pragma: no cover
         """Return a copy of the operator on another device or dtype."""
@@ -919,6 +941,27 @@ class RasterWeights(WeightsOperator):
             f"contiguity={self.contiguity!r}, device={self.device}, "
             f"dtype={self.dtype})"
         )
+
+
+def spreg_matmat(op: WeightsOperator, X: torch.Tensor) -> torch.Tensor:
+    """``W X`` with spreg's rounding for CPU float64 sparse weights.
+
+    For a :class:`SparseWeights` on the CPU and float64 ``X`` without gradient,
+    the product goes through SciPy's CSR kernel, the call spreg makes, so the
+    result is bit-identical to spreg's on every platform; ``torch.sparse.mm``
+    sums in a build-dependent order (1-2 ulp apart), which iterative moment
+    solvers can amplify. Every other case uses ``op.matmat``.
+    """
+    csr = getattr(op, "_csr", None)
+    if (
+        csr is not None
+        and op.device.type == "cpu"
+        and X.device.type == "cpu"
+        and X.dtype == torch.float64
+        and not (X.requires_grad and torch.is_grad_enabled())
+    ):
+        return torch.from_numpy(np.asarray(csr @ X.numpy()))
+    return op.matmat(X)
 
 
 # ---------------------------------------------------------------------------

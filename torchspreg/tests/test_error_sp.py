@@ -219,8 +219,34 @@ def test_gm_combo_parity(col, w_lags, slx_lags):
         args,
         kw,
         our_args=(*args[:4], col["graph"]),
+        our_kw=dict(spreg_compat=True),  # spreg's instruments (see below)
     )
     assert ours.rho.shape == (1,) and ours.rho[0] == ours.betas[-2, 0]
+    if slx_lags:
+        default = GM_Combo(*args[:4], col["graph"], **kw)
+        assert default.name_q == ours.name_q
+        assert not np.allclose(default.betas, ours.betas)
+
+
+@pytest.mark.parametrize("spreg_compat", [False, True])
+@pytest.mark.parametrize("w_lags", [1, 2])
+@pytest.mark.parametrize("slx_lags", [0, 1, 2])
+def test_combo_instruments_match_gm_lag(col, slx_lags, w_lags, spreg_compat):
+    """GM_Combo's instruments are GM_Lag's (#8): W^(s+1) X by default."""
+    from torchspreg.error_sp import _set_endog
+    from torchspreg.twosls_sp import set_endog
+
+    op = as_operator(col["graph"])
+    y, x, yend, q = (torch.tensor(col[k]) for k in ("y", "x1", "yend", "q"))
+    ours = _set_endog(op, y, x, yend, q, w_lags, True, slx_lags, None, spreg_compat)
+    ref = set_endog(
+        op, y, x, yend, q, w_lags, True, slx_lags, spreg_compat=spreg_compat
+    )
+    for a, b in zip(ours, ref, strict=True):
+        if a is None:
+            assert b is None
+        else:
+            torch.testing.assert_close(a, b, rtol=0, atol=0)
 
 
 @pytest.mark.parametrize(
