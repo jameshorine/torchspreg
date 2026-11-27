@@ -13,11 +13,19 @@ Two implementations are provided:
 * :class:`RasterWeights` represents row-standardized rook or queen contiguity
   on a regular grid as a shifted-slice stencil, so it never stores a matrix.
   It matches ``libpysal.graph.Graph.build_raster_contiguity(...).transform("r")``.
+
+Every operator also carries the exact traces, diagonals and weighted quadratic
+forms used by spatial tests and GM estimators (``s0``, ``s1``, ``tr(W'W)``,
+``tr(W'WW)``, ``diag(W'W)``, ...), computed from the stored weights or, on a
+raster, from neighbour counts, without forming ``W'W``. :class:`A1Operator` and
+:class:`A2Operator` apply spreg's GM moment matrices matrix-free.
 """
 
 from __future__ import annotations
 
+import math
 import warnings
+from functools import cache
 from typing import Any
 
 import numpy as np
@@ -26,11 +34,33 @@ import torch
 from scipy import ndimage
 from scipy.sparse import csgraph
 
-from ._config import resolve_device_dtype
+from ._config import resolve_device_dtype, to_cpu64, to_device
+from ._probes import probe_batches
 
-__all__ = ["WeightsOperator", "SparseWeights", "RasterWeights", "as_operator"]
+__all__ = [
+    "WeightsOperator",
+    "SparseWeights",
+    "RasterWeights",
+    "as_operator",
+    "A1Operator",
+    "A2Operator",
+]
 
 _ROWSUM_ATOL = 1e-10
+
+# Hadamard forms e'(P o Q)e, and the trace each one gives at e = 1.
+_FORMS = ("w*w", "w*wt", "wtw*w", "wtw*wtw")
+_TRACE_FORM = {
+    "trace_wtw": "w*w",
+    "trace_w2": "w*wt",
+    "trace_wtww": "wtw*w",
+    "frob_wtw": "wtw*wtw",
+}
+
+
+def _acc_dtype(device: torch.device) -> torch.dtype:
+    """Accumulation dtype for weighted forms: float64 unless on MPS."""
+    return torch.float32 if device.type == "mps" else torch.float64
 
 
 class _MatmatFn(torch.autograd.Function):
@@ -81,8 +111,16 @@ class WeightsOperator:
         Multiplicities of the eigenvalues +1, -1 and 0 that are known exactly
         from the graph structure (non-isolate components, bipartite components,
         isolates). They are zero when not known.
-    trace_w2 : float
-        Exact ``tr(W @ W) = sum_ij w_ij w_ji``.
+
+    Notes
+    -----
+    The trace properties (:attr:`s0`, :attr:`s1`, :attr:`trace_wtw`,
+    :attr:`trace_w2`, :attr:`trace_wtww`, :attr:`frob_wtw`) are float64 scalars
+    computed once on the CPU and cached. :class:`SparseWeights` and
+    :class:`RasterWeights` compute them exactly. An operator that only
+    implements products falls back to Hutchinson estimates (64 Rademacher
+    probes, seed 0) and records their standard errors in :attr:`estimate_se`.
+    Formulas involving ``A1`` and ``A2`` assume a zero diagonal of ``W``.
     """
 
     n: int
@@ -94,7 +132,6 @@ class WeightsOperator:
     n_unit: int
     n_negunit: int
     n_isolates: int
-    trace_w2: float
 
     # -- products --------------------------------------------------------------
     def matmat(self, X: torch.Tensor) -> torch.Tensor:
@@ -124,6 +161,205 @@ class WeightsOperator:
 
     def _rmatmat(self, X: torch.Tensor) -> torch.Tensor:  # pragma: no cover
         raise NotImplementedError
+
+    # -- traces, diagonals and weighted forms ----------------------------------
+    @property
+    def s0(self) -> float:
+        """Sum of all weights, ``sum_ij w_ij`` (libpysal ``W.s0``)."""
+        return self._scalar("s0")
+
+    @property
+    def trace_wtw(self) -> float:
+        """``tr(W'W) = sum_ij w_ij^2`` (libpysal ``W.trcWtW``)."""
+        return self._scalar("trace_wtw")
+
+    @property
+    def trace_w2(self) -> float:
+        """``tr(WW) = sum_ij w_ij w_ji`` (libpysal ``W.trcW2``)."""
+        return self._scalar("trace_w2")
+
+    @property
+    def s1(self) -> float:
+        """``s1 = 1/2 sum_ij (w_ij + w_ji)^2 = tr(W'W) + tr(WW)``.
+
+        Equal to libpysal ``W.s1`` and ``W.trcWtW_WW``.
+        """
+        return self.trace_wtw + self.trace_w2
+
+    @property
+    def trace_wtww(self) -> float:
+        """``tr(W'WW)``, which also equals ``tr(W'WW')``."""
+        return self._scalar("trace_wtww")
+
+    @property
+    def frob_wtw(self) -> float:
+        """Squared Frobenius norm of ``W'W``, ``tr(W'WW'W)``."""
+        return self._scalar("frob_wtw")
+
+    @property
+    def diag_wtw(self) -> torch.Tensor:
+        """``diag(W'W)``: column sums of squared weights (libpysal ``W.diagWtW``).
+
+        A tensor of shape ``(n,)`` on :attr:`device` in :attr:`dtype`.
+        """
+        dev = self.__dict__.setdefault("_dev", {})
+        if "diag_wtw" not in dev:
+            d = torch.from_numpy(self._diag_wtw64())
+            dev["diag_wtw"] = to_device(d, self.device, self.dtype)
+        return dev["diag_wtw"]
+
+    @property
+    def estimate_se(self) -> dict:
+        """Standard errors of Hutchinson fallback estimates, keyed by name.
+
+        Empty for :class:`SparseWeights` and :class:`RasterWeights`, whose values
+        are exact. For a weighted form it holds the most recent call.
+        """
+        return self.__dict__.setdefault("_estimate_se", {})
+
+    def hadamard_form(self, e, kind: str) -> float:
+        r"""Return the weighted quadratic form :math:`e'(P \circ Q)e`.
+
+        Parameters
+        ----------
+        e : array-like or torch.Tensor, shape (n,)
+            Weights of the form (for example squared residuals).
+        kind : {"w*w", "w*wt", "wtw*w", "wtw*wtw"}
+            The Hadamard product :math:`P \circ Q`:
+
+            * ``"w*w"``: :math:`\sum_{ij} w_{ij}^2 e_i e_j`
+            * ``"w*wt"``: :math:`\sum_{ij} w_{ij} w_{ji} e_i e_j`
+            * ``"wtw*w"``: :math:`\sum_{ij} (W'W)_{ij} w_{ij} e_i e_j`
+            * ``"wtw*wtw"``: :math:`\sum_{ij} (W'W)_{ij}^2 e_i e_j`
+
+            At ``e = 1`` they equal :attr:`trace_wtw`, :attr:`trace_w2`,
+            :attr:`trace_wtww` and :attr:`frob_wtw`.
+
+        Returns
+        -------
+        float
+            Computed on :attr:`device`, accumulated in float64 (float32 on MPS).
+        """
+        if kind not in _FORMS:
+            raise ValueError(f"kind must be one of {_FORMS}, got {kind!r}")
+        e = torch.as_tensor(e).detach().reshape(-1)
+        if e.numel() != self.n:
+            raise ValueError(f"expected {self.n} values, got {e.numel()}")
+        return float(
+            self._form(to_device(e, self.device, _acc_dtype(self.device)), kind)
+        )
+
+    def estimate(
+        self, kind: str, e=None, probes: int = 64, seed: int = 0, batch: int = 16
+    ) -> tuple[float, float]:
+        r"""Hutchinson estimate of a trace or weighted form, with its standard error.
+
+        Uses only products with ``W`` and ``W'``:
+        :math:`e'(P \circ Q)e = \operatorname{tr}(D_e P D_e Q')` is estimated by
+        the mean of :math:`(D_e z)' P D_e Q' z` over Rademacher probes ``z``.
+
+        Parameters
+        ----------
+        kind : str
+            A :meth:`hadamard_form` kind, or one of ``"trace_wtw"``,
+            ``"trace_w2"``, ``"trace_wtww"``, ``"frob_wtw"``.
+        e : array-like or torch.Tensor, shape (n,), optional
+            Weights of the form. ``None`` means ones (the plain trace).
+        probes : int
+            Number of probe vectors (at least 2).
+        seed : int
+            Seed of the CPU probe generator.
+        batch : int
+            Probes per block.
+
+        Returns
+        -------
+        value, se : float
+            The estimate and its standard error (sample standard deviation of
+            the per-probe values over ``sqrt(probes)``).
+        """
+        kind = _TRACE_FORM.get(kind, kind)
+        if kind not in _FORMS:
+            raise ValueError(f"unknown kind {kind!r}")
+        if not isinstance(probes, int) or probes < 2:
+            raise ValueError("probes must be an int >= 2")
+        W, Wt = self._matmat, self._rmatmat
+        P, Qt = {
+            "w*w": (W, Wt),
+            "w*wt": (W, W),
+            "wtw*w": (lambda X: Wt(W(X)), Wt),
+            "wtw*wtw": (lambda X: Wt(W(X)), lambda X: Wt(W(X))),
+        }[kind]
+        if e is not None:
+            e = torch.as_tensor(e).detach().reshape(-1, 1)
+            if e.shape[0] != self.n:
+                raise ValueError(f"expected {self.n} values, got {e.shape[0]}")
+            e = to_device(e, self.device, self.dtype)
+        vals = []
+        with torch.no_grad():
+            for Z, _ in probe_batches(
+                self.n, probes, batch, seed, self.device, self.dtype
+            ):
+                QZ = Qt(Z)
+                if e is not None:
+                    Z, QZ = e * Z, e * QZ
+                vals.append(to_cpu64((Z * P(QZ.contiguous())).sum(0)))
+        v = torch.cat(vals).numpy()
+        return float(v.mean()), float(v.std(ddof=1) / math.sqrt(v.size))
+
+    # Hooks: exact subclasses override these; the defaults only use products.
+    def _scalar(self, name: str) -> float:
+        cache = self.__dict__.setdefault("_structure", {})
+        if name not in cache:
+            cache[name] = float(self._compute_scalar(name))
+        return cache[name]
+
+    def _compute_scalar(self, name: str) -> float:
+        if name == "s0":
+            ones = torch.ones(self.n, 1, device=self.device, dtype=self.dtype)
+            with torch.no_grad():
+                return float(to_cpu64(self._matmat(ones)).sum())
+        value, self.estimate_se[name] = self.estimate(name)
+        return value
+
+    def _form(self, e: torch.Tensor, kind: str):
+        value, self.estimate_se[kind] = self.estimate(kind, e)
+        return value
+
+    def _diag_wtw64(self) -> np.ndarray:
+        """``diag(W'W)`` as float64 NumPy; Hutchinson diagonal estimate here."""
+        cache = self.__dict__.setdefault("_structure", {})
+        if "diag_wtw" not in cache:
+            vals = []
+            with torch.no_grad():
+                for Z, _ in probe_batches(self.n, 64, 16, 0, self.device, self.dtype):
+                    vals.append(to_cpu64(Z * self._rmatmat(self._matmat(Z))))
+            v = torch.cat(vals, dim=1).numpy()
+            cache["diag_wtw"] = v.mean(axis=1)
+            self.estimate_se["diag_wtw"] = v.std(axis=1, ddof=1) / math.sqrt(v.shape[1])
+        return cache["diag_wtw"]
+
+    # -- regimes ---------------------------------------------------------------
+    def restrict(self, labels, transform: str = "r") -> WeightsOperator:
+        """Keep only the links within regimes (block-diagonal ``W``).
+
+        See :func:`torchspreg.regimes.restrict`.
+
+        Parameters
+        ----------
+        labels : array-like or torch.Tensor, shape (n,)
+            Regime of each observation.
+        transform : {"r", "b", "o"}
+            Row-standardize, binarize or keep the kept weights.
+
+        Returns
+        -------
+        WeightsOperator
+            On the same device, with exact structure facts and traces.
+        """
+        from .regimes import restrict
+
+        return restrict(self, labels, transform)
 
     # -- conversion ------------------------------------------------------------
     def to(self, device=None, dtype=None) -> WeightsOperator:  # pragma: no cover
@@ -207,6 +443,68 @@ def _structure_from_csr(W: sp.csr_array) -> dict[str, Any]:
     }
 
 
+# ---------------------------------------------------------------------------
+# exact traces from stored weights
+# ---------------------------------------------------------------------------
+def _lookup(keys: np.ndarray, query: np.ndarray):
+    """Positions of ``query`` in sorted ``keys``, and whether each was found."""
+    if keys.size == 0:
+        return np.zeros(query.size, dtype=np.int64), np.zeros(query.size, dtype=bool)
+    pos = np.minimum(np.searchsorted(keys, query), keys.size - 1)
+    return pos, keys[pos] == query
+
+
+def _wtw_on_pattern(W: sp.csr_array, keys: np.ndarray, chunk: int = 1 << 22):
+    """``(W'W)_ij`` at every stored ``(i, j)`` of ``W``, aligned with ``W.data``.
+
+    ``(W'W)_ac = sum_b w_ba w_bc``: every pair of entries in a row ``b`` adds to
+    one entry, which is kept when ``(a, c)`` is stored in ``W``. The work is
+    ``sum_b deg_b^2`` pairs, in row blocks of about ``chunk`` pairs, and no
+    product matrix is formed.
+    """
+    n = W.shape[0]
+    deg = np.diff(W.indptr).astype(np.int64)
+    cum = np.concatenate([[0], np.cumsum(deg * deg)])
+    g = np.zeros(W.nnz)
+    r0 = 0
+    while r0 < n:
+        r1 = max(int(np.searchsorted(cum, cum[r0] + chunk, side="right")) - 1, r0 + 1)
+        d = deg[r0:r1]
+        cnt = d * d
+        start = np.repeat(W.indptr[r0:r1].astype(np.int64), cnt)
+        dd = np.repeat(d, cnt)
+        t = np.arange(cnt.sum()) - np.repeat(np.cumsum(cnt) - cnt, cnt)
+        p, q = start + t // dd, start + t % dd
+        pos, hit = _lookup(keys, W.indices[p].astype(np.int64) * n + W.indices[q])
+        g += np.bincount(
+            pos[hit], weights=(W.data[p] * W.data[q])[hit], minlength=W.nnz
+        )
+        r0 = r1
+    return g
+
+
+def _sparse_terms(W: sp.csr_array, kind: str, cache: dict):
+    """``(row, col, coef)`` with ``e'(P o Q)e = sum coef * e[row] * e[col]``."""
+    if "edges" not in cache:
+        n = W.shape[0]
+        row = np.repeat(np.arange(n, dtype=np.int64), np.diff(W.indptr))
+        col = W.indices.astype(np.int64)
+        keys = row * n + col  # sorted: canonical CSR
+        pos, hit = _lookup(keys, col * n + row)
+        cache["edges"] = (row, col, keys, np.where(hit, W.data[pos], 0.0))
+    row, col, keys, w_t = cache["edges"]
+    if kind == "w*w":
+        return row, col, W.data**2
+    if kind == "w*wt":
+        keep = w_t != 0
+        return row[keep], col[keep], (W.data * w_t)[keep]
+    if kind == "wtw*w":
+        return row, col, W.data * _wtw_on_pattern(W, keys)
+    # one SpGEMM: the full W'W is needed for its Frobenius norm
+    P = (W.T @ W).tocoo()
+    return P.row.astype(np.int64), P.col.astype(np.int64), P.data**2
+
+
 def _to_torch_sparse(W: sp.csr_array, device: torch.device, dtype: torch.dtype):
     if device.type == "mps":
         coo = W.tocoo()
@@ -237,7 +535,6 @@ def _apply_structure(op: WeightsOperator, s: dict[str, Any]) -> None:
         "n_unit",
         "n_negunit",
         "n_isolates",
-        "trace_w2",
     ):
         setattr(op, key, s[key])
 
@@ -267,7 +564,10 @@ class SparseWeights(WeightsOperator):
     """
 
     def __init__(self, W, device=None, dtype=None, *, _structure=None):
-        csr = sp.csr_array(W, dtype=np.float64)
+        # copy: the clean-up below works in place, and csr_array shares the
+        # caller's arrays when W is already a float64 CSR matrix (copying the
+        # array, not the caller's matrix, avoids scipy's spmatrix deprecation)
+        csr = sp.csr_array(W, dtype=np.float64).copy()
         csr.sum_duplicates()
         csr.eliminate_zeros()
         csr.sort_indices()
@@ -293,6 +593,38 @@ class SparseWeights(WeightsOperator):
 
     def to_scipy(self):
         return self._csr.copy()
+
+    # -- exact traces ------------------------------------------------------------
+    def _terms(self, kind):
+        terms = self._structure.setdefault("terms", {})
+        if kind not in terms:
+            terms[kind] = _sparse_terms(self._csr, kind, terms)
+        return terms[kind]
+
+    def _compute_scalar(self, name):
+        if name == "s0":
+            return self._csr.data.sum()
+        return self._terms(_TRACE_FORM[name])[2].sum()
+
+    def _diag_wtw64(self):
+        s = self._structure
+        if "diag_wtw" not in s:
+            s["diag_wtw"] = np.bincount(
+                self._csr.indices, weights=self._csr.data**2, minlength=self.n
+            )
+        return s["diag_wtw"]
+
+    def _form(self, e, kind):
+        dev = self.__dict__.setdefault("_dev", {})
+        if kind not in dev:
+            row, col, coef = self._terms(kind)
+            dev[kind] = (
+                torch.from_numpy(row).to(self.device),
+                torch.from_numpy(col).to(self.device),
+                to_device(torch.from_numpy(coef), self.device, e.dtype),
+            )
+        row, col, coef = dev[kind]
+        return (coef * e[row] * e[col]).sum()
 
 
 # ---------------------------------------------------------------------------
@@ -320,6 +652,55 @@ def _neighbor_sum(G, contiguity: str):
         src_j = slice(max(-dj, 0), G.shape[1] + min(-dj, 0))
         out[dst_i, dst_j] += G[src_i, src_j]
     return out
+
+
+def _shift(G, di: int, dj: int):
+    """``out[i, j] = G[i + di, j + dj]``, zero outside the grid (NumPy or torch)."""
+    H, Wd = G.shape[:2]
+    out = G * 0
+    out[max(-di, 0) : H - max(di, 0), max(-dj, 0) : Wd - max(dj, 0)] = G[
+        max(di, 0) : H - max(-di, 0), max(dj, 0) : Wd - max(-dj, 0)
+    ]
+    return out
+
+
+@cache
+def _wtw_offsets(contiguity: str) -> dict:
+    """Diagonals of ``W'W`` on a grid: ``{delta: [o, ...]}``.
+
+    Cells ``x`` and ``x + delta`` share the neighbour ``x + o`` for each listed
+    stencil offset ``o`` (both ``o`` and ``o - delta`` are in the stencil).
+    """
+    S = _offsets(contiguity)
+    out: dict = {}
+    for o1 in S:
+        for o2 in S:
+            out.setdefault((o1[0] - o2[0], o1[1] - o2[1]), []).append(o1)
+    return out
+
+
+def _raster_form(inv, e, kind: str, contiguity: str):
+    """``e'(P o Q)e`` for row-standardized raster ``W`` with ``w_xy = inv[x]``.
+
+    ``inv`` (inverse neighbour counts) and ``e`` are grids, zero off the mask.
+    ``W'W`` is visited one diagonal at a time: ``(W'W)_{x, x + delta}`` is the
+    sum of ``inv^2`` over the neighbours that ``x`` and ``x + delta`` share.
+    """
+    if kind == "w*w":
+        return (inv * inv * e * _neighbor_sum(e, contiguity)).sum()
+    if kind == "w*wt":
+        u = inv * e
+        return (u * _neighbor_sum(u, contiguity)).sum()
+    q = inv * inv
+    stencil = _offsets(contiguity)
+    total = 0.0
+    for delta, shared in _wtw_offsets(contiguity).items():
+        if kind == "wtw*w" and delta not in stencil:
+            continue
+        M = sum(_shift(q, *o) for o in shared)
+        coef = M * inv if kind == "wtw*w" else M * M
+        total = total + (coef * e * _shift(e, *delta)).sum()
+    return total
 
 
 def _grid_adjacency(mask: np.ndarray, contiguity: str) -> sp.csr_array:
@@ -385,6 +766,7 @@ class RasterWeights(WeightsOperator):
         m64 = mask.astype(np.float64)
         counts = _neighbor_sum(m64, contiguity)
         inv_c = np.where(mask & (counts > 0), 1.0 / np.maximum(counts, 1.0), 0.0)
+        self._inv_grid = inv_c
         self._structure = self._raster_structure(mask, counts, inv_c)
         _apply_structure(self, self._structure)
 
@@ -525,6 +907,28 @@ class RasterWeights(WeightsOperator):
             op.dims = self.dims
         return op
 
+    # -- exact traces from neighbour counts ----------------------------------------
+    def _compute_scalar(self, name):
+        if name == "s0":
+            return self.n - self.n_isolates
+        e = self.mask.astype(np.float64)
+        return _raster_form(self._inv_grid, e, _TRACE_FORM[name], self.contiguity)
+
+    def _diag_wtw64(self):
+        s = self._structure
+        if "diag_wtw" not in s:
+            q = self._inv_grid**2
+            s["diag_wtw"] = _neighbor_sum(q, self.contiguity)[self.mask]
+        return s["diag_wtw"]
+
+    def _form(self, e, kind):
+        dev = self.__dict__.setdefault("_dev", {})
+        if "inv" not in dev:
+            inv = torch.from_numpy(self._inv_grid)[..., None]
+            dev["inv"] = to_device(inv, self.device, e.dtype)
+        grid = self._to_grid(e[:, None])
+        return _raster_form(dev["inv"], grid, kind, self.contiguity)
+
     def to_scipy(self):
         A = _grid_adjacency(self.mask, self.contiguity)
         deg = np.asarray(A.sum(axis=1)).ravel()
@@ -537,6 +941,153 @@ class RasterWeights(WeightsOperator):
             f"contiguity={self.contiguity!r}, device={self.device}, "
             f"dtype={self.dtype})"
         )
+
+
+def spreg_matmat(op: WeightsOperator, X: torch.Tensor) -> torch.Tensor:
+    """``W X`` with spreg's rounding for CPU float64 sparse weights.
+
+    For a :class:`SparseWeights` on the CPU and float64 ``X`` without gradient,
+    the product goes through SciPy's CSR kernel, the call spreg makes, so the
+    result is bit-identical to spreg's on every platform; ``torch.sparse.mm``
+    sums in a build-dependent order (1-2 ulp apart), which iterative moment
+    solvers can amplify. Every other case uses ``op.matmat``.
+    """
+    csr = getattr(op, "_csr", None)
+    if (
+        csr is not None
+        and op.device.type == "cpu"
+        and X.device.type == "cpu"
+        and X.dtype == torch.float64
+        and not (X.requires_grad and torch.is_grad_enabled())
+    ):
+        return torch.from_numpy(np.asarray(csr @ X.numpy()))
+    return op.matmat(X)
+
+
+# ---------------------------------------------------------------------------
+# GM moment operators
+# ---------------------------------------------------------------------------
+class A1Operator:
+    r"""spreg's GM moment matrix ``A1``, applied without forming ``W'W``.
+
+    .. math::
+
+        A_1 v = c\,\bigl(W'(W v) - d \circ v\bigr)
+
+    with :math:`d = \operatorname{diag}(W'W)` and :math:`c = 1` for ``"het"``
+    (``spreg.utils.get_A1_het``, Arraiz et al. 2010), and :math:`d = t =
+    \operatorname{tr}(W'W)/n` for ``"hom"`` and ``"hom_sc"``
+    (``spreg.utils.get_A1_hom``, Drukker et al. 2013), where ``"hom_sc"`` also
+    scales by :math:`c = 1 / (1 + t^2)` (``scalarKP=True``).
+
+    Parameters
+    ----------
+    op : WeightsOperator
+        Spatial weights, with a zero diagonal.
+    kind : {"het", "hom", "hom_sc"}
+        Which ``A1``.
+
+    Attributes
+    ----------
+    c : float
+        Scale factor.
+    n, device, dtype
+        As for ``op``.
+    """
+
+    def __init__(self, op: WeightsOperator, kind: str = "het"):
+        if kind not in ("het", "hom", "hom_sc"):
+            raise ValueError("kind must be 'het', 'hom' or 'hom_sc'")
+        self.op, self.kind = op, kind
+        self.n, self.device, self.dtype = op.n, op.device, op.dtype
+        t = op.trace_wtw / op.n
+        self.c = 1.0 / (1.0 + t * t) if kind == "hom_sc" else 1.0
+        self._d64 = op._diag_wtw64() if kind == "het" else np.full(op.n, t)
+        self._d = (
+            op.diag_wtw
+            if kind == "het"
+            else torch.full((op.n,), t, device=op.device, dtype=op.dtype)
+        )
+
+    def matmat(self, X: torch.Tensor) -> torch.Tensor:
+        """Return ``A1 @ X`` for ``X`` of shape ``(n,)`` or ``(n, p)``.
+
+        Differentiable with respect to ``X``.
+        """
+        d = self._d if X.ndim == 1 else self._d[:, None]
+        return self.c * (self.op.rmatmat(self.op.matmat(X)) - d * X)
+
+    def __matmul__(self, X: torch.Tensor) -> torch.Tensor:
+        return self.matmat(X)
+
+    @property
+    def diag(self) -> torch.Tensor:
+        """``diag(A1)``, shape ``(n,)`` on :attr:`device` (zero for ``"het"``)."""
+        return self.c * (self.op.diag_wtw - self._d)
+
+    @property
+    def trace_sq(self) -> float:
+        """``tr(A1 A1)``, the squared Frobenius norm of ``A1``."""
+        d, dw = self._d64, self.op._diag_wtw64()
+        return self.c**2 * (self.op.frob_wtw - float(d @ (2 * dw - d)))
+
+    @property
+    def trace_a2(self) -> float:
+        """``tr(A1 A2) = c tr(W'WW)``."""
+        return self.c * self.op.trace_wtww
+
+    def psi_het(self, e) -> np.ndarray:
+        r"""Heteroskedastic moment covariance :math:`\Psi` (Arraiz et al. 2010).
+
+        Equal to ``spreg.error_sp_het.get_vc_het(W, A1, diags(e))``, from the
+        Hadamard forms of :meth:`WeightsOperator.hadamard_form` (no ``A1 E A1``
+        product is formed).
+
+        Parameters
+        ----------
+        e : array-like or torch.Tensor, shape (n,)
+            Diagonal of ``E`` (squared filtered residuals in spreg).
+
+        Returns
+        -------
+        numpy.ndarray, shape (2, 2)
+            float64.
+        """
+        op = self.op
+        ff = op.hadamard_form
+        e64 = to_cpu64(torch.as_tensor(e).detach().reshape(-1)).numpy()
+        d, dw = self._d64, op._diag_wtw64()
+        a1a1 = self.c**2 * (ff(e, "wtw*wtw") - float((d * (2 * dw - d)) @ e64**2))
+        psi11 = 4.0 * a1a1
+        psi12 = 4.0 * self.c * ff(e, "wtw*w")
+        psi22 = 2.0 * (ff(e, "w*w") + ff(e, "w*wt"))
+        return np.array([[psi11, psi12], [psi12, psi22]]) / (2.0 * op.n)
+
+
+class A2Operator:
+    r"""spreg's GM moment matrix :math:`A_2 = (W + W')/2` (``get_A2_hom``).
+
+    Parameters
+    ----------
+    op : WeightsOperator
+        Spatial weights.
+    """
+
+    def __init__(self, op: WeightsOperator):
+        self.op = op
+        self.n, self.device, self.dtype = op.n, op.device, op.dtype
+
+    def matmat(self, X: torch.Tensor) -> torch.Tensor:
+        """Return ``A2 @ X`` for ``X`` of shape ``(n,)`` or ``(n, p)``."""
+        return 0.5 * (self.op.matmat(X) + self.op.rmatmat(X))
+
+    def __matmul__(self, X: torch.Tensor) -> torch.Tensor:
+        return self.matmat(X)
+
+    @property
+    def trace_sq(self) -> float:
+        """``tr(A2 A2) = s1 / 2``."""
+        return 0.5 * self.op.s1
 
 
 # ---------------------------------------------------------------------------

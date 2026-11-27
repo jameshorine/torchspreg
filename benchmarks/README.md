@@ -7,6 +7,7 @@ computation and [spreg](https://github.com/pysal/spreg).
 |---|---|---|
 | [`california.py`](california.py) | California housing (Pace & Barry, 1997), n = 20,640 | `results/california-4nn[-sym]-<machine>.json` |
 | [`raster_scale.py`](raster_scale.py) | simulated rook raster, n up to 10⁶ | `results/raster-<side>x<side>-<machine>.json` |
+| [`scaling.py`](scaling.py) | simulated rook raster, n from 10³ to 10⁷, k from 2 to 128 | `results/scaling[-<t>thread]-<machine>.json` |
 
 ## Measurement
 
@@ -173,6 +174,68 @@ python benchmarks/raster_scale.py --side 1000 --devices cpu mps
 
 On NVIDIA hardware pass `--devices cuda`; result files are named by CPU and
 GPU, so machines do not overwrite each other.
+
+## Scaling design
+
+[`scaling.py`](scaling.py) times both models over n × k × backend:
+
+![Scaling benchmark design: n × k × backend](../docs/source/_static/benchmark-design.png)
+
+* **Levels:** n = 10³ … 10⁷ (raster sides 32, 100, 316, 1000, 3162);
+  k = 2, 8, 32, 128; backends spreg `"LU"`, `"lu"` (CPU) and `"cheb"` (CPU,
+  MPS, CUDA).
+* **Two sweeps, not the full grid:** n at k = 2, and k at n ≈ 10⁵ (side 316),
+  a cross of 40 of the 100 cells per model. The log-determinant, which
+  dominates the cost, does not depend on k.
+* **Memory limits:** spreg runs while n ≤ 2·10⁴ (its standard errors need a
+  dense n × n inverse, 74 GiB at 10⁵) and `"lu"` while n ≤ 10⁵; larger cells
+  are recorded as skipped. 32 cells run per model.
+* **Protocol:** each configuration in a fresh process; 1 cold fit, 2 warm-up
+  fits, 30 timed fits (15 for spreg); median, IQR and bootstrap 95% CI; checked
+  against `"lu"` before it is recorded. A second run uses 1 thread on the CPU.
+
+```bash
+python benchmarks/scaling.py --devices cpu mps
+python benchmarks/scaling.py --devices cpu --threads 1
+python benchmarks/plot_scaling.py benchmarks/results/scaling-<machine>.json
+```
+
+## Scaling (preliminary)
+
+> **Preliminary.** 5 repeats, k ∈ {2, 8}, n ≤ 10⁶, 8 threads, on a laptop. It
+> does not meet #2's protocol (≥30 repeats, k up to 128, n up to 10⁷, a
+> single-thread run); the full run will replace it.
+
+Apple M2, 8 threads, git commit 7ce129f; median of 5 timed fits after 1
+warm-up (setup + fit). Same raster and DGP as above, with k slopes. Every
+equivalence check passed (spreg `"LU"` vs `"lu"`; `"cheb"` vs `"lu"`).
+
+![time against n](results/prelim/figures/time-vs-n-apple-m2.png)
+
+![peak memory against n](results/prelim/figures/memory-vs-n-apple-m2.png)
+
+![time against k](results/prelim/figures/time-vs-k-apple-m2.png)
+
+Lag model, k = 2 (error-model times are within 12%):
+
+| n | spreg `"LU"` | `"lu"`, CPU | `"cheb"`, CPU | `"cheb"`, MPS |
+|---:|---:|---:|---:|---:|
+| 1,024 | 0.15 s, 0.27 GiB | 0.05 s, 0.37 GiB | 0.04 s, 0.37 GiB | 0.11 s, 0.39 GiB |
+| 10,000 | 17.3 s, 5.89 GiB | 0.28 s, 0.35 GiB | 0.16 s, 0.34 GiB | 0.11 s, 0.35 GiB |
+| 99,856 | not run (74 GiB dense inverse) | 3.77 s, 0.70 GiB | 1.20 s, 0.44 GiB | 0.68 s, 0.43 GiB |
+| 1,000,000 | not run | not run | 15.7 s, 1.42 GiB | 5.93 s, 1.65 GiB |
+
+* Speedup over spreg, geometric mean over n ≤ 10⁴: 16×; at n = 10⁴, 62–179×.
+* k = 8 costs the same as k = 2 (within 8% for `"lu"`, 2% for `"cheb"`).
+* MPS has a fixed cost of about 0.1 s, so it leads only from n ≈ 10⁴.
+
+Results: [`results/prelim/scaling-prelim-apple-m2.json`](results/prelim/scaling-prelim-apple-m2.json).
+
+```bash
+python benchmarks/scaling.py --sides 32 100 316 1000 --ks 2 8 --k-side 316 \
+    --repeat 5 --repeat-spreg 5 --warmup 1 --devices cpu mps
+python benchmarks/plot_scaling.py benchmarks/results/scaling-<machine>.json
+```
 
 ## References
 

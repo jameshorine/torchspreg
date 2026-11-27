@@ -1,17 +1,42 @@
 """torchspreg: matrix-free, differentiable spatial econometrics in PyTorch.
 
 The torch-native core lives in :mod:`torchspreg.models` (``SpatialLag``,
-``SpatialError``), :mod:`torchspreg.operators`, :mod:`torchspreg.logdet`,
-:mod:`torchspreg.solve` and :mod:`torchspreg.nn`. ``ML_Lag`` and ``ML_Error``
-mirror the interface of the corresponding ``spreg`` classes. Example data are in
+``SpatialError``, ``spatial_lags``), :mod:`torchspreg.operators`,
+:mod:`torchspreg.logdet`, :mod:`torchspreg.solve` and :mod:`torchspreg.nn`.
+``ML_Lag`` and ``ML_Error`` mirror the interface of the corresponding ``spreg``
+classes. Regression diagnostics are in :mod:`torchspreg.diagnostics` and
+:mod:`torchspreg.diagnostics_sp`, robust covariance in :mod:`torchspreg.robust`,
+spatial impacts in :mod:`torchspreg.impacts`, spatial regimes in
+:mod:`torchspreg.regimes`, panel models in :mod:`torchspreg.panel` and
+specification search in :mod:`torchspreg.spsearch`. Example data are in
 :mod:`torchspreg.datasets`.
 """
 
 import contextlib
 from importlib.metadata import PackageNotFoundError, version
 
-from . import datasets, nn
+from . import (
+    datasets,
+    dgp,
+    diagnostics,
+    diagnostics_sp,
+    error_sp,
+    error_sp_het,
+    impacts,
+    nn,
+    ols,
+    panel,
+    regimes,
+    robust,
+    spsearch,
+    twosls,
+)
 from ._config import PrecisionWarning
+from .diagnostics_sp import LMtests, MoranRes, lm_tests, moran_res
+from .error_sp import GM_Combo, GM_Endog_Error, GM_Error
+from .error_sp_het import GM_Combo_Het, GM_Endog_Error_Het, GM_Error_Het
+from .error_sp_hom import GM_Combo_Hom, GM_Endog_Error_Hom, GM_Error_Hom, GMM_Error
+from .impacts import Impacts, Multipliers, i_multipliers, spatial_impacts, spmultiplier
 from .logdet import (
     ChebLogDet,
     DenseLogDet,
@@ -23,33 +48,104 @@ from .logdet import (
 )
 from .ml_error import ML_Error
 from .ml_lag import ML_Lag
-from .models import MLFit, SpatialError, SpatialLag
-from .operators import RasterWeights, SparseWeights, WeightsOperator, as_operator
+from .models import MLFit, SpatialError, SpatialLag, comfac_test, spatial_lags
+from .ols import OLS, BaseOLS, BaseWLS, OLSFit, fit_ols
+from .operators import (
+    A1Operator,
+    A2Operator,
+    RasterWeights,
+    SparseWeights,
+    WeightsOperator,
+    as_operator,
+)
+from .panel import PanelFE, PanelOperator, PanelRE, PooledOLS
+from .robust import KernelWeights, as_kernel, robust_vm
 from .solve import Traces, info_traces, resolvent
+from .spsearch import gets_gns, gets_sdm, stge_classic, stge_kb, stge_pre
+from .twosls import TSLS, BaseTSLS, TSLSFit, tsls_fit
+from .twosls_sp import BaseGM_Lag, GM_Lag
 
 __all__ = [
+    "A1Operator",
+    "A2Operator",
+    "BaseGM_Lag",
+    "BaseOLS",
+    "BaseTSLS",
+    "BaseWLS",
     "ChebLogDet",
     "DenseLogDet",
     "EigLogDet",
+    "GMM_Error",
+    "GM_Combo",
+    "GM_Combo_Het",
+    "GM_Combo_Hom",
+    "GM_Endog_Error",
+    "GM_Endog_Error_Het",
+    "GM_Endog_Error_Hom",
+    "GM_Error",
+    "GM_Error_Het",
+    "GM_Error_Hom",
+    "GM_Lag",
+    "Impacts",
+    "KernelWeights",
+    "LMtests",
     "LULogDet",
     "LogDet",
     "MLFit",
     "ML_Error",
     "ML_Lag",
+    "MoranRes",
+    "Multipliers",
+    "OLS",
+    "OLSFit",
+    "PanelFE",
+    "PanelOperator",
+    "PanelRE",
+    "PooledOLS",
     "PrecisionWarning",
     "RasterWeights",
     "SparseWeights",
     "SpatialError",
     "SpatialLag",
+    "TSLS",
+    "TSLSFit",
     "TaylorLogDet",
     "Traces",
     "WeightsOperator",
+    "as_kernel",
     "as_operator",
+    "comfac_test",
     "datasets",
+    "dgp",
+    "diagnostics",
+    "diagnostics_sp",
+    "error_sp",
+    "error_sp_het",
+    "fit_ols",
+    "gets_gns",
+    "gets_sdm",
+    "i_multipliers",
+    "impacts",
     "info_traces",
+    "lm_tests",
     "make_logdet",
+    "moran_res",
     "nn",
+    "ols",
+    "panel",
+    "regimes",
     "resolvent",
+    "robust",
+    "robust_vm",
+    "spatial_impacts",
+    "spatial_lags",
+    "spmultiplier",
+    "spsearch",
+    "stge_classic",
+    "stge_kb",
+    "stge_pre",
+    "tsls_fit",
+    "twosls",
 ]
 
 with contextlib.suppress(PackageNotFoundError):

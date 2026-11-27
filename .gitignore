@@ -23,6 +23,7 @@ coverage.xml
 htmlcov/
 
 # Tooling caches
+.asv/
 .ruff_cache/
 .mypy_cache/
 .ipynb_checkpoints/

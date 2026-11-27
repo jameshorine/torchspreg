@@ -3,17 +3,16 @@
 from __future__ import annotations
 
 import numpy as np
-import pandas as pd
 
 from . import _spreg_compat as C  # noqa: N812
+from ._facade import SpregFacade
 from .models import SpatialError
-from .operators import as_operator
 
 __all__ = ["ML_Error"]
 
 
-class ML_Error(C.RegressionPropsY, C.RegressionPropsVM):
-    """ML estimation of the spatial error model, with spreg's interface.
+class ML_Error(SpregFacade):
+    """ML spatial error and SLX-error models, with spreg's interface.
 
     A drop-in counterpart of :class:`spreg.ML_Error`: same arguments, attribute
     names, shapes and summary. Fitting runs on the torchspreg core, so it also
@@ -28,9 +27,11 @@ class ML_Error(C.RegressionPropsY, C.RegressionPropsVM):
     w : libpysal.graph.Graph, libpysal.weights.W, sparse matrix, or WeightsOperator
         Spatial weights (row-standardized).
     slx_lags : int
-        Must be 0 (SLX-error is not supported in v0.1).
-    slx_vars : str or list
-        Unused (kept for spreg compatibility).
+        Number of spatial lags of ``x`` to include. With ``slx_lags > 0`` the
+        model is the SLX-error model; the lags are built on the device
+        (:func:`torchspreg.spatial_lags`).
+    slx_vars : "All" or list of bool
+        Which columns of ``x`` are lagged.
     regimes : None
         Must be None.
     method : {"full", "lu", "ord", "cheb", "mc"}
@@ -49,7 +50,7 @@ class ML_Error(C.RegressionPropsY, C.RegressionPropsVM):
     Attributes
     ----------
     betas : array, shape (k + 1, 1)
-        Coefficients; lambda is last.
+        Coefficients (``x``, then their spatial lags); lambda is last.
     lam : float
         Spatial autoregressive coefficient of the error.
     u, predy, e_filtered : array, shape (n, 1)
@@ -82,6 +83,9 @@ class ML_Error(C.RegressionPropsY, C.RegressionPropsVM):
     >>> m = torchspreg.ML_Error(y, x, w, name_y="HOVAL", name_x=["INC", "CRIME"])
     >>> round(float(m.lam), 4)
     0.3578
+    >>> slx = torchspreg.ML_Error(y, x, w, slx_lags=1, name_x=["INC", "CRIME"])
+    >>> slx.name_x[3:]
+    ['W_INC', 'W_CRIME', 'lambda']
     """
 
     def __init__(
@@ -90,7 +94,7 @@ class ML_Error(C.RegressionPropsY, C.RegressionPropsVM):
         x,
         w,
         slx_lags=0,
-        slx_vars="All",  # noqa: ARG002
+        slx_vars="All",
         regimes=None,
         method="full",
         epsilon=0.0000001,
@@ -105,16 +109,18 @@ class ML_Error(C.RegressionPropsY, C.RegressionPropsVM):
         vm_traces="auto",
         **logdet_kw,
     ):
-        C.check_unsupported(slx_lags, regimes)
+        C.check_unsupported(regimes)
         method_upper = C.check_method(method)
-        n = C.USER.check_arrays(y, x)
-        y, name_y = C.USER.check_y(y, n, name_y)
-        x_constant, name_x, warn = C.USER.check_constant(x, name_x)
-        name_x = C.USER.set_name_x(name_x, x_constant)
-        C.set_warn(self, warn)
-        op = as_operator(w, n=n, device=device, dtype=dtype)
+        y, x, _, _ = self._check_data(
+            y, x, name_y=name_y, name_x=name_x, name_ds=name_ds
+        )
+        op = self._set_weights(w, name_w, device=device, dtype=dtype)
+        X, x, _ = self._slx(op, x, slx_lags, slx_vars)
+        self.title = "ML SPATIAL ERROR"
+        if slx_lags > 0:
+            self.title += " WITH SLX (SLX-Error)"
         # spreg's title keeps the method as typed (before upper-casing)
-        self.title = "ML SPATIAL ERROR (METHOD = " + method + ")"
+        self.title += " (METHOD = " + method + ")"
 
         tr3 = (
             "symmetrized" if method_upper == "ORD" and op.symmetric_pattern else "exact"
@@ -127,36 +133,30 @@ class ML_Error(C.RegressionPropsY, C.RegressionPropsVM):
             tr3=tr3,
             **logdet_kw,
         )
-        fit = model.fit(y, x_constant)
+        fit = model.fit(y, X)
 
-        self.y = y
-        self.x = x_constant
-        self.n, self.k = x_constant.shape
-        self.method = method_upper
-        self.epsilon = epsilon
-        self.lam = np.float64(fit.spatial)
-        self.logll = np.float64(fit.logll)
-        self.betas = fit.betas
-        self.u = fit.u
-        self.predy = fit.predy
-        self.e_filtered = fit.extra["e_filtered"]
-        self.sig2 = np.array([[fit.sig2]])
-        self.vm1 = fit.vm1
-        self.vm = fit.vm
+        self._set_fit(
+            fit,
+            op,
+            y=y,
+            x=x,
+            method=method_upper,
+            epsilon=epsilon,
+            lam=np.float64(fit.spatial),
+            logll=np.float64(fit.logll),
+            betas=fit.betas,
+            u=fit.u,
+            predy=fit.predy,
+            e_filtered=fit.extra["e_filtered"],
+            sig2=np.array([[fit.sig2]]),
+            vm1=fit.vm1,
+            vm=fit.vm,
+        )
 
-        self.name_ds = C.USER.set_name_ds(name_ds)
-        self.name_y = C.USER.set_name_y(name_y)
-        self.name_x = name_x
         self.name_x.append("lambda")
-        self.name_w = C.name_w(name_w, w)
-        self.aic = C.DIAG.akaike(reg=self)
-        self.schwarz = C.DIAG.schwarz(reg=self)
-        self.output = pd.DataFrame(self.name_x, columns=["var_names"])
-        self.output["var_type"] = ["o"] + ["x"] * (len(self.name_x) - 2) + ["lambda"]
-        self.output["regime"], self.output["equation"] = (0, 0)
-        self.other_top = C._nonspat_top(self, ml=True)
-        C.quiet_output(reg=self, vm=vm, robust=False, other_end=False, latex=latex)
-
-        self.device = op.device
-        self.dtype = op.dtype
-        self.torch_fit = fit
+        self._ml_criteria()
+        self._set_output(
+            self.name_x, ["o"] + ["x"] * (len(self.name_x) - 2) + ["lambda"]
+        )
+        self.other_top = self._ml_top()
+        self._summarize(vm=vm, latex=latex)

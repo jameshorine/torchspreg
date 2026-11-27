@@ -1,3 +1,5 @@
+import warnings
+
 import numpy as np
 import pytest
 import scipy.sparse as sp
@@ -81,6 +83,36 @@ def test_inverse_distance_symmetric_is_symmetrizable():
     C = np.where(D > 0, 1 / np.where(D > 0, D, 1), 0)
     op = SparseWeights(C)
     assert op.symmetrizable and not op.row_standardized
+
+
+def _w_with_explicit_zero():
+    from libpysal.weights import W
+
+    with warnings.catch_warnings():  # islands, libpysal's own deprecations
+        warnings.simplefilter("ignore")
+        return W({0: [1, 2], 1: [0], 2: [0]}, {0: [1.0, 0.0], 1: [1.0], 2: [1.0]})
+
+
+@pytest.mark.parametrize("build", [SparseWeights, as_operator])
+def test_callers_sparse_matrix_unchanged(build):
+    """Regression: the clean-up (eliminate_zeros, ...) used to run in place."""
+    w = _w_with_explicit_zero()
+    S = w.sparse
+    before = (S.nnz, S.data.copy(), S.indices.copy(), S.indptr.copy())
+    assert before[0] == 4 and 0.0 in before[1]  # the explicit zero is stored
+    op = build(S)
+    assert op.to_scipy().nnz == 3
+    after = (S.nnz, S.data, S.indices, S.indptr)
+    assert after[0] == before[0]
+    for a, b in zip(after[1:], before[1:], strict=True):
+        np.testing.assert_array_equal(a, b)
+    assert w.sparse.nnz == 4  # libpysal's cached matrix too
+
+
+def test_as_operator_keeps_w_sparse():
+    w = _w_with_explicit_zero()
+    as_operator(w)  # through w.sparse
+    assert w.sparse.nnz == 4 and 0.0 in w.sparse.data
 
 
 class TestAsOperator:

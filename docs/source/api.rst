@@ -9,8 +9,59 @@ spreg-compatible models
 .. autosummary::
    :toctree: generated/
 
+   OLS
+   TSLS
    ML_Lag
    ML_Error
+   GM_Lag
+   GM_Error
+   GM_Endog_Error
+   GM_Combo
+   GM_Error_Het
+   GM_Endog_Error_Het
+   GM_Combo_Het
+   GM_Error_Hom
+   GM_Endog_Error_Hom
+   GM_Combo_Hom
+   GMM_Error
+
+Panels
+------
+
+Non-spatial panel estimators and data preparation (:mod:`torchspreg.panel`,
+``spreg.panel``); :class:`PanelOperator` applies :math:`I_T \otimes W`
+period by period.
+
+.. autosummary::
+   :toctree: generated/
+
+   PooledOLS
+   PanelFE
+   PanelRE
+   PanelOperator
+   panel.prepare_panel
+   panel.PanelData
+   panel.PanelFit
+   panel.check_panel
+   panel.demean_panel
+   panel.panel_means
+   panel.time_inv_check
+   panel.hausman
+
+Base estimators
+---------------
+
+.. autosummary::
+   :toctree: generated/
+
+   BaseOLS
+   BaseWLS
+   BaseTSLS
+   BaseGM_Lag
+   fit_ols
+   OLSFit
+   tsls_fit
+   TSLSFit
 
 Torch-native models
 -------------------
@@ -32,6 +83,14 @@ Spatial weights
    WeightsOperator
    SparseWeights
    RasterWeights
+   A1Operator
+   A2Operator
+
+Every weights operator carries exact traces (``s0``, ``s1``, ``trace_w2``,
+``trace_wtw``, ``trace_wtww``, ``frob_wtw``), ``diag_wtw``, Hadamard forms
+(``hadamard_form``) and Hutchinson estimates (``estimate``) for operators that
+only implement products. ``restrict`` keeps the links within regimes
+(:func:`regimes.restrict`).
 
 Log-determinants
 ----------------
@@ -57,6 +116,152 @@ Solves and traces
    info_traces
    Traces
 
+SLX and spatial Durbin terms
+----------------------------
+
+Spatial lags of the regressors built on the device, and the common factor
+test of the spatial Durbin model (``ML_Lag(slx_lags=...)``,
+``ML_Error(slx_lags=...)``).
+
+.. autosummary::
+   :toctree: generated/
+
+   spatial_lags
+   comfac_test
+
+Diagnostics
+-----------
+
+Fit statistics and specification tests (:mod:`torchspreg.diagnostics`,
+``spreg.diagnostics``).
+
+.. autosummary::
+   :toctree: generated/
+
+   diagnostics.chisqprob
+   diagnostics.gram
+   diagnostics.nested_rss
+   diagnostics.f_stat
+   diagnostics.t_stat
+   diagnostics.r2
+   diagnostics.ar2
+   diagnostics.se_betas
+   diagnostics.log_likelihood
+   diagnostics.akaike
+   diagnostics.schwarz
+   diagnostics.likratiotest
+   diagnostics.vm_trace_se
+   diagnostics.condition_index
+   diagnostics.jarque_bera
+   diagnostics.breusch_pagan
+   diagnostics.koenker_bassett
+   diagnostics.white
+   diagnostics.vif
+   diagnostics.constant_check
+
+Spatial diagnostics
+-------------------
+
+Matrix-free LM tests and Moran's I of the residuals
+(:mod:`torchspreg.diagnostics_sp`, ``spreg.diagnostics_sp``).
+
+.. autosummary::
+   :toctree: generated/
+
+   diagnostics_sp.LMtests
+   diagnostics_sp.MoranRes
+   diagnostics_sp.SpatialDiagCache
+   diagnostics_sp.lm_tests
+   diagnostics_sp.moran_i
+   diagnostics_sp.moran_res
+
+.. A stub page for LM_TESTS would collide with lm_tests on case-insensitive
+   file systems, so the constant is documented inline.
+
+.. autodata:: torchspreg.diagnostics_sp.LM_TESTS
+   :no-value:
+
+Specification search
+--------------------
+
+spreg's search strategies (:mod:`torchspreg.spsearch`, ``spreg.spsearch``).
+
+.. autosummary::
+   :toctree: generated/
+
+   stge_classic
+   stge_kb
+   stge_pre
+   gets_gns
+   gets_sdm
+
+Robust covariance
+-----------------
+
+White and spatial HAC covariance (:mod:`torchspreg.robust`,
+``spreg.robust``).
+
+.. autosummary::
+   :toctree: generated/
+
+   robust.KernelWeights
+   robust.as_kernel
+   robust.check_robust
+   robust.robust_psi0
+   robust.robust_vm
+   robust.hac_multi
+
+Impacts
+-------
+
+Matrix-free spatial multipliers, direct, indirect and total impacts, and
+observation-level impacts (:mod:`torchspreg.impacts`,
+``spreg.sputils.spmultiplier`` and ``i_multipliers``).
+
+.. autosummary::
+   :toctree: generated/
+
+   impacts.Multipliers
+   impacts.Impacts
+   impacts.spmultiplier
+   impacts.spatial_impacts
+   impacts.i_multipliers
+
+Regimes
+-------
+
+Regime-restricted weights, the regime design without the ``n x (k R)`` sparse
+matrix, and Chow and Wald tests (:mod:`torchspreg.regimes`,
+``spreg.regimes``).
+
+.. autosummary::
+   :toctree: generated/
+
+   regimes.restrict
+   regimes.RegimeRasterWeights
+   regimes.w_regime
+   regimes.w_regimes
+   regimes.w_regimes_union
+   regimes.regime_index
+   regimes.RegimeDesign
+   regimes.segment_gram
+   regimes.SegmentGram
+   regimes.regime_ols
+   regimes.RegimeOLSFit
+   regimes.stack_multi
+   regimes.check_reg_list
+   regimes.check_regimes
+   regimes.check_regi_args
+   regimes.check_cols2regi
+   regimes.check_const_regi
+   regimes.set_name_x_regimes
+   regimes.Chow
+   regimes.Wald
+   regimes.chow_test
+   regimes.wald_test
+   regimes.buildR
+   regimes.buildR1var
+
 Differentiable losses
 ---------------------
 
@@ -75,6 +280,32 @@ Example data
    datasets.california_housing
    datasets.pace_barry_weights
    datasets.CaliforniaHousing
+
+Simulation
+----------
+
+.. autosummary::
+   :toctree: generated/
+
+   dgp.make_error
+   dgp.make_x
+   dgp.make_wx
+   dgp.make_xb
+   dgp.make_wxg
+   dgp.dgp_errproc
+   dgp.dgp_ols
+   dgp.dgp_slx
+   dgp.dgp_sperror
+   dgp.dgp_slxerror
+   dgp.dgp_lag
+   dgp.dgp_spdurbin
+   dgp.dgp_lagerr
+   dgp.dgp_gns
+   dgp.dgp_mess
+   dgp.dgp_probit
+   dgp.make_bin
+   dgp.make_heterror
+   dgp.make_vmult
 
 Warnings
 --------
