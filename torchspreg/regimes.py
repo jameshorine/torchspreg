@@ -22,8 +22,8 @@ Implicit regime design
     ``x2xsp``). Per-regime Grams ``X_r'X_r`` and ``X_r'y`` are accumulated on the
     device with ``index_add`` (:func:`segment_gram`); the ``(k R) x (k R)``
     algebra runs in float64 on the CPU. Names, ``kr``, ``kf``, ``kryd`` and ``nr``
-    are spreg's. :func:`regime_ols` fits pooled and separate ("multi") least
-    squares from those Grams.
+    are spreg's. :func:`regime_ols` fits spreg's ``OLS_Regimes`` (pooled,
+    group-wise heteroskedastic or separate) from those Grams.
 
 Tests
     :class:`Chow`, :class:`Wald`, :func:`wald_test`, :func:`buildR` and
@@ -51,7 +51,7 @@ Examples
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, NamedTuple
+from typing import Any
 
 import numpy as np
 import scipy.sparse as sp
@@ -112,6 +112,14 @@ _TRANSFORMS = ("r", "b", "o")
 # ===========================================================================
 # regime labels
 # ===========================================================================
+def _tensor(a, dtype=np.float64) -> torch.Tensor:
+    """A CPU tensor from array-like data (read-only arrays are copied)."""
+    arr = np.asarray(a, dtype=dtype)
+    if not arr.flags.writeable:
+        arr = arr.copy()
+    return torch.from_numpy(arr)
+
+
 def _as_array(values) -> np.ndarray:
     if isinstance(values, torch.Tensor):
         return values.detach().cpu().numpy().reshape(-1)
@@ -979,8 +987,8 @@ def check_const_regi(x, name_x, index, regimes_set):
         spreg's warning naming the removed variables.
     """
     is_t = isinstance(x, torch.Tensor)
-    X = x if is_t else torch.from_numpy(np.asarray(x, dtype=np.float64))
-    idx = torch.as_tensor(np.asarray(index), dtype=torch.long).to(X.device)
+    X = x if is_t else _tensor(x)
+    idx = _index_tensor(index, X.device).reshape(-1)
     nr = len(regimes_set)
     with torch.no_grad():
         ptp = _segment_reduce(X, idx, nr, "amax") - _segment_reduce(X, idx, nr, "amin")
@@ -1005,7 +1013,8 @@ def check_const_regi(x, name_x, index, regimes_set):
     return out, ["CONSTANT", *keep_x], warn
 
 
-class SegmentGram(NamedTuple):
+@dataclass(frozen=True)
+class SegmentGram:
     """Per-regime cross products, float64 on the CPU.
 
     Attributes
@@ -1029,7 +1038,7 @@ class SegmentGram(NamedTuple):
 def _index_tensor(index, device) -> torch.Tensor:
     if isinstance(index, torch.Tensor):
         return index.to(device=device, dtype=torch.long)
-    return torch.from_numpy(np.asarray(index, dtype=np.int64)).to(device)
+    return _tensor(index, np.int64).to(device)
 
 
 def segment_gram(X, index, nr: int | None = None, y=None) -> SegmentGram:
@@ -1067,20 +1076,12 @@ def segment_gram(X, index, nr: int | None = None, y=None) -> SegmentGram:
     >>> g.xty[1], g.counts
     (array([ 3., 15.]), array([2, 1]))
     """
-    A = (
-        X
-        if isinstance(X, torch.Tensor)
-        else torch.from_numpy(np.asarray(X, np.float64))
-    )
+    A = X if isinstance(X, torch.Tensor) else _tensor(X)
     A = A.detach()
     A = A.reshape(-1, 1) if A.ndim == 1 else A
     n, p = A.shape
     if y is not None:
-        yt = (
-            y
-            if isinstance(y, torch.Tensor)
-            else torch.from_numpy(np.asarray(y, np.float64))
-        )
+        yt = y if isinstance(y, torch.Tensor) else _tensor(y)
         yt = yt.detach().reshape(-1, 1)
         if yt.shape[0] != n:
             raise ValueError(f"y has {yt.shape[0]} rows, X has {n}")
@@ -1159,6 +1160,8 @@ class RegimeDesign:
         spreg's numbers of regime, global and regime endogenous variables.
     K : int
         Number of coefficients, ``kr * nr + kf``.
+    var_names : list of str
+        Names of the ``k`` exogenous variables.
     name_x, name_yend : list of str
         spreg's coefficient names for the two blocks.
     x_types, yend_types : list of str
@@ -1206,6 +1209,7 @@ class RegimeDesign:
         cx = ([constant_regi == "many"] if const else []) + c2r[:k]
         cy = c2r[k:]
         self.k, self.k_yend = k, k_yend
+        self.var_names = list(name_x) if name_x else [f"var_{i + 1}" for i in range(k)]
         self.p = len(cx) + len(cy)
         self._const = const
         self.name_x, self.x_types, self.x_rlist = set_name_x_regimes(
@@ -1277,10 +1281,7 @@ class RegimeDesign:
         """
 
         def as_t(a):
-            if isinstance(a, torch.Tensor):
-                t = a.detach()
-            else:
-                t = torch.from_numpy(np.asarray(a, dtype=np.float64))
+            t = a.detach() if isinstance(a, torch.Tensor) else _tensor(a)
             t = t.reshape(-1, 1) if t.ndim == 1 else t
             if not t.is_floating_point():
                 t = t.to(torch.float64)
@@ -1319,29 +1320,34 @@ class RegimeDesign:
             pos = np.concatenate([np.flatnonzero(r == k), glob])
             yield k, pos, j[pos]
 
-    def gram(self, seg: SegmentGram) -> np.ndarray:
+    def gram(self, seg: SegmentGram, weights=None) -> np.ndarray:
         """``X'X`` of the expanded design, ``(K, K)``, from the regime Grams.
 
         Parameters
         ----------
         seg : SegmentGram
             Per-regime Grams of ``Z``.
+        weights : array-like, shape (nr,), optional
+            Scale of each regime's Gram (``X' D X`` with ``D`` constant within
+            regimes).
 
         Returns
         -------
         numpy.ndarray
             float64.
         """
+        wts = np.ones(self.nr) if weights is None else np.asarray(weights, float)
         G = np.zeros((self.K, self.K))
         for k, pos, j in self._blocks():
-            G[np.ix_(pos, pos)] += seg.xtx[k][np.ix_(j, j)]
+            G[np.ix_(pos, pos)] += wts[k] * seg.xtx[k][np.ix_(j, j)]
         return G
 
-    def cross(self, seg: SegmentGram) -> np.ndarray:
-        """``X'y`` of the expanded design, ``(K,)``."""
+    def cross(self, seg: SegmentGram, weights=None) -> np.ndarray:
+        """``X'y`` of the expanded design, ``(K,)``; ``weights`` as in :meth:`gram`."""
+        wts = np.ones(self.nr) if weights is None else np.asarray(weights, float)
         f = np.zeros(self.K)
         for k, pos, j in self._blocks():
-            f[pos] += seg.xty[k][j]
+            f[pos] += wts[k] * seg.xty[k][j]
         return f
 
     def coef_matrix(self, betas) -> np.ndarray:
@@ -1400,7 +1406,7 @@ class RegimeDesign:
 # ===========================================================================
 @dataclass
 class RegimeOLSFit:
-    """Least squares with regimes: pooled or separate by regime.
+    """Least squares with regimes (``spreg.OLS_Regimes`` without diagnostics).
 
     Attributes
     ----------
@@ -1411,7 +1417,7 @@ class RegimeOLSFit:
     u, predy : numpy.ndarray, shape (n, 1)
         Residuals and predicted values.
     sig2 : float or numpy.ndarray
-        Error variance (one per regime for separate fits).
+        Error variance as spreg reports it (one per regime for separate fits).
     utu : float
         Sum of squared residuals.
     n, k : int
@@ -1419,11 +1425,16 @@ class RegimeOLSFit:
     kr, kf, kryd, nr : int
         spreg's regime counts (inputs of :class:`Chow`).
     design : RegimeDesign
-    separate : bool
-        One regression per regime (spreg's ``regime_err_sep=True``).
+        The fitted design; for separate fits, without the variables that
+        :func:`check_const_regi` removed.
+    method : {"pooled", "groupwise", "separate"}
+        One regression; one with group-wise heteroskedasticity (FGLS with a
+        variance per regime); or one regression per regime.
     multi : dict
         For separate fits, ``{tag: per-regime fit}`` with ``betas``, ``vm``,
-        ``u``, ``predy``, ``sig2``, ``n`` and ``k``.
+        ``u``, ``predy``, ``sig2``, ``n``, ``k`` and ``name_x``.
+    warn : str or None
+        spreg's warning for removed variables.
     """
 
     betas: np.ndarray
@@ -1439,8 +1450,9 @@ class RegimeOLSFit:
     kryd: int
     nr: int
     design: RegimeDesign
-    separate: bool
+    method: str
     multi: dict = field(default_factory=dict)
+    warn: str | None = None
 
 
 @dataclass
@@ -1452,17 +1464,37 @@ class _RegimeFit:
     sig2: float
     n: int
     k: int
+    name_x: list
+
+
+def _residuals(design: RegimeDesign, Z, yt, betas):
+    """``predy``, ``u`` (float64 NumPy) and the per-regime ``u'u``."""
+    idx = design._index(Z.device)
+    with torch.no_grad():
+        predy_t = design.predict(Z, betas)
+        u_t = yt - predy_t
+        u2 = u_t.to(_acc_dtype(Z.device))[:, None] ** 2
+        utu_r = torch.zeros(design.nr, 1, device=Z.device, dtype=u2.dtype)
+        utu_r = as_cpu64(utu_r.index_add_(0, idx, u2)).ravel()
+    return as_cpu64(predy_t).reshape(-1, 1), as_cpu64(u_t).reshape(-1, 1), utu_r
 
 
 def regime_ols(
-    y, x, design: RegimeDesign, *, separate=False, sig2n_k=True, device=None, dtype=None
+    y,
+    x,
+    design: RegimeDesign,
+    *,
+    regime_err_sep=False,
+    sig2n_k=True,
+    device=None,
+    dtype=None,
 ) -> RegimeOLSFit:
     """Least squares with regime-varying coefficients from segment Grams.
 
     The per-regime Grams are accumulated on the device; the coefficients come
-    from one ``(K, K)`` solve (pooled) or ``nr`` batched ``(p, p)`` solves
-    (``separate``) in float64 on the CPU, as spreg's ``OLS_Regimes`` with
-    ``regime_err_sep=False`` and ``True``.
+    from ``(K, K)`` (pooled) or ``nr`` batched ``(p, p)`` (separate) solves in
+    float64 on the CPU. The estimates are spreg's ``OLS_Regimes`` (no robust
+    covariance, no SLX).
 
     Parameters
     ----------
@@ -1472,10 +1504,11 @@ def regime_ols(
         Exogenous variables without the constant.
     design : RegimeDesign
         Without endogenous variables.
-    separate : bool
-        One regression per regime with its own error variance. Requires every
-        coefficient to vary by regime (``constant_regi="many"``,
-        ``cols2regi="all"``).
+    regime_err_sep : bool
+        As spreg: with ``constant_regi="many"`` and every variable by regime,
+        one regression per regime (variables constant within a regime are
+        removed, :func:`check_const_regi`); otherwise group-wise
+        heteroskedastic FGLS. ``False`` fits one pooled regression.
     sig2n_k : bool
         Error variance with ``n - k`` (``True``) or ``n`` degrees of freedom.
     device, dtype
@@ -1488,35 +1521,29 @@ def regime_ols(
     """
     if design.k_yend:
         raise ValueError("regime_ols has no endogenous variables")
-    Z = design.columns(x, device=device, dtype=dtype)
-    yt = (
-        y
-        if isinstance(y, torch.Tensor)
-        else torch.from_numpy(np.asarray(y, np.float64))
+    separate = bool(
+        regime_err_sep and design.constant_regi == "many" and design.kf == 0
     )
+    warn = None
+    if separate:
+        Xc, names, warn = check_const_regi(
+            x, design.var_names, design.index, design.regimes_set
+        )
+        if len(names) - 1 < design.k:
+            x = Xc[:, 1:]
+            design = RegimeDesign(
+                np.asarray(design.regimes_set, dtype=object)[design.index],
+                k=len(names) - 1,
+                constant_regi="many",
+                name_x=names[1:],
+                regimes_set=design.regimes_set,
+            )
+    Z = design.columns(x, device=device, dtype=dtype)
+    yt = y if isinstance(y, torch.Tensor) else _tensor(y)
     yt = to_device(yt.detach().reshape(-1), Z.device, Z.dtype)
     seg = design.segment_gram(Z, yt)
-    idx = design._index(Z.device)
-    if separate:
-        if design.kf:
-            raise ValueError("separate regressions need every coefficient by regime")
-        b = np.linalg.solve(seg.xtx, seg.xty[..., None])[..., 0]
-        betas = b.reshape(-1, 1)
-    else:
-        G = design.gram(seg)
-        betas = np.linalg.solve(G, design.cross(seg)).reshape(-1, 1)
-    with torch.no_grad():
-        predy_t = design.predict(Z, betas)
-        u_t = yt - predy_t
-        u2 = u_t.to(_acc_dtype(Z.device))[:, None] ** 2
-        utu_r = torch.zeros(design.nr, 1, device=Z.device, dtype=u2.dtype)
-        utu_r = as_cpu64(utu_r.index_add_(0, idx, u2)).ravel()
-    u, predy = as_cpu64(u_t).reshape(-1, 1), as_cpu64(predy_t).reshape(-1, 1)
-    utu = float(utu_r.sum())
+    counts = seg.counts
     common = dict(
-        u=u,
-        predy=predy,
-        utu=utu,
         n=design.n,
         k=design.K,
         kr=design.kr,
@@ -1524,24 +1551,58 @@ def regime_ols(
         kryd=design.kryd,
         nr=design.nr,
         design=design,
+        warn=warn,
     )
-    if not separate:
-        df = design.n - design.K if sig2n_k else design.n
-        sig2 = utu / df
+    if separate:
+        return _separate_ols(design, Z, yt, seg, sig2n_k, common)
+    G = design.gram(seg)
+    betas = np.linalg.solve(G, design.cross(seg)).reshape(-1, 1)
+    predy, u, utu_r = _residuals(design, Z, yt, betas)
+    utu = float(utu_r.sum())
+    dof = design.n - design.K if sig2n_k else design.n
+    if not regime_err_sep:
+        sig2 = utu / dof
         return RegimeOLSFit(
             betas=betas,
             vm=sig2 * np.linalg.inv(G),
+            u=u,
+            predy=predy,
             sig2=sig2,
-            separate=False,
+            utu=utu,
+            method="pooled",
             **common,
         )
+    # spreg's _get_weighted_var: y and X scaled by 1 / sigma_r, then OLS
+    sig_r = utu_r / (counts - design.K if sig2n_k else counts)
+    G2 = design.gram(seg, 1.0 / sig_r)
+    betas = np.linalg.solve(G2, design.cross(seg, 1.0 / sig_r)).reshape(-1, 1)
+    predy, u, utu_r = _residuals(design, Z, yt, betas)
+    utu = float(utu_r.sum())
+    sig2_w = float((utu_r / sig_r).sum()) / dof
+    return RegimeOLSFit(
+        betas=betas,
+        vm=sig2_w * np.linalg.inv(G2),
+        u=u,
+        predy=predy,
+        sig2=utu / design.n,  # spreg's RegressionProps_basic
+        utu=utu,
+        method="groupwise",
+        **common,
+    )
+
+
+def _separate_ols(design, Z, yt, seg, sig2n_k, common) -> RegimeOLSFit:
+    """One regression per regime from the regime Grams (batched solves)."""
+    b = np.linalg.solve(seg.xtx, seg.xty[..., None])[..., 0]
+    betas = b.reshape(-1, 1)
+    predy, u, utu_r = _residuals(design, Z, yt, betas)
     p = design.p
-    df = seg.counts - p if sig2n_k else seg.counts
-    sig2 = utu_r / df
+    sig2 = utu_r / (seg.counts - p if sig2n_k else seg.counts)
     xtxi = np.linalg.inv(seg.xtx)
     vm = np.zeros((design.K, design.K))
     multi = {}
     ids = _regime_ids(design.index, design.nr)
+    base = ["CONSTANT", *design.var_names]
     for k, r in enumerate(design.regimes_set):
         blk = slice(k * p, (k + 1) * p)
         vm[blk, blk] = sig2[k] * xtxi[k]
@@ -1553,9 +1614,18 @@ def regime_ols(
             sig2=float(sig2[k]),
             n=int(seg.counts[k]),
             k=p,
+            name_x=[f"{r}_{v}" for v in base],
         )
     return RegimeOLSFit(
-        betas=betas, vm=vm, sig2=sig2, separate=True, multi=multi, **common
+        betas=betas,
+        vm=vm,
+        u=u,
+        predy=predy,
+        sig2=sig2,
+        utu=float(utu_r.sum()),
+        method="separate",
+        multi=multi,
+        **common,
     )
 
 

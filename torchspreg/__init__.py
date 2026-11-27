@@ -5,9 +5,9 @@ The torch-native core lives in :mod:`torchspreg.models` (``SpatialLag``,
 :mod:`torchspreg.logdet`, :mod:`torchspreg.solve` and :mod:`torchspreg.nn`.
 ``ML_Lag`` and ``ML_Error`` mirror the interface of the corresponding ``spreg``
 classes. Regression diagnostics are in :mod:`torchspreg.diagnostics` and
-:mod:`torchspreg.diagnostics_sp`, robust covariance in :mod:`torchspreg.robust`
-and spatial impacts in :mod:`torchspreg.impacts`. Example data are in
-:mod:`torchspreg.datasets`.
+:mod:`torchspreg.diagnostics_sp`, robust covariance in :mod:`torchspreg.robust`,
+spatial impacts in :mod:`torchspreg.impacts` and spatial regimes in
+:mod:`torchspreg.regimes`. Example data are in :mod:`torchspreg.datasets`.
 """
 
 import contextlib
@@ -23,6 +23,7 @@ from . import (
     impacts,
     nn,
     ols,
+    regimes,
     robust,
     twosls,
 )
@@ -114,6 +115,7 @@ __all__ = [
     "moran_res",
     "nn",
     "ols",
+    "regimes",
     "resolvent",
     "robust",
     "robust_vm",

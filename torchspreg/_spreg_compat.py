@@ -207,6 +207,19 @@ VENDORED: dict[str, str] = {
     "spreg.error_sp_het.get_Omega_GS2SLS": (
         "error_sp_het._omega_gs2sls: H'Sigma H and H'Sigma [a1 a2] as Grams"
     ),
+    "spreg.regimes.w_regimes": (
+        "torchspreg.regimes.w_regimes (also w_regime, w_regimes_union): "
+        "operators from a masked CSR or a label-aware raster stencil, no "
+        "libpysal w_subset"
+    ),
+    "spreg.regimes.Regimes_Frame": (
+        "torchspreg.regimes.RegimeDesign: an integer regime index and "
+        "per-regime Grams instead of the n x (k R) sparse design (regimeX_setup, "
+        "x2xsp)"
+    ),
+    "spreg.regimes.Wald": (
+        "torchspreg.regimes.Wald: accepts an array q (spreg's `if not q` raises)"
+    ),
 }
 
 SUPPORTED_METHODS = ("FULL", "LU", "ORD", "CHEB", "MC")
