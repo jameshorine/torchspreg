@@ -207,6 +207,19 @@ VENDORED: dict[str, str] = {
     "spreg.error_sp_het.get_Omega_GS2SLS": (
         "error_sp_het._omega_gs2sls: H'Sigma H and H'Sigma [a1 a2] as Grams"
     ),
+    "spreg.utils.get_A1_hom, get_A2_hom": (
+        "operators.A1Operator, A2Operator: applied matrix-free, exact traces"
+    ),
+    "spreg.error_sp_hom.moments_hom": (
+        "error_sp_hom.moments_hom: A1 and A2 applied to [u, W u]"
+    ),
+    "spreg.error_sp_hom.get_vc_hom": (
+        "error_sp_hom.psi_hom: traces from the trace kernels, no A1 A1 product; "
+        "no scipy.sparse.csr reference (removed in SciPy 2.0)"
+    ),
+    "spreg.error_sp_hom.get_omega_hom, get_omega_hom_ols": (
+        "error_sp_hom._vm_hom, _vm_hom_ols: k x k Grams on the device"
+    ),
 }
 
 SUPPORTED_METHODS = ("FULL", "LU", "ORD", "CHEB", "MC")

@@ -68,8 +68,8 @@ five fits are compared with spreg's:
 inc, crime, discbd = gdf[["INC"]].to_numpy(), gdf[["CRIME"]].to_numpy(), gdf[["DISCBD"]].to_numpy()
 fits = {
     "GM_Error": ((y, x, w), {}),
-    "GM_Error_Hom": ((y, x, w), {}),
     "GM_Error_Het": ((y, x, w), {}),
+    "GM_Endog_Error_Hom": ((y, inc, crime, discbd, w), {}),
     "GM_Endog_Error_Het": ((y, inc, crime, discbd, w), {}),
     "GM_Combo_Het": ((y, inc, crime, discbd), {"w": w}),
 }

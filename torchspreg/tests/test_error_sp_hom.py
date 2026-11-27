@@ -337,7 +337,7 @@ def test_hom_small_raster_matches_sparse():
         op, y, x = _raster(30, "cpu", rho=rho, lam=0.3)
         a = cls(y, x, w=op, max_iter=3, **kw)
         b = cls(y, x, w=op.to_scipy(), max_iter=3, **kw)
-        # both searches stop within xatol = 1e-7 of lambda
+        # L-BFGS-B on moments that differ in the last bits
         np.testing.assert_allclose(a.betas, b.betas, rtol=1e-5)
         np.testing.assert_allclose(a.vm, b.vm, rtol=1e-5)
 
