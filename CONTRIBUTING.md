@@ -67,7 +67,7 @@ A new spreg helper the facade calls goes in `REUSED` in
 `test_facade.py::test_spreg_helper_drift` catches a change in spreg. CI runs it
 against the latest spreg release and spreg `main`. A helper reimplemented
 instead (because spreg's version needs a libpysal `W` or densifies) goes in
-`VENDORED` with the reason.
+`REIMPLEMENTED` with the reason.
 
 ## Dependency policy
 

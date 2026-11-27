@@ -28,20 +28,20 @@ spreg helper                                torchspreg
 ``spreg.output.output``                     reused (``quiet_output``)
 ``out_part_top`` / ``_middle`` / ``_end``   reused (through ``output``)
 ``_nonspat_top``, ``_spat_pseudo_r2``       reused
-``_summary_impacts``                        vendored (``_impacts``)
-``spmultiplier``, ``_sp_effects``           vendored (:mod:`torchspreg.impacts`)
+``_summary_impacts``                        reimplemented (``_impacts``)
+``spmultiplier``, ``_sp_effects``           reimplemented (:mod:`torchspreg.impacts`)
 ``user_output.check_*``, ``set_name_*``     reused
-``user_output.check_weights``               vendored (``as_operator``)
-``flex_wx``, ``utils.get_lags``             vendored (``_slx``, ``spatial_lags``)
-``diagnostics_sp.comfac_test``              vendored (``_ml_spat_diag``)
+``user_output.check_weights``               reimplemented (``as_operator``)
+``flex_wx``, ``utils.get_lags``             reimplemented (``_slx``, ``spatial_lags``)
+``diagnostics_sp.comfac_test``              reimplemented (``_ml_spat_diag``)
 ``utils.RegressionPropsY`` / ``VM``         reused (base classes)
-``utils.RegressionProps_basic``             vendored (``_set_fit``)
+``utils.RegressionProps_basic``             reimplemented (``_set_fit``)
 ``utils.set_warn``                          reused
 ``diagnostics_tsls.pr2_aspatial``           reused (``pr2``, in the summary)
 ``diagnostics_tsls.pr2_spatial``            reused (``pr2_e``)
 ``diagnostics.akaike`` / ``schwarz``        reused
 ``_summary_dwh``                            reused (TSLS)
-``_spat_diag_out`` ('yend')                 vendored (``twosls._ak_summary``)
+``_spat_diag_out`` ('yend')                 reimplemented (``twosls._ak_summary``)
 ==========================================  ================================
 
 The full list with the parameters torchspreg passes is

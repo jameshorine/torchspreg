@@ -32,7 +32,7 @@ spreg helper                                torchspreg
 ``ols.BaseOLS``                             ``_ols`` (``k x k`` Gram on the
                                             device)
 ``output._nonspat_top``, ``output.output``  reused
-``output._nonspat_mid``                     vendored (:mod:`torchspreg.
+``output._nonspat_mid``                     reimplemented (:mod:`torchspreg.
                                             diagnostics`)
 ==========================================  ================================
 
