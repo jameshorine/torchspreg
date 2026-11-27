@@ -22,7 +22,11 @@ import pytest
 #: attribute -> (rtol, atol); atol is scaled by max(1, |reference|) for arrays
 DEFAULT_TOL = {
     "y": (0, 0),
-    "x": (0, 0),
+    # lag columns W x: CPU float64 sparse weights use SciPy's CSR kernel as
+    # spreg does (operators.spreg_matmat), so they match exactly; other paths
+    # use torch.sparse.mm, up to 2 ulp apart (1.4e-14 absolute on Columbus).
+    # 1e-14 of the largest entry bounds both; original columns are exact.
+    "x": (0, 1e-14),
     "betas": (1e-6, 1e-8),
     "vm": (2e-6, 1e-10),
     "vm1": (2e-6, 1e-10),
@@ -59,7 +63,7 @@ def assert_close(a, b, rtol, atol, where):
             np.testing.assert_array_equal(b, a, err_msg=where)
     elif isinstance(a, float | np.floating):
         assert type(a) is type(b), (where, type(a), type(b))
-        assert b == pytest.approx(a, rel=rtol, abs=atol), where
+        assert b == pytest.approx(a, rel=rtol, abs=atol), (where, a, b, b - a)
     elif isinstance(a, list | tuple):
         assert type(a) is type(b) and len(a) == len(b), (where, b)
         for i, (u, v) in enumerate(zip(a, b, strict=True)):
