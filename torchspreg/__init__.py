@@ -26,6 +26,7 @@ from . import (
     impacts,
     nn,
     ols,
+    ols_regimes,
     panel,
     regimes,
     robust,
@@ -59,6 +60,7 @@ from .ml_error import ML_Error, ML_Error_Regimes
 from .ml_lag import ML_Lag, ML_Lag_Regimes
 from .models import MLFit, SpatialError, SpatialLag, comfac_test, spatial_lags
 from .ols import OLS, BaseOLS, BaseWLS, OLSFit, fit_ols
+from .ols_regimes import OLS_Regimes
 from .operators import (
     A1Operator,
     A2Operator,
@@ -110,6 +112,7 @@ __all__ = [
     "Multipliers",
     "OLS",
     "OLSFit",
+    "OLS_Regimes",
     "PanelFE",
     "PanelOperator",
     "PanelRE",
@@ -146,6 +149,7 @@ __all__ = [
     "moran_res",
     "nn",
     "ols",
+    "ols_regimes",
     "panel",
     "panel_LMerror",
     "panel_LMlag",

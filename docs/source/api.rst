@@ -10,6 +10,7 @@ spreg-compatible models
    :toctree: generated/
 
    OLS
+   OLS_Regimes
    TSLS
    TSLS_Regimes
    ML_Lag
@@ -242,11 +243,11 @@ observation-level impacts (:mod:`torchspreg.impacts`,
    impacts.spatial_impacts
    impacts.i_multipliers
 
-Regimes
--------
+Spatial regimes
+---------------
 
-Regime-restricted weights, the regime design without the ``n x (k R)`` sparse
-matrix, and Chow and Wald tests (:mod:`torchspreg.regimes`,
+:class:`OLS_Regimes`, regime-restricted weights, the regime design without the
+``n x (k R)`` sparse matrix, and Chow and Wald tests (:mod:`torchspreg.regimes`,
 ``spreg.regimes``).
 
 .. autosummary::
