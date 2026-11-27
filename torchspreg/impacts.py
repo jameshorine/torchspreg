@@ -17,6 +17,10 @@ dense inverse (``'full'``) or from sparse powers of ``W`` (``'power'``); here
 they come from eigenvalues (small ``n``) or from the trace moments and
 Hutchinson estimates that the log-determinants already use, so no ``n x n``
 object is formed on the large-``n`` path.
+
+:func:`i_multipliers` gives the same effects for each observation (the
+diagonal, row sums and column sums of :math:`A^{-1}`) from two resolvent solves
+and a diagonal estimated by probing or Rademacher probes.
 """
 
 from __future__ import annotations
@@ -27,15 +31,28 @@ from dataclasses import dataclass, field
 
 import numpy as np
 import pandas as pd
+import scipy.sparse as sp
 import torch
 
 from ._config import CPU64, as_cpu64
 from ._probes import probe_batches
 from .logdet import ChebLogDet, EigLogDet, LogDet, TaylorLogDet
-from .operators import WeightsOperator
+from .operators import (
+    RasterWeights,
+    SparseWeights,
+    WeightsOperator,
+    _to_csr,
+    as_operator,
+)
 from .solve import _DENSE_TRACE_MAX_N, resolvent
 
-__all__ = ["Multipliers", "Impacts", "spmultiplier", "spatial_impacts"]
+__all__ = [
+    "Multipliers",
+    "Impacts",
+    "spmultiplier",
+    "spatial_impacts",
+    "i_multipliers",
+]
 
 METHODS = ("simple", "full", "power")
 _MAX_ORDER = {"stochastic": 1000, "dense": 20000}  # matvecs vs eigenvalue powers
@@ -652,3 +669,356 @@ def spatial_impacts(
         se=se,
         draws=sims,
     )
+
+
+# -- observation-level multipliers -------------------------------------------------
+I_MODELS = ("lag", "slx", "kernel", "power", "exponential")
+DIAG_METHODS = ("auto", "exact", "probing", "stochastic")
+_EXACT_BATCH = 256  # unit vectors per solve on the exact path
+
+
+def _as_csr(w) -> sp.csr_array:
+    """CSR float64 weights; explicitly stored zeros of a sparse input are kept."""
+    if isinstance(w, WeightsOperator):
+        w = w.to_scipy()
+    if sp.issparse(w):  # copy: the transforms below work on .data in place
+        return sp.csr_array(w, dtype=np.float64).copy()
+    return _to_csr(w)
+
+
+def _distance_pattern(csr: sp.csr_array, distance: int) -> sp.csr_array:
+    """Pattern of the pairs ``i != j`` joined by a path of at most ``distance``
+    links (in either direction) in the graph of ``csr``."""
+    n = csr.shape[0]
+    S = sp.csr_array(abs(csr) + abs(csr.T) + sp.eye_array(n, format="csr"))
+    S.data[:] = 1.0
+    P = S
+    for _ in range(distance - 1):
+        P = sp.csr_array(P @ S)
+        P.data[:] = 1.0
+    P = sp.csr_array(P - sp.diags_array(P.diagonal()))
+    P.eliminate_zeros()
+    P.sort_indices()
+    return P
+
+
+def _graph_colouring(P: sp.csr_array, seed: int) -> np.ndarray:
+    """Colour the graph ``P`` so that no two adjacent nodes share a colour.
+
+    Each colour class is a maximal independent set of the uncoloured nodes,
+    grown by Luby's rule (local maxima of a random priority), so the loops are
+    vectorized and the colouring is a greedy one.
+    """
+    n = P.shape[0]
+    prio = np.random.default_rng(seed).permutation(n)
+    colour = np.full(n, -1, dtype=np.int64)
+    nonempty = np.diff(P.indptr) > 0
+    starts = P.indptr[:-1][nonempty]
+    c = 0
+    while (colour < 0).any():
+        cand = colour < 0
+        member = np.zeros(n, dtype=bool)
+        while cand.any():
+            pc = np.where(cand, prio, -1)
+            nbmax = np.full(n, -1)
+            if starts.size:
+                nbmax[nonempty] = np.maximum.reduceat(pc[P.indices], starts)
+            sel = cand & (prio > nbmax)
+            member |= sel
+            cand &= ~sel & ~(P @ sel.astype(np.float64) > 0)
+        colour[member] = c
+        c += 1
+    return colour
+
+
+def _raster_colouring(op: RasterWeights, distance: int) -> np.ndarray:
+    """Periodic colouring of the grid: cells with the same colour differ by a
+    multiple of ``distance + 1`` in each coordinate, so they are more than
+    ``distance`` rook or queen steps apart (a mask only lengthens paths)."""
+    m = distance + 1
+    r, c = np.divmod(np.flatnonzero(op.mask), op.shape[1])
+    return np.unique((r % m) * m + (c % m), return_inverse=True)[1].ravel()
+
+
+def _colouring(op: WeightsOperator, distance: int, seed: int) -> np.ndarray:
+    if isinstance(op, RasterWeights):
+        return _raster_colouring(op, distance)
+    try:
+        csr = op.to_scipy()
+    except NotImplementedError:
+        raise ValueError(
+            "diag='probing' needs the sparsity pattern of W (to_scipy); use "
+            "diag='stochastic' for this operator"
+        ) from None
+    return _graph_colouring(_distance_pattern(sp.csr_array(csr), distance), seed)
+
+
+def _inverse_diag(op, apply, how, *, distance=None, probes=64, probe_batch=32, seed=1):
+    r"""Diagonal of the linear map ``apply`` (on ``op.device``).
+
+    ``"exact"`` and ``"probing"`` use indicator probes of the colour classes of
+    a colouring (one class per observation for ``"exact"``): the estimate at
+    ``i`` is :math:`\sum_j M_{ij}` over the ``j`` with the colour of ``i``.
+    ``"stochastic"`` uses Rademacher probes, :math:`\mathrm{mean}_k\, z_k \odot
+    M z_k` (Bekas, Kokiopoulou and Saad, 2007), with its Monte Carlo standard
+    error; with a ``distance``, each probe is split over the colour classes,
+    which removes the entries within ``distance`` links from its variance.
+    Returns float64 NumPy arrays ``(diag, se)``.
+    """
+    n = op.n
+    if how == "stochastic":
+        col = None
+        if distance is not None:
+            colour = _colouring(op, distance, seed)
+            k = int(colour.max()) + 1 if n else 0
+            col = torch.from_numpy(colour).to(op.device)
+        count = 0
+        mean = torch.zeros(n, dtype=op.dtype, device=op.device)
+        m2 = torch.zeros_like(mean)
+        for Z, _ in probe_batches(n, probes, probe_batch, seed, op.device, op.dtype):
+            if col is None:
+                V = Z * apply(Z)
+            else:  # z_c = z on colour c, 0 elsewhere; sum_c z_c * M z_c
+                V = torch.zeros_like(Z)
+                for c in range(k):
+                    Zc = Z * (col == c).to(op.dtype)[:, None]
+                    V = V + Zc * apply(Zc)
+            b = V.shape[1]
+            bmean = V.mean(1)
+            bm2 = ((V - bmean[:, None]) ** 2).sum(1)
+            delta, tot = bmean - mean, count + b
+            mean = mean + delta * (b / tot)  # pooled (Chan et al.) update
+            m2 = m2 + bm2 + delta**2 * (count * b / tot)
+            count = tot
+        if count > 1:
+            se = torch.sqrt(m2 / ((count - 1) * count))
+        else:
+            se = torch.zeros_like(mean)
+        return as_cpu64(mean), as_cpu64(se)
+    if how == "exact":
+        colour, batch = np.arange(n), max(probe_batch, _EXACT_BATCH)
+    else:
+        colour, batch = (
+            _colouring(op, 2 if distance is None else distance, seed),
+            probe_batch,
+        )
+    k = int(colour.max()) + 1 if n else 0
+    col = torch.from_numpy(colour).to(op.device)
+    out = torch.zeros(n, dtype=op.dtype, device=op.device)
+    for s in range(0, k, batch):
+        cls = torch.arange(s, min(s + batch, k), device=op.device)
+        Z = (col[:, None] == cls[None, :]).to(op.dtype)
+        out = out + (Z * apply(Z)).sum(1)
+    return as_cpu64(out), np.zeros(n)
+
+
+def _id_frame(id, n: int) -> pd.DataFrame:  # noqa: A002
+    if id is None:
+        return pd.DataFrame(np.arange(n, dtype=np.int32).reshape(-1, 1), columns=["ID"])
+    if isinstance(id, pd.DataFrame):
+        frame = id
+    elif isinstance(id, pd.Series):  # also a GeoSeries
+        frame = id.to_frame("ID" if id.name is None else id.name)
+    else:
+        frame = pd.DataFrame(np.asarray(id).reshape(-1, 1), columns=["ID"])
+    if len(frame) != n:
+        raise ValueError(f"id has {len(frame)} rows but the weights have {n}")
+    return frame
+
+
+def i_multipliers(
+    w,
+    coef: float = 0.0,
+    model: str = "lag",
+    id=None,  # noqa: A002
+    *,
+    diag: str = "auto",
+    distance: int | None = None,
+    probes: int = 64,
+    probe_batch: int = 32,
+    seed: int = 1,
+    solver: str = "auto",
+    tol: float = 1e-12,
+    device=None,
+    dtype=None,
+) -> pd.DataFrame:
+    r"""Observation-level spatial multipliers without the dense inverse.
+
+    The matrix-free counterpart of ``spreg.sputils.i_multipliers``. For each
+    observation ``i`` it returns the direct effect (diagonal entry ``i``), the
+    effect of its neighbours on it (the rest of row ``i``) and its effect on
+    its neighbours (the rest of column ``i``) of
+
+    - ``"lag"``: :math:`A^{-1} = (I - \rho W)^{-1}`, the multiplier of the
+      spatial lag and spatial Durbin models. The row and column sums are two
+      resolvent solves, :math:`A^{-1}\mathbf 1` (:math:`1/(1-\rho)` for a
+      row-standardized ``W`` without isolates) and :math:`A^{-T}\mathbf 1`.
+      The diagonal comes from probes (see ``diag``).
+    - ``"slx"``: ``W`` itself (direct effects zero).
+    - ``"kernel"``: kernel weights with the kernel's value at zero on the
+      diagonal, which is the direct effect.
+    - ``"power"``, ``"exponential"``: the nonlinear SLX transforms
+      :math:`d_{ij}^{\,\alpha}` and :math:`\exp(-\alpha\, d_{ij})` of the
+      stored entries :math:`d_{ij}` of ``w`` (distance fractions), with
+      ``alpha = coef`` (direct effects zero).
+
+    The last four are exact sums over the stored weights, with no solve.
+
+    Parameters
+    ----------
+    w : Graph, W, sparse matrix, array, or WeightsOperator
+        Spatial weights. ``"lag"`` and ``"slx"`` take any of them;
+        ``"kernel"``, ``"power"`` and ``"exponential"`` use the stored entries
+        (for an operator, those of ``to_scipy()``). Unlike ``spreg``, every
+        model accepts every input (``spreg`` takes ``"power"`` and
+        ``"exponential"`` only as a sparse matrix, the others only as a W,
+        Graph or array).
+    coef : float
+        Spatial autoregressive coefficient (``"lag"``, ``|coef| < 1``) or the
+        parameter of the nonlinear SLX transform. Ignored by ``"slx"`` and
+        ``"kernel"``.
+    model : {"lag", "slx", "kernel", "power", "exponential"}
+        Spatial model.
+    id : DataFrame, Series or array-like, optional
+        Observation identifiers, placed first in the result (the index of a
+        DataFrame or Series is kept). Defaults to an ``int32`` column ``"ID"``
+        of sequence numbers, as ``spreg``.
+    diag : {"auto", "exact", "probing", "stochastic"}
+        Diagonal of :math:`A^{-1}` for ``"lag"``.
+        ``"exact"`` solves for every unit vector, in batches (``n`` right-hand
+        sides). ``"probing"`` solves once per colour of a colouring in which
+        observations of the same colour are more than ``distance`` links
+        apart: periodic on a :class:`~torchspreg.RasterWeights` grid
+        (``(distance + 1)^2`` colours), greedy on a sparse graph. It is exact
+        for every term :math:`\rho^p W^p` with ``p <= distance``; for a
+        row-standardized, non-negative ``W`` the error of each entry is at most
+        :math:`|\rho|^{d+1}/(1-|\rho|)` with ``d = distance``, recorded in
+        ``attrs["direct_bound"]`` (the actual error is far smaller, but grows
+        with :math:`|\rho|`). ``"stochastic"`` averages :math:`z \odot A^{-1}
+        z` over ``probes`` Rademacher vectors ``z`` (Bekas, Kokiopoulou and
+        Saad, 2007) and adds a column ``"SE Direct"`` with the Monte Carlo
+        standard errors. It is unbiased; given a ``distance``, every probe is
+        split over the colours of the probing colouring (one solve per
+        colour), which removes the entries within ``distance`` links from its
+        variance. ``"auto"`` is exact for ``n <= 5000``, otherwise probing for
+        raster and sparse weights and stochastic for other operators.
+    distance : int, optional
+        Colouring distance, at least 1: 2 by default for ``"probing"``; none
+        (plain Rademacher probes) by default for ``"stochastic"``.
+    probes : int
+        Rademacher probes for ``diag="stochastic"``.
+    probe_batch : int
+        Probe vectors per solve (at least 256 on the exact path).
+    seed : int
+        Seed of the Rademacher probes and of the greedy colouring.
+    solver : str
+        Resolvent method (see :func:`~torchspreg.resolvent`).
+    tol : float
+        Resolvent truncation tolerance.
+    device, dtype
+        Device and dtype of the solves when ``w`` is not already an operator.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Columns ``[ID, Direct, EofNbrs, EonNbrs]`` (``ID`` being the columns
+        of ``id``), plus ``"SE Direct"`` for a stochastic diagonal.
+        ``attrs["diag"]`` names the diagonal method (``"none"`` for the models
+        without a solve).
+
+    Notes
+    -----
+    ``spreg`` forms and inverts the dense ``n x n`` matrix. Here ``"lag"``
+    needs two solves for the sums and one solve per batch of probes, all on
+    the operator's device, and holds nothing larger than ``n x probe_batch``.
+
+    Examples
+    --------
+    >>> import libpysal
+    >>> from torchspreg.impacts import i_multipliers
+    >>> w = libpysal.weights.lat2W(5, 5, rook=True)
+    >>> w.transform = "r"
+    >>> i_multipliers(w, 0.5).round(4).head(3)
+       ID  Direct  EofNbrs  EonNbrs
+    0   0  1.0990   0.9010   0.5734
+    1   1  1.1088   0.8912   0.9081
+    2   2  1.0914   0.9086   0.8475
+    """
+    model = str(model).lower()
+    if model not in I_MODELS:
+        raise ValueError(f"model must be one of {I_MODELS}, got {model!r}")
+    if diag not in DIAG_METHODS:
+        raise ValueError(f"diag must be one of {DIAG_METHODS}, got {diag!r}")
+    if distance is not None:
+        if int(distance) < 1:
+            raise ValueError(f"distance must be at least 1, got {distance}")
+        distance = int(distance)
+    se, how, attrs = None, "none", {}
+    if model == "lag":
+        rho = float(coef)
+        if not abs(rho) < 1.0:
+            raise ValueError(f"the lag model requires |coef| < 1, got {rho}")
+        op = as_operator(w, device=device, dtype=dtype)
+        n = op.n
+        how = diag
+        if how == "auto":
+            if n <= _DENSE_TRACE_MAX_N:
+                how = "exact"
+            elif isinstance(op, RasterWeights | SparseWeights):
+                how = "probing"
+            else:
+                how = "stochastic"
+
+        def apply(B, transpose=False):
+            return resolvent(op, rho, B, solver, tol, transpose=transpose)
+
+        with torch.no_grad():
+            ones = torch.ones(n, dtype=op.dtype, device=op.device)
+            rows = as_cpu64(apply(ones))
+            cols = as_cpu64(apply(ones, transpose=True))
+            direct, d_se = _inverse_diag(
+                op,
+                apply,
+                how,
+                distance=distance,
+                probes=probes,
+                probe_batch=probe_batch,
+                seed=seed,
+            )
+        eof, eon = rows - direct, cols - direct
+        if how == "stochastic":
+            se = d_se
+            if distance is not None:
+                attrs["distance"] = distance
+        elif how == "probing":
+            distance = 2 if distance is None else distance
+            attrs["distance"] = distance
+            if op.row_standardized:
+                attrs["direct_bound"] = abs(rho) ** (distance + 1) / (1 - abs(rho))
+    elif model == "slx" and isinstance(w, WeightsOperator):
+        n = w.n
+        with torch.no_grad():
+            ones = torch.ones(n, dtype=w.dtype, device=w.device)
+            eof, eon = as_cpu64(w.matmat(ones)), as_cpu64(w.rmatmat(ones))
+        direct = np.zeros(n)
+    else:
+        W = _as_csr(w)
+        if W.shape[0] != W.shape[1]:
+            raise ValueError(f"weights must be square, got shape {W.shape}")
+        n = W.shape[0]
+        direct = np.zeros(n)
+        if model == "kernel":
+            direct = W.diagonal().astype(np.float64)
+        elif model == "power":
+            W.data = W.data ** float(coef)
+        elif model == "exponential":
+            W.data = np.exp(-float(coef) * W.data)
+        eof = np.asarray(W.sum(axis=1)).ravel() - direct
+        eon = np.asarray(W.sum(axis=0)).ravel() - direct
+    ids = _id_frame(id, n)
+    table = {"Direct": direct, "EofNbrs": eof, "EonNbrs": eon}
+    if se is not None:
+        table["SE Direct"] = se
+    out = pd.concat([ids, pd.DataFrame(table, index=ids.index)], axis=1)
+    out.attrs.update({"diag": how, **attrs})
+    return out
