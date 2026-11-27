@@ -538,7 +538,7 @@ class GM_Lag(BaseGM_Lag):
         device=None,
         dtype=None,
         impacts_kw=None,
-        **kwargs,  # noqa: ARG002
+        **kwargs,
     ):
         if regimes is not None:
             from .twosls_sp_regimes import GM_Lag_Regimes

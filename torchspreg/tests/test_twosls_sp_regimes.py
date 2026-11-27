@@ -395,3 +395,18 @@ def test_slx_vars_list_separate():
     total = {r[0]: float(r[3]) for r in rows if len(r) == 4 and r[0][:2] == "0_"}
     assert total["0_var_1"] == pytest.approx((b[1] + b[3]) / (1 - b[4]), abs=1e-4)
     assert total["0_var_2"] == pytest.approx(b[2] / (1 - b[4]), abs=1e-4)
+
+
+@pytest.mark.parametrize("compat", [False, True])
+def test_slx_vars_list_pooled(compat):
+    """Pooled fit with an slx_vars list: spreg's parity without spat_diag; with it
+    spreg's common factor test raises, here it is skipped."""
+    d = _load("columbus")
+    kw = dict(slx_lags=1, slx_vars=[True, False], spreg_compat=compat)
+    ref, ours = _fit(d, spat_diag=False, **kw)
+    _check(ref, ours)
+    kw.pop("spreg_compat")
+    with pytest.raises(ValueError, match="broadcast"):
+        _quiet(spreg.GM_Lag_Regimes, *d["args"], w=d["w"], **kw)
+    ours = GM_Lag_Regimes(*d["args"], w=d["graph"], spreg_compat=compat, **kw)
+    assert "Anselin-Kelejian Test" in ours.summary and not hasattr(ours, "cfh_test")
