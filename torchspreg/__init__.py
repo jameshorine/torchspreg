@@ -30,6 +30,7 @@ from . import (
     robust,
     spsearch,
     twosls,
+    twosls_regimes,
 )
 from ._config import PrecisionWarning
 from .diagnostics_sp import LMtests, MoranRes, lm_tests, moran_res
@@ -63,6 +64,7 @@ from .robust import KernelWeights, as_kernel, robust_vm
 from .solve import Traces, info_traces, resolvent
 from .spsearch import gets_gns, gets_sdm, stge_classic, stge_kb, stge_pre
 from .twosls import TSLS, BaseTSLS, TSLSFit, tsls_fit
+from .twosls_regimes import TSLS_Regimes
 from .twosls_sp import BaseGM_Lag, GM_Lag
 
 __all__ = [
@@ -109,6 +111,7 @@ __all__ = [
     "SpatialLag",
     "TSLS",
     "TSLSFit",
+    "TSLS_Regimes",
     "TaylorLogDet",
     "Traces",
     "WeightsOperator",
@@ -146,6 +149,7 @@ __all__ = [
     "stge_pre",
     "tsls_fit",
     "twosls",
+    "twosls_regimes",
 ]
 
 with contextlib.suppress(PackageNotFoundError):
