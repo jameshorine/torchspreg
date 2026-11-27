@@ -119,7 +119,8 @@ def test_lm_tests_dict(ncovr):
     res = TD.panel_lm_tests(ncovr["y"], ncovr["x"], ncovr["graph"])
     assert list(res) == ["lme", "lml", "rlme", "rlml"]
     for fn, key in FUNCS.items():
-        assert res[key] == getattr(TD, fn)(ncovr["y"], ncovr["x"], ncovr["graph"])
+        one = getattr(TD, fn)(ncovr["y"], ncovr["x"], ncovr["graph"])
+        np.testing.assert_allclose(one, res[key], rtol=1e-12)
 
 
 def test_input_forms(ncovr):
@@ -135,6 +136,7 @@ def test_input_forms(ncovr):
     for args in [
         (y_long, x_long, g),
         (y, x, W),
+        (y, x, g.to_W()),  # spreg's libpysal W
         (y, x, SparseWeights(W)),
         (y, x, PanelOperator(W, T)),
         (y, np.column_stack([np.ones(N), x.to_numpy()]), g),  # constant dropped

@@ -74,7 +74,8 @@ def panel_lm_tests(
     Notes
     -----
     With pooled OLS residuals ``u``, :math:`\sigma^2 = u'u/(NT - k)` (spreg's
-    ``sig2``, not ``u'u/n`` as in the cross-sectional tests),
+    ``sig2``; Anselin et al. 2008 use :math:`u'u/NT`, asymptotically
+    equivalent),
     :math:`\mathcal{W} = I_T \otimes W`, :math:`t_W = T \operatorname{tr}(W'W
     + WW)` and :math:`J = (\mathcal{W}\hat y)'M(\mathcal{W}\hat y)/\sigma^2 +
     t_W`,
