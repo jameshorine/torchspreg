@@ -255,6 +255,12 @@ VENDORED: dict[str, str] = {
     "spreg.regimes.Wald": (
         "torchspreg.regimes.Wald: accepts an array q (spreg's `if not q` raises)"
     ),
+    "spreg.diagnostics_panel.panel_LMlag, panel_LMerror, panel_rLMlag, "
+    "panel_rLMerror": (
+        "torchspreg.diagnostics_panel: I_T kron W by PanelOperator, (W yhat)'M "
+        "(W yhat) by projection and exact traces; spreg forms the dense NT x NT "
+        "annihilator and calls w.full()"
+    ),
 }
 
 SUPPORTED_METHODS = ("FULL", "LU", "ORD", "CHEB", "MC")
