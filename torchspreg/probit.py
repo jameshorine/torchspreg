@@ -530,8 +530,8 @@ class BaseProbit(SpregFacade):
         Device and dtype of the fit.
     """
 
-    #: a plain instance attribute, as in spreg's BaseProbit (which does not
-    #: derive from RegressionPropsVM and its cached ``vm`` property)
+    # a plain instance attribute, as in spreg's BaseProbit (which does not
+    # derive from RegressionPropsVM and its cached ``vm`` property)
     vm = None
 
     def __init__(
