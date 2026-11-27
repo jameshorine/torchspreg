@@ -7,6 +7,7 @@ computation and [spreg](https://github.com/pysal/spreg).
 |---|---|---|
 | [`california.py`](california.py) | California housing (Pace & Barry, 1997), n = 20,640 | `results/california-4nn[-sym]-<machine>.json` |
 | [`raster_scale.py`](raster_scale.py) | simulated rook raster, n up to 10⁶ | `results/raster-<side>x<side>-<machine>.json` |
+| [`scaling.py`](scaling.py) | simulated rook raster, n from 10³ to 10⁷, k from 2 to 128 | `results/scaling[-<t>thread]-<machine>.json` |
 
 ## Measurement
 
@@ -174,10 +175,35 @@ python benchmarks/raster_scale.py --side 1000 --devices cpu mps
 On NVIDIA hardware pass `--devices cuda`; result files are named by CPU and
 GPU, so machines do not overwrite each other.
 
+## Scaling design
+
+[`scaling.py`](scaling.py) times both models over n × k × backend:
+
+![Scaling benchmark design: n × k × backend](../docs/source/_static/benchmark-design.png)
+
+* **Levels:** n = 10³ … 10⁷ (raster sides 32, 100, 316, 1000, 3162);
+  k = 2, 8, 32, 128; backends spreg `"LU"`, `"lu"` (CPU) and `"cheb"` (CPU,
+  MPS, CUDA).
+* **Two sweeps, not the full grid:** n at k = 2, and k at n ≈ 10⁵ (side 316),
+  a cross of 40 of the 100 cells per model. The log-determinant, which
+  dominates the cost, does not depend on k.
+* **Memory limits:** spreg runs while n ≤ 2·10⁴ (its standard errors need a
+  dense n × n inverse, 74 GiB at 10⁵) and `"lu"` while n ≤ 10⁵; larger cells
+  are recorded as skipped. 32 cells run per model.
+* **Protocol:** each configuration in a fresh process; 1 cold fit, 2 warm-up
+  fits, 30 timed fits (15 for spreg); median, IQR and bootstrap 95% CI; checked
+  against `"lu"` before it is recorded. A second run uses 1 thread on the CPU.
+
+```bash
+python benchmarks/scaling.py --devices cpu mps
+python benchmarks/scaling.py --devices cpu --threads 1
+python benchmarks/plot_scaling.py benchmarks/results/scaling-<machine>.json
+```
+
 ## Scaling (preliminary)
 
 > **Preliminary.** 5 repeats, k ∈ {2, 8}, n ≤ 10⁶, 8 threads, on a laptop. It
-> does not meet #2's protocol (≥30 repeats, k up to 32, n up to 10⁷, a
+> does not meet #2's protocol (≥30 repeats, k up to 128, n up to 10⁷, a
 > single-thread run); the full run will replace it.
 
 Apple M2, 8 threads, git commit 7ce129f; median of 5 timed fits after 1
