@@ -197,6 +197,15 @@ def test_ml_kwargs():
     assert finreg.method == ref.method == "LU"
 
 
+def test_ml_errors_propagate():
+    """A failed ML fit is an error, not spreg's out-of-bounds label."""
+    y, x, w = _lattice(0, 0, 0.5, 0.3)
+    with pytest.raises(ValueError, match="method"):
+        spsearch.stge_classic(
+            y, x, w, mprint=False, estimator="ml", ml_kwargs={"method": "bogus"}
+        )
+
+
 def test_forward_robust():
     """spreg ignores robust; forward_robust passes it to GM_Lag."""
     y, x, g, names = _real("crime")

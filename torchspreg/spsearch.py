@@ -34,6 +34,7 @@ from __future__ import annotations
 import textwrap
 
 import numpy as np
+import torch
 
 from .diagnostics_sp import AKtest
 from .error_sp_het import GMM_Error
@@ -45,8 +46,8 @@ from .twosls_sp import GM_Lag
 __all__ = ["gets_gns", "gets_sdm", "stge_classic", "stge_kb", "stge_pre"]
 
 #: what spreg's bare ``except`` catches in practice: the hard bounds
-#: (ValueError) and failed solves
-_FIT_ERRORS = (ValueError, RuntimeError, np.linalg.LinAlgError)
+#: (ValueError) and failed solves; not other torch errors (out of memory)
+_FIT_ERRORS = (ValueError, np.linalg.LinAlgError, torch.linalg.LinAlgError)
 
 _PARAMS = """\
 y : array, shape (n, 1)
@@ -218,6 +219,15 @@ class _Search:
         """``model`` reused as the final model, or refit by ML."""
         return refit() if self.ml else model
 
+    def try_final(self, fit, slx_lags):
+        """Final LAG, SDM, ERROR or SLX-Error model; None if a GM fit fails.
+
+        ML has no bounds to report, so its errors (bad ``ml_kwargs``) propagate.
+        """
+        if self.ml:
+            return fit(slx_lags, final=True)
+        return _try(fit, slx_lags)
+
 
 def _try(fit, *args):
     try:
@@ -326,20 +336,19 @@ def stge_classic(
         fits = {
             "LAG": (s.lag, 0, True, "GM LAG parameters outside bounds"),
             "ERROR": (s.error, 0, True, "GMM Error parameters outside bounds"),
-            "SARSAR": (s.combo, 0, None, "SARSAR parameters outside bounds"),
+            "SARSAR": (s.combo, 0, False, "SARSAR parameters outside bounds"),
         }
-        finreg, result = _final(ols, kind, fits, result)
+        finreg, result = _final(s, ols, kind, fits, result)
         _report(mprint, "STGE-Classic", result, finreg)
     return result, finreg
 
 
-def _final(ols, kind, fits, result):
+def _final(s, ols, kind, fits, result):
     """Final model of the forward searches, with spreg's exception suffix."""
     if kind not in fits:
         return ols, result
     fit, slx_lags, final, msg = fits[kind]
-    args = (slx_lags,) if final is None else (slx_lags, final)
-    model = _try(fit, *args)
+    model = s.try_final(fit, slx_lags) if final else _try(fit, slx_lags)
     if model is None:
         return False, f"{result} -- Exception: {msg}"
     return model, result
@@ -414,7 +423,7 @@ def stge_kb(
         if result == "SLX":
             finreg = s.ols(1)
         else:
-            finreg, result = _final(ols, result, fits, result)
+            finreg, result = _final(s, ols, result, fits, result)
         _report(mprint, "STGE-KB", result, finreg)
     return result, finreg
 
@@ -493,9 +502,9 @@ def stge_pre(
         fits = {
             "LAG": (s.lag, slx, True, "GM LAG parameters outside bounds"),
             "ERROR": (s.error, slx, True, "GMM Error parameters outside bounds"),
-            "SARSAR": (s.combo, slx, None, "autoregressive parameters outside bounds"),
+            "SARSAR": (s.combo, slx, False, "autoregressive parameters outside bounds"),
         }
-        finreg, result = _final(ols, kind, fits, result)
+        finreg, result = _final(s, ols, kind, fits, result)
         _report(mprint, "STGE-Pre", result, finreg)
     return result, finreg
 
@@ -622,7 +631,7 @@ def gets_gns(
                 "ERROR": (s.error, "GMM Error parameters outside bounds"),
                 "LAG": (s.lag, "GM LAG parameters outside bounds"),
             }[result]
-            finreg = _try(fit, 0, True)
+            finreg = s.try_final(fit, 0)
             if finreg is None:
                 finreg, result = False, f"{result} -- Exception: {msg}"
         _report(mprint, "GETS-GNS", result, finreg)
@@ -723,16 +732,13 @@ def gets_sdm(
                 finreg = s.final(lag, lambda: s.lag(0, final=True))
     if finmod:
         if result == "ERROR":
-            finreg = _try(s.error, 0, True)
+            finreg = s.try_final(s.error, 0)
             if finreg is None:
                 finreg = False
                 result += " -- Exception: GMM Error parameters outside bounds"
         elif result in ("SARSAR", "SLX-Err"):
-            fit, args, what = {
-                "SARSAR": (s.combo, (0,), "SARSAR"),
-                "SLX-Err": (s.error, (1, True), "SLX Error"),
-            }[result]
-            finreg = _try(fit, *args)
+            finreg = _try(s.combo, 0) if result == "SARSAR" else s.try_final(s.error, 1)
+            what = "SARSAR" if result == "SARSAR" else "SLX Error"
             if finreg is None:  # spreg returns here, without printing
                 return f"{result} -- Exception: {what} parameters out of bounds", False
         elif result == "GNS":
