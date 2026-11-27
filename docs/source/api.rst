@@ -181,6 +181,18 @@ Matrix-free LM tests and Moran's I of the residuals
 .. autodata:: torchspreg.diagnostics_sp.LM_TESTS
    :no-value:
 
+Pooled-panel LM tests without the dense ``NT x NT`` annihilator
+(:mod:`torchspreg.diagnostics_panel`, ``spreg.diagnostics_panel``).
+
+.. autosummary::
+   :toctree: generated/
+
+   panel_LMlag
+   panel_LMerror
+   panel_rLMlag
+   panel_rLMerror
+   panel_lm_tests
+
 Specification search
 --------------------
 
