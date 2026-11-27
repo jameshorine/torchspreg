@@ -156,6 +156,21 @@ def test_options_parity(kw):
     _check(ref, ours)
 
 
+@pytest.mark.parametrize("robust", [None, "white", "ogmm"])
+def test_separate_drops_constant_in_regime(robust):
+    """A column constant within one regime is removed (spreg's check_const_regi)."""
+    d = _data("discbd_plumb")
+    nsa = np.asarray(d["regimes"])
+    dummy = np.where(nsa == 0, 1.0, np.arange(49.0) % 3)[:, None]
+    y, x, yend, q = d["args"]
+    d["args"] = (y, np.hstack([x, dummy]), yend, q)
+    kw = dict(robust=robust, regime_err_sep=True, spat_diag=True, spreg_compat=True)
+    ref, ours = _fit(d, **kw)
+    assert ours.name_x_r == ref.name_x_r and len(ours.name_x) == 4
+    assert "removed" in ours.warning
+    _check(ref, ours)
+
+
 def test_inputs_pandas_and_operator():
     d = _data()
     gdf = d["gdf"]

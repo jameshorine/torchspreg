@@ -862,10 +862,10 @@ class TSLS_Regimes(BaseTSLS):  # noqa: N801 (spreg's name)
         for key in ("utu", "sig2n", "sig2n_k"):
             cache.pop(key, None)
         if robust == "ogmm" and self._compat:
-            cache["utu"] = np.float64(
-                utu_first
-            )  # spreg's cache keeps the 2SLS residuals
-            reg.sig2 = reg.sig2n_k if sig2n_k else reg.sig2n
+            # spreg caches utu and sig2n(_k) of the 2SLS residuals, then
+            # _optimal_weight sets sig2 to False
+            cache["utu"] = np.float64(utu_first)
+            _ = reg.sig2n_k if sig2n_k else reg.sig2n
             reg.sig2 = False
         else:
             reg.sig2 = reg.sig2n_k if sig2n_k else reg.sig2n
