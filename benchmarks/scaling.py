@@ -7,7 +7,7 @@ data are exactly raster_scale.simulate's.
 
 Two sweeps, each point a (side, k) pair:
     n: --sides (default 32 100 316 1000 3162, n from about 10^3 to 10^7), k = 2
-    k: --ks (default 2 4 8 16 32 64 128) at --k-side (default 316, n about 10^5)
+    k: --ks (default 2 8 32 128) at --k-side (default 316, n about 10^5)
 A point in both sweeps is fitted once.
 
 Per point and model:
@@ -159,7 +159,7 @@ def main():
         "--ks",
         type=int,
         nargs="+",
-        default=[2, 4, 8, 16, 32, 64, 128],
+        default=[2, 8, 32, 128],
         help="k of the k sweep",
     )
     ap.add_argument(
