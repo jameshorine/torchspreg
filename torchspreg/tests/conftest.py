@@ -30,6 +30,8 @@ _FILTERS = (
     # spreg, libpysal and pandas still use them. Filtered by module, so the same
     # calls in torchspreg still fail the tests.
     "ignore:.* is being replaced by:DeprecationWarning:(spreg|libpysal|pandas)",
+    # spreg.diagnostics.condition_index casts complex eigenvalues to float
+    "ignore:Casting complex values to real:numpy.exceptions.ComplexWarning:spreg",
     # tests that build csr_matrix inputs, as libpysal does, to call spreg directly
     "ignore:.* is being replaced by:DeprecationWarning:test_",
     # spreg.sputils.spinv passes CSR to splu / spsolve

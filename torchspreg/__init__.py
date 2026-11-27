@@ -5,9 +5,9 @@ The torch-native core lives in :mod:`torchspreg.models` (``SpatialLag``,
 :mod:`torchspreg.logdet`, :mod:`torchspreg.solve` and :mod:`torchspreg.nn`.
 ``ML_Lag`` and ``ML_Error`` mirror the interface of the corresponding ``spreg``
 classes. Regression diagnostics are in :mod:`torchspreg.diagnostics` and
-:mod:`torchspreg.diagnostics_sp`, robust covariance in :mod:`torchspreg.robust`
-and spatial impacts in :mod:`torchspreg.impacts`. Example data are in
-:mod:`torchspreg.datasets`.
+:mod:`torchspreg.diagnostics_sp`, robust covariance in :mod:`torchspreg.robust`,
+spatial impacts in :mod:`torchspreg.impacts` and specification search in
+:mod:`torchspreg.spsearch`. Example data are in :mod:`torchspreg.datasets`.
 """
 
 import contextlib
@@ -24,6 +24,7 @@ from . import (
     nn,
     ols,
     robust,
+    spsearch,
     twosls,
 )
 from ._config import PrecisionWarning
@@ -54,6 +55,7 @@ from .operators import (
 )
 from .robust import KernelWeights, as_kernel, robust_vm
 from .solve import Traces, info_traces, resolvent
+from .spsearch import gets_gns, gets_sdm, stge_classic, stge_kb, stge_pre
 from .twosls import TSLS, BaseTSLS, TSLSFit, tsls_fit
 from .twosls_sp import BaseGM_Lag, GM_Lag
 
@@ -107,6 +109,8 @@ __all__ = [
     "error_sp",
     "error_sp_het",
     "fit_ols",
+    "gets_gns",
+    "gets_sdm",
     "impacts",
     "info_traces",
     "lm_tests",
@@ -120,6 +124,10 @@ __all__ = [
     "spatial_impacts",
     "spatial_lags",
     "spmultiplier",
+    "spsearch",
+    "stge_classic",
+    "stge_kb",
+    "stge_pre",
     "tsls_fit",
     "twosls",
 ]

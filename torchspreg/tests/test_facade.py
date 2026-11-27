@@ -156,7 +156,7 @@ def test_slx_names_and_columns(columbus):
 def test_public_exports():
     assert torchspreg.__all__ == sorted(torchspreg.__all__)
     assert all(hasattr(torchspreg, name) for name in torchspreg.__all__)
-    for module in ("diagnostics", "diagnostics_sp", "robust", "impacts"):
+    for module in ("diagnostics", "diagnostics_sp", "robust", "impacts", "spsearch"):
         mod = getattr(torchspreg, module)
         assert all(hasattr(mod, name) for name in mod.__all__)
     assert torchspreg.spatial_lags is torchspreg.models.spatial_lags
