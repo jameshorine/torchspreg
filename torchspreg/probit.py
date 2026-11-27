@@ -37,7 +37,7 @@ Examples
 >>> reg = Probit(y, gdf[["INC", "HOVAL"]], name_ds="columbus")
 >>> reg.betas.ravel().round(6)
 array([ 3.353811, -0.199653, -0.029514])
->>> round(reg.mcfadrho, 4)
+>>> round(float(reg.mcfadrho), 4)
 0.3869
 """
 
@@ -51,6 +51,7 @@ import scipy.optimize as sopt
 import torch
 
 from . import _spreg_compat as C  # noqa: N812
+from . import diagnostics as D  # noqa: N812
 from . import diagnostics_probit as PD  # noqa: N812
 from ._config import as_cpu64
 from ._facade import SpregFacade
@@ -178,6 +179,8 @@ class ProbitFit:
         Device of the ``n``-length work.
     dtype : torch.dtype
         Its floating dtype.
+    phimean : float
+        Mean of ``phiy`` (the ``"phimean"`` scale of the marginal effects).
     """
 
     betas: np.ndarray
@@ -328,7 +331,7 @@ def newton(flogl, start, fgrad, fhess, maxiter):
     warn : int
         1 if ``maxiter`` was reached, else 0.
     iterations : int
-        Number of steps taken.
+        Number of steps taken (spreg returns only the first three values).
     """
     iteration, par, m = 0, start, 1.0
     while iteration < maxiter and m >= 1e-04:
@@ -475,7 +478,7 @@ def fit_probit(
 # spreg-compatible classes
 # ---------------------------------------------------------------------------
 class BaseProbit(SpregFacade):
-    """Probit without checks or diagnostics (``spreg.probit.BaseProbit``).
+    r"""Probit without checks or diagnostics (``spreg.probit.BaseProbit``).
 
     Parameters
     ----------
@@ -507,8 +510,8 @@ class BaseProbit(SpregFacade):
     q : ndarray, shape (n, 1)
         ``2 y - 1``.
     xb, predy, phiy : ndarray, shape (n, 1)
-        Linear index, probabilities :math:`\\Phi(x'\\beta)` and densities
-        :math:`\\phi(x'\\beta)`.
+        Linear index, probabilities :math:`\Phi(x'\beta)` and densities
+        :math:`\phi(x'\beta)`.
     predybin : ndarray of int64, shape (n, 1)
         ``1`` where ``predy > 0.5``.
     u_naive, u_gen : ndarray, shape (n, 1)
@@ -549,7 +552,7 @@ class BaseProbit(SpregFacade):
             y,
             x if X is None else X,
             optim=optim,
-            bstart=bstart if bstart else None,
+            bstart=None if bstart is None or bstart is False else bstart,
             maxiter=maxiter,
             device=device,
             dtype=dtype,
@@ -592,7 +595,7 @@ class Probit(BaseProbit):
         Binary dependent variable.
     x : array or pandas object, shape (n, k)
         Independent variables, excluding the constant.
-    w : libpysal.graph.Graph, libpysal.weights.W, sparse matrix, or WeightsOperator, optional
+    w : Graph, W, sparse matrix or WeightsOperator, optional
         Spatial weights; needed for ``slx_lags > 0``. Stored as given in ``w``.
     slx_lags : int
         Number of spatial lags of ``x`` to include (SLX probit); the lags are
@@ -736,8 +739,8 @@ class Probit(BaseProbit):
         self.predflag = predflag
         self.w = w
 
-        self.std_err = C.DIAG.se_betas(self)
-        self.z_stat = C.DIAG.t_stat(self, z_stat=True)
+        self.std_err = D.se_betas(self.vm)
+        self.z_stat = D.t_stat(self.betas, self.vm, z_stat=True)
 
         self.predtable = PD.pred_table(self)
         self.fit = PD.probit_fit(self)
@@ -755,7 +758,8 @@ class Probit(BaseProbit):
         ) = PD.probit_ape(self)
 
         self._set_output(self.name_x, ["o"] + ["x"] * (len(self.name_x) - 1))
+        # spat_diag is False here; the spatial tests (#36) go in other_end
         self.other_top, self.other_mid, other_end = C._probit_out(
-            reg=self, spat_diag=False
+            reg=self, spat_diag=spat_diag
         )
         self._summarize(vm=vm, robust=None, other_end=other_end, latex=latex)

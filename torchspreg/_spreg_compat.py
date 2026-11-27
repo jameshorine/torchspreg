@@ -371,6 +371,9 @@ REIMPLEMENTED: dict[str, str] = {
         "be tensors, chi2.sf without spreg's scipy.stats.chisqprob patch, and "
         "an LR df option"
     ),
+    "spreg.diagnostics.se_betas, t_stat (Probit)": (
+        "torchspreg.diagnostics.se_betas, t_stat (z_stat=True) on betas and vm"
+    ),
 }
 
 SUPPORTED_METHODS = ("FULL", "LU", "ORD", "CHEB", "MC")

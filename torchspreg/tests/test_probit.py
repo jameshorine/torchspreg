@@ -11,15 +11,15 @@ import pandas as pd
 import pytest
 import scipy.special as sps
 import spreg
-import spreg.diagnostics_probit as SPD
-import spreg.probit as SPP
+import spreg.diagnostics_probit as SPD  # noqa: N812
+import spreg.probit as SPP  # noqa: N812
 import torch
 from _parity import assert_attribute_parity, assert_summary_close
 from _utils import ACCEL, HAS_CUDA, device_dtype
 from scipy import stats
 
 import torchspreg.ols as tols
-from torchspreg import diagnostics_probit as PD
+from torchspreg import diagnostics_probit as PD  # noqa: N812
 from torchspreg.probit import (
     CDF_UNDERFLOW,
     BaseProbit,
@@ -39,6 +39,8 @@ SKIP = ("mean_y", "std_y", "utu", "sig2n", "sig2n_k")
 #: largest reference value, for the entries near zero)
 RTOL, ATOL = 1e-8, 1e-12
 NAMES = dict(name_y="CRIME", name_x=["INC", "HOVAL"], name_ds="columbus")
+#: spreg's documented columbus estimates (6 decimals)
+BETAS = [3.353811, -0.199653, -0.029514]
 
 
 @pytest.fixture
@@ -60,7 +62,7 @@ def _quiet(cls, *args, **kw):
 
 def _parity(ref, ours, skip=()):
     names = {a for a in vars(ref) if not a.startswith("_")}
-    tol = {a: (RTOL, ATOL) for a in names | {"vm"}}
+    tol = dict.fromkeys(names | {"vm"}, (RTOL, ATOL))
     assert_attribute_parity(ref, ours, tol, SKIP + tuple(skip))
     if hasattr(ref, "summary"):
         assert_summary_close(ref.summary, ours.summary, rel=1e-8, abs=1e-12)
@@ -73,10 +75,13 @@ def _parity(ref, ours, skip=()):
 def test_tail_kernels_match_scipy():
     z = np.concatenate([np.linspace(-60.0, 40.0, 20001), [0.0, -1e-300, 1e-300]])
     t = torch.from_numpy(z)
-    np.testing.assert_allclose(ndtr(t).numpy(), sps.ndtr(z), rtol=1e-12, atol=0)
-    np.testing.assert_allclose(log_ndtr(t).numpy(), sps.log_ndtr(z), rtol=1e-12)
+    # atol: subnormal results (|z| > 37.5) differ in the last bits
+    np.testing.assert_allclose(ndtr(t).numpy(), sps.ndtr(z), rtol=1e-12, atol=1e-300)
+    np.testing.assert_allclose(
+        log_ndtr(t).numpy(), sps.log_ndtr(z), rtol=1e-12, atol=1e-300
+    )
     ratio = np.exp(stats.norm.logpdf(z) - sps.log_ndtr(z))
-    np.testing.assert_allclose(mills(t).numpy(), ratio, rtol=1e-11)
+    np.testing.assert_allclose(mills(t).numpy(), ratio, rtol=1e-11, atol=1e-300)
     assert torch.isfinite(log_ndtr(t)).all() and torch.isfinite(mills(t)).all()
 
 
@@ -104,7 +109,9 @@ def test_probit_parity(col, optim, scalem):
     ours = Probit(col["yb"], col["xp"], **kw)
     _parity(ref, ours)
     assert ours.torch_fit.optim == optim
-    np.testing.assert_allclose(ours.betas.ravel(), [3.353811, -0.199653, -0.029514], atol=2e-6)
+    # Newton-CG stops earlier, as spreg's does
+    atol = 2e-3 if optim == "ncg" else 2e-6
+    np.testing.assert_allclose(ours.betas.ravel(), BETAS, atol=atol)
 
 
 def test_probit_pandas_inputs(col):
@@ -272,14 +279,14 @@ def test_lrtest_degrees_of_freedom(col):
     assert textbook["p-value"] == pytest.approx(stats.chi2.sf(ours.LRtest["likr"], 2))
     assert textbook["p-value"] < ours.LRtest["p-value"]
     alt = Probit(col["yb"], col["xp"], lr_df=2)
-    assert alt.LR == (textbook["likr"], textbook["p-value"])
+    assert (textbook["likr"], textbook["p-value"]) == alt.LR
     assert alt.mcfadrho == ours.mcfadrho
 
 
 def test_lrtest_is_the_constant_only_likelihood(col):
     ours = Probit(col["yb"], col["xp"])
     null = fit_probit(col["yb"], np.ones((ours.n, 1)))
-    assert ours.L0 == pytest.approx(null.logl, rel=1e-10)
+    assert pytest.approx(null.logl, rel=1e-10) == ours.L0
 
 
 # ---------------------------------------------------------------------------
@@ -313,7 +320,9 @@ def test_probit_on_accelerator(col, device):
     ours = Probit(col["yb"], col["xp"], device=device, dtype=dtype)
     assert ours.device.type == device and ours.dtype == dtype
     for attr in ("betas", "vm", "slopes", "slopes_vm", "predy"):
-        np.testing.assert_allclose(getattr(ours, attr), getattr(ref, attr), rtol=1e-4, atol=1e-6)
+        np.testing.assert_allclose(
+            getattr(ours, attr), getattr(ref, attr), rtol=1e-4, atol=1e-6
+        )
     assert ours.logl == pytest.approx(ref.logl, rel=1e-5)
     assert ours.predtable == ref.predtable
 
@@ -322,7 +331,9 @@ def test_probit_on_accelerator(col, device):
 def test_probit_slx_on_accelerator(col, device):
     dtype = device_dtype(device)
     ref = Probit(col["yb"], col["xp"], col["graph"], slx_lags=1)
-    ours = Probit(col["yb"], col["xp"], col["graph"], slx_lags=1, device=device, dtype=dtype)
+    ours = Probit(
+        col["yb"], col["xp"], col["graph"], slx_lags=1, device=device, dtype=dtype
+    )
     assert ours.device.type == device
     np.testing.assert_allclose(ours.betas, ref.betas, rtol=1e-4)
 
@@ -331,7 +342,7 @@ def test_tensor_input_keeps_its_device(col):
     X = torch.from_numpy(np.hstack([np.ones((col["yb"].shape[0], 1)), col["xp"]]))
     fit = fit_probit(torch.from_numpy(col["yb"][:, 0]), X.to(torch.float32))
     assert fit.dtype == torch.float32 and fit.device.type == "cpu"
-    np.testing.assert_allclose(fit.betas.ravel(), [3.353811, -0.199653, -0.029514], rtol=1e-4)
+    np.testing.assert_allclose(fit.betas.ravel(), BETAS, rtol=1e-4)
 
 
 # ---------------------------------------------------------------------------
