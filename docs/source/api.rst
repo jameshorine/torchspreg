@@ -11,6 +11,7 @@ spreg-compatible models
 
    OLS
    TSLS
+   TSLS_Regimes
    ML_Lag
    ML_Error
    ML_Lag_Regimes
@@ -183,6 +184,18 @@ Matrix-free LM tests and Moran's I of the residuals
 .. autodata:: torchspreg.diagnostics_sp.LM_TESTS
    :no-value:
 
+Pooled-panel LM tests without the dense ``NT x NT`` annihilator
+(:mod:`torchspreg.diagnostics_panel`, ``spreg.diagnostics_panel``).
+
+.. autosummary::
+   :toctree: generated/
+
+   panel_LMlag
+   panel_LMerror
+   panel_rLMlag
+   panel_rLMerror
+   panel_lm_tests
+
 Specification search
 --------------------
 
@@ -264,6 +277,8 @@ matrix, and Chow and Wald tests (:mod:`torchspreg.regimes`,
    regimes.wald_test
    regimes.buildR
    regimes.buildR1var
+   twosls_regimes.regime_tsls
+   twosls_regimes.RegimeTSLSFit
 
 Differentiable losses
 ---------------------

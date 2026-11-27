@@ -276,6 +276,31 @@ VENDORED: dict[str, str] = {
         "torchspreg.regimes.separate_ml: one SpatialLag or SpatialError per "
         "regime operator, on the device"
     ),
+    "spreg.twosls_regimes.TSLS_Regimes": (
+        "torchspreg.twosls_regimes.regime_tsls: H'H, Z'H and H'y assembled from "
+        "segment Grams of [1, x, yend, q], no n x (k R) design in the fit"
+    ),
+    "spreg.twosls_regimes._optimal_weight": (
+        "twosls_regimes._ogmm: S = (H u)'(H u) as one segment Gram"
+    ),
+    "spreg.robust.robust_vm (TSLS_Regimes)": (
+        "twosls_regimes.regime_tsls: White from a segment Gram of A u; HAC from "
+        "kernel-weighted Grams per regime pair over the non-zeros of K"
+    ),
+    "spreg.regimes.Chow (TSLS_Regimes)": (
+        "twosls_regimes._chow: restrictions located by the design columns "
+        "(spreg's buildR1var is wrong with kryd > 0 and a global exogenous "
+        "variable; spreg_compat=True keeps spreg's)"
+    ),
+    "spreg.diagnostics_sp.akTest (TSLS_Regimes)": (
+        "RegimeTSLSFit.ak_test: u'WZ from one product W'u and segment sums"
+    ),
+    "spreg.diagnostics_panel.panel_LMlag, panel_LMerror, panel_rLMlag, "
+    "panel_rLMerror": (
+        "torchspreg.diagnostics_panel: I_T kron W by PanelOperator, (W yhat)'M "
+        "(W yhat) by projection and exact traces; spreg forms the dense NT x NT "
+        "annihilator and calls w.full()"
+    ),
 }
 
 SUPPORTED_METHODS = ("FULL", "LU", "ORD", "CHEB", "MC")

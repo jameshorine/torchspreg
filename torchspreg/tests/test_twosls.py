@@ -226,7 +226,7 @@ def test_base_tsls_errors():
         BaseTSLS(d["y"], x, d["yend"], q=x[:, 1:])
     with pytest.raises(np.linalg.LinAlgError, match="Z'H"):
         BaseTSLS(d["y"], x, np.zeros((49, 1)), q=d["q"])
-    with pytest.raises(NotImplementedError, match="regimes"):
+    with pytest.raises(ValueError, match="At least 2 regimes"):  # TSLS_Regimes
         TSLS(d["y"], d["x"], d["yend"], d["q"], regimes=[0] * 49)
     with pytest.raises(ValueError, match="weights matrix"):
         TSLS(d["y"], d["x"], d["yend"], d["q"], spat_diag=True)
