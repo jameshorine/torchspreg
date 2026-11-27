@@ -344,7 +344,7 @@ def test_base_gm_lag_endogenous_and_tensors():
 def test_errors():
     args, kw, _, g = _case("columbus")
     y, x = args[:2]
-    with pytest.raises(NotImplementedError, match="regimes"):
+    with pytest.raises(ValueError, match="At least 2 regimes"):  # GM_Lag_Regimes
         GM_Lag(y, x, w=g, regimes=[0] * 49)
     with pytest.raises(ValueError, match="weights matrix"):
         GM_Lag(y, x)

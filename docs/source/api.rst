@@ -15,6 +15,7 @@ spreg-compatible models
    ML_Lag
    ML_Error
    GM_Lag
+   GM_Lag_Regimes
    GM_Error
    GM_Endog_Error
    GM_Combo
