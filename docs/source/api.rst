@@ -13,6 +13,7 @@ spreg-compatible models
    TSLS
    ML_Lag
    ML_Error
+   GM_Lag
    GM_Error
    GM_Endog_Error
    GM_Combo
@@ -30,6 +31,7 @@ Base estimators
    BaseOLS
    BaseWLS
    BaseTSLS
+   BaseGM_Lag
    fit_ols
    OLSFit
    tsls_fit
@@ -226,3 +228,11 @@ Simulation
    dgp.make_bin
    dgp.make_heterror
    dgp.make_vmult
+
+Warnings
+--------
+
+.. autosummary::
+   :toctree: generated/
+
+   PrecisionWarning

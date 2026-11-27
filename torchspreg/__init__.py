@@ -55,10 +55,12 @@ from .operators import (
 from .robust import KernelWeights, as_kernel, robust_vm
 from .solve import Traces, info_traces, resolvent
 from .twosls import TSLS, BaseTSLS, TSLSFit, tsls_fit
+from .twosls_sp import BaseGM_Lag, GM_Lag
 
 __all__ = [
     "A1Operator",
     "A2Operator",
+    "BaseGM_Lag",
     "BaseOLS",
     "BaseTSLS",
     "BaseWLS",
@@ -72,6 +74,7 @@ __all__ = [
     "GM_Endog_Error_Het",
     "GM_Error",
     "GM_Error_Het",
+    "GM_Lag",
     "Impacts",
     "KernelWeights",
     "LMtests",

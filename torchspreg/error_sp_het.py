@@ -685,6 +685,10 @@ class GM_Combo_Het(_HetFacade):
         See :class:`GM_Error_Het`.
     name_y, name_x, name_yend, name_q, name_w, name_ds : str or list, optional
         Names for the summary.
+    spreg_compat : bool
+        With ``yend`` and ``slx_lags = s > 0``, spreg's instruments start at
+        :math:`W^{s+2} X` while their names say :math:`W^{s+1} X`. The default
+        uses :math:`W^{s+1} X`; True reproduces spreg.
 
     Attributes
     ----------
@@ -732,6 +736,7 @@ class GM_Combo_Het(_HetFacade):
         psi="exact",
         psi_probes=64,
         seed=0,
+        spreg_compat=False,
     ):
         names = dict(
             name_y=name_y,
@@ -754,6 +759,7 @@ class GM_Combo_Het(_HetFacade):
             lag_q,
             slx_lags,
             slx_vars,
+            spreg_compat,
         )
         self._op = op
         h = torch.cat([xt, q2], 1)

@@ -35,12 +35,23 @@ Methods (see README.md): "lu" is the exact sparse-LU log-determinant (the
 reference); "cheb" (Chebyshev) and "mc" (Monte Carlo) are matrix-free
 approximations; "spreg LU" is spreg.ML_Error / ML_Lag with method="LU".
 
-Results: benchmarks/results/california-<m>nn[-sym]-<machine>.json.
+Measurement (see _common.py): each configuration's process times one cold
+fit, discards --warmup fits, then times --repeat fits (--repeat-spreg for
+spreg); tables show the median [IQR] of those, in seconds. Every math library
+uses --threads threads; --threads 1 is the single-thread mode, written to a
+separate "-1thread" file. Before its times are reported, every fit is checked
+against the "lu" reference: spreg LU exactly (spatial parameter within 1e-6,
+betas and log-likelihood within 1e-6 relative), "cheb" and "mc" within 0.25
+standard errors. A failed check marks the fit, and the script exits non-zero
+after writing the JSON.
+
+Results: benchmarks/results/california-<m>nn[-sym][-<t>thread]-<machine>.json.
 
 Usage
 -----
 python benchmarks/california.py --devices cpu mps --spreg --ties 12
 python benchmarks/california.py --symmetrize --devices cpu mps --spreg
+python benchmarks/california.py --devices cpu --spreg --threads 1
 """
 
 from __future__ import annotations
@@ -49,21 +60,35 @@ import argparse
 import io
 import os
 import sys
-import time
 import warnings
 from contextlib import redirect_stdout
 
 import numpy as np
 import scipy.sparse as sp
 from _common import (
+    EQUIVALENCE_RULES,
+    OPTIMIZER,
+    NotApplicable,
+    add_timing_args,
+    check_equivalence,
     command_line,
     cuda_peak_gib,
     device_type,
     environment,
+    equivalence_failures,
+    exit_on_failures,
+    fmt_check,
     fmt_memory,
+    fmt_time,
     machine_slug,
+    pin_threads,
+    print_speedups,
     run_isolated,
-    sync,
+    set_torch_threads,
+    speedups,
+    threads_suffix,
+    time_fit,
+    timing_record,
     write_json,
 )
 
@@ -137,36 +162,35 @@ def _graph(A: sp.csr_array):
 # ---------------------------------------------------------------------------
 # fits (each configuration runs in a fresh process; see _common.run_isolated)
 # ---------------------------------------------------------------------------
-def fit_torchspreg(model, method, device, y, X, A, kw, repeat):
+def fit_torchspreg(model, method, device, y, X, A, kw, warmup, repeat):
     import torch
 
     from torchspreg import PrecisionWarning, SpatialError, SpatialLag, as_operator
 
+    threads = set_torch_threads()
     cls = SpatialLag if model == "lag" else SpatialError
     dtype = torch.float32 if device_type(device) == "mps" else torch.float64
     g = _graph(A)
-    times = []
-    for _ in range(repeat):
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", PrecisionWarning)
-            t0 = time.perf_counter()
-            op = as_operator(g, device=device, dtype=dtype)
-            if method == "cheb" and not op.symmetrizable:
-                return {"skipped": "cheb needs W similar to a symmetric matrix"}
-            est = cls(op, method=method, **({} if method == "lu" else kw))
-            sync(device)
-            t1 = time.perf_counter()
-            fit = est.fit(y, X)
-            sync(device)
-            t2 = time.perf_counter()
-        times.append((t1 - t0, t2 - t1))
+
+    def setup():
+        op = as_operator(g, device=device, dtype=dtype)
+        if method == "cheb" and not op.symmetrizable:
+            raise NotApplicable("cheb needs W similar to a symmetric matrix")
+        return cls(op, method=method, **({} if method == "lu" else kw))
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", PrecisionWarning)
+        try:
+            t = time_fit(setup, lambda est: est.fit(y, X), device, warmup, repeat)
+        except NotApplicable as e:
+            return {"skipped": str(e)}
+    fit = t["result"]
     se = np.asarray(fit.std_err)
     tr = fit.traces
     return {
         "dtype": str(dtype).removeprefix("torch."),
-        "setup_s": times[0][0],
-        "fit_s": times[0][1],
-        "warm_total_s": min(s + f for s, f in times[1:]) if repeat > 1 else None,
+        **threads,
+        **timing_record(t),
         "spatial": float(fit.spatial),
         "se_spatial": float(se[-1]),
         "betas": fit.betas[:-1, 0],
@@ -179,22 +203,23 @@ def fit_torchspreg(model, method, device, y, X, A, kw, repeat):
     }
 
 
-def fit_spreg(model, y, X, A):
+def fit_spreg(model, y, X, A, warmup, repeat):
     import spreg
 
     cls = spreg.ML_Lag if model == "lag" else spreg.ML_Error
-    w = _graph(A).to_W()
-    t0 = time.perf_counter()
-    with warnings.catch_warnings(), redirect_stdout(io.StringIO()):
-        warnings.simplefilter("ignore")
-        m = cls(y, X[:, 1:], w, method="LU")
-    t1 = time.perf_counter()
+    w = _graph(A).to_W()  # untimed, like the graph torchspreg's fits start from
+
+    def fit(_):
+        with warnings.catch_warnings(), redirect_stdout(io.StringIO()):
+            warnings.simplefilter("ignore")
+            return cls(y, X[:, 1:], w, method="LU")
+
+    t = time_fit(None, fit, "cpu", warmup, repeat)
+    m = t["result"]
     se = np.asarray(m.std_err)
     return {
         "dtype": "float64",
-        "setup_s": 0.0,
-        "fit_s": t1 - t0,
-        "warm_total_s": None,
+        **timing_record(t),
         "spatial": float(np.squeeze(m.rho if model == "lag" else m.lam)),
         "se_spatial": float(se[-1]),
         "betas": m.betas[:-1, 0],
@@ -204,30 +229,36 @@ def fit_spreg(model, y, X, A):
 
 
 HEADER = (
-    f"  {'method':10s} {'dtype':7s} {'first':>7s} {'warm':>6s}  {'spatial':>8s} "
-    f"{'se':>8s} {'logll':>9s}  {'|d sp|':>6s} {'|d b|':>6s}  memory"
+    f"  {'method':10s} {'dtype':7s} {'cold':>8s} {'median [IQR]':>18s}  "
+    f"{'spatial':>8s} {'se':>8s} {'logll':>9s}  {'|d sp|':>6s} {'|d b|':>6s} "
+    f"{'check':5s} memory"
 )
 
 
-def _report(r, ref):
+def _report(r, ref, kind=None):
+    """Check ``r`` against ``ref`` (``kind``: exact or approximate); print it."""
     if "skipped" in r:
         print(f"  {r['label']:10s} skipped: {r['skipped']}")
         return
-    r["total_s"] = r["setup_s"] + r["fit_s"]
-    warm = f"{r['warm_total_s']:5.2f}s" if r["warm_total_s"] is not None else "     -"
     line = (
-        f"  {r['label']:10s} {r['dtype']:7s} {r['total_s']:6.2f}s {warm}  "
+        f"  {r['label']:10s} {r['dtype']:7s} {r['cold_s']:7.3f}s "
+        f"{fmt_time(r['stats'])}  "
         f"{r['spatial']:8.5f} {r['se_spatial']:8.5f} {r['logll']:9.2f}"
     )
-    if r is not ref:
+    if r is ref:
+        r["equivalence"] = None
+        line += f"  {'ref':>6s} {'':6s}"
+    elif "skipped" in ref:
+        r["equivalence"] = None
+        line += f"  {'-':>6s} {'-':>6s}"
+    else:
         r["d_spatial_in_se"] = abs(r["spatial"] - ref["spatial"]) / ref["se_spatial"]
         r["max_d_beta_in_se"] = float(
             np.max(np.abs(np.asarray(r["betas"]) - ref["betas"]) / ref["std_err"])
         )
+        r["equivalence"] = check_equivalence(r, ref, kind)
         line += f"  {r['d_spatial_in_se']:6.4f} {r['max_d_beta_in_se']:6.4f}"
-    else:
-        line += f"  {'ref':>6s} {'':6s}"
-    print(f"{line}  {fmt_memory(r)}")
+    print(f"{line} {fmt_check(r)} {fmt_memory(r)}")
 
 
 def replication(data, ref: dict) -> dict:
@@ -300,12 +331,14 @@ def main():
     ap.add_argument("--devices", nargs="+", default=["cpu"])
     ap.add_argument("--probes", type=int, default=32)
     ap.add_argument("--order", type=int, default=None)
-    ap.add_argument("--repeat", type=int, default=3, help="fits per process")
+    add_timing_args(ap)
     ap.add_argument("--spreg", action="store_true", help="also run spreg (LU)")
     ap.add_argument("--ties", type=int, default=0, help="random tie orders to try")
     ap.add_argument("--data-dir", default=None)
     ap.add_argument("--output", default=None, help="JSON path")
     args = ap.parse_args()
+    threads = pin_threads(args.threads)  # before any fit process starts
+    timing = (args.warmup, args.repeat)
 
     data = california_housing(data_home=args.data_dir, m=args.k)
     ols = check_ols(data)
@@ -328,9 +361,13 @@ def main():
     y, X = data.y, data.X
     results, repl = [], None
     for model in args.models:
-        print(f"\n{model.upper()} model; differences in standard errors of lu")
+        print(
+            f"\n{model.upper()} model; times in s, cold and median [IQR] of "
+            f"{args.repeat} ({args.repeat_spreg} for spreg) after {args.warmup} "
+            f"warm-up; differences in standard errors of lu; threads: {args.threads}"
+        )
         print(HEADER)
-        ref = run_isolated(fit_torchspreg, model, "lu", "cpu", y, X, A, kw, args.repeat)
+        ref = run_isolated(fit_torchspreg, model, "lu", "cpu", y, X, A, kw, *timing)
         ref.update(model=model, method="lu", device="cpu", label="lu cpu")
         _report(ref, ref)
         results.append(ref)
@@ -339,27 +376,33 @@ def main():
                 continue
             for device in args.devices:
                 r = run_isolated(
-                    fit_torchspreg, model, method, device, y, X, A, kw, args.repeat
+                    fit_torchspreg, model, method, device, y, X, A, kw, *timing
                 )
                 label = f"{method} {device}"
                 r.update(model=model, method=method, device=device, label=label)
-                _report(r, ref)
+                _report(r, ref, "approximate")
                 results.append(r)
                 if "skipped" in r:
                     break
         if args.spreg:
-            r = run_isolated(fit_spreg, model, y, X, A)
+            r = run_isolated(fit_spreg, model, y, X, A, args.warmup, args.repeat_spreg)
             r.update(model=model, method="spreg LU", device="cpu", label="spreg LU")
-            _report(r, ref)
+            _report(r, ref, "exact")
             results.append(r)
-        if model == "error" and not args.symmetrize and args.k == 4:
+        error_ok = model == "error" and "skipped" not in ref
+        if error_ok and not args.symmetrize and args.k == 4:
             repl = replication(data, ref)
+
+    speedup = speedups(results)
+    print_speedups(speedup)
 
     ties = None
     if args.ties and not args.symmetrize and args.k == 4:
         ties = tie_sensitivity(data, args.k, args.ties)
 
+    failed = equivalence_failures(results)
     name = f"california-{args.k}nn{'-sym' if args.symmetrize else ''}"
+    name += threads_suffix(args.threads)
     path = write_json(
         f"{name}-{machine_slug(args.devices)}",
         {
@@ -386,8 +429,24 @@ def main():
                 "methods": args.methods,
                 "devices": args.devices,
                 "logdet_kw": kw,
+                "warmup": args.warmup,
                 "repeat": args.repeat,
+                "repeat_spreg": args.repeat_spreg,
+                "threads": threads,
+                "optimizer": OPTIMIZER,
+                "timed": (
+                    "torchspreg: building the weights operator from the graph and "
+                    "the estimator (setup), then the fit; spreg: the fit, from a "
+                    "libpysal W built untimed"
+                ),
             },
+            "equivalence": {
+                "rules": EQUIVALENCE_RULES,
+                "checks": {"exact": "spreg LU vs lu", "approximate": "cheb, mc vs lu"},
+                "passed": not failed,
+                "failed": failed,
+            },
+            "speedup": speedup,
             "ols_check": ols,
             "results": results,
             "replication_table1_sar": repl,
@@ -396,6 +455,7 @@ def main():
         args.output,
     )
     print(f"\nwrote {os.path.relpath(path)}")
+    exit_on_failures(results)
 
 
 if __name__ == "__main__":

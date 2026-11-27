@@ -34,6 +34,7 @@ from ._config import as_cpu64, resolve_device_dtype, to_device
 from ._facade import SpregFacade
 from .diagnostics_sp import SpatialDiagCache
 from .models import _as_column_tensor
+from .operators import spreg_matmat
 from .robust import as_kernel, check_robust, robust_vm
 
 __all__ = ["BaseTSLS", "TSLS", "TSLSFit", "tsls_fit"]
@@ -409,7 +410,7 @@ def _slx(op, x, name_x, slx_lags, slx_vars):
     lags = []
     with torch.no_grad():
         for _ in range(slx_lags):
-            lag = op.matmat(lag)
+            lag = spreg_matmat(op, lag)
             lags.append(as_cpu64(lag))
     return np.hstack([x, *lags]), name_x + C.USER.set_name_spatial_lags(names, slx_lags)
 

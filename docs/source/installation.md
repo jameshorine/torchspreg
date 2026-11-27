@@ -6,12 +6,6 @@ torchspreg requires Python 3.13 or later and PyTorch 2.10 or later.
 pip install torchspreg
 ```
 
-From conda-forge (where PyTorch is named `pytorch`), after the first release:
-
-```bash
-conda install -c conda-forge torchspreg
-```
-
 For building weights from `xarray` rasters, install the raster extra:
 
 ```bash

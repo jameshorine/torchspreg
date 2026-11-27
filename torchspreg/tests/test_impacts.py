@@ -121,9 +121,11 @@ def test_ml_lag_impacts_parity(request, data, w_key, method):
         d["y"], d["x"], d[w_key], method=method, spat_impacts="all"
     )
     assert set(ours.sp_multipliers) == {"simple", "full", "power"}
+    # both searches stop within xatol = 1e-7 of rho, and the multipliers scale
+    # with 1/(1 - rho): 1.7e-7 relative was measured on 313-oldest
     for key, a in ref.sp_multipliers.items():
         np.testing.assert_allclose(
-            ours.sp_multipliers[key], np.asarray(a, float), rtol=1e-8
+            ours.sp_multipliers[key], np.asarray(a, float), rtol=5e-7
         )
     assert _impacts_text(ours.summary) == _impacts_text(ref.summary)
     imp = ours.impacts["full"]
