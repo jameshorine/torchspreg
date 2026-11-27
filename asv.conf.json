@@ -1,0 +1,25 @@
+{
+    // airspeed velocity (asv) microbenchmarks for the torchspreg kernels,
+    // set up as in libpysal. The end-to-end fits stay in benchmarks/*.py.
+    //
+    //   asv machine --machine <cpu-slug> --yes        # once: keeps the hostname out
+    //   asv run --python=same --quick --show-stderr   # smoke test
+    //   asv run --python=same                         # full run
+    //   asv check --python=same
+    //   asv publish && asv preview
+    //
+    // "existing" benchmarks the environment asv runs in, so torchspreg must be
+    // importable there (pip install -e . or PYTHONPATH=<repo>).
+    "version": 1,
+    "project": "torchspreg",
+    "project_url": "https://github.com/jameshorine/torchspreg",
+    "repo": ".",
+    "dvcs": "git",
+    "branches": ["main"],
+    "show_commit_url": "https://github.com/jameshorine/torchspreg/commit/",
+    "environment_type": "existing",
+    "benchmark_dir": "benchmarks/asv",
+    "env_dir": ".asv/env",
+    "results_dir": ".asv/results",
+    "html_dir": ".asv/html"
+}

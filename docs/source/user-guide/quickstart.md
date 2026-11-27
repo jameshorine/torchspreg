@@ -29,6 +29,12 @@ from libpysal.graph import Graph
 import torchspreg
 
 warnings.filterwarnings("ignore", category=FutureWarning)
+# spreg.ML_Error passes tol= to scipy's bounded minimizer
+warnings.filterwarnings(
+    "ignore",
+    message="Method 'bounded' does not support relative tolerance",
+    category=RuntimeWarning,
+)
 
 gdf = gpd.read_file(libpysal.examples.get_path("columbus.shp"))
 w = Graph.build_contiguity(gdf, rook=False).transform("r")

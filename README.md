@@ -1,7 +1,6 @@
 # torchspreg
 
 [![Continuous Integration](https://github.com/jameshorine/torchspreg/actions/workflows/testing.yml/badge.svg)](https://github.com/jameshorine/torchspreg/actions/workflows/testing.yml)
-[![codecov](https://codecov.io/gh/jameshorine/torchspreg/branch/main/graph/badge.svg)](https://codecov.io/gh/jameshorine/torchspreg)
 [![SPEC 0 — Minimum Supported Dependencies](https://img.shields.io/badge/SPEC-0-green?labelColor=%23004811&color=%235CA038)](https://scientific-python.org/specs/spec-0000/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
@@ -14,14 +13,13 @@ observations, on CPU, Apple silicon (MPS) and CUDA. Built for
 * takes `libpysal` `Graph` or `W` weights;
 * `ML_Lag` and `ML_Error` have [spreg](https://github.com/pysal/spreg)'s
   interface, attributes and summary;
-* reproduces spreg's estimates exactly, 77 to 260 times faster on real
+* reproduces spreg's estimates exactly, 78 to 261 times faster on real
   data ([benchmarks](#benchmarks)).
 
 ## Installation
 
 ```bash
-pip install torchspreg                    # PyPI ("torch")
-conda install -c conda-forge torchspreg   # conda-forge ("pytorch"), after the first release
+pip install torchspreg
 ```
 
 `pip install "torchspreg[raster]"` adds `xarray` rasters.
@@ -43,18 +41,29 @@ print(m.summary)  # same report as spreg.ML_Lag
 A raster on a GPU:
 
 ```python
+import numpy as np
 from torchspreg import RasterWeights, SpatialLag
 
-op = RasterWeights(mask, contiguity="rook", device="mps")  # or "cuda"
+rng = np.random.default_rng(0)
+mask = rng.random((500, 500)) > 0.03  # True = valid cell
+n = int(mask.sum())
+X = np.column_stack([np.ones(n), rng.standard_normal((n, 2))])
+y = X @ [1.0, 2.0, -1.0] + rng.standard_normal(n)
+
+op = RasterWeights(mask, contiguity="rook", device="mps")  # or "cuda", "cpu"
 fit = SpatialLag(op, method="cheb").fit(y, X)
 ```
 
 A differentiable loss:
 
 ```python
+import torch
 from torchspreg.nn import SpatialLagNLL
 
-loss = SpatialLagNLL(op)(y, net(X), torch.tanh(raw_rho))  # y = ρWy + f(X) + ε
+y_t, X_t = torch.from_numpy(y), torch.from_numpy(X)
+net = torch.nn.Linear(3, 1).double()  # any torch module
+raw_rho = torch.zeros((), dtype=torch.float64, requires_grad=True)
+loss = SpatialLagNLL(op)(y_t, net(X_t), torch.tanh(raw_rho))  # y = ρWy + f(X) + ε
 loss.backward()
 ```
 
@@ -75,16 +84,16 @@ log-determinant itself on the CPU.
 `"cheb"` needs W similar to a symmetric matrix: symmetric, or row-standardized
 from a symmetric binary relation such as contiguity. `"mc"` takes any
 row-standardized W. Definitions and accuracy:
-[benchmarks/README.md](benchmarks/README.md#methods).
+[benchmarks/README.md](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/README.md#methods).
 
 ## Benchmarks
 
-Apple M2, each configuration in a fresh process ([details](benchmarks/README.md)):
+Apple M2, each configuration in a fresh process ([details](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/README.md)):
 
 | data | n | spreg `"LU"` | torchspreg |
 |---|---:|---|---|
 | California housing¹, spatial error | 20,640 | 101 s, 10.1 GiB | `"lu"`: 1.3 s, 0.36 GiB, same estimates |
-| simulated raster, spatial lag | 10⁶ | not feasible | `"cheb"`: 6.4 s, 1.66 GiB (MPS); 16 s, 1.46 GiB (CPU) |
+| simulated raster, spatial lag | 10⁶ | not feasible | `"cheb"`: 6.4 s, 1.66 GiB (MPS, float32); 16 s, 1.46 GiB (CPU, float64) |
 
 ¹ Data: Pace (1999). Model: equation (8) of Pace & Barry (1997), with their
 4-nearest-neighbour weights.
@@ -106,7 +115,7 @@ Planned: GMM.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). The project follows the
+See [CONTRIBUTING.md](https://github.com/jameshorine/torchspreg/blob/main/CONTRIBUTING.md). The project follows the
 [PySAL code of conduct](https://github.com/pysal/governance/blob/main/conduct/code_of_conduct.rst).
 
 ## References
@@ -131,4 +140,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). The project follows the
 
 ## License
 
-BSD 3-Clause. See [LICENSE](LICENSE).
+BSD 3-Clause. See [LICENSE](https://github.com/jameshorine/torchspreg/blob/main/LICENSE).

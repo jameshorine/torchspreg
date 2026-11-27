@@ -10,16 +10,48 @@ spreg-compatible models
    :toctree: generated/
 
    OLS
+   OLS_Regimes
    TSLS
+   TSLS_Regimes
    ML_Lag
    ML_Error
+   ML_Lag_Regimes
+   ML_Error_Regimes
+   GM_Lag
+   GM_Lag_Regimes
    GM_Error
    GM_Endog_Error
    GM_Combo
    GM_Error_Het
    GM_Endog_Error_Het
    GM_Combo_Het
+   GM_Error_Hom
+   GM_Endog_Error_Hom
+   GM_Combo_Hom
    GMM_Error
+
+Panels
+------
+
+Non-spatial panel estimators and data preparation (:mod:`torchspreg.panel`,
+``spreg.panel``); :class:`PanelOperator` applies :math:`I_T \otimes W`
+period by period.
+
+.. autosummary::
+   :toctree: generated/
+
+   PooledOLS
+   PanelFE
+   PanelRE
+   PanelOperator
+   panel.prepare_panel
+   panel.PanelData
+   panel.PanelFit
+   panel.check_panel
+   panel.demean_panel
+   panel.panel_means
+   panel.time_inv_check
+   panel.hausman
 
 Base estimators
 ---------------
@@ -30,6 +62,7 @@ Base estimators
    BaseOLS
    BaseWLS
    BaseTSLS
+   BaseGM_Lag
    fit_ols
    OLSFit
    tsls_fit
@@ -61,7 +94,8 @@ Spatial weights
 Every weights operator carries exact traces (``s0``, ``s1``, ``trace_w2``,
 ``trace_wtw``, ``trace_wtww``, ``frob_wtw``), ``diag_wtw``, Hadamard forms
 (``hadamard_form``) and Hutchinson estimates (``estimate``) for operators that
-only implement products.
+only implement products. ``restrict`` keeps the links within regimes
+(:func:`regimes.restrict`).
 
 Log-determinants
 ----------------
@@ -152,6 +186,32 @@ Matrix-free LM tests and Moran's I of the residuals
 .. autodata:: torchspreg.diagnostics_sp.LM_TESTS
    :no-value:
 
+Pooled-panel LM tests without the dense ``NT x NT`` annihilator
+(:mod:`torchspreg.diagnostics_panel`, ``spreg.diagnostics_panel``).
+
+.. autosummary::
+   :toctree: generated/
+
+   panel_LMlag
+   panel_LMerror
+   panel_rLMlag
+   panel_rLMerror
+   panel_lm_tests
+
+Specification search
+--------------------
+
+spreg's search strategies (:mod:`torchspreg.spsearch`, ``spreg.spsearch``).
+
+.. autosummary::
+   :toctree: generated/
+
+   stge_classic
+   stge_kb
+   stge_pre
+   gets_gns
+   gets_sdm
+
 Robust covariance
 -----------------
 
@@ -171,8 +231,9 @@ White and spatial HAC covariance (:mod:`torchspreg.robust`,
 Impacts
 -------
 
-Matrix-free spatial multipliers and direct, indirect and total impacts
-(:mod:`torchspreg.impacts`, ``spreg.sputils.spmultiplier``).
+Matrix-free spatial multipliers, direct, indirect and total impacts, and
+observation-level impacts (:mod:`torchspreg.impacts`,
+``spreg.sputils.spmultiplier`` and ``i_multipliers``).
 
 .. autosummary::
    :toctree: generated/
@@ -181,6 +242,45 @@ Matrix-free spatial multipliers and direct, indirect and total impacts
    impacts.Impacts
    impacts.spmultiplier
    impacts.spatial_impacts
+   impacts.i_multipliers
+
+Spatial regimes
+---------------
+
+:class:`OLS_Regimes`, regime-restricted weights, the regime design without the
+``n x (k R)`` sparse matrix, and Chow and Wald tests (:mod:`torchspreg.regimes`,
+``spreg.regimes``).
+
+.. autosummary::
+   :toctree: generated/
+
+   regimes.restrict
+   regimes.RegimeRasterWeights
+   regimes.w_regime
+   regimes.w_regimes
+   regimes.w_regimes_union
+   regimes.regime_index
+   regimes.RegimeDesign
+   regimes.segment_gram
+   regimes.SegmentGram
+   regimes.regime_ols
+   regimes.RegimeOLSFit
+   regimes.stack_multi
+   regimes.separate_ml
+   regimes.check_reg_list
+   regimes.check_regimes
+   regimes.check_regi_args
+   regimes.check_cols2regi
+   regimes.check_const_regi
+   regimes.set_name_x_regimes
+   regimes.Chow
+   regimes.Wald
+   regimes.chow_test
+   regimes.wald_test
+   regimes.buildR
+   regimes.buildR1var
+   twosls_regimes.regime_tsls
+   twosls_regimes.RegimeTSLSFit
 
 Differentiable losses
 ---------------------
@@ -226,3 +326,11 @@ Simulation
    dgp.make_bin
    dgp.make_heterror
    dgp.make_vmult
+
+Warnings
+--------
+
+.. autosummary::
+   :toctree: generated/
+
+   PrecisionWarning
