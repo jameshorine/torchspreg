@@ -70,14 +70,14 @@ REUSED: dict[str, tuple[str, tuple[str, ...]]] = {
     "check_arrays": ("spreg.user_output", ()),
     "check_y": ("spreg.user_output", ("y", "n", "name_y")),
     "check_endog": ("spreg.user_output", ("arrays", "names")),
-    "check_constant": ("spreg.user_output", ("x", "name_x")),
+    "check_constant": ("spreg.user_output", ("x", "name_x", "just_rem")),
     "check_numeric_bool": ("spreg.user_output", ("array",)),
     "check_robust": ("spreg.user_output", ("robust", "wk")),
     "check_spat_diag": ("spreg.user_output", ("spat_diag", "w", "robust", "slx_lags")),
     "set_robust": ("spreg.user_output", ("robust",)),
     "set_name_ds": ("spreg.user_output", ("name_ds",)),
     "set_name_y": ("spreg.user_output", ("name_y",)),
-    "set_name_x": ("spreg.user_output", ("name_x", "x")),
+    "set_name_x": ("spreg.user_output", ("name_x", "x", "constant")),
     "set_name_yend": ("spreg.user_output", ("name_yend", "yend")),
     "set_name_q": ("spreg.user_output", ("name_q", "q")),
     "set_name_h": ("spreg.user_output", ("name_x", "name_q")),
@@ -207,6 +207,24 @@ VENDORED: dict[str, str] = {
     ),
     "spreg.error_sp_het.get_a1a2": (
         "error_sp_het._Het.a1a2: transposed resolvent instead of inverse_prod"
+    ),
+    "spreg.panel_utils.prepare_panel": (
+        "panel.prepare_panel: takes any weights; SLX lags by PanelOperator"
+    ),
+    "spreg.panel_utils.check_panel": (
+        "panel.check_panel: the number of units instead of a libpysal W"
+    ),
+    "spreg.panel_utils.demean_panel": (
+        "panel.demean_panel: means of a (T, N, k) view, no kron(J_T, I_N)"
+    ),
+    "spreg.panel_utils.time_inv_check": (
+        "panel.time_inv_check: also on tensors, with a float32 threshold"
+    ),
+    "spreg.utils.get_lags (panel)": (
+        "panel.PanelOperator: W per period on (N, T p) blocks, no kron(I_T, W)"
+    ),
+    "spreg.output._nonspat_mid (PooledOLS)": (
+        "PooledOLS._nonspat_mid: torchspreg.diagnostics on the device"
     ),
     "spreg.error_sp_het.get_Omega_GS2SLS": (
         "error_sp_het._omega_gs2sls: H'Sigma H and H'Sigma [a1 a2] as Grams"

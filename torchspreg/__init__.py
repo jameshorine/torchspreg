@@ -5,9 +5,9 @@ The torch-native core lives in :mod:`torchspreg.models` (``SpatialLag``,
 :mod:`torchspreg.logdet`, :mod:`torchspreg.solve` and :mod:`torchspreg.nn`.
 ``ML_Lag`` and ``ML_Error`` mirror the interface of the corresponding ``spreg``
 classes. Regression diagnostics are in :mod:`torchspreg.diagnostics` and
-:mod:`torchspreg.diagnostics_sp`, robust covariance in :mod:`torchspreg.robust`
-and spatial impacts in :mod:`torchspreg.impacts`. Example data are in
-:mod:`torchspreg.datasets`.
+:mod:`torchspreg.diagnostics_sp`, robust covariance in :mod:`torchspreg.robust`,
+spatial impacts in :mod:`torchspreg.impacts` and panel models in
+:mod:`torchspreg.panel`. Example data are in :mod:`torchspreg.datasets`.
 """
 
 import contextlib
@@ -23,6 +23,7 @@ from . import (
     impacts,
     nn,
     ols,
+    panel,
     robust,
     twosls,
 )
@@ -53,6 +54,7 @@ from .operators import (
     WeightsOperator,
     as_operator,
 )
+from .panel import PanelFE, PanelOperator, PanelRE, PooledOLS
 from .robust import KernelWeights, as_kernel, robust_vm
 from .solve import Traces, info_traces, resolvent
 from .twosls import TSLS, BaseTSLS, TSLSFit, tsls_fit
@@ -91,6 +93,10 @@ __all__ = [
     "Multipliers",
     "OLS",
     "OLSFit",
+    "PanelFE",
+    "PanelOperator",
+    "PanelRE",
+    "PooledOLS",
     "PrecisionWarning",
     "RasterWeights",
     "SparseWeights",
@@ -119,6 +125,7 @@ __all__ = [
     "moran_res",
     "nn",
     "ols",
+    "panel",
     "resolvent",
     "robust",
     "robust_vm",

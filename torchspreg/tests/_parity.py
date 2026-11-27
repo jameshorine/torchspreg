@@ -63,7 +63,8 @@ def assert_close(a, b, rtol, atol, where):
             np.testing.assert_array_equal(b, a, err_msg=where)
     elif isinstance(a, float | np.floating):
         assert type(a) is type(b), (where, type(a), type(b))
-        assert b == pytest.approx(a, rel=rtol, abs=atol), (where, a, b, b - a)
+        close = pytest.approx(a, rel=rtol, abs=atol, nan_ok=True)
+        assert b == close, (where, a, b, b - a)
     elif isinstance(a, list | tuple):
         assert type(a) is type(b) and len(a) == len(b), (where, b)
         for i, (u, v) in enumerate(zip(a, b, strict=True)):
@@ -89,7 +90,8 @@ def assert_summary_close(a: str, b: str, rel=1e-5, abs=1e-6):  # noqa: A002
             except ValueError:
                 assert u == v, (xa, xb)
             else:
-                assert fv == pytest.approx(fu, rel=rel, abs=abs), (xa, xb)
+                close = pytest.approx(fu, rel=rel, abs=abs, nan_ok=True)
+                assert fv == close, (xa, xb)
 
 
 def assert_attribute_parity(ref, ours, tol=None, skip=()):
