@@ -20,7 +20,33 @@ spreg-compatible models
    GM_Error_Het
    GM_Endog_Error_Het
    GM_Combo_Het
+   GM_Error_Hom
+   GM_Endog_Error_Hom
+   GM_Combo_Hom
    GMM_Error
+
+Panels
+------
+
+Non-spatial panel estimators and data preparation (:mod:`torchspreg.panel`,
+``spreg.panel``); :class:`PanelOperator` applies :math:`I_T \otimes W`
+period by period.
+
+.. autosummary::
+   :toctree: generated/
+
+   PooledOLS
+   PanelFE
+   PanelRE
+   PanelOperator
+   panel.prepare_panel
+   panel.PanelData
+   panel.PanelFit
+   panel.check_panel
+   panel.demean_panel
+   panel.panel_means
+   panel.time_inv_check
+   panel.hausman
 
 Base estimators
 ---------------
@@ -63,7 +89,8 @@ Spatial weights
 Every weights operator carries exact traces (``s0``, ``s1``, ``trace_w2``,
 ``trace_wtw``, ``trace_wtww``, ``frob_wtw``), ``diag_wtw``, Hadamard forms
 (``hadamard_form``) and Hutchinson estimates (``estimate``) for operators that
-only implement products.
+only implement products. ``restrict`` keeps the links within regimes
+(:func:`regimes.restrict`).
 
 Log-determinants
 ----------------
@@ -187,8 +214,9 @@ White and spatial HAC covariance (:mod:`torchspreg.robust`,
 Impacts
 -------
 
-Matrix-free spatial multipliers and direct, indirect and total impacts
-(:mod:`torchspreg.impacts`, ``spreg.sputils.spmultiplier``).
+Matrix-free spatial multipliers, direct, indirect and total impacts, and
+observation-level impacts (:mod:`torchspreg.impacts`,
+``spreg.sputils.spmultiplier`` and ``i_multipliers``).
 
 .. autosummary::
    :toctree: generated/
@@ -197,6 +225,42 @@ Matrix-free spatial multipliers and direct, indirect and total impacts
    impacts.Impacts
    impacts.spmultiplier
    impacts.spatial_impacts
+   impacts.i_multipliers
+
+Regimes
+-------
+
+Regime-restricted weights, the regime design without the ``n x (k R)`` sparse
+matrix, and Chow and Wald tests (:mod:`torchspreg.regimes`,
+``spreg.regimes``).
+
+.. autosummary::
+   :toctree: generated/
+
+   regimes.restrict
+   regimes.RegimeRasterWeights
+   regimes.w_regime
+   regimes.w_regimes
+   regimes.w_regimes_union
+   regimes.regime_index
+   regimes.RegimeDesign
+   regimes.segment_gram
+   regimes.SegmentGram
+   regimes.regime_ols
+   regimes.RegimeOLSFit
+   regimes.stack_multi
+   regimes.check_reg_list
+   regimes.check_regimes
+   regimes.check_regi_args
+   regimes.check_cols2regi
+   regimes.check_const_regi
+   regimes.set_name_x_regimes
+   regimes.Chow
+   regimes.Wald
+   regimes.chow_test
+   regimes.wald_test
+   regimes.buildR
+   regimes.buildR1var
 
 Differentiable losses
 ---------------------
