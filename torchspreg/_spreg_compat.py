@@ -85,6 +85,14 @@ REUSED: dict[str, tuple[str, tuple[str, ...]]] = {
     "set_name_spatial_lags": ("spreg.user_output", ("names", "w_lags")),
     "set_name_q_sp": ("spreg.user_output", ("name_x", "w_lags", "name_q", "lag_q")),
     "set_name_w": ("spreg.user_output", ("name_w", "w")),
+    # SUR and 3SLS (torchspreg.sur)
+    "SUR": (
+        "spreg.summary_output",
+        ("reg", "nonspat_diag", "spat_diag", "regimes", "tsls", "surlm", "ml"),
+    ),
+    "check_regimes": ("spreg.user_output", ("reg_set", "N", "K")),
+    "_get_regimes_set": ("spreg.regimes", ("regimes",)),
+    "_chow_run": ("spreg.regimes", ("kr", "kf", "kryd", "nr", "betas", "vm")),
 }
 
 #: spreg helpers torchspreg replaces, and why.
@@ -193,6 +201,28 @@ VENDORED: dict[str, str] = {
     ),
     "spreg.error_sp_het.get_Omega_GS2SLS": (
         "error_sp_het._omega_gs2sls: H'Sigma H and H'Sigma [a1 a2] as Grams"
+    ),
+    "spreg.sur_utils.sur_crossprod": (
+        "sur_utils.sur_crossprod: every Z_r'Z_s and Z_r'y_s from one streamed "
+        "Gram of the distinct columns on the device"
+    ),
+    "spreg.sur_utils.sur_dictxy / sur_dictZ (splm)": (
+        "sur_utils.sur_dictxy / sur_dictZ: spreg's panel branch uses dict.has_key"
+    ),
+    "spreg.sur.BaseSUR / BaseThreeSLS": (
+        "sur.BaseSUR / BaseThreeSLS: residual covariances of every FGLS step "
+        "from the Gram (no pass over the data per iteration)"
+    ),
+    "spreg.regimes.Regimes_Frame (SUR)": (
+        "sur_utils._Stack: implicit regime design from per-regime Grams; "
+        "regime_csr builds spreg's sparse bigX for the attributes"
+    ),
+    "spreg.diagnostics_sur.surLMe / surLMlag": (
+        "diagnostics_sur: one WeightsOperator product with [E, Y, YP] and the "
+        "exact traces (spreg forms W W and W'W)"
+    ),
+    "spreg.diagnostics_sur.sur_chow": (
+        "diagnostics_sur.sur_chow: the same Wald tests without regimes.buildR1var"
     ),
 }
 
