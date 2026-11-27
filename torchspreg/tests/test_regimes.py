@@ -234,6 +234,13 @@ def _assert_rel(a, b, rtol=RTOL):
     np.testing.assert_allclose(np.asarray(a, float), np.asarray(b, float), rtol=rtol)
 
 
+def _assert_vm(a, b):
+    """Covariances: rtol, plus an atol for small off-diagonal entries."""
+    b = np.asarray(b, float)
+    atol = 1e-13 * np.abs(np.diag(b)).max()
+    np.testing.assert_allclose(np.asarray(a, float), b, rtol=RTOL, atol=atol)
+
+
 @pytest.mark.parametrize("regime_err_sep", [False, True])
 @pytest.mark.parametrize("c2r_i", [0, 1, 2])
 @pytest.mark.parametrize("constant_regi", ["one", "many"])
@@ -262,11 +269,12 @@ def test_ols_regimes_parity(name, constant_regi, c2r_i, regime_err_sep):
     _assert_rel(chow.joint, ref.chow.joint)
     _assert_rel(chow.regi, ref.chow.regi)
     _assert_rel(fit.betas, ref.betas)
-    _assert_rel(fit.vm, ref.vm)
-    _assert_rel(fit.u, ref.u, rtol=1e-9)
+    _assert_vm(fit.vm, ref.vm)
+    # residuals near zero: absolute tolerance on the scale of y
+    np.testing.assert_allclose(fit.u, ref.u, rtol=0, atol=1e-10 * np.abs(d.y).max())
     if fit.method == "separate":
         for r in design.regimes_set:
-            _assert_rel(fit.multi[r].vm, ref.multi[r].vm)
+            _assert_vm(fit.multi[r].vm, ref.multi[r].vm)
             assert fit.multi[r].name_x == ref.multi[r].name_x
         stacked = R.stack_multi(fit.multi, design.regimes_set, design.index)
         np.testing.assert_array_equal(stacked["betas"], fit.betas)
@@ -469,6 +477,8 @@ def test_segment_gram(device):
         assert seg.counts[r] == s.sum()
     with pytest.raises(ValueError, match="index must lie"):
         R.segment_gram(X, idx, nr - 1)
+    with pytest.raises(ValueError, match="index must lie"):
+        R.segment_gram(X, np.where(idx == 0, -1, idx), nr)
 
 
 @pytest.mark.parametrize("device", ACCEL)

@@ -1089,11 +1089,12 @@ def segment_gram(X, index, nr: int | None = None, y=None) -> SegmentGram:
     idx = _index_tensor(index, A.device).reshape(-1)
     if idx.numel() != n:
         raise ValueError(f"index has {idx.numel()} entries, X has {n} rows")
-    counts = torch.bincount(idx.cpu(), minlength=nr or 0).numpy().astype(np.int64)
+    lo, hi = (int(idx.min()), int(idx.max())) if n else (0, -1)
     if nr is None:
-        nr = int(counts.size)
-    if n and (int(idx.min()) < 0 or int(idx.max()) >= nr):
+        nr = hi + 1
+    if lo < 0 or hi >= nr:
         raise ValueError(f"index must lie in [0, {nr})")
+    counts = torch.bincount(idx.cpu(), minlength=nr).numpy().astype(np.int64)
     q = A.shape[1]
     iu = torch.triu_indices(q, q)
     ia, ib = iu[0].to(A.device), iu[1].to(A.device)
@@ -1778,6 +1779,14 @@ def chow_test(kr, kf, kryd, nr, betas, vm):
         Wald statistic and p-value that all regime variables are stable.
     regi : numpy.ndarray, shape (kr, 2)
         Statistic and p-value for each regime variable.
+
+    Notes
+    -----
+    Kept as spreg computes it, including a spreg defect: :func:`buildR1var`
+    assumes every global coefficient comes last. With regime endogenous
+    variables (``kryd > 0``) and a global exogenous one (e.g.
+    ``constant_regi="one"``), the endogenous restrictions hit the wrong
+    columns, so those per-variable and joint statistics are not valid tests.
     """
     betas = np.asarray(betas, dtype=np.float64).reshape(-1, 1)
     vm = np.asarray(vm, dtype=np.float64)
