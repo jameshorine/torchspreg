@@ -11,6 +11,7 @@ spreg-compatible models
 
    OLS
    TSLS
+   TSLS_Regimes
    ML_Lag
    ML_Error
    GM_Lag
@@ -273,6 +274,8 @@ matrix, and Chow and Wald tests (:mod:`torchspreg.regimes`,
    regimes.wald_test
    regimes.buildR
    regimes.buildR1var
+   twosls_regimes.regime_tsls
+   twosls_regimes.RegimeTSLSFit
 
 Differentiable losses
 ---------------------
