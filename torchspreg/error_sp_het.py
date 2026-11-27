@@ -1,4 +1,4 @@
-r"""Heteroskedasticity-robust GM/GS2SLS spatial models and ``GMM_Error``.
+r"""Heteroskedasticity-robust GM/GS2SLS spatial models.
 
 The estimators of Arraiz, Drukker, Kelejian and Prucha (2010) for the spatial
 error, endogenous-error and SARAR (combo) models, mirroring
@@ -53,9 +53,6 @@ from numpy import linalg as la
 from . import _spreg_compat as C  # noqa: N812
 from ._config import as_cpu64, to_cpu64
 from .error_sp import (
-    GM_Combo,
-    GM_Endog_Error,
-    GM_Error,
     GMFit,
     _cross,
     _dev,
@@ -72,7 +69,6 @@ from .operators import A1Operator
 from .solve import resolvent
 
 __all__ = [
-    "GMM_Error",
     "GM_Combo_Het",
     "GM_Endog_Error_Het",
     "GM_Error_Het",
@@ -804,118 +800,14 @@ class GM_Combo_Het(_HetFacade):
         self._summarize(vm=vm, latex=latex)
 
 
-# ---------------------------------------------------------------------------
-# GMM_Error dispatch
-# ---------------------------------------------------------------------------
-class GMM_Error(
-    GM_Error, GM_Endog_Error, GM_Combo, GM_Error_Het, GM_Endog_Error_Het, GM_Combo_Het
-):
-    """GMM spatial error models through one entry point (spreg ``GMM_Error``).
+def __getattr__(name: str):
+    """Re-export ``GMM_Error`` lazily from :mod:`torchspreg.error_sp_hom`.
 
-    Dispatches to the heteroskedastic (``estimator="het"``) or KP98/99
-    (``estimator="kp98"``) estimators of the spatial error model, the model
-    with endogenous variables (``yend``) or the combo model (``add_wy``). An
-    unrecognized estimator falls back to :class:`GM_Error_Het` with a warning
-    in the summary, as spreg.
-
-    Parameters
-    ----------
-    y, x, w
-        Dependent variable, exogenous variables (without the constant) and
-        spatial weights.
-    yend, q : array, optional
-        Endogenous variables and external instruments.
-    regimes : None
-        Must be None (``GMM_Error_Regimes`` is not implemented).
-    estimator : {"het", "kp98"}
-        ``"hom"`` (Drukker et al. 2013) is not implemented yet.
-    add_wy : bool
-        Add the spatial lag of ``y`` (combo model).
-    slx_lags, slx_vars, vm, name_y, name_x, name_w, name_yend, name_q, name_ds
-        As in the dispatched class.
-    latex, hard_bound
-        As in the dispatched class.
-    spat_diag : bool
-        Unused (kept for spreg compatibility).
-    **kwargs
-        Passed to the dispatched class (``max_iter``, ``step1c``, ``w_lags``,
-        ``device``, ``dtype``, ...).
-
-    Examples
-    --------
-    >>> import geopandas as gpd, libpysal, torchspreg
-    >>> from libpysal.graph import Graph
-    >>> gdf = gpd.read_file(libpysal.examples.get_path("columbus.shp"))
-    >>> w = Graph.build_contiguity(gdf, rook=False).transform("r")
-    >>> y, x = gdf[["HOVAL"]].to_numpy(), gdf[["INC", "CRIME"]].to_numpy()
-    >>> m = torchspreg.GMM_Error(y, x, w, estimator="kp98")
-    >>> m.title
-    'GM SPATIALLY WEIGHTED LEAST SQUARES'
+    ``GMM_Error`` dispatches to the hom models too, so it is defined after
+    them; importing it here at module level would be circular.
     """
+    if name == "GMM_Error":
+        from .error_sp_hom import GMM_Error
 
-    def __init__(
-        self,
-        y,
-        x,
-        w,
-        yend=None,
-        q=None,
-        regimes=None,
-        estimator="het",
-        add_wy=False,
-        slx_lags=0,
-        slx_vars="All",
-        vm=False,
-        name_y=None,
-        name_x=None,
-        name_w=None,
-        name_yend=None,
-        name_q=None,
-        name_ds=None,
-        latex=False,
-        hard_bound=False,
-        spat_diag=False,  # noqa: ARG002
-        **kwargs,
-    ):
-        if regimes is not None:
-            raise NotImplementedError(
-                "regimes (GMM_Error_Regimes) are not supported by torchspreg; "
-                "use spreg."
-            )
-        if estimator == "hom":
-            raise NotImplementedError(
-                "estimator='hom' (GM_*_Hom) is not implemented yet; use spreg."
-            )
-        common = dict(
-            y=y,
-            x=x,
-            w=w,
-            slx_lags=slx_lags,
-            vm=vm,
-            name_y=name_y,
-            name_x=name_x,
-            name_w=name_w,
-            name_ds=name_ds,
-            latex=latex,
-            hard_bound=hard_bound,
-        )
-        endog = dict(yend=yend, q=q, name_yend=name_yend, name_q=name_q)
-        classes = {
-            "het": (GM_Error_Het, GM_Endog_Error_Het, GM_Combo_Het),
-            "kp98": (GM_Error, GM_Endog_Error, GM_Combo),
-        }
-        if estimator not in classes:
-            C.set_warn(
-                self,
-                "Combination of arguments passed to GMM_Error not allowed. "
-                "Using default arguments instead.",
-            )
-            GM_Error_Het.__init__(self, **common)
-            return
-        error, endog_error, combo = classes[estimator]
-        if add_wy:
-            combo.__init__(self, slx_vars=slx_vars, **common, **endog, **kwargs)
-        elif yend is not None:
-            endog_error.__init__(self, slx_vars=slx_vars, **common, **endog, **kwargs)
-        else:
-            error.__init__(self, slx_vars=slx_vars, **common, **kwargs)
+        return GMM_Error
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
