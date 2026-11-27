@@ -375,3 +375,33 @@ def test_scale_raster_1e6(device):
     centre = out["Direct"].to_numpy()[500 * 1000 + 500]
     assert centre == pytest.approx(probe, rel=rtol)
     assert abs(centre - exact) <= out.attrs["direct_bound"]
+
+
+def test_no_bound_for_negative_weights(columbus_data):
+    """The probing bound assumes W >= 0; a signed row-standardized W gets none."""
+    W = sp.csr_array(columbus_data["w"].sparse, dtype=float, copy=True)
+    W.data[0] -= 0.75  # row 0 still sums to one
+    W.data[1] += 0.75
+    assert W.data.min() < 0 and as_operator(W).row_standardized
+    out = i_multipliers(W, 0.4, diag="probing", distance=2)
+    assert "direct_bound" not in out.attrs
+    assert (
+        "direct_bound" in i_multipliers(columbus_data["w"], 0.4, diag="probing").attrs
+    )
+
+
+def test_colouring_on_knn_graph():
+    """Valid distance-2 colouring of a directed k-nearest-neighbour graph."""
+    pts = np.random.default_rng(5).random((3000, 2))
+    _, idx = KDTree(pts).query(pts, k=7)
+    n = len(pts)
+    W = sp.csr_array(
+        (np.full(6 * n, 1 / 6), (np.repeat(np.arange(n), 6), idx[:, 1:].ravel())),
+        shape=(n, n),
+    )
+    P = _distance_pattern(W, 2)
+    colour = _graph_colouring(P, seed=3)
+    r, c = P.nonzero()
+    assert (colour[r] != colour[c]).all() and (colour >= 0).all()
+    assert colour.max() + 1 <= P.sum(axis=1).max() + 1
+    assert np.array_equal(colour, _graph_colouring(P, seed=3))  # deterministic

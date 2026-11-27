@@ -692,6 +692,7 @@ def _distance_pattern(csr: sp.csr_array, distance: int) -> sp.csr_array:
     links (in either direction) in the graph of ``csr``."""
     n = csr.shape[0]
     S = sp.csr_array(abs(csr) + abs(csr.T) + sp.eye_array(n, format="csr"))
+    S = S.astype(np.float32)  # a pattern: counts below 2**24 are exact
     S.data[:] = 1.0
     P = S
     for _ in range(distance - 1):
@@ -703,32 +704,50 @@ def _distance_pattern(csr: sp.csr_array, distance: int) -> sp.csr_array:
     return P
 
 
-def _graph_colouring(P: sp.csr_array, seed: int) -> np.ndarray:
-    """Colour the graph ``P`` so that no two adjacent nodes share a colour.
+def _segments(ptr: np.ndarray, nodes: np.ndarray):
+    """Positions of the CSR entries of the rows ``nodes`` and the index of the
+    row (in ``nodes``) that each belongs to."""
+    cnt = ptr[nodes + 1] - ptr[nodes]
+    grp = np.repeat(np.arange(nodes.size), cnt)
+    pos = ptr[nodes][grp] + np.arange(cnt.sum()) - (np.cumsum(cnt) - cnt)[grp]
+    return pos, grp
 
-    Each colour class is a maximal independent set of the uncoloured nodes,
-    grown by Luby's rule (local maxima of a random priority), so the loops are
-    vectorized and the colouring is a greedy one.
+
+def _graph_colouring(P: sp.csr_array, seed: int) -> np.ndarray:
+    """Colour the symmetric graph ``P`` so that no two adjacent nodes share a
+    colour.
+
+    Greedy first-fit colouring in random priority order, run in parallel
+    rounds (Jones and Plassmann, 1993): a node is coloured, with the smallest
+    colour its neighbours lack, once all its neighbours of higher priority are.
+    Each edge is visited a fixed number of times, so the cost is O(nnz).
     """
     n = P.shape[0]
     prio = np.random.default_rng(seed).permutation(n)
+    rows = np.repeat(np.arange(n), np.diff(P.indptr))
+    hi = prio[P.indices] > prio[rows]  # neighbours coloured before the row
+    pred = sp.csr_array(
+        (np.ones(int(hi.sum()), dtype=np.int8), (rows[hi], P.indices[hi])),
+        shape=(n, n),
+    )
+    succ = sp.csr_array(pred.T)
+    waiting = np.diff(pred.indptr)
     colour = np.full(n, -1, dtype=np.int64)
-    nonempty = np.diff(P.indptr) > 0
-    starts = P.indptr[:-1][nonempty]
-    c = 0
-    while (colour < 0).any():
-        cand = colour < 0
-        member = np.zeros(n, dtype=bool)
-        while cand.any():
-            pc = np.where(cand, prio, -1)
-            nbmax = np.full(n, -1)
-            if starts.size:
-                nbmax[nonempty] = np.maximum.reduceat(pc[P.indices], starts)
-            sel = cand & (prio > nbmax)
-            member |= sel
-            cand &= ~sel & ~(P @ sel.astype(np.float64) > 0)
-        colour[member] = c
-        c += 1
+    ready = np.flatnonzero(waiting == 0)
+    while ready.size:
+        pos, grp = _segments(pred.indptr, ready)
+        # colours used by the neighbours of each ready node, sorted per node
+        g, c = np.divmod(np.unique(grp * n + colour[pred.indices[pos]]), n)
+        rank = np.arange(g.size) - np.searchsorted(g, g)
+        mex = np.bincount(g, minlength=ready.size)  # all of 0..k-1 used
+        gap = c != rank
+        np.minimum.at(mex, g[gap], rank[gap])  # first missing colour
+        colour[ready] = mex
+        pos, _ = _segments(succ.indptr, ready)
+        nxt = succ.indices[pos]
+        waiting = waiting - np.bincount(nxt, minlength=n)
+        nxt = np.unique(nxt)
+        ready = nxt[waiting[nxt] == 0]
     return colour
 
 
@@ -994,7 +1013,12 @@ def i_multipliers(
         elif how == "probing":
             distance = distance or _PROBING_DISTANCE
             attrs["distance"] = distance
-            if op.row_standardized:
+            # the bound needs |W|^p row sums <= 1: row-standardized, W >= 0
+            nonneg = (
+                isinstance(op, RasterWeights)
+                or op.to_scipy().data.min(initial=0.0) >= 0
+            )
+            if op.row_standardized and nonneg:
                 attrs["direct_bound"] = abs(rho) ** (distance + 1) / (1 - abs(rho))
     elif model == "slx" and isinstance(w, WeightsOperator):
         n = w.n
