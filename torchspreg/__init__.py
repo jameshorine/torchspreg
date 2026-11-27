@@ -55,8 +55,8 @@ from .logdet import (
     TaylorLogDet,
     make_logdet,
 )
-from .ml_error import ML_Error
-from .ml_lag import ML_Lag
+from .ml_error import ML_Error, ML_Error_Regimes
+from .ml_lag import ML_Lag, ML_Lag_Regimes
 from .models import MLFit, SpatialError, SpatialLag, comfac_test, spatial_lags
 from .ols import OLS, BaseOLS, BaseWLS, OLSFit, fit_ols
 from .operators import (
@@ -103,7 +103,9 @@ __all__ = [
     "LogDet",
     "MLFit",
     "ML_Error",
+    "ML_Error_Regimes",
     "ML_Lag",
+    "ML_Lag_Regimes",
     "MoranRes",
     "Multipliers",
     "OLS",

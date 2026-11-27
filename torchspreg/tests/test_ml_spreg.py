@@ -151,7 +151,7 @@ def test_matrix_free_methods_match_full(columbus, model):
 
 def test_unsupported_options(columbus):
     y, x, w = columbus["y"], columbus["x"], columbus["w"]
-    with pytest.raises(NotImplementedError, match="regimes"):
+    with pytest.raises(ValueError, match="At least 2 regimes"):  # ML_Error_Regimes
         torchspreg.ML_Error(y, x, w, regimes=np.zeros(49))
     with pytest.raises(ValueError, match="unsupported method"):
         torchspreg.ML_Lag(y, x, w, method="magic")
