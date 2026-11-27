@@ -6,8 +6,9 @@ The torch-native core lives in :mod:`torchspreg.models` (``SpatialLag``,
 ``ML_Lag`` and ``ML_Error`` mirror the interface of the corresponding ``spreg``
 classes. Regression diagnostics are in :mod:`torchspreg.diagnostics` and
 :mod:`torchspreg.diagnostics_sp`, robust covariance in :mod:`torchspreg.robust`,
-spatial impacts in :mod:`torchspreg.impacts` and spatial regimes in
-:mod:`torchspreg.regimes`. Example data are in :mod:`torchspreg.datasets`.
+spatial impacts in :mod:`torchspreg.impacts`, spatial regimes in
+:mod:`torchspreg.regimes` and panel models in :mod:`torchspreg.panel`.
+Example data are in :mod:`torchspreg.datasets`.
 """
 
 import contextlib
@@ -23,6 +24,7 @@ from . import (
     impacts,
     nn,
     ols,
+    panel,
     regimes,
     robust,
     twosls,
@@ -30,8 +32,9 @@ from . import (
 from ._config import PrecisionWarning
 from .diagnostics_sp import LMtests, MoranRes, lm_tests, moran_res
 from .error_sp import GM_Combo, GM_Endog_Error, GM_Error
-from .error_sp_het import GM_Combo_Het, GM_Endog_Error_Het, GM_Error_Het, GMM_Error
-from .impacts import Impacts, Multipliers, spatial_impacts, spmultiplier
+from .error_sp_het import GM_Combo_Het, GM_Endog_Error_Het, GM_Error_Het
+from .error_sp_hom import GM_Combo_Hom, GM_Endog_Error_Hom, GM_Error_Hom, GMM_Error
+from .impacts import Impacts, Multipliers, i_multipliers, spatial_impacts, spmultiplier
 from .logdet import (
     ChebLogDet,
     DenseLogDet,
@@ -53,6 +56,7 @@ from .operators import (
     WeightsOperator,
     as_operator,
 )
+from .panel import PanelFE, PanelOperator, PanelRE, PooledOLS
 from .robust import KernelWeights, as_kernel, robust_vm
 from .solve import Traces, info_traces, resolvent
 from .twosls import TSLS, BaseTSLS, TSLSFit, tsls_fit
@@ -71,10 +75,13 @@ __all__ = [
     "GMM_Error",
     "GM_Combo",
     "GM_Combo_Het",
+    "GM_Combo_Hom",
     "GM_Endog_Error",
     "GM_Endog_Error_Het",
+    "GM_Endog_Error_Hom",
     "GM_Error",
     "GM_Error_Het",
+    "GM_Error_Hom",
     "GM_Lag",
     "Impacts",
     "KernelWeights",
@@ -88,6 +95,10 @@ __all__ = [
     "Multipliers",
     "OLS",
     "OLSFit",
+    "PanelFE",
+    "PanelOperator",
+    "PanelRE",
+    "PooledOLS",
     "PrecisionWarning",
     "RasterWeights",
     "SparseWeights",
@@ -108,6 +119,7 @@ __all__ = [
     "error_sp",
     "error_sp_het",
     "fit_ols",
+    "i_multipliers",
     "impacts",
     "info_traces",
     "lm_tests",
@@ -115,6 +127,7 @@ __all__ = [
     "moran_res",
     "nn",
     "ols",
+    "panel",
     "regimes",
     "resolvent",
     "robust",

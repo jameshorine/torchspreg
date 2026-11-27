@@ -275,8 +275,6 @@ def test_gmm_error_fallback_and_unsupported(col):
     args = (col["y"], col["x"], col["w"])
     ref, ours = _parity(spreg.GMM_Error, GMM_Error, args, dict(estimator="magic"))
     assert "not allowed" in ours.warning
-    with pytest.raises(NotImplementedError, match="hom"):
-        GMM_Error(*args, estimator="hom")
     with pytest.raises(NotImplementedError, match="regimes"):
         GMM_Error(*args, regimes=np.zeros(49))
 
