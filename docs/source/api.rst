@@ -181,6 +181,20 @@ Matrix-free LM tests and Moran's I of the residuals
 .. autodata:: torchspreg.diagnostics_sp.LM_TESTS
    :no-value:
 
+Specification search
+--------------------
+
+spreg's search strategies (:mod:`torchspreg.spsearch`, ``spreg.spsearch``).
+
+.. autosummary::
+   :toctree: generated/
+
+   stge_classic
+   stge_kb
+   stge_pre
+   gets_gns
+   gets_sdm
+
 Robust covariance
 -----------------
 

@@ -163,6 +163,7 @@ def test_public_exports():
         "impacts",
         "regimes",
         "panel",
+        "spsearch",
     ):
         mod = getattr(torchspreg, module)
         assert all(hasattr(mod, name) for name in mod.__all__)
