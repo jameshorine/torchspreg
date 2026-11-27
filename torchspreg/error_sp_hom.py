@@ -1,50 +1,25 @@
 r"""Homoskedastic GM/GS2SLS spatial models and ``GMM_Error``.
 
-The estimators of Drukker, Egger and Prucha (2013) for the spatial error,
-endogenous-error and SARAR (combo) models under homoskedastic innovations,
-mirroring ``spreg.error_sp_hom`` (Anselin 2011). :math:`\lambda` solves the two
-moment equations :math:`E[\varepsilon' A_1 \varepsilon] = E[\varepsilon' A_2
-\varepsilon] = 0` with
+Drukker, Egger and Prucha (2013) for the spatial error, endogenous-error and
+SARAR (combo) models, mirroring ``spreg.error_sp_hom`` (Anselin 2011).
+:math:`\lambda` solves :math:`E[\varepsilon' A_1 \varepsilon] =
+E[\varepsilon' A_2 \varepsilon] = 0`, weighted in the second step by the
+moment covariance :math:`\Psi` under homoskedasticity (see :func:`psi_hom`).
+The variance matrix of the betas and :math:`\lambda` is joint: the third
+moment of the residuals links them.
 
-.. math::
+Nothing ``n x n`` is formed (spreg forms ``A1``, ``A2`` and their products):
 
-    A_1 = \frac{W'W - n^{-1}\operatorname{tr}(W'W)\,I}
-               {1 + [n^{-1}\operatorname{tr}(W'W)]^2}
-    \quad (\texttt{"hom\_sc"}), \qquad A_2 = (W + W')/2,
-
-(``"hom"`` drops the scalar, ``"het"`` uses :math:`W'W -
-\operatorname{diag}(W'W)`), weighted in the second step by the inverse of their
-covariance under homoskedasticity
-
-.. math::
-
-    \Psi_{rs} = \frac1n\Bigl[\sigma^4 \operatorname{tr}\bigl((A_r + A_r')
-    (A_s + A_s')\bigr)/2 + \sigma^2 a_r'a_s
-    + \mu_3 (a_r'd_s + a_s'd_r) + (\mu_4 - 3\sigma^4)\,d_r'd_s\Bigr],
-
-where :math:`d_r = \operatorname{diag}(A_r)` (:math:`d_2 = 0`), :math:`a_r`
-are the 2SLS correction vectors (zero for the OLS model) and :math:`\mu_3,
-\mu_4` the third and fourth moments of the filtered residuals. The variance
-matrix of the betas and :math:`\lambda` is joint: the third moment links them.
-
-spreg forms ``A1``, ``A2`` and the products ``A1 A1``, ``A1 A2`` and ``A2 A2``
-to read their traces. Here nothing ``n x n`` is formed:
-
-* ``A1`` and ``A2`` are :class:`~torchspreg.operators.A1Operator` and
-  :class:`~torchspreg.operators.A2Operator` (products with ``W`` and ``W'``);
+* ``A1``, ``A2``: :class:`~torchspreg.operators.A1Operator` and
+  :class:`~torchspreg.operators.A2Operator`;
 * :math:`\operatorname{tr}(A_2^2) = (\operatorname{tr}(W^2) +
-  \operatorname{tr}(W'W))/2` and :math:`\operatorname{tr}(A_1 A_2) = c
-  \operatorname{tr}(W'WW)` are exact and cheap; :math:`\operatorname{tr}(A_1^2)`
-  needs :math:`\lVert W'W\rVert_F^2` (exact on the stored pattern for sparse
-  weights, a stencil for rasters, Hutchinson for other operators);
-* :math:`\operatorname{diag}(A_1) = c(\operatorname{diag}(W'W) - t)`, column
-  sums of squared weights minus a constant;
-* :math:`\Psi`, :math:`H'[a_1, a_2]` and the other Grams are ``2 x 2`` or
-  ``k x 2`` reductions of n-length vectors on the device.
+  \operatorname{tr}(W'W))/2`, :math:`\operatorname{tr}(A_1 A_2) = c
+  \operatorname{tr}(W'WW)`; :math:`\operatorname{tr}(A_1^2)` from
+  :math:`\lVert W'W\rVert_F^2`;
+* :math:`\operatorname{diag}(A_1) = c(\operatorname{diag}(W'W) - t)`.
 
-The spreg reference ``get_vc_hom`` checks ``scipy.sparse.csr.csr_matrix``,
-removed in SciPy 2.0, whenever ``z_s`` is None, so spreg's ``GM_Error_Hom``
-fails on SciPy 2.0 while this module does not depend on it.
+spreg's ``get_vc_hom`` references ``scipy.sparse.csr``, removed in SciPy 2.0,
+so spreg's ``GM_Error_Hom`` fails there; this module does not.
 
 References
 ----------
@@ -92,7 +67,7 @@ from .error_sp_het import (
     _get_P_hat,
     _j,
 )
-from .operators import A1Operator, A2Operator
+from .operators import A1Operator, A2Operator, spreg_matmat
 
 __all__ = [
     "GMM_Error",
@@ -143,7 +118,7 @@ def moments_hom(a1: A1Operator, a2: A2Operator, u) -> list[np.ndarray]:
     n = float(op.n)
     with torch.no_grad():
         u = _dev(u, op)
-        V = torch.cat([u, op.matmat(u)], 1)
+        V = torch.cat([u, spreg_matmat(op, u)], 1)
         S1 = _cross(V, a1.matmat(V))
         S2 = _cross(V, a2.matmat(V))
     g = np.array([[S1[0, 0]], [S2[0, 0]]]) / n
@@ -431,11 +406,10 @@ class GM_Error_Hom(_HomFacade):
     --------
     >>> import geopandas as gpd, libpysal, torchspreg
     >>> from libpysal.graph import Graph
-    >>> from torchspreg.error_sp_hom import GM_Error_Hom
     >>> gdf = gpd.read_file(libpysal.examples.get_path("columbus.shp"))
     >>> w = Graph.build_contiguity(gdf, rook=False).transform("r")
     >>> y, x = gdf[["HOVAL"]].to_numpy(), gdf[["INC", "CRIME"]].to_numpy()
-    >>> m = GM_Error_Hom(y, x, w, A1="hom_sc")
+    >>> m = torchspreg.GM_Error_Hom(y, x, w, A1="hom_sc")
     >>> round(float(m.betas[-1, 0]), 2)
     0.36
     """
@@ -630,6 +604,10 @@ class GM_Combo_Hom(_HomFacade):
         See :class:`GM_Error_Hom`.
     name_y, name_x, name_yend, name_q, name_w, name_ds : str or list, optional
         Names for the summary.
+    spreg_compat : bool
+        With ``yend`` and ``slx_lags = s > 0``, spreg's instruments start at
+        :math:`W^{s+2} X` while their names say :math:`W^{s+1} X`. The default
+        uses :math:`W^{s+1} X`; True reproduces spreg.
 
     Attributes
     ----------
@@ -675,6 +653,7 @@ class GM_Combo_Hom(_HomFacade):
         hard_bound=False,
         device=None,
         dtype=None,
+        spreg_compat=False,
     ):
         names = dict(
             name_y=name_y,
@@ -697,6 +676,7 @@ class GM_Combo_Hom(_HomFacade):
             lag_q,
             slx_lags,
             slx_vars,
+            spreg_compat,
         )
         self._op = op
         h = torch.cat([xt, q2], 1)

@@ -216,6 +216,24 @@ def test_gm_combo_hom_parity(col, A1, max_iter):
     assert ours.rho.shape == (1,)
 
 
+@pytest.mark.parametrize("w_lags", [1, 2])
+def test_gm_combo_hom_spreg_compat(col, w_lags):
+    """With yend and SLX: spreg's instruments on request, W^(s+1) X by default."""
+    args = (col["y"], col["x1"], col["yend"], col["q"], col["w"])
+    kw = dict(slx_lags=1, w_lags=w_lags, max_iter=2, vm=True, **ENDOG_NAMES)
+    ref, ours = _parity(
+        spreg.GM_Combo_Hom,
+        GM_Combo_Hom,
+        args,
+        kw,
+        our_args=(*args[:4], col["graph"]),
+        our_kw=dict(spreg_compat=True),
+    )
+    default = GM_Combo_Hom(*args[:4], col["graph"], **kw)
+    assert default.name_q == ours.name_q
+    assert not np.allclose(default.betas, ours.betas)
+
+
 @pytest.mark.parametrize(
     "kw",
     [

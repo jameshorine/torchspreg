@@ -13,14 +13,15 @@ kernelspec:
 The generalized moments estimators need no log-determinant, so they are fast
 at any $n$. Each class has spreg's name and interface.
 
-| | Homoskedastic {cite:p}`kelejian1998,kelejian1999` | Heteroskedastic {cite:p}`arraiz2010` |
-|---|---|---|
-| Spatial error | {class}`~torchspreg.GM_Error` | {class}`~torchspreg.GM_Error_Het` |
-| ... with endogenous $x$ | {class}`~torchspreg.GM_Endog_Error` | {class}`~torchspreg.GM_Endog_Error_Het` |
-| ... and a spatial lag (SARAR) | {class}`~torchspreg.GM_Combo` | {class}`~torchspreg.GM_Combo_Het` |
+| | KP98/99 {cite:p}`kelejian1998,kelejian1999` | Homoskedastic {cite:p}`drukker2013` | Heteroskedastic {cite:p}`arraiz2010` |
+|---|---|---|---|
+| Spatial error | {class}`~torchspreg.GM_Error` | {class}`~torchspreg.GM_Error_Hom` | {class}`~torchspreg.GM_Error_Het` |
+| ... with endogenous $x$ | {class}`~torchspreg.GM_Endog_Error` | {class}`~torchspreg.GM_Endog_Error_Hom` | {class}`~torchspreg.GM_Endog_Error_Het` |
+| ... and a spatial lag (SARAR) | {class}`~torchspreg.GM_Combo` | {class}`~torchspreg.GM_Combo_Hom` | {class}`~torchspreg.GM_Combo_Het` |
 
-{class}`~torchspreg.GMM_Error` reaches all six through `estimator` (`"kp98"`
-or `"het"`), `yend` and `add_wy`, as in spreg.
+{class}`~torchspreg.GMM_Error` reaches all nine through `estimator` (`"kp98"`,
+`"hom"` or `"het"`), `yend` and `add_wy`, as in spreg. The `_Hom` models add
+efficient weighting and a joint variance matrix of the betas and $\lambda$.
 
 ```{code-cell} ipython3
 import contextlib
@@ -61,12 +62,13 @@ error for $\lambda$.
 
 Treat `CRIME` as endogenous, with distance to the CBD as its instrument, then
 add a spatial lag of `HOVAL` (instrumented by `W_INC` and `W_DISCBD`). All
-four fits are compared with spreg's:
+five fits are compared with spreg's:
 
 ```{code-cell} ipython3
 inc, crime, discbd = gdf[["INC"]].to_numpy(), gdf[["CRIME"]].to_numpy(), gdf[["DISCBD"]].to_numpy()
 fits = {
     "GM_Error": ((y, x, w), {}),
+    "GM_Error_Hom": ((y, x, w), {}),
     "GM_Error_Het": ((y, x, w), {}),
     "GM_Endog_Error_Het": ((y, inc, crime, discbd, w), {}),
     "GM_Combo_Het": ((y, inc, crime, discbd), {"w": w}),
