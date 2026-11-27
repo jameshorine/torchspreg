@@ -61,6 +61,8 @@ REUSED: dict[str, tuple[str, tuple[str, ...]]] = {
     ),
     "pr2_aspatial": ("spreg.diagnostics_tsls", ("tslsreg",)),
     "pr2_spatial": ("spreg.diagnostics_tsls", ("tslsreg",)),
+    "_nslx_out": ("spreg.output", ("reg", "section")),
+    "log_likelihood": ("spreg.diagnostics", ("reg",)),
     "akaike": ("spreg.diagnostics", ("reg",)),
     "schwarz": ("spreg.diagnostics", ("reg",)),
     "set_warn": ("spreg.utils", ("reg", "warn")),
@@ -71,6 +73,7 @@ REUSED: dict[str, tuple[str, tuple[str, ...]]] = {
     "check_y": ("spreg.user_output", ("y", "n", "name_y")),
     "check_endog": ("spreg.user_output", ("arrays", "names")),
     "check_constant": ("spreg.user_output", ("x", "name_x")),
+    "check_coords": ("spreg.user_output", ("data", "name_coords")),
     "check_numeric_bool": ("spreg.user_output", ("array",)),
     "check_robust": ("spreg.user_output", ("robust", "wk")),
     "check_spat_diag": ("spreg.user_output", ("spat_diag", "w", "robust", "slx_lags")),
@@ -193,6 +196,15 @@ VENDORED: dict[str, str] = {
     ),
     "spreg.error_sp_het.get_Omega_GS2SLS": (
         "error_sp_het._omega_gs2sls: H'Sigma H and H'Sigma [a1 a2] as Grams"
+    ),
+    "spreg.utils.make_wnslx": (
+        "nslx.nslx_weights: one multithreaded k-d tree query into n x k arrays "
+        "(libpysal's KDTree is deprecated); to_csr() gives spreg's matrix"
+    ),
+    "spreg.nslx.nlmod / _nltransform / nslxobj": (
+        "nslx.fit_nslx: W(alpha) x from n x k arrays on the device, the Jacobian "
+        "by forward-mode autograd (spreg's analytic gradients are wrong: an "
+        "extra log(alpha d) for 'exponential', NaN for 'power')"
     ),
 }
 
