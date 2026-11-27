@@ -55,6 +55,7 @@ REUSED: dict[str, tuple[str, tuple[str, ...]]] = {
     "_spat_pseudo_r2": ("spreg.output", ("reg",)),
     "_summary_dwh": ("spreg.output", ("reg",)),
     "_summary_iteration": ("spreg.output", ("reg",)),
+    "_probit_out": ("spreg.output", ("reg", "spat_diag")),
     "_summary_impacts": (
         "spreg.output",
         ("reg", "w", "spat_impacts", "slx_lags", "slx_vars"),
@@ -193,6 +194,19 @@ VENDORED: dict[str, str] = {
     ),
     "spreg.error_sp_het.get_Omega_GS2SLS": (
         "error_sp_het._omega_gs2sls: H'Sigma H and H'Sigma [a1 a2] as Grams"
+    ),
+    "spreg.probit.BaseProbit": (
+        "torchspreg.probit.fit_probit: log-likelihood, score and Hessian from "
+        "one pass over row blocks on the device (erfc/erfcx, finite in the tails)"
+    ),
+    "spreg.probit.newton": (
+        "torchspreg.probit.newton: the same iteration and stopping rule"
+    ),
+    "spreg.diagnostics_probit (pred_table, probit_fit, probit_lrtest, "
+    "mcfad_rho, probit_ape)": (
+        "torchspreg.diagnostics_probit: the same values and types; inputs may "
+        "be tensors, chi2.sf without spreg's scipy.stats.chisqprob patch, and "
+        "an LR df option"
     ),
 }
 
