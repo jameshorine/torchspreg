@@ -20,6 +20,9 @@ spreg-compatible models
    GM_Error_Het
    GM_Endog_Error_Het
    GM_Combo_Het
+   GM_Error_Hom
+   GM_Endog_Error_Hom
+   GM_Combo_Hom
    GMM_Error
 
 Base estimators
