@@ -53,7 +53,6 @@ import numpy as np
 import pandas as pd
 import torch
 from scipy.stats import chi2
-from spreg.diagnostics_tsls import pr2_spatial
 
 from . import _spreg_compat as C  # noqa: N812
 from . import impacts as I  # noqa: N812
@@ -534,6 +533,8 @@ class GM_Lag_Regimes(TSLS_Regimes):  # noqa: N801 (spreg's name)
         if not by_regime:
             return C._spat_pseudo_r2(self)
         if np.all(np.abs(self.rho) < 1):
+            from spreg.diagnostics_tsls import pr2_spatial
+
             self.pr2_e = pr2_spatial(self)
             return f"{'Spatial Pseudo R-squared':<20s}:  {self.pr2_e:5.4f}\n"
         return _PR2_OMIT
