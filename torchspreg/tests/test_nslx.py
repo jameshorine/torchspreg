@@ -98,16 +98,27 @@ def test_betas_match_spreg_test_values():
 
 @pytest.mark.parametrize("transform", ["exponential", "power"])
 def test_spreg_compat_parity(transform):
-    """spreg_compat=True: every attribute, the summary and the table."""
+    """spreg_compat=True: every attribute, the summary and the table.
+
+    spreg's BFGS stops about 1.6e-6 relative from the minimum (measured):
+    betas, vm and u, predy (3e-7 of max |u|) get 1e-5 or 3e-6 for margin.
+    """
     y, x, coords = _sdoh()
     kw = SDOH_KW | {"params": [(6, np.inf, transform)], "vm": True}
+    fit_tol = (1e-5, 3e-6)
     ref, ours = assert_spreg_parity(
         _spreg_nslx,
         NSLX,
         (y, x, coords),
         kw,
         our_kwargs={"spreg_compat": True},
-        tol={"betas": (1e-5, 0), "vm": (1e-5, 0), "std_err": (1e-5, 0)},
+        tol={
+            "betas": (1e-5, 0),
+            "vm": (1e-5, 0),
+            "std_err": (1e-5, 0),
+            "u": fit_tol,
+            "predy": fit_tol,
+        },
         skip=NOT_COMPARED,
     )
     for a, b in zip(ref.w, ours.w, strict=True):
