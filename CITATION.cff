@@ -7,10 +7,19 @@ authors:
     given-names: James
 version: 0.1.0
 license: BSD-3-Clause
+abstract: >-
+  torchspreg fits spatial regression models (OLS diagnostics, ML and GMM lag
+  and error models, spatial Durbin, regimes, panels, SUR and probit) with
+  millions of observations on CPU, Apple silicon (MPS) and CUDA. It is
+  matrix-free and differentiable, takes libpysal weights, and reproduces the
+  interface and results of PySAL spreg.
+url: "https://jameshorine.github.io/torchspreg/"
 repository-code: "https://github.com/jameshorine/torchspreg"
+repository-artifact: "https://pypi.org/project/torchspreg/"
 keywords:
   - spatial econometrics
   - spatial regression
   - maximum likelihood
   - PyTorch
+  - GPU
   - PySAL
