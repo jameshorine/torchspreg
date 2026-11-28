@@ -271,11 +271,12 @@ def test_gmm_error_dispatch(col, estimator, opts, cls):
     assert ours.title == ref.title
 
 
-def test_gmm_error_fallback_and_unsupported(col):
+def test_gmm_error_fallback_and_regimes(col):
     args = (col["y"], col["x"], col["w"])
     ref, ours = _parity(spreg.GMM_Error, GMM_Error, args, dict(estimator="magic"))
     assert "not allowed" in ours.warning
-    with pytest.raises(NotImplementedError, match="regimes"):
+    # regimes go to GMM_Error_Regimes (test_error_sp_regimes), as spreg
+    with pytest.raises(ValueError, match="At least 2 regimes"):
         GMM_Error(*args, regimes=np.zeros(49))
 
 
