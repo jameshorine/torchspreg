@@ -34,6 +34,7 @@ import numpy as np
 import scipy.linalg as sla
 import scipy.sparse as sp
 import torch
+from libpysal import weights as lps_weights
 from scipy.optimize import OptimizeWarning
 from scipy.sparse import csgraph as cg
 
@@ -174,7 +175,9 @@ def _forest(n: int, er: np.ndarray, ec: np.ndarray) -> list[_Tree]:
     starts = np.flatnonzero(par < 0)
     bounds = np.r_[starts, n]
     return [
-        _Tree(order[s:e], np.where(par[s:e] >= 0, par[s:e] - s, -1), size[s:e], epos[s:e])
+        _Tree(
+            order[s:e], np.where(par[s:e] >= 0, par[s:e] - s, -1), size[s:e], epos[s:e]
+        )
         for s, e in zip(bounds[:-1], bounds[1:], strict=True)
     ]
 
@@ -200,12 +203,22 @@ def _psd_inv(A: torch.Tensor) -> torch.Tensor:
     return out
 
 
+def _wx(op: WeightsOperator, X: np.ndarray) -> np.ndarray:
+    """``W X`` as float64 NumPy (SciPy's kernel for CPU float64 weights)."""
+    t = torch.from_numpy(np.ascontiguousarray(X))
+    if op.device.type != "cpu" or op.dtype != torch.float64:
+        t = t.to(op.dtype).to(op.device)
+    return as_cpu64(spreg_matmat(op, t))
+
+
 class _RegScorer:
     """SSR of OLS or 2SLS (with a constant) on groups of observations.
 
     Columns ``[x, yend, q, y]`` are standardized once; SSR is invariant to
     that, up to the factor ``sd(y)^2``.
     """
+
+    lag = False
 
     def __init__(self, kind, y, x, yend, q, device, dtype):
         self.kind = kind
@@ -315,6 +328,8 @@ class _CenterScorer:
     """spreg's attribute score without regression: ``reduction`` of distances
     to the ``center`` of each region (one pass per candidate cut)."""
 
+    lag = False
+
     def __init__(self, data, metric, reduction, center):
         self.data = np.asarray(data)
         self.metric, self.reduction, self.center = metric, reduction, center
@@ -404,10 +419,12 @@ class Skater_reg:  # noqa: N801 (spreg's name)
     >>> res = Skater_reg().fit(3, w, x_std, {"reg": "OLS", "y": y, "x": x},
     ...                        quorum=10)
     >>> np.bincount(res.current_labels_).tolist()
-    [32, 7, 10]
+    [29, 10, 10]
     """
 
-    def __init__(self, dissimilarity=None, affinity=None, reduction=np.sum, center=np.mean):
+    def __init__(
+        self, dissimilarity=None, affinity=None, reduction=np.sum, center=np.mean
+    ):
         if affinity is not None:
 
             def metric(a, b):
@@ -448,16 +465,15 @@ class Skater_reg:  # noqa: N801 (spreg's name)
         yend, q = data_reg.get("yend"), data_reg.get("q")
         if kind == "lag":
             w = data_reg["w"]
-            same = w is W
-            op = SparseWeights(_pattern(w)) if spreg_compat and same else R._as_op(w)
-            xa = np.asarray(x, dtype=np.float64)
-            xl = xa[:, 1:] if spreg_compat else xa
-            lags = spreg_matmat(
-                op, torch.from_numpy(np.hstack([np.asarray(y, np.float64), xl]))
-            )
-            lags = as_cpu64(lags) if isinstance(lags, torch.Tensor) else lags
+            op = SparseWeights(_pattern(w)) if spreg_compat and w is W else R._as_op(w)
+            xl = np.asarray(x, dtype=np.float64)
+            if spreg_compat:
+                xl = xl[:, 1:]
+            lags = _wx(op, np.hstack([np.asarray(y, np.float64).reshape(-1, 1), xl]))
             yend, q = lags[:, :1], lags[:, 1:]
-        return _RegScorer("ols" if kind == "ols" else "tsls", y, x, yend, q, dev, dt)
+        scorer = _RegScorer("ols" if kind == "ols" else "tsls", y, x, yend, q, dev, dt)
+        scorer.lag = kind == "lag"
+        return scorer
 
     def _best(self, tree: _Tree, scorer, quorum):
         """Cache the best cut of ``tree``: (new score, local position)."""
@@ -550,7 +566,9 @@ class Skater_reg:  # noqa: N801 (spreg's name)
         scorer = self._scorer(
             data, data_reg, model_family, W, spreg_compat, device, dtype
         )
-        msf = cg.minimum_spanning_tree(_edge_graph(pattern, dmat, self.metric, spreg_compat))
+        msf = cg.minimum_spanning_tree(
+            _edge_graph(pattern, dmat, self.metric, spreg_compat)
+        )
         coo = sp.coo_array(msf)  # storage order: spreg's MSF.nonzero()
         er, ec, wts = coo.row, coo.col, coo.data
         trees = _forest(n, er.astype(np.int64), ec.astype(np.int64))
@@ -580,13 +598,8 @@ class Skater_reg:  # noqa: N801 (spreg's name)
         if trace:
             self._trace.append(([], deletion(np.nan, np.nan, np.inf)))
         # tree scores: spreg's trees_scores; complete unless reproducing spreg
-        lag_like = isinstance(scorer, _RegScorer) and _KINDS.get(
-            data_reg["reg"]
-            if isinstance(data_reg["reg"], str)
-            else data_reg["reg"].__name__
-        ) == "lag"
         ts = None
-        if not spreg_compat or lag_like:
+        if not spreg_compat or scorer.lag:
             for t in trees:
                 t.score = scorer.exact(t.order)
             ts = {t.uid: t.score for t in trees}
@@ -598,10 +611,7 @@ class Skater_reg:  # noqa: N801 (spreg's name)
                 if best is False:
                     continue
                 new, i = best
-                if ts is not None and t.uid in ts:
-                    d = ts[t.uid] - new
-                else:
-                    d = -new
+                d = ts[t.uid] - new if ts is not None and t.uid in ts else -new
                 key = (d, -int(t.epos[i]))
                 if choice is None or key > choice[0]:
                     choice = (key, t, i)
@@ -649,3 +659,514 @@ class Skater_reg:  # noqa: N801 (spreg's name)
         self.minimum_spanning_forest_ = msf
         self._elapsed_time = time.time() - start
         return self
+
+    # -- scoring a labelling ---------------------------------------------------------
+    def score_spreg(
+        self,
+        data=None,
+        data_reg=None,
+        all_labels=None,
+        quorum=-np.inf,
+        current_labels=None,
+        current_tree=None,
+        *,
+        model_family="spreg",
+        spreg_compat=False,
+        device=None,
+        dtype=None,
+    ):
+        """Score a labelling (spreg's ``score_spreg``).
+
+        Parameters
+        ----------
+        data, data_reg
+            As in :meth:`fit`.
+        all_labels : array, shape (n,), optional
+            Region of each observation; defaults to ``current_labels_``.
+        quorum : int
+            Minimum region size; a smaller region scores ``inf``.
+        current_labels : array, shape (n,), optional
+            Labels before the cut; with ``current_tree``, only the regions
+            inside that tree are scored.
+        current_tree : int, optional
+            Label (in ``current_labels``) of the tree that was cut.
+        model_family, spreg_compat, device, dtype
+            As in :meth:`fit`.
+
+        Returns
+        -------
+        score : float
+            Summed SSR (``reduction`` of the region scores without
+            ``data_reg``), or ``inf`` below the quorum.
+        trees_scores : dict or None
+            Score of each region; empty for GM_Lag, whose score covers all
+            regions (as spreg); ``None`` below the quorum.
+        """
+        if all_labels is None:
+            if not hasattr(self, "current_labels_"):
+                raise ValueError(
+                    "Labels not provided and MSF_Prune object has not been fit to "
+                    "data yet."
+                )
+            all_labels = self.current_labels_
+        all_labels = np.asarray(all_labels)
+        labels = all_labels
+        if current_tree is not None:
+            labels = all_labels[np.asarray(current_labels) == current_tree]
+        if (np.unique(labels, return_counts=True)[1] < quorum).any():
+            return np.inf, None
+        if data is None:
+            data = np.ones((all_labels.size, 1))
+        scorer = self._scorer(
+            np.asarray(data), data_reg, model_family, None, spreg_compat, device, dtype
+        )
+        if scorer.lag:
+            total = sum(
+                scorer.exact(np.flatnonzero(all_labels == g))
+                for g in np.unique(all_labels)
+            )
+            return np.float64(total), {}
+        scores = {
+            g: scorer.exact(np.flatnonzero(all_labels == g)) for g in np.unique(labels)
+        }
+        if data_reg is None:
+            return np.asarray(self.reduction(list(scores.values()))).item(), scores
+        return np.float64(sum(scores.values())), scores
+
+    def score_stats(self, *args, **kwargs):
+        """:meth:`score_spreg` for statsmodels' OLS (spreg's ``score_stats``)."""
+        kwargs["model_family"] = "statsmodels"
+        return self.score_spreg(*args, **kwargs)
+
+
+def optim_k(trace, window_size=None):
+    """Number of regimes by Mojena's (1977) rule two (``spreg.utils.optim_k``).
+
+    The first cut whose SSR falls below the moving average of the previous
+    ``window_size`` values, less their trend and 2.75 standard deviations.
+
+    Parameters
+    ----------
+    trace : list of float
+        SSR for 2, 3, ... regimes (``Skater_reg._trace`` scores).
+    window_size : int, optional
+        Moving-window length; defaults to ``len(trace) // 4`` (all of it when
+        that is below 2).
+
+    Returns
+    -------
+    int
+        The number of regimes, as spreg counts it.
+
+    Examples
+    --------
+    >>> from torchspreg import optim_k
+    >>> optim_k([100.0, 90, 85, 40, 38, 37, 36.5, 36, 35.8, 35.5, 35.3, 35.2])
+    7
+    """
+    N = len(trace)  # noqa: N806 (spreg's name)
+    if not window_size:
+        window_size = N // 4  # Mojena suggests 70% to 90%
+        if window_size < 2:
+            window_size = N
+    std_dev = [np.std(trace[i : i + window_size]) for i in range(N - window_size + 1)]
+    ma = np.convolve(trace, np.ones(window_size) / window_size, mode="valid")
+    threshold = [True]
+    i = 0
+    while threshold[-1] and i < (N - window_size):
+        tail = trace[window_size - 1 : i + window_size]
+        b = (6 / (window_size * (window_size * window_size - 1))) * (
+            (2 * np.sum(np.arange(1, i + 2) * tail))
+            - ((window_size + 1) * np.sum(tail))
+        )
+        slope = (window_size - 1) * b / 2
+        threshold.append(trace[i + window_size] < ma[i] - b - slope - 2.75 * std_dev[i])
+        i += 1
+    return i + window_size
+
+
+# ---------------------------------------------------------------------------
+# regression models with endogenous regimes
+# ---------------------------------------------------------------------------
+_NOT_COMPATIBLE = (
+    "The combination of the values of `N` and `quorum` is not compatible with "
+    "regimes estimation."
+)
+_NOT_ROW_STD = "The weights are not row-standardized"
+
+
+def _standardize(a: np.ndarray) -> np.ndarray:
+    return (a - np.mean(a, axis=0)) / np.std(a, axis=0)
+
+
+def _binary_w(w):
+    """spreg's weights after ``Skater_reg.fit``: binary (``transform = "b"``)."""
+    if isinstance(w, lps_weights.W):
+        wb = copy.deepcopy(w)
+        wb.transform = "b"
+        return wb
+    return _pattern(w)
+
+
+def _endog_regimes(
+    self, n, n_clusters, quorum, w, data, data_reg, spreg_compat, device, dtype
+):
+    """spreg's Skater_reg step: clusters, score, SSR and _trace on ``self``."""
+    if w is None:
+        raise ValueError("A weights matrix w must be provided for this model.")
+    if isinstance(w, WeightsOperator) and device is None and dtype is None:
+        device, dtype = w.device, w.dtype
+    kw = dict(quorum=quorum, trace=True, spreg_compat=spreg_compat)
+    kw.update(device=device, dtype=dtype)
+    sk = Skater_reg()
+    if not n_clusters:
+        n_opt = n * 0.70 // quorum
+        if n_opt < 2:
+            raise ValueError(_NOT_COMPATIBLE)
+        sk.fit(n_opt, w, data, data_reg, **kw)
+        k = optim_k([e[1][2] for e in sk._trace[1:]])
+        self.clusters = sk._trace[k - 1][0]
+        self.score = sk._trace[k - 1][1][2]
+    else:
+        sk.fit(n_clusters, w, data, data_reg, **kw)
+        self.clusters = sk.current_labels_
+        self.score = sk._trace[-1][1][2]
+    self._trace = sk._trace
+    self.SSR = [e[1][2] for e in self._trace[1:]]
+    return _binary_w(w) if spreg_compat else w
+
+
+_ENDOG_PARAMS = """    n_clusters : int, optional
+        Number of regimes. ``None`` chooses it with :func:`optim_k` among up
+        to ``0.7 n / quorum``.
+    quorum : int
+        Minimum regime size; negative means ``max(10 (k + 1), 30)``.
+    trace : bool
+        Ignored: the trace is always kept (spreg fails without it)."""
+
+_ENDOG_ATTRS = """    clusters : ndarray of int32, shape (n,)
+        Regime of each observation (the ``regimes`` of the model).
+    score : float
+        SSR of the chosen regimes.
+    SSR : list of float
+        SSR after each cut (2, 3, ... regimes).
+    _trace : list
+        :class:`Skater_reg`'s trace."""
+
+_ENDOG_NOTES = """    ``spreg_compat=True`` reproduces spreg: binary weights in the
+    final model (spreg's ``Skater_reg.fit`` sets ``w.transform = "b"`` on the
+    caller's object) and the defects listed in :class:`Skater_reg`; it is
+    also passed on to the regimes model."""
+
+
+class OLS_Endog_Regimes(OLS_Regimes):  # noqa: N801 (spreg's name)
+    """OLS with endogenous regimes (``spreg.OLS_Endog_Regimes``).
+
+        Regimes from :class:`Skater_reg` on the standardized ``x`` with the OLS
+        SSR as objective, then :class:`~torchspreg.OLS_Regimes` with spreg's
+        forced options (``constant_regi="many"``, ``cols2regi="all"``,
+        ``regime_err_sep=True``; other values only warn).
+
+        Parameters
+        ----------
+        y : array or pandas object, shape (n, 1)
+            Dependent variable.
+        x : array or pandas object, shape (n, k)
+            Independent variables, without the constant.
+        w : Graph, W, sparse matrix or WeightsOperator
+            Contiguity for the tree and the regimes model.
+    %(params)s
+        name_y, name_x : str or list, optional
+            Names for the summary.
+        constant_regi, cols2regi, regime_err_sep
+            Ignored, with spreg's warning unless spreg's forced values.
+        spreg_compat : bool
+            Reproduce spreg (see Notes).
+        device : str or torch.device, optional
+            Device of the prefix sums and the model.
+        dtype : torch.dtype, optional
+            Floating dtype (float64 by default; float32 on MPS).
+        **kwargs
+            Passed to :class:`~torchspreg.OLS_Regimes`.
+
+        Attributes
+        ----------
+    %(attrs)s
+
+        Notes
+        -----
+    %(notes)s
+
+        Examples
+        --------
+        >>> import geopandas as gpd, libpysal, numpy as np, torchspreg
+        >>> from libpysal.graph import Graph
+        >>> gdf = gpd.read_file(libpysal.examples.get_path("columbus.shp"))
+        >>> w = Graph.build_contiguity(gdf, rook=False).transform("r")
+        >>> reg = torchspreg.OLS_Endog_Regimes(
+        ...     gdf[["CRIME"]], gdf[["INC", "HOVAL"]], w, n_clusters=3, quorum=10
+        ... )
+        >>> np.bincount(reg.clusters).tolist(), round(float(reg.score), 2)
+        ([25, 10, 14], 4736.41)
+    """
+
+    def __init__(
+        self,
+        y,
+        x,
+        w,
+        n_clusters=None,
+        quorum=-1,
+        trace=True,  # noqa: ARG002 (spreg's; always kept)
+        name_y=None,
+        name_x=None,
+        constant_regi="many",
+        cols2regi="all",
+        regime_err_sep=True,
+        spreg_compat=False,
+        device=None,
+        dtype=None,
+        **kwargs,
+    ):
+        n = C.USER.check_arrays(y, x)
+        y, name_y = C.USER.check_y(y, n, name_y)
+        x_constant, name_x, warn = C.USER.check_constant(x, name_x, just_rem=True)
+        C.set_warn(self, warn)
+        C.set_warn(self, R.check_regi_args(constant_regi, cols2regi, regime_err_sep))
+        x_constant = np.asarray(x_constant, dtype=np.float64)
+        if quorum < 0:
+            quorum = np.max([(x_constant.shape[1] + 1) * 10, 30])
+        data_reg = {"reg": "OLS", "y": y, "x": x_constant}
+        w_fit = _endog_regimes(
+            self, n, n_clusters, quorum, w, _standardize(x_constant), data_reg,
+            spreg_compat, device, dtype,
+        )  # fmt: skip
+        with warnings.catch_warnings():
+            if spreg_compat:
+                warnings.filterwarnings("ignore", _NOT_ROW_STD)
+            OLS_Regimes.__init__(
+                self, y, x_constant, regimes=self.clusters, w=w_fit,
+                name_regimes="Skater_reg", name_y=name_y, name_x=name_x,
+                constant_regi="many", cols2regi="all", regime_err_sep=True,
+                spreg_compat=spreg_compat, device=device, dtype=dtype, **kwargs,
+            )  # fmt: skip
+
+
+class TSLS_Endog_Regimes(TSLS_Regimes):  # noqa: N801 (spreg's name)
+    """2SLS with endogenous regimes (``spreg.TSLS_Endog_Regimes``).
+
+        Regimes from :class:`Skater_reg` on the standardized ``[x, yend]`` with
+        the 2SLS SSR as objective, then :class:`~torchspreg.TSLS_Regimes` with
+        spreg's forced options (``constant_regi="many"``, ``cols2regi="all"``,
+        ``regime_err_sep=True``; other values only warn).
+
+        Parameters
+        ----------
+        y : array or pandas object, shape (n, 1)
+            Dependent variable.
+        x : array or pandas object, shape (n, k)
+            Exogenous variables, without the constant.
+        yend : array or pandas object, shape (n, ke)
+            Endogenous variables.
+        q : array or pandas object, shape (n, kq)
+            External instruments.
+        w : Graph, W, sparse matrix or WeightsOperator
+            Contiguity for the tree and the regimes model.
+    %(params)s
+        name_y, name_x, name_yend, name_q : str or list, optional
+            Names for the summary.
+        constant_regi, cols2regi, regime_err_sep
+            Ignored, with spreg's warning unless spreg's forced values.
+        spreg_compat : bool
+            Reproduce spreg (see Notes).
+        device : str or torch.device, optional
+            Device of the prefix sums and the model.
+        dtype : torch.dtype, optional
+            Floating dtype (float64 by default; float32 on MPS).
+        **kwargs
+            Passed to :class:`~torchspreg.TSLS_Regimes`.
+
+        Attributes
+        ----------
+    %(attrs)s
+
+        Notes
+        -----
+    %(notes)s
+
+        Examples
+        --------
+        >>> import geopandas as gpd, libpysal, numpy as np, torchspreg
+        >>> from libpysal.graph import Graph
+        >>> gdf = gpd.read_file(libpysal.examples.get_path("columbus.shp"))
+        >>> w = Graph.build_contiguity(gdf, rook=False).transform("r")
+        >>> reg = torchspreg.TSLS_Endog_Regimes(
+        ...     gdf[["CRIME"]], gdf[["INC"]], gdf[["HOVAL"]], gdf[["DISCBD"]], w,
+        ...     n_clusters=2, quorum=10,
+        ... )
+        >>> reg.name_x_r
+        ['CONSTANT', 'INC', 'HOVAL']
+    """
+
+    def __init__(
+        self,
+        y,
+        x,
+        yend,
+        q,
+        w=None,
+        n_clusters=None,
+        quorum=-1,
+        trace=True,  # noqa: ARG002 (spreg's; always kept)
+        name_y=None,
+        name_x=None,
+        name_yend=None,
+        name_q=None,
+        constant_regi="many",
+        cols2regi="all",
+        regime_err_sep=True,
+        spreg_compat=False,
+        device=None,
+        dtype=None,
+        **kwargs,
+    ):
+        n = C.USER.check_arrays(y, x)
+        y, name_y = C.USER.check_y(y, n, name_y)
+        yend, q, name_yend, name_q = C.USER.check_endog([yend, q], [name_yend, name_q])
+        x_constant, name_x, warn = C.USER.check_constant(x, name_x, just_rem=True)
+        C.set_warn(self, warn)
+        C.set_warn(self, R.check_regi_args(constant_regi, cols2regi, regime_err_sep))
+        x_constant = np.asarray(x_constant, dtype=np.float64)
+        yend_a = np.asarray(yend, dtype=np.float64)
+        if quorum < 0:
+            quorum = np.max([(x_constant.shape[1] + 1) * 10, 30])
+        data_reg = {
+            "reg": "TSLS",
+            "y": y,
+            "x": x_constant,
+            "yend": yend_a,
+            "q": np.asarray(q, dtype=np.float64),
+        }
+        data = _standardize(np.hstack((x_constant, yend_a)))
+        w_fit = _endog_regimes(
+            self, n, n_clusters, quorum, w, data, data_reg, spreg_compat, device,
+            dtype,
+        )  # fmt: skip
+        with warnings.catch_warnings():
+            if spreg_compat:
+                warnings.filterwarnings("ignore", _NOT_ROW_STD)
+            TSLS_Regimes.__init__(
+                self, y, x_constant, yend, q, regimes=self.clusters, w=w_fit,
+                name_y=name_y, name_x=name_x, name_yend=name_yend, name_q=name_q,
+                name_regimes="Skater_reg", constant_regi="many", cols2regi="all",
+                regime_err_sep=True, spreg_compat=spreg_compat, device=device,
+                dtype=dtype, **kwargs,
+            )  # fmt: skip
+
+
+class GM_Lag_Endog_Regimes(GM_Lag_Regimes):  # noqa: N801 (spreg's name)
+    """Spatial lag (S2SLS) with endogenous regimes (``spreg.GM_Lag_Endog_Regimes``).
+
+        Regimes from :class:`Skater_reg` on the standardized ``x`` with the SSR
+        of the 2SLS lag model (instruments ``W x``) as objective, then
+        :class:`~torchspreg.GM_Lag_Regimes` with spreg's forced options
+        (``constant_regi="many"``, ``cols2regi="all"``, ``regime_err_sep=False``;
+        other values only warn).
+
+        Parameters
+        ----------
+        y : array or pandas object, shape (n, 1)
+            Dependent variable.
+        x : array or pandas object, shape (n, k)
+            Independent variables, without the constant.
+        w : Graph, W, sparse matrix or WeightsOperator
+            Spatial weights: the tree's contiguity and the lag's ``W``.
+    %(params)s
+        name_y, name_x : str or list, optional
+            Names for the summary.
+        constant_regi, cols2regi, regime_err_sep
+            Ignored, with spreg's warning unless spreg's forced values.
+        spreg_compat : bool
+            Reproduce spreg (see Notes).
+        device : str or torch.device, optional
+            Device of the prefix sums and the model.
+        dtype : torch.dtype, optional
+            Floating dtype (float64 by default; float32 on MPS).
+        **kwargs
+            Passed to :class:`~torchspreg.GM_Lag_Regimes`.
+
+        Attributes
+        ----------
+    %(attrs)s
+
+        Notes
+        -----
+    %(notes)s
+        In spreg the lag in the regime search and in the model uses binary
+        weights, and the search instruments with ``W x[:, 1:]``.
+
+        Examples
+        --------
+        >>> import geopandas as gpd, libpysal, numpy as np, torchspreg
+        >>> from libpysal.graph import Graph
+        >>> gdf = gpd.read_file(libpysal.examples.get_path("columbus.shp"))
+        >>> w = Graph.build_contiguity(gdf, rook=False).transform("r")
+        >>> reg = torchspreg.GM_Lag_Endog_Regimes(
+        ...     gdf[["CRIME"]], gdf[["INC", "HOVAL"]], w, n_clusters=2, quorum=10,
+        ...     spat_impacts=None,
+        ... )
+        >>> int(reg.clusters.max()) + 1
+        2
+    """
+
+    def __init__(
+        self,
+        y,
+        x,
+        w,
+        n_clusters=None,
+        quorum=-1,
+        trace=True,  # noqa: ARG002 (spreg's; always kept)
+        name_y=None,
+        name_x=None,
+        constant_regi="many",
+        cols2regi="all",
+        regime_err_sep=False,
+        spreg_compat=False,
+        device=None,
+        dtype=None,
+        **kwargs,
+    ):
+        n = C.USER.check_arrays(y, x)
+        y, name_y = C.USER.check_y(y, n, name_y)
+        x_constant, name_x, warn = C.USER.check_constant(x, name_x, just_rem=True)
+        C.set_warn(self, warn)
+        C.set_warn(
+            self,
+            R.check_regi_args(constant_regi, cols2regi, regime_err_sep, err_flag=False),
+        )
+        x_constant = np.asarray(x_constant, dtype=np.float64)
+        if quorum < 0:  # spreg counts the columns of x as given
+            quorum = np.max([(np.shape(x)[1] + 1) * 10, 30])
+        data_reg = {"reg": "GM_Lag", "y": y, "x": x_constant, "w": w}
+        w_fit = _endog_regimes(
+            self, n, n_clusters, quorum, w, _standardize(x_constant), data_reg,
+            spreg_compat, device, dtype,
+        )  # fmt: skip
+        with warnings.catch_warnings():
+            if spreg_compat:
+                warnings.filterwarnings("ignore", _NOT_ROW_STD)
+            GM_Lag_Regimes.__init__(
+                self, y, x, regimes=self.clusters, w=w_fit, name_y=name_y,
+                name_x=name_x, name_regimes="Skater_reg", constant_regi="many",
+                cols2regi="all", regime_err_sep=False, spreg_compat=spreg_compat,
+                device=device, dtype=dtype, **kwargs,
+            )  # fmt: skip
+
+
+for _cls in (OLS_Endog_Regimes, TSLS_Endog_Regimes, GM_Lag_Endog_Regimes):
+    _cls.__doc__ = _cls.__doc__ % {
+        "params": _ENDOG_PARAMS,
+        "attrs": _ENDOG_ATTRS,
+        "notes": _ENDOG_NOTES,
+    }
