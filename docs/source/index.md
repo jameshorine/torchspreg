@@ -12,6 +12,7 @@ results of [spreg](https://pysal.org/spreg/).
 :maxdepth: 2
 
 installation
+user-guide/tutorial
 user-guide/quickstart
 user-guide/simulation
 user-guide/ols
