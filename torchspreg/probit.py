@@ -25,8 +25,8 @@ on the CPU in float64: spreg's Newton-Raphson (stopping when
 Newton-CG exactly as spreg calls them. Nothing ``n x n`` is formed, and the
 peak memory is ``X`` plus one row block and the ``n``-vectors of the result.
 
-The fit measures, the likelihood-ratio test and the average partial effects
-are in :mod:`torchspreg.diagnostics_probit`.
+The fit measures, the likelihood-ratio test, the average partial effects and
+the spatial tests on the residuals are in :mod:`torchspreg.diagnostics_probit`.
 
 Examples
 --------
@@ -596,7 +596,8 @@ class Probit(BaseProbit):
     x : array or pandas object, shape (n, k)
         Independent variables, excluding the constant.
     w : Graph, W, sparse matrix or WeightsOperator, optional
-        Spatial weights; needed for ``slx_lags > 0``. Stored as given in ``w``.
+        Spatial weights; needed for ``slx_lags > 0`` and ``spat_diag``. Stored
+        as given in ``w``; a WeightsOperator sets the device of the fit.
     slx_lags : int
         Number of spatial lags of ``x`` to include (SLX probit); the lags are
         built on the device (:func:`torchspreg.spatial_lags`).
@@ -619,8 +620,8 @@ class Probit(BaseProbit):
     name_y, name_x, name_w, name_ds : str or list, optional
         Names for the summary.
     spat_diag : bool
-        The spatial tests on the probit residuals (Pinkse, Kelejian-Prucha,
-        Pinkse-Slade) are not implemented yet; True raises.
+        Spatial tests on the residuals: Pinkse, Kelejian-Prucha and
+        Pinkse-Slade (:func:`~torchspreg.diagnostics_probit.sp_tests`).
     latex : bool
         LaTeX summary tables.
     lr_df : int, optional
@@ -664,6 +665,8 @@ class Probit(BaseProbit):
         Their variance-covariance matrix.
     slopes_z_stat : list of tuple
         ``(z, p-value)`` of the marginal effects.
+    Pinkse_error, KP_error, PS_error : ndarray, shape (2,)
+        ``[statistic, p-value]`` of the spatial tests (``spat_diag=True``).
     q, xb, predy, predybin, phiy, u_naive, u_gen, u, xmean, warning
         As :class:`BaseProbit`.
     w
@@ -712,24 +715,24 @@ class Probit(BaseProbit):
         device=None,
         dtype=None,
     ):
-        if spat_diag:
-            raise NotImplementedError(
-                "the spatial tests for probit residuals (Pinkse, Kelejian-Prucha, "
-                "Pinkse-Slade) are not implemented yet; use spreg.Probit"
-            )
+        if spat_diag and w is None:
+            raise ValueError("A weights matrix w must be provided for spat_diag.")
         if scalem not in PD.SCALEM:
             raise ValueError(f"scalem must be one of {PD.SCALEM}, got {scalem!r}")
         y, x, _, _ = self._check_data(
             y, x, name_y=name_y, name_x=name_x, name_ds=name_ds
         )
-        X = None
+        X = op = None
         if slx_lags > 0:
             op = self._set_weights(w, name_w, device=device, dtype=dtype)
             X, x, _ = self._slx(op, x, slx_lags, slx_vars)
-            device, dtype = op.device, op.dtype
         else:
             self.name_w = C.name_w(name_w, w)
             self.slx_lags = slx_lags
+            if spat_diag:
+                op = PD._operator(w, self.n, device=device, dtype=dtype)
+        if op is not None:
+            device, dtype = op.device, op.dtype
         self._fit_probit(y, x, optim, bstart, maxiter, device, dtype, X=X)
 
         self.title = "CLASSIC PROBIT ESTIMATOR"
@@ -756,9 +759,16 @@ class Probit(BaseProbit):
             self.slopes_std_err,
             self.slopes_z_stat,
         ) = PD.probit_ape(self)
+        if spat_diag:
+            (
+                self.Pinkse_error,
+                self.KP_error,
+                self.PS_error,
+            ) = PD._sp_tests(
+                op, self.predy, self.phiy, self.u_naive, self.u_gen, self.xb
+            )
 
         self._set_output(self.name_x, ["o"] + ["x"] * (len(self.name_x) - 1))
-        # spat_diag is False here; the spatial tests (#36) go in other_end
         self.other_top, self.other_mid, other_end = C._probit_out(
             reg=self, spat_diag=spat_diag
         )
