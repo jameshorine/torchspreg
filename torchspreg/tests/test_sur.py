@@ -25,7 +25,11 @@ from torchspreg import diagnostics_sur as D  # noqa: N812
 from torchspreg import sur_utils as U  # noqa: N812
 from torchspreg.sur import SUR, BaseSUR, BaseThreeSLS, ThreeSLS
 
-#: closed-form estimators: every attribute agrees with spreg to rounding
+#: closed-form estimators: every attribute agrees with spreg to rounding. This
+#: holds for iterated SUR too: with the same ``niter`` it is a fixed number of
+#: closed-form steps, and in these cases the last change in log|Sigma| is at
+#: least 6 times below ``epsilon`` (or the loop stops at ``maxiter``), far from
+#: rounding, so ``niter`` does not depend on the BLAS build.
 RTOL = 1e-8
 
 Y2 = ["HR80", "HR90"]
@@ -217,7 +221,9 @@ def test_three_sls_regimes_ncovr():
     rr = np.vstack(rows)
     stat = (b.T @ rr.T @ np.linalg.solve(rr @ V @ rr.T, rr @ b)).item()
     assert joint[0] == pytest.approx(stat, rel=1e-10)
-    np.testing.assert_allclose(regi[:, 0], [90.867395, 28.411743, 25.444992, 4.557993])
+    np.testing.assert_allclose(
+        regi[:, 0], [90.8673947, 28.41174304, 25.44499165, 4.55799264], rtol=1e-7
+    )
     changed = _summary_diff(ref.summary, ours.summary)
     assert {v.split()[0] for _, v in changed} <= {
         "CONSTANT",
@@ -453,7 +459,7 @@ def test_splm_format():
     bigZ, nz = U.sur_dictZ(
         long, [["Z"]], form="plm", const=True, space_id=["ID"], time_id=["T"]
     )
-    assert nz[0] == ["Constant", "Z"] or nz[0] == ["Constant_1990", "Z_1990"]
+    assert nz[0] == ["Constant_1990", "Z_1990"]
     np.testing.assert_array_equal(bigZ[1][:, 1], wide["Y"])
     # SUR on the panel equals SUR on the wide data
     panel = SUR(["Y"], [["X1"]], df=long, space_id="ID", time_id="T", iter=True)

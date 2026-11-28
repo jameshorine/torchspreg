@@ -80,8 +80,9 @@ pd.DataFrame({r: tsls.b3SLS[r].ravel() for r in tsls.b3SLS},
 ## Regimes
 
 `regimes` lets every coefficient vary by regime; the summary adds Chow tests
-across regimes within each equation. With endogenous variables, spreg's Chow
-tests compare the wrong coefficients; `spreg_compat=True` reproduces them.
+across regimes within each equation. For {class}`~torchspreg.ThreeSLS`,
+spreg's Chow tests pair the wrong coefficients (it ignores that the endogenous
+variables come after the exogenous ones of every regime); torchspreg fixes them and `spreg_compat=True` reproduces spreg.
 
 ```{code-cell} ipython3
 south = torchspreg.SUR(
