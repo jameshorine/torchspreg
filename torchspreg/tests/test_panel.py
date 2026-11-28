@@ -450,7 +450,7 @@ def test_hausman():
 
 def test_hausman_failure_reported(cpanel, monkeypatch):
     monkeypatch.setattr(TP, "hausman", lambda *a: (np.nan, np.nan, False))
-    m = TP.PanelRE(cpanel["y"], cpanel["x"], cpanel["graph"])
+    m = TP.PanelRE(cpanel["y"], cpanel["x"], cpanel["graph"], spat_diag=False)
     assert np.isnan(m.hausman_stat) and np.isnan(m.hausman_p)
     assert "Hausman test failed" in m.warning
     assert "DIAGNOSTIC TESTS" not in m.summary
@@ -483,10 +483,8 @@ def test_errors(cpanel):
     y, x, g = cpanel["y"], cpanel["x"], cpanel["graph"]
     with pytest.raises(ValueError, match="robust='hac'"):
         TP.PooledOLS(y, x, g, robust="hac")
-    with pytest.raises(NotImplementedError, match="spat_diag"):
-        TP.PooledOLS(y, x, g, spat_diag=True)
-    with pytest.raises(NotImplementedError, match="spat_diag"):
-        TP.PanelRE(y, x, g, spat_diag=True)
+    with pytest.raises(ValueError, match="unknown BSK tests"):
+        TP.PooledOLS(y, x, g, BSK_list=["LM3"])
     region = np.repeat(np.arange(49.0)[:, None] % 3, 3, axis=1)  # time-invariant
     with pytest.raises(ValueError, match="Time-invariant variables detected: R"):
         TP.PanelFE(

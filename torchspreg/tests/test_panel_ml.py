@@ -276,8 +276,8 @@ def test_panel_core_matches_stacked(columbus):
 
 def test_errors(cpanel):
     y, x, g = cpanel["y"], cpanel["x"], cpanel["graph"]
-    with pytest.raises(NotImplementedError, match="nonspat_diag"):
-        PM.ML_ErrorPooled(y, x, g, nonspat_diag=True)
+    with pytest.raises(NotImplementedError, match="GM_BSK"):
+        torchspreg.BSK_tests(PM.ML_LagFE(y, x, g), g, "LMC_RE", GM_BSK=True)
     with pytest.raises(ValueError, match="unsupported method"):
         PM.ML_LagFE(y, x, g, method="eig")
     region = np.repeat(np.arange(49.0)[:, None] % 3, 4, axis=1)  # time-invariant
