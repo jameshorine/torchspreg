@@ -205,8 +205,8 @@ def kkp_tau(op, spreg_compat: bool = False) -> np.ndarray:
     >>> W = as_operator(sp.csr_array(np.array([[0, 1.0], [1.0, 0]])))
     >>> kkp_tau(W)
     array([[2., 2., 0.],
-           [2., 2., 2.],
-           [0., 2., 2.]])
+           [2., 2., 0.],
+           [0., 0., 2.]])
     """
     N, trw = op.n, op.trace_wtw
     t23 = 2 * op.trace_wtww  # tr(W'W W') = tr(W'W W)
