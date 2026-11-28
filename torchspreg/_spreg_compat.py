@@ -407,6 +407,10 @@ REIMPLEMENTED: dict[str, str] = {
         "diagnostics_sur: one product of W with [E, Y, YP] and exact traces; "
         "spreg forms W W and W'W"
     ),
+    "spreg.diagnostics_sur.surLMlag score (SUR, issue #35)": (
+        "diagnostics_sur._lmlag: column sums of Sigma^-1 * E'WY elementwise "
+        "(spreg >= 1.8.3: matrix product; spreg_compat=True keeps it)"
+    ),
     "spreg.diagnostics_sur.sur_setp, sur_lrtest, sur_lmtest, sur_chow, "
     "sur_joinrho, lam_setp (SUR, ThreeSLS)": (
         "torchspreg.diagnostics_sur: the same tests"

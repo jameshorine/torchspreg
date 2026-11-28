@@ -7,13 +7,20 @@ off-diagonal elements of :math:`\Sigma`, :func:`sur_chow` (equality of each
 coefficient across equations), :func:`sur_joinrho` and :func:`lam_setp`.
 
 The Lagrange multiplier tests on spatial error (:func:`surLMe`) and spatial lag
-(:func:`surLMlag`) dependence in SUR (Anselin 1988, ch. 10) need the products
-:math:`W E`, :math:`W Y` and :math:`W \hat Y` and the traces
+(:func:`surLMlag`) dependence in SUR (Anselin 1988, Econ. Lett. 28, and his
+1988 book, ch. 10) need the products :math:`W E`, :math:`W Y` and
+:math:`W \hat Y` and the traces
 :math:`\operatorname{tr}(WW)` and :math:`\operatorname{tr}(W'W)`; here these
 are one product of a :class:`~torchspreg.WeightsOperator` with an
 ``n x 3 n_eq`` matrix (SciPy's kernel for CPU float64 sparse weights, as
 spreg) and its exact traces. spreg forms ``W W`` and ``W' W`` as
 sparse matrices for their diagonals.
+
+spreg 1.8.3 and later take the column sums of the matrix product
+:math:`\Sigma^{-1} E'WY` as the score of :func:`surLMlag`. The score of
+:math:`\rho_r` is :math:`\sum_t \sigma^{tr} e_t'Wy_r`, the column sums of the
+elementwise product (spreg 1.8.2 and earlier); torchspreg uses it and
+``spreg_compat=True`` reproduces spreg.
 """
 
 from __future__ import annotations
@@ -201,11 +208,28 @@ def _lme(EWE, sig, tr_ww, tr_wtw, n_eq):  # noqa: N803
     return (LMe, n_eq, stats.chi2.sf(LMe, n_eq))
 
 
-def _lmlag(EWY, inner, XtWYP, bigK, sig, varb, tr_ww, tr_wtw, n_eq):  # noqa: N803
+def _lmlag(  # noqa: PLR0913
+    EWY,  # noqa: N803
+    inner,
+    XtWYP,  # noqa: N803
+    bigK,  # noqa: N803
+    sig,
+    varb,
+    tr_ww,
+    tr_wtw,
+    n_eq,
+    spreg_compat=False,
+):
     """LM lag statistic from :math:`E'WY`, :math:`(W\\hat Y)'W\\hat Y` and
-    :math:`X_r'W\\hat Y` (stacked, ``K x n_eq``)."""
+    :math:`X_r'W\\hat Y` (stacked, ``K x n_eq``).
+
+    The score of :math:`\\rho_r` is :math:`\\sum_t \\sigma^{tr} e_t'Wy_r`;
+    ``spreg_compat=True`` takes spreg's column sums of
+    :math:`\\Sigma^{-1} E'WY` instead.
+    """
     sigi = la.inv(sig)
-    score = (sigi @ EWY).sum(axis=0).reshape(1, n_eq)
+    S = sigi @ EWY if spreg_compat else sigi * EWY
+    score = S.sum(axis=0).reshape(1, n_eq)
     Ipp = tr_ww * np.identity(n_eq) + tr_wtw * (sigi * sig) + sigi * inner
     rows = np.repeat(np.arange(n_eq), np.asarray(bigK).ravel())
     bp = sigi[rows] * XtWYP
@@ -269,7 +293,20 @@ def surLMe(n_eq, WS, bigE, sig, *, device=None, dtype=None):  # noqa: N802, N803
     return _lme(EWE, sig, op.trace_w2, op.trace_wtw, n_eq)
 
 
-def surLMlag(n_eq, WS, bigy, bigX, bigE, bigYP, sig, varb, *, device=None, dtype=None):  # noqa: N802, N803
+def surLMlag(  # noqa: N802, PLR0913
+    n_eq,
+    WS,  # noqa: N803
+    bigy,
+    bigX,  # noqa: N803
+    bigE,  # noqa: N803
+    bigYP,  # noqa: N803
+    sig,
+    varb,
+    *,
+    spreg_compat=False,
+    device=None,
+    dtype=None,
+):
     """Lagrange multiplier test on spatial lag dependence in SUR.
 
     Parameters
@@ -287,6 +324,8 @@ def surLMlag(n_eq, WS, bigy, bigX, bigE, bigYP, sig, varb, *, device=None, dtype
         Cross-equation error covariance.
     varb : ndarray
         Variance matrix of the coefficients.
+    spreg_compat : bool
+        Reproduce spreg's score (see Notes).
     device, dtype
         Device and dtype of the product with ``W``.
 
@@ -294,6 +333,13 @@ def surLMlag(n_eq, WS, bigy, bigX, bigE, bigYP, sig, varb, *, device=None, dtype
     -------
     tuple
         ``(statistic, n_eq, p-value)``.
+
+    Notes
+    -----
+    The score of :math:`\\rho_r` is :math:`\\sum_t \\sigma^{tr} e_t'Wy_r`
+    (Anselin 1988, Econ. Lett. 28). spreg 1.8.3 and later sum the columns of
+    the matrix product :math:`\\Sigma^{-1} E'WY` instead; ``spreg_compat=True``
+    reproduces it.
     """
     E = _as_2d(bigE, "bigE")
     op = _operator(WS, E.shape[0], device, dtype)
@@ -306,4 +352,15 @@ def surLMlag(n_eq, WS, bigy, bigX, bigE, bigYP, sig, varb, *, device=None, dtype
         wyp = as_cpu64(WYP)
     XtWYP = np.vstack([np.asarray(bigX[r].T @ wyp) for r in range(n_eq)])
     bigK = [bigX[r].shape[1] for r in range(n_eq)]
-    return _lmlag(EWY, inner, XtWYP, bigK, sig, varb, op.trace_w2, op.trace_wtw, n_eq)
+    return _lmlag(
+        EWY,
+        inner,
+        XtWYP,
+        bigK,
+        sig,
+        varb,
+        op.trace_w2,
+        op.trace_wtw,
+        n_eq,
+        spreg_compat,
+    )
