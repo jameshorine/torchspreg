@@ -739,8 +739,11 @@ class GMM_Error(
         spatial weights.
     yend, q : array, optional
         Endogenous variables and external instruments.
-    regimes : None
-        Must be None (``GMM_Error_Regimes`` is not implemented).
+    regimes : list, array or Series, optional
+        Regime of each observation: the model becomes
+        :class:`~torchspreg.GMM_Error_Regimes` (as spreg). ``hard_bound``
+        (het, hom) and ``slx_vars`` (error model) are passed on when set; spreg
+        drops them.
     estimator : {"het", "hom", "kp98"}
         Heteroskedastic (Arraiz et al. 2010), homoskedastic (Drukker et al.
         2013) or Kelejian-Prucha (1998, 1999) GM.
@@ -792,11 +795,24 @@ class GMM_Error(
         spat_diag=False,  # noqa: ARG002
         **kwargs,
     ):
-        if regimes is not None:
-            raise NotImplementedError(
-                "regimes (GMM_Error_Regimes) are not supported by torchspreg; "
-                "use spreg."
-            )
+        if regimes is not None:  # spreg switches the class
+            from .error_sp_regimes import GMM_Error_Regimes
+
+            self.__class__ = GMM_Error_Regimes
+            # spreg drops hard_bound and slx_vars here; pass them on where the
+            # dispatched class takes them (het/hom; the error model)
+            if hard_bound and estimator in ("het", "hom"):
+                kwargs["hard_bound"] = hard_bound
+            error_model = yend is None and not add_wy
+            if slx_vars not in ("All", "all") and error_model:
+                kwargs["slx_vars"] = slx_vars
+            self.__init__(
+                y=y, x=x, regimes=regimes, w=w, yend=yend, q=q, estimator=estimator,
+                add_wy=add_wy, slx_lags=slx_lags, vm=vm, name_y=name_y, name_x=name_x,
+                name_w=name_w, name_yend=name_yend, name_q=name_q, name_ds=name_ds,
+                latex=latex, **kwargs,
+            )  # fmt: skip
+            return
         common = dict(
             y=y,
             x=x,

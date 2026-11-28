@@ -370,6 +370,16 @@ REIMPLEMENTED: dict[str, str] = {
         "design (spreg's covariance filters X_r), A1 and Psi matrix-free as "
         "GM_*_Het; separate fits per restricted operator"
     ),
+    "spreg.error_sp_hom_regimes.GM_Error_Hom_Regimes, "
+    "GM_Endog_Error_Hom_Regimes, GM_Combo_Hom_Regimes": (
+        "torchspreg.error_sp_regimes: pooled fits on the dense n x K regime "
+        "design, A1/A2 traces from the trace kernels as GM_*_Hom (no get_vc_hom, "
+        "so no scipy.sparse.csr); separate fits per restricted operator"
+    ),
+    "spreg.error_sp_regimes.GMM_Error_Regimes (GMM_Error_Regimes)": (
+        "torchspreg.error_sp_regimes.GMM_Error_Regimes: the same dispatch over "
+        "estimator x model"
+    ),
     "spreg.utils.set_endog (GM_Combo_Regimes)": (
         "twosls_sp.set_endog; with regime_lag_sep on the union of the regime "
         "W's, one product for all regimes"

@@ -1,4 +1,4 @@
-"""GM error models with regimes, KP98 and heteroskedastic (#31)."""
+"""GM error models with regimes: KP98, het (#31), hom and GMM_Error_Regimes (#32)."""
 
 import time
 import warnings
@@ -35,9 +35,10 @@ LOOSE = dict.fromkeys(
 SKIP = {"x", "z", "h", "yend", "chow", "multi", "regimes", "utu", "sig2n", "sig2n_k"}
 SUB_SKIP = {"w", "utu", "sig2n", "sig2n_k"}
 HET = ("GM_Error_Het_Regimes", "GM_Endog_Error_Het_Regimes", "GM_Combo_Het_Regimes")
-ERROR = ("GM_Error_Regimes", "GM_Error_Het_Regimes")
-ENDOG = ("GM_Endog_Error_Regimes", "GM_Endog_Error_Het_Regimes")
-COMBO = ("GM_Combo_Regimes", "GM_Combo_Het_Regimes")
+HOM = ("GM_Error_Hom_Regimes", "GM_Endog_Error_Hom_Regimes", "GM_Combo_Hom_Regimes")
+ERROR = ("GM_Error_Regimes", "GM_Error_Het_Regimes", "GM_Error_Hom_Regimes")
+ENDOG = ("GM_Endog_Error_Regimes", "GM_Endog_Error_Het_Regimes", HOM[1])
+COMBO = ("GM_Combo_Regimes", "GM_Combo_Het_Regimes", "GM_Combo_Hom_Regimes")
 
 
 def _quiet(f, *args, **kw):
@@ -62,7 +63,7 @@ def _data():
 def _args(name):
     """Positional arguments of a class on Columbus (HOVAL ~ INC + CRIME)."""
     d = _data()
-    if name in ERROR:
+    if name in ERROR or name == "GMM_Error_Regimes":
         return (d["y"], d["x"], d["regimes"])
     if name in ENDOG:  # CRIME endogenous, instrumented by DISCBD
         return (d["y"], d["x1"], d["yend"], d["q"], d["regimes"])
@@ -104,23 +105,32 @@ def _check(ref, ours, tol=TOL, chow_rtol=1e-6):
 # ---------------------------------------------------------------------------
 # the issue's parity grid
 # ---------------------------------------------------------------------------
-GRID = [
-    (name, sep, None)
-    for name in ("GM_Error_Regimes", "GM_Endog_Error_Regimes", "GM_Combo_Regimes")
-    for sep in (False, True)
-] + [
-    (name, sep, it)
-    for name in HET
-    for sep in (False, True)
-    for it in ((1, False), (5, False), (1, True), (5, True))
-]
+GRID = (
+    [
+        (name, sep, None)
+        for name in ("GM_Error_Regimes", "GM_Endog_Error_Regimes", "GM_Combo_Regimes")
+        for sep in (False, True)
+    ]
+    + [
+        (name, sep, it)
+        for name in HET
+        for sep in (False, True)
+        for it in ((1, False), (5, False), (1, True), (5, True))
+    ]
+    + [
+        (name, sep, it)
+        for name in HOM
+        for sep in (False, True)
+        for it in ((1, "het"), (5, "het"), (1, "hom_sc"), (5, "hom"))
+    ]
+)
 
 
 @pytest.mark.parametrize(("name", "sep", "it"), GRID)
 def test_parity(name, sep, it):
     kw = {"regime_lag_sep" if name in COMBO else "regime_err_sep": sep}
     if it is not None:
-        kw.update(max_iter=it[0], step1c=it[1])
+        kw.update(max_iter=it[0], **{"A1" if name in HOM else "step1c": it[1]})
     ref, ours = _fit(name, our_kw=dict(spreg_compat=True), **kw)
     _check(ref, ours)
     assert hasattr(ours, "multi") == sep
@@ -140,6 +150,12 @@ def test_parity(name, sep, it):
         ("GM_Error_Het_Regimes", dict(regime_err_sep=True, max_iter=5)),
         ("GM_Endog_Error_Het_Regimes", {}),  # one iteration: lambda1 is current
         ("GM_Combo_Het_Regimes", {}),
+        ("GM_Error_Hom_Regimes", {}),
+        ("GM_Error_Hom_Regimes", dict(regime_err_sep=True, max_iter=5)),
+        ("GM_Endog_Error_Hom_Regimes", dict(A1="hom_sc")),
+        ("GM_Endog_Error_Hom_Regimes", dict(regime_err_sep=True, max_iter=5)),
+        ("GM_Combo_Hom_Regimes", {}),
+        ("GM_Combo_Hom_Regimes", dict(A1="hom")),
     ],
 )
 def test_default_equals_spreg(name, kw):
@@ -234,6 +250,128 @@ def test_pooled_het_filters_with_current_lambda(name):
     assert fits[(5, False, False)].iteration > 1
     assert not np.allclose(b[(5, False, False)], b[(5, False, True)], rtol=1e-6)
     assert not np.allclose(b[(1, True, False)], b[(1, True, True)], rtol=1e-6)
+
+
+@pytest.mark.parametrize("name", HOM)
+def test_pooled_hom_filters_with_current_lambda(name):
+    """spreg's pooled hom fits filter with lambda1 in every iteration."""
+    cls, args = getattr(torchspreg, name), _args(name)
+    w = _data()["graph"]
+    fits = {
+        (mi, c): cls(*args, w=w, max_iter=mi, spreg_compat=c)
+        for mi in (1, 5) for c in (False, True)
+    }  # fmt: skip
+    b = {k: m.betas[:-1, 0] for k, m in fits.items()}
+    np.testing.assert_allclose(b[(1, True)], b[(5, True)], rtol=1e-12)
+    np.testing.assert_allclose(b[(1, False)], b[(1, True)], rtol=1e-12)
+    assert fits[(5, False)].iteration > 1
+    assert not np.allclose(b[(5, False)], b[(5, True)], rtol=1e-6)
+
+
+def test_hom_a1_and_attributes():
+    g, name = _data()["graph"], "GM_Error_Hom_Regimes"
+    with pytest.raises(ValueError, match="A1 must be one of"):
+        torchspreg.GM_Error_Hom_Regimes(*_args(name), w=g, A1="bad")
+    m = torchspreg.GM_Error_Hom_Regimes(*_args(name), w=g, A1="hom_sc")
+    assert m.A1 == "hom_sc" and "A1 type" in m.summary
+    assert not hasattr(m, "step1c")
+    assert m.vm.shape == (m.betas.shape[0],) * 2  # joint in lambda
+
+
+# ---------------------------------------------------------------------------
+# GMM_Error_Regimes and GMM_Error(regimes=...)
+# ---------------------------------------------------------------------------
+_MODELS = {
+    "error": ("x", {}),
+    "endog": ("x1", dict(yend="yend", q="q")),
+    "combo": ("x1", dict(yend="yend", q="q", add_wy=True)),
+}
+_DISPATCH = {
+    "het": HET,
+    "hom": HOM,
+    "kp98": ("GM_Error_Regimes", "GM_Endog_Error_Regimes", "GM_Combo_Regimes"),
+}
+
+
+def _gmm_inputs(model):
+    d = _data()
+    xname, extra = _MODELS[model]
+    kw = {k: (d[v] if isinstance(v, str) else v) for k, v in extra.items()}
+    return (d["y"], d[xname], d["regimes"]), kw
+
+
+@pytest.mark.parametrize("model", list(_MODELS))
+@pytest.mark.parametrize("estimator", list(_DISPATCH))
+def test_gmm_error_regimes_dispatch(estimator, model):
+    d = _data()
+    args, kw = _gmm_inputs(model)
+    ref = _quiet(spreg.GMM_Error_Regimes, *args, w=d["w"], estimator=estimator, **kw)
+    ours = torchspreg.GMM_Error_Regimes(*args, w=d["graph"], estimator=estimator,
+                                        spreg_compat=True, **kw)  # fmt: skip
+    _check(ref, ours)
+    direct = getattr(torchspreg, _DISPATCH[estimator][list(_MODELS).index(model)])
+    assert isinstance(ours, direct) and ours.title == ref.title
+    # **kwargs reach the dispatched class
+    if estimator != "kp98":
+        kw2 = dict(max_iter=3) | (dict(A1="hom") if estimator == "hom" else {})
+        ref = _quiet(spreg.GMM_Error_Regimes, *args, w=d["w"], estimator=estimator,
+                     regime_err_sep=True, regime_lag_sep=True, **kw, **kw2)  # fmt: skip
+        ours = torchspreg.GMM_Error_Regimes(
+            *args, w=d["graph"], estimator=estimator, regime_err_sep=True,
+            regime_lag_sep=True, spreg_compat=True, **kw, **kw2,
+        )  # fmt: skip
+        _check(ref, ours, tol=TOL | LOOSE, chow_rtol=1e-5)
+
+
+def test_gmm_error_regimes_fallback():
+    d = _data()
+    args, _ = _gmm_inputs("error")
+    ref = _quiet(spreg.GMM_Error_Regimes, *args, w=d["w"], estimator="bad")
+    ours = torchspreg.GMM_Error_Regimes(*args, w=d["graph"], estimator="bad")
+    _check(ref, ours)
+    assert M._GMM_WARN in ours.warning
+    assert ours.title == torchspreg.GM_Error_Het_Regimes(*args, w=d["graph"]).title
+
+
+@pytest.mark.parametrize("estimator", list(_DISPATCH))
+def test_gmm_error_with_regimes(estimator):
+    """GMM_Error(regimes=...) becomes GMM_Error_Regimes, as spreg."""
+    d = _data()
+    (y, x, reg), _ = _gmm_inputs("error")
+    ref = _quiet(spreg.GMM_Error, y, x, d["w"], regimes=reg, estimator=estimator)
+    ours = torchspreg.GMM_Error(y, x, d["graph"], regimes=reg, estimator=estimator)
+    assert type(ours) is torchspreg.GMM_Error_Regimes
+    _check(ref, ours)
+    # hard_bound and slx_vars are passed on (spreg drops them)
+    if estimator != "kp98":
+        m = torchspreg.GMM_Error(
+            y,
+            x,
+            d["graph"],
+            regimes=reg,
+            estimator=estimator,
+            slx_lags=1,
+            slx_vars=[False, True],
+            hard_bound=True,
+        )
+        assert m.name_x[-2] == "1_W_var_2"  # fmt: skip
+
+
+@pytest.mark.parametrize("model", ["endog", "combo"])
+@pytest.mark.parametrize("estimator", list(_DISPATCH))
+def test_gmm_error_with_regimes_drops_unused_options(estimator, model):
+    """hard_bound (KP98) and slx_vars (endog, combo) are dropped, as spreg."""
+    d = _data()
+    (y, x, reg), kw = _gmm_inputs(model)
+    m = torchspreg.GMM_Error(
+        y, x, d["graph"], regimes=reg, estimator=estimator, slx_lags=1,
+        slx_vars=[True], hard_bound=True, **kw,
+    )  # fmt: skip
+    assert type(m) is torchspreg.GMM_Error_Regimes
+    m = torchspreg.GMM_Error(
+        y, d["x"], d["graph"], regimes=reg, estimator="kp98", hard_bound=True
+    )
+    assert type(m) is torchspreg.GMM_Error_Regimes
 
 
 def test_combo_het_clips_rho():
@@ -339,9 +477,9 @@ def test_option_rules():
         torchspreg.GM_Error_Het_Regimes(*_args("GM_Error_Het_Regimes"), w=g, max_iter=0)
 
 
-@pytest.mark.parametrize("name", HET)
+@pytest.mark.parametrize("name", HET + HOM)
 def test_hard_bound_reaches_the_solver(name, monkeypatch):
-    """The het regimes classes pass hard_bound to every moment solve (spreg)."""
+    """The het/hom regimes classes pass hard_bound to every moment solve (spreg)."""
     seen = []
     orig = M.optim_moments
 
@@ -350,9 +488,15 @@ def test_hard_bound_reaches_the_solver(name, monkeypatch):
         return orig(*args, **kw)
 
     monkeypatch.setattr(M, "optim_moments", spy)
-    getattr(torchspreg, name)(*_args(name), w=_data()["graph"], hard_bound=True,
-                              step1c=True, max_iter=3)  # fmt: skip
-    assert len(seen) >= 3 and all(seen)
+    monkeypatch.setattr(torchspreg.error_sp_hom, "optim_moments", spy)
+    kw = {} if name in HOM else dict(step1c=True)
+    # hom: separate fits too (het separate fits check the bound at the end)
+    for sep in (False, True) if name in HOM else (False,):
+        seen.clear()
+        key = "regime_lag_sep" if name in COMBO else "regime_err_sep"
+        getattr(torchspreg, name)(*_args(name), w=_data()["graph"], hard_bound=True,
+                                  max_iter=3, **{key: sep}, **kw)  # fmt: skip
+        assert len(seen) >= 3 and all(seen)
 
 
 def test_raster_separate_matches_sparse():
@@ -422,4 +566,31 @@ def test_scale(device):
     assert abs(combo.betas[-1, 0] - 0.4) < 0.03
     sep = M.GM_Combo_Regimes(ys, x, reg, w=op, regime_lag_sep=True, **kw)
     assert len(sep.multi) == 4 and sep.predy_e.shape == (op.n, 1)
+    assert time.perf_counter() - t0 < 240
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("device", ["cpu", *ACCEL])
+def test_scale_hom(device):
+    """Hom variants: n = 10^6 raster with 4 regimes (quadrants); nothing n x n."""
+    op64, reg, x, y, ys = _raster(1000)
+    dtype = device_dtype(device)
+    op = op64.to(device, dtype)
+    kw = dict(device=device, dtype=dtype)
+    slopes = 1.0 + 0.25 * np.arange(4)
+    t0 = time.perf_counter()
+    pooled = M.GM_Error_Hom_Regimes(y, x, reg, op, **kw)
+    sep = M.GM_Error_Hom_Regimes(y, x, reg, op, regime_err_sep=True, **kw)
+    np.testing.assert_allclose(pooled.betas[1:12:3, 0], slopes, atol=0.01)
+    assert abs(pooled.betas[-1, 0] - 0.4) < 0.02
+    assert pooled.vm.shape == (13, 13)
+    np.testing.assert_allclose(sep.betas[3::4, 0], 0.4, atol=0.03)
+    combo = M.GM_Combo_Hom_Regimes(ys, x, reg, w=op, **kw)
+    assert abs(float(combo.rho[0]) - 0.3) < 0.02
+    assert abs(combo.betas[-1, 0] - 0.4) < 0.03
+    # x2 treated as endogenous, instrumented by a noisy copy
+    q = x[:, 1:] + np.random.default_rng(3).normal(scale=0.5, size=(op.n, 1))
+    endog = M.GMM_Error_Regimes(y, x[:, :1], reg, op, yend=x[:, 1:], q=q,
+                                estimator="hom", **kw)  # fmt: skip
+    assert abs(endog.betas[-1, 0] - 0.4) < 0.03
     assert time.perf_counter() - t0 < 240
