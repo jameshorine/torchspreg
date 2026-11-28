@@ -63,11 +63,12 @@ The LM and LR tests reject a diagonal $\Sigma$, so SUR is more efficient than
 equation-by-equation OLS. The Chow tests ask whether each coefficient is the
 same in both years.
 
-The spatial LM tests {cite:p}`anselin1988` need $WE$, $WY$, $W\hat Y$ (one
-product with $W$) and the exact traces of $WW$ and $W'W$; nothing $n \times n$
-is formed. Since 1.8.3, spreg's LM lag score uses a matrix product where
-an elementwise one belongs. torchspreg gives the value from a dense
-re-derivation (and spreg's documentation); `spreg_compat=True` reproduces spreg.
+The spatial LM tests {cite:p}`anselin1988sur,anselin1988` need $WE$, $WY$,
+$W\hat Y$ (one product with $W$) and the exact traces of $WW$ and $W'W$;
+nothing $n \times n$ is formed. Since 1.8.3, spreg's LM lag score uses a matrix
+product where an elementwise one belongs. torchspreg uses the elementwise one
+(it matches a dense re-derivation and spreg's documented value);
+`spreg_compat=True` reproduces spreg.
 
 ## Endogenous regressors
 

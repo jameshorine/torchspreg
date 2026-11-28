@@ -7,8 +7,9 @@ off-diagonal elements of :math:`\Sigma`, :func:`sur_chow` (equality of each
 coefficient across equations), :func:`sur_joinrho` and :func:`lam_setp`.
 
 The Lagrange multiplier tests on spatial error (:func:`surLMe`) and spatial lag
-(:func:`surLMlag`) dependence in SUR (Anselin 1988, ch. 10) need the products
-:math:`W E`, :math:`W Y` and :math:`W \hat Y` and the traces
+(:func:`surLMlag`) dependence in SUR (Anselin 1988, Econ. Lett. 28, and his
+1988 book, ch. 10) need the products :math:`W E`, :math:`W Y` and
+:math:`W \hat Y` and the traces
 :math:`\operatorname{tr}(WW)` and :math:`\operatorname{tr}(W'W)`; here these
 are one product of a :class:`~torchspreg.WeightsOperator` with an
 ``n x 3 n_eq`` matrix (SciPy's kernel for CPU float64 sparse weights, as
@@ -336,8 +337,9 @@ def surLMlag(  # noqa: N802, PLR0913
     Notes
     -----
     The score of :math:`\\rho_r` is :math:`\\sum_t \\sigma^{tr} e_t'Wy_r`
-    (Anselin 1988). spreg 1.8.3 and later sum the columns of the matrix product
-    :math:`\\Sigma^{-1} E'WY` instead; ``spreg_compat=True`` reproduces it.
+    (Anselin 1988, Econ. Lett. 28). spreg 1.8.3 and later sum the columns of
+    the matrix product :math:`\\Sigma^{-1} E'WY` instead; ``spreg_compat=True``
+    reproduces it.
     """
     E = _as_2d(bigE, "bigE")
     op = _operator(WS, E.shape[0], device, dtype)
