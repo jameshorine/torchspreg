@@ -27,9 +27,12 @@ For given :math:`\alpha`, :math:`\beta` is the least-squares fit of
 :math:`y - \sum_i W(\alpha_i) x_i` on :math:`X` (variable projection), so the
 search is over :math:`\alpha` alone: Levenberg-Marquardt with Kaufman's
 Jacobian :math:`-M_X G`, where :math:`G = [\partial W(\alpha_i) x_i /
-\partial \alpha_i]` comes from forward-mode autograd (one ``jvp``). Each
-iteration is one pass of ``n``-length work on the device; the ``h x h`` step
-is float64 algebra on the CPU.
+\partial \alpha_i]` comes from reverse-mode autograd: row :math:`r` of
+column :math:`i` depends on :math:`\alpha_i` alone, so one backward pass
+through a per-row copy of :math:`\alpha` gives all of :math:`G` (forward-mode
+AD would load TorchScript, deprecated on Python 3.14). Each iteration is
+``n``-length work on the device; the ``h x h`` step is float64 algebra on the
+CPU.
 
 The covariance is the Gauss-Newton matrix
 :math:`\hat\sigma^2 (J'J)^{-1}` with :math:`J = [X, G]` and
@@ -41,17 +44,25 @@ Differences from spreg
 ----------------------
 The coefficients reproduce spreg's wherever its BFGS search converges (spreg
 stops with "precision loss" about 1e-6 relative from the minimum). The
-covariance does not, by design: spreg's analytic exponential gradient carries
-an extra :math:`\log(\alpha d)` factor, its power gradient is NaN (the
-``k``-th neighbour has weight zero and its log is taken), its ``var_flag=1``
-matrix drops the covariance between :math:`\beta` and :math:`\alpha`, and its
-``var_flag=0`` matrix (``hess_inv`` of the sum of squares times
-:math:`\hat\sigma^2`) is half the variance. The power transform also fails in
-spreg whenever its first BFGS step makes an :math:`\alpha` negative (zero
-weights raised to a negative power); here zero weights stay zero.
+covariance does not, by design:
 
-Example
--------
+* spreg's analytic exponential gradient carries an extra
+  :math:`\log(\alpha d)` factor, and its power gradient is NaN (the ``k``-th
+  neighbour has weight zero and its log is taken);
+* its ``var_flag=1`` matrix drops the covariance between :math:`\beta` and
+  :math:`\alpha`;
+* its ``var_flag=0`` matrix (BFGS ``hess_inv`` of the sum of squares times
+  :math:`\hat\sigma^2`) is about half the variance.
+
+``NSLX(..., spreg_compat=True)`` reproduces spreg's ``var_flag=1`` matrix
+(block diagonal, spreg's gradients) and, for ``var_flag=0``,
+:math:`\hat\sigma^2 H^{-1}` with the exact Hessian in place of BFGS's
+approximation. The power transform also fails in spreg whenever its BFGS
+search makes an :math:`\alpha` negative (zero weights raised to a negative
+power); here zero weights stay zero.
+
+Examples
+--------
 >>> import geopandas as gpd, libpysal, numpy as np, torchspreg
 >>> dfs = gpd.read_file(libpysal.examples.get_path("Chi-SDOH.shp"))  # doctest: +SKIP
 >>> reg = torchspreg.NSLX(
@@ -71,15 +82,18 @@ Regional Science* 55(3), 339-363.
 from __future__ import annotations
 
 import math
+import warnings
 from dataclasses import dataclass
 from itertools import compress
 
 import numpy as np
+import pandas as pd
 import torch
 from scipy.sparse import csr_array
 from scipy.spatial import cKDTree
 
 from . import _spreg_compat as C  # noqa: N812
+from . import diagnostics as D  # noqa: N812
 from ._config import as_cpu64, resolve_device_dtype, to_device
 from ._facade import SpregFacade
 from .ols import _cross
@@ -115,6 +129,33 @@ def _check_transform(transform: str) -> str:
             f"transform must be 'exponential' or 'power', got {transform!r}"
         )
     return transform.lower()
+
+
+def _check_coords(data, name_coords):
+    """``(n, 2)`` float coordinates and their names (spreg's ``check_coords``).
+
+    Accepts an array, a two-column DataFrame or a GeoSeries of points (any
+    index; spreg's version reads ``data[0]``).
+    """
+    if isinstance(data, pd.DataFrame):
+        xy = data.to_numpy(dtype=np.float64)
+        name_coords = name_coords or data.columns.to_list()
+    elif hasattr(data, "geom_type") and hasattr(data, "get_coordinates"):
+        if not (np.asarray(data.geom_type) == "Point").all():
+            raise ValueError("coords as a GeoSeries must hold points only")
+        xy = data.get_coordinates().to_numpy(dtype=np.float64)
+        name_coords = name_coords or data.name or "unknown"
+    elif isinstance(data, np.ndarray):
+        xy = data
+        name_coords = name_coords or "unknown"
+    else:
+        raise TypeError(
+            "coords must be an array, a DataFrame or a GeoSeries of points, "
+            f"got {type(data).__name__}"
+        )
+    if xy.ndim != 2 or xy.shape[1] != 2:
+        raise ValueError(f"coords must have shape (n, 2), got {xy.shape}")
+    return xy, name_coords
 
 
 # --- the neighbour graph -------------------------------------------------------
@@ -200,7 +241,7 @@ class NSLXWeights:
     def to_csr(self) -> csr_array:
         """spreg's ``make_wnslx`` matrix: the transformed distances as CSR.
 
-        Entries keep the k-d tree order within rows, as spreg's; the ``power``
+        Column indices are sorted within rows, as spreg's; the ``power``
         weight of the farthest neighbour is an explicit zero.
 
         Returns
@@ -208,15 +249,13 @@ class NSLXWeights:
         scipy.sparse.csr_array, shape (n, n)
         """
         n, K = self.values.shape
-        if self.mask is None:
-            indptr = np.arange(0, n * K + 1, K)
-            return csr_array(
-                (self.values.ravel(), self.neighbors.ravel(), indptr), shape=(n, n)
-            )
-        indptr = np.concatenate([[0], np.cumsum(self.mask.sum(1))])
-        return csr_array(
-            (self.values[self.mask], self.neighbors[self.mask], indptr), shape=(n, n)
-        )
+        m = np.ones((n, K), bool) if self.mask is None else self.mask
+        order = np.argsort(np.where(m, self.neighbors, n), axis=1, kind="stable")
+        vals = np.take_along_axis(self.values, order, 1)
+        nbrs = np.take_along_axis(self.neighbors, order, 1)
+        m = np.take_along_axis(m, order, 1)
+        indptr = np.concatenate([[0], np.cumsum(m.sum(1))])
+        return csr_array((vals[m], nbrs[m], indptr), shape=(n, n))
 
     @classmethod
     def from_csr(cls, w, transform: str) -> NSLXWeights:
@@ -463,15 +502,27 @@ class _Problem:
             if w.n != self.n:
                 raise ValueError(f"weights have n = {w.n}, the data n = {self.n}")
 
-    def lag(self, alpha: torch.Tensor) -> torch.Tensor:
-        """``[W(alpha_i) x_i]``, shape (n, h): one gather and exp per column."""
-        out = []
-        for i, (idx, a, m) in enumerate(self.cols):
-            w = torch.exp(alpha[i] * a)
-            if m is not None:
-                w = w * m
-            out.append((w * self.XW[:, i][idx]).sum(1))
-        return torch.stack(out, 1)
+    def lag(self, alpha: np.ndarray, order: int = 0) -> list[torch.Tensor]:
+        """``[W(alpha_i) x_i]`` and its first ``order`` derivatives in alpha_i.
+
+        Each is ``(n, h)``. Row ``r`` of column ``i`` depends on alpha_i alone,
+        so with a copy of alpha per row the gradient of the column sums is the
+        whole Jacobian column: one reverse-mode pass per derivative order.
+        """
+        A = self._alpha(alpha).expand(self.n, self.h).clone()
+        with torch.enable_grad():
+            A.requires_grad_(order > 0)
+            out = []
+            for i, (idx, a, m) in enumerate(self.cols):
+                w = torch.exp(A[:, i : i + 1] * a)
+                if m is not None:
+                    w = w * m
+                out.append((w * self.XW[:, i][idx]).sum(1))
+            res = [torch.stack(out, 1)]
+            for j in range(order):
+                (d,) = torch.autograd.grad(res[-1].sum(), A, create_graph=j + 1 < order)
+                res.append(d)
+        return [t.detach() for t in res]
 
     def _alpha(self, alpha: np.ndarray) -> torch.Tensor:
         return to_device(torch.from_numpy(np.asarray(alpha, float)), *self._dd)
@@ -485,41 +536,83 @@ class _Problem:
 
     def state(self, alpha: np.ndarray) -> dict:
         """Residuals, ``beta`` and the projected Jacobian at ``alpha``."""
-        a = self._alpha(alpha)
-        g, G = torch.func.jvp(self.lag, (a,), (torch.ones_like(a),))
+        g, G = self.lag(alpha, 1)
         z = self.Y - g.sum(1)
         beta = self.xtxi @ _cross(self.X, z[:, None])[:, 0]
         r = (z - self.times(beta))[:, None]
         ssr = float(_cross(r, r)[0, 0])
         MG = G - self.times(self.xtxi @ _cross(self.X, G))
         A, b = _cross(MG, MG), _cross(MG, r)[:, 0]
-        return {"alpha": np.asarray(alpha, float), "beta": beta, "ssr": ssr,
-                "A": A, "b": b, "g": g, "G": G, "r": r}
+        return {
+            "alpha": np.asarray(alpha, float),
+            "beta": beta,
+            "ssr": ssr,
+            "A": A,
+            "b": b,
+            "g": g,
+            "G": G,
+            "r": r,
+        }
 
     def curvature(self, alpha: np.ndarray) -> torch.Tensor:
         """Second derivatives ``d^2 W(alpha_i) x_i / d alpha_i^2``, (n, h)."""
-        a = self._alpha(alpha)
-        ones = torch.ones_like(a)
+        return self.lag(alpha, 2)[2]
 
-        def dlag(t):
-            return torch.func.jvp(self.lag, (t,), (ones,))[1]
 
-        return torch.func.jvp(dlag, (a,), (ones,))[1]
+def _spreg_gradient(weights: list[NSLXWeights], alpha, xw: np.ndarray) -> np.ndarray:
+    """spreg's ``nlmod(..., gradflag=1)``: its analytic gradient, NaNs included.
+
+    Exponential: ``-exp(-a v) log(a v) v`` (the correct derivative has no
+    ``log(a v)``); power: ``v**a log(v)``, NaN at the zero weight of the
+    ``k``-th neighbour.
+    """
+    n, h = xw.shape
+    out = np.zeros((n, h))
+    for i in range(h):
+        w = weights[0 if len(weights) == 1 else i]
+        v, a = w.values, float(alpha[i])
+        with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
+            if w.transform == "exponential":
+                g = -np.exp(-a * v) * np.log(a * v) * v
+            else:
+                g = v**a * np.log(v)
+        if w.mask is not None:
+            g = np.where(w.mask, g, 0.0)
+        with np.errstate(invalid="ignore"):
+            out[:, i] = (g * xw[w.neighbors, i]).sum(1)
+    return out
+
+
+def _spreg_vm(fit: NSLXFit, x, xw, weights, var_flag) -> np.ndarray:
+    """spreg's covariance: block diagonal with its gradients, or sig2 H^-1."""
+    if int(var_flag) == 0:
+        return fit.sig2 * fit.ihess
+    k, h = x.shape[1], xw.shape[1]
+    vb = np.zeros((k + h, k + h))
+    vb[:k, :k] = np.linalg.inv(x.T @ x)
+    G = _spreg_gradient(weights, fit.alpha, xw)
+    try:
+        vb[k:, k:] = np.linalg.inv(G.T @ G)
+    except np.linalg.LinAlgError as err:
+        raise np.linalg.LinAlgError(
+            "Singular variance matrix for nonlinear part"
+        ) from err
+    return vb * fit.sig2
 
 
 def _lm(prob: _Problem, alpha0, maxiter, xtol, ftol, verbose):
     """Levenberg-Marquardt on the projected problem (Nielsen's damping)."""
     st = prob.state(alpha0)
-    D = np.zeros(prob.h)
+    scale = np.zeros(prob.h)
     lam, nu, nit, status = 1e-3, 2.0, 0, 2
     while nit < maxiter:
         nit += 1
-        D = np.maximum(D, np.diag(st["A"]))
-        Dfl = np.maximum(D, 1e-30 * max(D.max(), 1e-300))
+        scale = np.maximum(scale, np.diag(st["A"]))
+        floor = np.maximum(scale, 1e-30 * max(scale.max(), 1e-300))
         done = False
         while True:
             try:
-                delta = np.linalg.solve(st["A"] + lam * np.diag(Dfl), st["b"])
+                delta = np.linalg.solve(st["A"] + lam * np.diag(floor), st["b"])
             except np.linalg.LinAlgError:
                 delta = None
             if delta is not None and np.all(np.isfinite(delta)):
@@ -572,7 +665,7 @@ def fit_nslx(
     Levenberg-Marquardt over :math:`\alpha` with :math:`\beta` profiled out
     (see the module docstring). The Jacobian columns
     :math:`\partial W(\alpha_i) x_i / \partial \alpha_i` come from one
-    forward-mode ``jvp``.
+    reverse-mode autograd pass.
 
     Parameters
     ----------
@@ -639,7 +732,7 @@ def fit_nslx(
         vm = 2.0 * sig2 * ihess
     else:
         vm = sig2 * _inv_equilibrated(info, "the nonlinear SLX model")
-    predy = as_cpu64(prob.times(beta) + st["g"].sum(1, keepdim=True))
+    predy = as_cpu64(prob.times(beta) + st["g"].sum(1))[:, None]
     return NSLXFit(
         betas=np.concatenate([beta, alpha]),
         alpha=alpha,
@@ -663,15 +756,22 @@ def fit_nslx(
 
 
 def _options(options) -> dict:
-    """Optimizer options from spreg's ``options`` dictionary."""
+    """Search options from spreg's ``options`` dictionary.
+
+    Keys other than :data:`OPTIONS` (BFGS settings such as ``gtol`` that spreg
+    passes to ``scipy.optimize.minimize``) are ignored with a warning, as
+    SciPy does for unknown solver options.
+    """
     options = dict(options or {})
-    unknown = set(options) - set(OPTIONS)
+    unknown = sorted(set(options) - set(OPTIONS))
     if unknown:
-        raise ValueError(
-            f"unsupported options {sorted(unknown)}; torchspreg's NSLX takes "
-            f"{sorted(OPTIONS)} (spreg passes options to scipy.optimize.minimize)"
+        warnings.warn(
+            f"NSLX ignores the options {unknown}; it uses Levenberg-Marquardt "
+            f"with {sorted(OPTIONS)}",
+            UserWarning,
+            stacklevel=3,
         )
-    return OPTIONS | options
+    return OPTIONS | {key: options[key] for key in OPTIONS.keys() & options.keys()}
 
 
 class BaseNSLX(SpregFacade):
@@ -692,7 +792,7 @@ class BaseNSLX(SpregFacade):
         Transform per entry of ``w`` (``"exponential"`` or ``"power"``).
     var_flag : {1, 0}
         1: Gauss-Newton covariance; 0: inverse observed information (see
-        :func:`fit_nslx`). Neither reproduces spreg's matrix.
+        :func:`fit_nslx`).
     verbose : bool
         Print ``alpha`` and the sum of squares at each iteration.
     options : dict, optional
@@ -702,6 +802,9 @@ class BaseNSLX(SpregFacade):
         Device of the ``n``-length work.
     dtype : torch.dtype, optional
         Floating dtype (float64 by default; float32 on MPS).
+    spreg_compat : bool
+        Reproduce spreg's covariance (see :mod:`torchspreg.nslx`); off by
+        default because spreg's gradients are wrong.
 
     Attributes
     ----------
@@ -727,6 +830,10 @@ class BaseNSLX(SpregFacade):
         Device and dtype of the fit.
     """
 
+    # plain attributes as in spreg's BaseNSLX, not RegressionPropsVM's cache
+    utu = None
+    vm = None
+
     def __init__(
         self,
         y,
@@ -739,15 +846,42 @@ class BaseNSLX(SpregFacade):
         options=None,
         device=None,
         dtype=None,
+        spreg_compat=False,
     ):
-        opts = _options(options)
-        self._fit_base(y, x, xw, w, transform, var_flag, verbose, options, opts,
-                       device, dtype)
+        self._fit_base(
+            y,
+            x,
+            xw,
+            w,
+            transform,
+            var_flag,
+            verbose,
+            options,
+            device,
+            dtype,
+            spreg_compat,
+        )
 
-    def _fit_base(self, y, x, xw, w, transform, var_flag, verbose, options, opts,
-                  device, dtype) -> None:
+    def _fit_base(
+        self,
+        y,
+        x,
+        xw,
+        w,
+        transform,
+        var_flag,
+        verbose,
+        options,
+        device,
+        dtype,
+        spreg_compat,
+    ) -> None:
+        opts = _options(options)
         transform = [transform] if isinstance(transform, str) else list(transform)
-        weights = _as_weights(w, transform, np.shape(xw)[1])
+        y = np.asarray(y, dtype=np.float64).reshape(-1, 1)
+        x = np.asarray(x, dtype=np.float64)
+        xw = np.asarray(xw, dtype=np.float64)
+        weights = _as_weights(w, transform, xw.shape[1])
         fit = fit_nslx(
             y,
             x,
@@ -778,7 +912,7 @@ class BaseNSLX(SpregFacade):
         self.message, self.nit = fit.message, fit.nit
         if fit.ihess is not None:
             self.ihess = fit.ihess
-        self.vm = fit.vm
+        self.vm = _spreg_vm(fit, x, xw, weights, var_flag) if spreg_compat else fit.vm
         self.device, self.dtype = fit.device, fit.dtype
 
 
@@ -829,6 +963,10 @@ class NSLX(BaseNSLX):
         Device of the ``n``-length work (``"cpu"``, ``"cuda"``, ``"mps"``).
     dtype : torch.dtype, optional
         Floating dtype (float64 by default; float32 on MPS).
+    spreg_compat : bool
+        Reproduce spreg's covariance (block diagonal with spreg's gradients
+        for ``var_flag=1``); off by default because spreg's gradients are
+        wrong.
 
     Attributes
     ----------
@@ -898,13 +1036,13 @@ class NSLX(BaseNSLX):
         latex=False,
         device=None,
         dtype=None,
+        spreg_compat=False,
     ):
         params = list(DEFAULT_PARAMS if params is None else params)
-        opts = _options(options)
         y, x_constant, _, _ = self._check_data(
             y, x, name_y=name_y, name_x=name_x, name_ds=name_ds
         )
-        coords, name_coords = C.USER.check_coords(coords, name_coords)
+        coords, name_coords = _check_coords(coords, name_coords)
         name_x = self.name_x
         transform = [p[2] for p in params]
         for tr in transform:
@@ -933,7 +1071,9 @@ class NSLX(BaseNSLX):
                 f"params has {len(params)} entries for {len(xw_name)} lagged variables"
             )
         else:
-            xw_name = ["W" + t[0] + "_" + j for t, j in zip(transform, xw_name, strict=True)]
+            xw_name = [
+                "W" + t[0] + "_" + j for t, j in zip(transform, xw_name, strict=True)
+            ]
         self.name_x = name_x + xw_name
 
         weights = [
@@ -947,8 +1087,19 @@ class NSLX(BaseNSLX):
             )
             for p in params
         ]
-        self._fit_base(y, x_constant, xw, weights, transform, var_flag, verbose,
-                       options, opts, device, dtype)
+        self._fit_base(
+            y,
+            x_constant,
+            xw,
+            weights,
+            transform,
+            var_flag,
+            verbose,
+            options,
+            device,
+            dtype,
+            spreg_compat,
+        )
 
         if conv_flag:
             print("Convergence Characteristics")
@@ -957,9 +1108,9 @@ class NSLX(BaseNSLX):
             print("Message      :", self.message)
             print("Iterations   :", self.nit)
 
-        self.ll = C.DIAG.log_likelihood(self)
-        self.aic = C.DIAG.akaike(self)
-        self.schwarz = C.DIAG.schwarz(self)
+        self.ll = np.float64(D.log_likelihood(self.utu, self.n))
+        self.aic = np.float64(D.akaike(self.ll, self.k))
+        self.schwarz = np.float64(D.schwarz(self.ll, self.k, self.n))
         self.distance_metric = distance_metric
         self.knn = [p[0] for p in params]
         self.d_upper_bound = [p[1] for p in params]

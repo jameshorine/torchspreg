@@ -9,6 +9,7 @@ New to torchspreg? Start with the {doc}`tutorial`.
 ols
 gmm
 durbin
+nslx
 spsearch
 california
 regimes
@@ -26,6 +27,7 @@ differentiable
 | {doc}`ols` | OLS, LM and Moran diagnostics, robust standard errors |
 | {doc}`gmm` | GMM lag, error and SARAR models, endogenous regressors |
 | {doc}`durbin` | Spatial Durbin models and impacts |
+| {doc}`nslx` | Nonlinear SLX with distance-decay weights |
 | {doc}`spsearch` | Choosing a model by a sequence of tests |
 | {doc}`california` | A worked example: California housing |
 

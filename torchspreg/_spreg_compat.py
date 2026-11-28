@@ -457,7 +457,7 @@ REIMPLEMENTED: dict[str, str] = {
     ),
     "spreg.nslx.nlmod, _nltransform, nslxobj (NSLX)": (
         "nslx.fit_nslx: W(alpha) x from n x k arrays on the device, the "
-        "Jacobian by forward-mode autograd (spreg's analytic gradients are "
+        "Jacobian by reverse-mode autograd (spreg's analytic gradients are "
         "wrong: an extra log(alpha d) for 'exponential', NaN for 'power')"
     ),
     "spreg.diagnostics.log_likelihood, akaike, schwarz (NSLX)": (

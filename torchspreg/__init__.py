@@ -28,6 +28,7 @@ from . import (
     error_sp_regimes,
     impacts,
     nn,
+    nslx,
     ols,
     ols_regimes,
     panel,
@@ -74,6 +75,7 @@ from .logdet import (
 from .ml_error import ML_Error, ML_Error_Regimes
 from .ml_lag import ML_Lag, ML_Lag_Regimes
 from .models import MLFit, SpatialError, SpatialLag, comfac_test, spatial_lags
+from .nslx import NSLX, BaseNSLX, NSLXFit, NSLXWeights, fit_nslx, nslx_weights
 from .ols import OLS, BaseOLS, BaseWLS, OLSFit, fit_ols
 from .ols_regimes import OLS_Regimes
 from .operators import (
@@ -106,6 +108,7 @@ __all__ = [
     "A1Operator",
     "A2Operator",
     "BaseGM_Lag",
+    "BaseNSLX",
     "BaseOLS",
     "BaseProbit",
     "BaseSUR",
@@ -148,6 +151,9 @@ __all__ = [
     "ML_Lag_Regimes",
     "MoranRes",
     "Multipliers",
+    "NSLX",
+    "NSLXFit",
+    "NSLXWeights",
     "OLS",
     "OLSFit",
     "OLS_Regimes",
@@ -185,6 +191,7 @@ __all__ = [
     "error_sp",
     "error_sp_het",
     "error_sp_regimes",
+    "fit_nslx",
     "fit_ols",
     "fit_probit",
     "gets_gns",
@@ -196,6 +203,8 @@ __all__ = [
     "make_logdet",
     "moran_res",
     "nn",
+    "nslx",
+    "nslx_weights",
     "ols",
     "ols_regimes",
     "panel",
