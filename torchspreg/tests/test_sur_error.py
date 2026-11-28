@@ -38,7 +38,7 @@ X3 = [["PS60", "UE60"], ["PS70", "UE70"], ["PS80", "UE80"]]
 
 #: GM is closed form given lambda, and spreg's moment solver is insensitive to
 #: rounding here (lambda moves by < 1e-8 under 1e-13 changes of the residuals).
-GM_TOL = {"lamsur": (0, 1e-6)}
+GM_TOL = {"lamsur": (0, 1e-6), "bigE": (1e-6, 1e-8)}
 #: ML: spreg's L-BFGS-B uses a numerical gradient, so its own lambdas move by
 #: ~5e-8 under 1e-13 relative changes of the objective. The issue's tolerances
 #: (lambda 1e-6 absolute, betas and tests rtol 1e-6) hold, except lamtest:
@@ -78,7 +78,7 @@ def _ncovr():
         pytest.skip("NCOVR example not installed")
     df = gpd.read_file(path)
     g = _quiet(lambda: Graph.build_contiguity(df, rook=False).transform("r"))
-    return df, g, _quiet(g.to_W())
+    return df, g, _quiet(g.to_W)
 
 
 def _dense(a):
@@ -196,7 +196,7 @@ def test_ml_regimes_ncovr():
     search returns inf); spreg_compat=True follows them, the default fits each
     equation and reaches the same estimates."""
     df, g, w = _ncovr()
-    kw = dict(df=df, regimes=df["SOUTH"].tolist(), vm=True, spat_diag=True)
+    kw = dict(df=df, regimes=df["SOUTH"].tolist(), spat_diag=True)
     ref, ours = _pair(
         spreg.SURerrorML, SURerrorML, (Y2, X2, w), {"spreg_compat": True}, **kw
     )

@@ -48,6 +48,7 @@ array([0.5436, 0.5045])
 from __future__ import annotations
 
 import math
+import warnings
 
 import numpy as np
 import numpy.linalg as la
@@ -73,6 +74,7 @@ __all__ = ["BaseSURerrorGM", "BaseSURerrorML", "SURerrorGM", "SURerrorML", "sure
 _LN2PI = math.log(2.0 * math.pi)
 #: lambda bounds of the gradient-based search (log|I - lambda W| is -inf at 1)
 _ML_BOUND = 1.0 - 1e-6
+_MAX_ROUNDS = 500
 
 
 # ---------------------------------------------------------------------------
@@ -665,8 +667,16 @@ class BaseSURerrorML:
         exact_grad = logdet.differentiable and method != "lu"
         bound = _ML_BOUND if exact_grad else 1.0
         bounds = [(-bound, bound) for _ in range(m)]
-        fun0, cache = 0.0, {}
+        fun0, cache, rounds = 0.0, {}, 0
         while abs(fun0 - fun1) > epsilon:
+            if rounds == _MAX_ROUNDS:  # spreg has no limit
+                warnings.warn(
+                    f"SURerrorML: no convergence in {_MAX_ROUNDS} iterations",
+                    RuntimeWarning,
+                    stacklevel=3,
+                )
+                break
+            rounds += 1
             fun0 = fun1
             b, varb, sig = sy.fgls(lam, b)
             f, f_and_grad = _surerr_clik(sy, b, logdet, cache)
