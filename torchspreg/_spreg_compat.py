@@ -358,6 +358,24 @@ REIMPLEMENTED: dict[str, str] = {
         "(W yhat) by projection and exact traces; spreg forms the dense NT x NT "
         "annihilator and calls w.full()"
     ),
+    "spreg.panel.BaseML_LagFE, BaseML_ErrorFE (ML_LagFE, ML_ErrorFE)": (
+        "torchspreg.panel_ml.PanelSpatialLag / PanelSpatialError: T times any "
+        "N-level log-determinant and traces (spreg: LU, w.full(), dense inverse, "
+        "kron(I_T, .) in the information matrix)"
+    ),
+    "spreg.panel.BaseML_ErrorPooled (ML_ErrorPooled)": (
+        "torchspreg.panel_ml.PanelSpatialError on PanelOperator, any method "
+        "(spreg forces LU on kron(I_T, W))"
+    ),
+    "spreg.panel_fe.lag_c_loglik_sp, err_c_loglik_sp (ML_LagFE)": (
+        "torchspreg.panel_ml.PanelLogDet: T log|I - rho W| from any LogDet"
+    ),
+    "spreg.utils.inverse_prod (ML_LagFE)": (
+        "torchspreg.resolvent on PanelOperator: (N, T) blocks, no kron(I_T, W)"
+    ),
+    "spreg.summary_output.Panel_FE_Lag, Panel_FE_Error (Panel_FE_Lag)": (
+        "panel_ml._PanelMLFacade._legacy_summary: the deprecated layout"
+    ),
     "spreg.probit.BaseProbit": (
         "torchspreg.probit.fit_probit: log-likelihood, score and Hessian from "
         "one pass over row blocks on the device (erfc/erfcx, finite in the tails)"

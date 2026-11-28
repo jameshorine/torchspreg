@@ -165,6 +165,7 @@ def test_public_exports():
         "impacts",
         "regimes",
         "panel",
+        "panel_ml",
         "spsearch",
     ):
         mod = getattr(torchspreg, module)
