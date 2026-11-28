@@ -58,6 +58,7 @@ REUSED: dict[str, tuple[str, tuple[str, ...]]] = {
     "_spat_pseudo_r2": ("spreg.output", ("reg",)),
     "_summary_dwh": ("spreg.output", ("reg",)),
     "_summary_iteration": ("spreg.output", ("reg",)),
+    "_probit_out": ("spreg.output", ("reg", "spat_diag")),
     "_summary_impacts": (
         "spreg.output",
         ("reg", "w", "spat_impacts", "slx_lags", "slx_vars"),
@@ -374,6 +375,22 @@ REIMPLEMENTED: dict[str, str] = {
     ),
     "spreg.summary_output.Panel_FE_Lag, Panel_FE_Error (Panel_FE_Lag)": (
         "panel_ml._PanelMLFacade._legacy_summary: the deprecated layout"
+    ),
+    "spreg.probit.BaseProbit": (
+        "torchspreg.probit.fit_probit: log-likelihood, score and Hessian from "
+        "one pass over row blocks on the device (erfc/erfcx, finite in the tails)"
+    ),
+    "spreg.probit.newton": (
+        "torchspreg.probit.newton: the same iteration and stopping rule"
+    ),
+    "spreg.diagnostics_probit (pred_table, probit_fit, probit_lrtest, "
+    "mcfad_rho, probit_ape)": (
+        "torchspreg.diagnostics_probit: the same values and types; inputs may "
+        "be tensors, chi2.sf without spreg's scipy.stats.chisqprob patch, and "
+        "an LR df option"
+    ),
+    "spreg.diagnostics.se_betas, t_stat (Probit)": (
+        "torchspreg.diagnostics.se_betas, t_stat (z_stat=True) on betas and vm"
     ),
 }
 

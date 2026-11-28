@@ -29,6 +29,7 @@ spreg-compatible models
    GM_Endog_Error_Hom
    GM_Combo_Hom
    GMM_Error
+   Probit
 
 Panels
 ------
@@ -82,6 +83,10 @@ Base estimators
    OLSFit
    tsls_fit
    TSLSFit
+   BaseProbit
+   fit_probit
+   ProbitFit
+   probit.newton
 
 Torch-native models
 -------------------
@@ -212,6 +217,21 @@ Pooled-panel LM tests without the dense ``NT x NT`` annihilator
    panel_rLMlag
    panel_rLMerror
    panel_lm_tests
+
+Probit diagnostics
+------------------
+
+Fit measures, the LR test and marginal effects of a probit
+(:mod:`torchspreg.diagnostics_probit`, ``spreg.diagnostics_probit``).
+
+.. autosummary::
+   :toctree: generated/
+
+   diagnostics_probit.pred_table
+   diagnostics_probit.probit_fit
+   diagnostics_probit.probit_lrtest
+   diagnostics_probit.mcfad_rho
+   diagnostics_probit.probit_ape
 
 Specification search
 --------------------
