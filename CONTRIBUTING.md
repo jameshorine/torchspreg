@@ -87,6 +87,8 @@ lists: `_spreg_compat.py`, `test_facade.py`, `docs/source/api.rst` and
 
 `order` sets the position in the generated index; pick a free number between
 the neighbours. A guide page joins an existing `group` or starts a new one.
+`__init__.py` merges with `merge=union` (`.gitattributes`), so exports added
+next to each other by two PRs both survive a local merge.
 
 ## Dependency policy
 
