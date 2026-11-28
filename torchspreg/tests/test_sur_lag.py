@@ -102,12 +102,12 @@ def _diff(a: str, b: str) -> list:
 
 
 def _no_instruments(text: str) -> list:
-    """The report without its (wrapped) lists of instruments."""
+    """The report's words without its (wrapped) lists of instruments."""
     out, inside = [], False
     for ln in text.splitlines():
         inside = ln.startswith("Instrument") or (inside and ln.startswith(" " * 13))
         if not inside:
-            out.append(ln)
+            out.append(ln.split())
     return out
 
 

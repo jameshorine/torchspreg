@@ -426,6 +426,32 @@ REIMPLEMENTED: dict[str, str] = {
     "sur_joinrho, lam_setp (SUR, ThreeSLS)": (
         "torchspreg.diagnostics_sur: the same tests"
     ),
+    "spreg.sur_lag.SURlagIV (SURlagIV)": (
+        "torchspreg.sur_lag.SURlagIV: Wy and the W^l X, W^l Q instruments from "
+        "one product of the WeightsOperator per lag order for all equations "
+        "(spreg_matmat), then 3SLS on one streamed Gram; regimes and "
+        "bigyend together run (spreg fails)"
+    ),
+    "spreg.sur_lag._get_spatial_lag (SURlagIV)": (
+        "sur_lag.SURlagIV._fit: Wy of every equation in one product"
+    ),
+    "spreg.summary_output.SUR with tsls and joinrho (SURlagIV)": (
+        "sur_lag._report: sur._summary plus the joinrho and Chow rows, same "
+        "text; also with a common rho and regimes (spreg's report fails)"
+    ),
+    "spreg.diagnostics_sur.sur_joinrho with regime_lag_sep (SURlagIV)": (
+        "sur_lag._joinrho: every regime's rho (spreg: the last regime's only; "
+        "spreg_compat=True keeps it)"
+    ),
+    "spreg.regimes._chow_run (SURlagIV)": (
+        "torchspreg.regimes.chow_test with kryd for the regime endogenous "
+        "variables and rho (spreg's 0 pairs the wrong coefficients; "
+        "spreg_compat=True keeps it)"
+    ),
+    "spreg.sur_lag names of bigyend, bigq (SURlagIV)": (
+        "the given names are kept (spreg replaces them with end_i_r, inst_i_r; "
+        "spreg_compat=True keeps that)"
+    ),
     "spreg.panel.BaseML_LagFE, BaseML_ErrorFE (ML_LagFE, ML_ErrorFE)": (
         "torchspreg.panel_ml.PanelSpatialLag / PanelSpatialError: T times any "
         "N-level log-determinant and traces (spreg: LU, w.full(), dense inverse, "

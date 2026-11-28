@@ -168,6 +168,7 @@ def test_public_exports():
         "panel_ml",
         "spsearch",
         "sur",
+        "sur_lag",
         "sur_utils",
         "diagnostics_sur",
         "nslx",
@@ -178,3 +179,4 @@ def test_public_exports():
     assert torchspreg.Impacts is torchspreg.impacts.Impacts
     assert torchspreg.Probit is torchspreg.probit.Probit
     assert torchspreg.NSLX is torchspreg.nslx.NSLX
+    assert torchspreg.SURlagIV is torchspreg.sur_lag.SURlagIV
