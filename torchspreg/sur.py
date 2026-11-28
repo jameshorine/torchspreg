@@ -728,7 +728,7 @@ class SUR(BaseSUR):
         Unit and period variables of the splm format.
     spreg_compat : bool
         Reproduce spreg's degrees of freedom of the global Chow test with
-        regimes (see Notes).
+        regimes and its LM lag score (see Notes).
     device : str or torch.device, optional
         Device of the ``n``-length work (CPU by default; that of tensor input).
     dtype : torch.dtype, optional
@@ -761,7 +761,10 @@ class SUR(BaseSUR):
     The splm format works here; spreg's ``sur_dictxy`` fails on it
     (``dict.has_key``). spreg prints the global Chow test of every equation
     with the ``k`` of the last one; torchspreg uses each equation's
-    (``spreg_compat=True`` keeps spreg's).
+    (``spreg_compat=True`` keeps spreg's). spreg 1.8.3 and later compute the
+    score of the LM lag test with a matrix product where the elementwise one
+    is due (see :func:`~torchspreg.diagnostics_sur.surLMlag`); torchspreg
+    gives spreg's documented value, ``spreg_compat=True`` spreg's current one.
 
     Examples
     --------
@@ -848,7 +851,9 @@ class SUR(BaseSUR):
         if spat_diag:
             if w is None:
                 raise ValueError("Error: spatial weights needed")
-            self.lmEtest, self.lmlagtest = self._spat_diag(w, sy, TX, E, YP)
+            self.lmEtest, self.lmlagtest = self._spat_diag(
+                w, sy, TX, E, YP, spreg_compat
+            )
         else:
             self.lmEtest = self.lmlagtest = None
         self.surchow = (
@@ -874,7 +879,7 @@ class SUR(BaseSUR):
             compat=spreg_compat,
         )
 
-    def _spat_diag(self, w, sy, TX, E, YP):
+    def _spat_diag(self, w, sy, TX, E, YP, compat=False):
         """LM error and lag tests from one product of ``W`` with ``[E, Y, YP]``."""
         st, m = sy.st, self.n_eq
         op = _operator(w, self.n, device=st.device, dtype=st.dtype)
@@ -886,7 +891,7 @@ class SUR(BaseSUR):
         tr_ww, tr_wtw = op.trace_w2, op.trace_wtw
         lme = _lme(EWE, self.sig, tr_ww, tr_wtw, m)
         lmlag = _lmlag(
-            EWY, inner, XtWYP, self.bigK, self.sig, self.varb, tr_ww, tr_wtw, m
+            EWY, inner, XtWYP, self.bigK, self.sig, self.varb, tr_ww, tr_wtw, m, compat
         )
         return lme, lmlag
 

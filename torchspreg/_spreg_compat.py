@@ -408,6 +408,10 @@ REIMPLEMENTED: dict[str, str] = {
         "diagnostics_sur: one product of W with [E, Y, YP] and exact traces; "
         "spreg forms W W and W'W"
     ),
+    "spreg.diagnostics_sur.surLMlag score (SUR, issue #35)": (
+        "diagnostics_sur._lmlag: column sums of Sigma^-1 * E'WY elementwise "
+        "(spreg >= 1.8.3: matrix product; spreg_compat=True keeps it)"
+    ),
     "spreg.diagnostics_sur.sur_setp, sur_lrtest, sur_lmtest, sur_chow, "
     "sur_joinrho, lam_setp (SUR, ThreeSLS)": (
         "torchspreg.diagnostics_sur: the same tests"
@@ -442,6 +446,14 @@ REIMPLEMENTED: dict[str, str] = {
         "torchspreg.diagnostics_probit: the same values and types; inputs may "
         "be tensors, chi2.sf without spreg's scipy.stats.chisqprob patch, and "
         "an LR df option"
+    ),
+    "spreg.diagnostics_probit.sp_tests, moran_KP (Probit spat_diag)": (
+        "torchspreg.diagnostics_probit.sp_tests, moran_KP: one W product and "
+        "exact traces/weighted forms of the WeightsOperator (no W W, W W' or "
+        "n x n diagonal); chi2.sf for spreg's chisqprob"
+    ),
+    "spreg.output._probit_out (sptests_only, Probit sp_tests)": (
+        "torchspreg.diagnostics_probit._sp_tests_out: the same table text"
     ),
     "spreg.diagnostics.se_betas, t_stat (Probit)": (
         "torchspreg.diagnostics.se_betas, t_stat (z_stat=True) on betas and vm"
