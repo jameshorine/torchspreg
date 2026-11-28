@@ -426,6 +426,32 @@ REIMPLEMENTED: dict[str, str] = {
     "sur_joinrho, lam_setp (SUR, ThreeSLS)": (
         "torchspreg.diagnostics_sur: the same tests"
     ),
+    "spreg.sur_lag.SURlagIV (SURlagIV)": (
+        "torchspreg.sur_lag.SURlagIV: Wy and the W^l X, W^l Q instruments from "
+        "one product of the WeightsOperator per lag order for all equations "
+        "(spreg_matmat), then 3SLS on one streamed Gram; regimes and "
+        "bigyend together run (spreg fails)"
+    ),
+    "spreg.sur_lag._get_spatial_lag (SURlagIV)": (
+        "sur_lag.SURlagIV._fit: Wy of every equation in one product"
+    ),
+    "spreg.summary_output.SUR with tsls and joinrho (SURlagIV)": (
+        "sur_lag._report: sur._summary plus the joinrho and Chow rows, same "
+        "text; also with a common rho and regimes (spreg's report fails)"
+    ),
+    "spreg.diagnostics_sur.sur_joinrho with regime_lag_sep (SURlagIV)": (
+        "sur_lag._joinrho: every regime's rho (spreg: the last regime's only; "
+        "spreg_compat=True keeps it)"
+    ),
+    "spreg.regimes._chow_run (SURlagIV)": (
+        "torchspreg.regimes.chow_test with kryd for the regime endogenous "
+        "variables and rho (spreg's 0 pairs the wrong coefficients; "
+        "spreg_compat=True keeps it)"
+    ),
+    "spreg.sur_lag names of bigyend, bigq (SURlagIV)": (
+        "the given names are kept (spreg replaces them with end_i_r, inst_i_r; "
+        "spreg_compat=True keeps that)"
+    ),
     "spreg.panel.BaseML_LagFE, BaseML_ErrorFE (ML_LagFE, ML_ErrorFE)": (
         "torchspreg.panel_ml.PanelSpatialLag / PanelSpatialError: T times any "
         "N-level log-determinant and traces (spreg: LU, w.full(), dense inverse, "
@@ -514,6 +540,32 @@ REIMPLEMENTED: dict[str, str] = {
     "spreg.diagnostics_panel.panel_Hausman (panel_Hausman)": (
         "torchspreg.diagnostics_panel.panel_Hausman: the same k x k algebra on "
         "the fits' betas and varb"
+    ),
+    "spreg.panel.BaseGM_ErrorPooled (GM_ErrorPooled)": (
+        "panel_gm._fit_pooled: the GM_Error_Het engine on PanelOperator "
+        "(spreg forms kron(I_T, W))"
+    ),
+    "spreg.panel.BaseGM_ErrorRE (GM_ErrorRE)": (
+        "panel_gm.fit_gm_error_re: W u per period on (T, N) blocks, Q1 as a "
+        "mean over periods (spreg: sparse kron(I_T, W) and kron(J_T / T, I_N))"
+    ),
+    "spreg.panel.BaseGM_ErrorRE._moments_kkp (GM_ErrorRE)": (
+        "panel_gm.kkp_moments: the same (T, N) formulas, on the device"
+    ),
+    "spreg.panel.BaseGM_ErrorRE._get_Tau (GM_ErrorRE)": (
+        "panel_gm.kkp_tau: exact trace kernels (spreg forms W'W); T_W of KKP "
+        "2007 as spreg PR 216, spreg_compat=True keeps spreg's"
+    ),
+    "spreg.sp_panels.BaseGM_KKP, _moments_kkp, _get_Tau (GM_KKP)": (
+        "panel_gm.fit_gm_error_re, kkp_moments, kkp_tau"
+    ),
+    "spreg.sp_panels._get_panel_data (GM_KKP)": "panel_gm._kkp_panel_data",
+    "spreg.regimes.Regimes_Frame (GM_KKP)": (
+        "torchspreg.regimes.RegimeDesign.expand_dense: the N T x k R design on "
+        "the device"
+    ),
+    "spreg.summary_output.GM_Panels (GM_KKP)": (
+        "panel_gm.GM_KKP._legacy_summary: the deprecated layout and Chow test"
     ),
 }
 

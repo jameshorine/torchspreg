@@ -378,14 +378,14 @@ def _sem_fit(reg, op: PanelOperator, gm: bool):
         # torchspreg's ML_ErrorPooled: the traces of its variance, at lambda
         traces = _n_level(tr, op.T) if tr is not None else info_traces(op.op, lam)
         return lam, _tensor(reg.u, op), traces
-    if gm:
-        raise NotImplementedError(
-            "GM_BSK=True needs the GM pooled spatial error model, not in "
-            "torchspreg yet; use GM_BSK=False (ML)."
-        )
+    Y, X = _tensor(reg.y, op), _tensor(reg.x, op)
+    if gm:  # spreg's BaseGM_ErrorPooled with its defaults
+        from .panel_gm import _fit_pooled
+
+        fit = _fit_pooled(op, Y, X)
+        return fit.lam, _tensor(fit.u, op), info_traces(op.op, fit.lam)
     from .panel_ml import PanelSpatialError
 
-    Y, X = _tensor(reg.y, op), _tensor(reg.x, op)
     # spreg's BaseML_ErrorPooled uses LU; matrix-free log-det above N = 3000
     method = "lu" if op.N <= 3000 else "auto"
     fit = PanelSpatialError(op, method=method).fit(Y, X)
@@ -470,8 +470,9 @@ def BSK_tests(  # noqa: N802 (spreg's name)
     Parameters
     ----------
     reg : fitted panel model
-        :class:`~torchspreg.PooledOLS`, :class:`~torchspreg.PanelRE` or
-        :class:`~torchspreg.ML_ErrorPooled`, torchspreg's or spreg's; any
+        :class:`~torchspreg.PooledOLS`, :class:`~torchspreg.PanelRE`,
+        :class:`~torchspreg.ML_ErrorPooled` or
+        :class:`~torchspreg.GM_ErrorPooled`, torchspreg's or spreg's; any
         object with time-major ``y``, ``x``, ``u`` and ``betas``. A test
         refits the model it needs on ``reg.y`` and ``reg.x`` unless ``reg``
         is that model.
@@ -481,8 +482,9 @@ def BSK_tests(  # noqa: N802 (spreg's name)
         Among ``"LM1"``, ``"LM2"``, ``"LMJ"``, ``"LMC_spatial"`` and
         ``"LMC_RE"``; rows come in this order.
     GM_BSK : bool
-        Refit the pooled spatial error model by GM for ``LMC_RE``; not
-        implemented yet (``NotImplementedError`` when the refit is needed).
+        Refit the pooled spatial error model for ``LMC_RE`` by GM
+        (:class:`~torchspreg.GM_ErrorPooled`) instead of ML. Ignored when
+        ``reg`` is already a pooled spatial error model.
     spreg_compat : bool
         Reproduce spreg main: the ``LMJ`` p-value without its
         :math:`\chi^2(2)` term when one of LM1, LM2 is not positive, and
@@ -498,7 +500,8 @@ def BSK_tests(  # noqa: N802 (spreg's name)
     Notes
     -----
     Residuals: pooled OLS for LM1, LM2 and LMJ, random effects for
-    ``LMC_spatial``, the pooled ML spatial error model for ``LMC_RE``.
+    ``LMC_spatial``, the pooled spatial error model (ML, or GM with
+    ``GM_BSK``) for ``LMC_RE``.
 
     - LM1 and LM2 are one-sided standard normal (eqs. 2.12, 2.16), with
       :math:`b = \operatorname{tr}(W'W + WW)` from the exact trace kernels.

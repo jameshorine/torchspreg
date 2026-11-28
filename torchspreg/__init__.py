@@ -32,6 +32,7 @@ from . import (
     ols,
     ols_regimes,
     panel,
+    panel_gm,
     panel_ml,
     panel_re_ml,
     probit,
@@ -39,6 +40,7 @@ from . import (
     robust,
     spsearch,
     sur,
+    sur_lag,
     sur_utils,
     twosls,
     twosls_regimes,
@@ -94,6 +96,7 @@ from .operators import (
     as_operator,
 )
 from .panel import PanelFE, PanelOperator, PanelRE, PooledOLS
+from .panel_gm import GM_KKP, GM_ErrorPooled, GM_ErrorRE
 from .panel_ml import (
     ML_ErrorFE,
     ML_ErrorPooled,
@@ -107,6 +110,7 @@ from .robust import KernelWeights, as_kernel, robust_vm
 from .solve import Traces, info_traces, resolvent
 from .spsearch import gets_gns, gets_sdm, stge_classic, stge_kb, stge_pre
 from .sur import SUR, BaseSUR, BaseThreeSLS, ThreeSLS
+from .sur_lag import SURlagIV
 from .twosls import TSLS, BaseTSLS, TSLSFit, tsls_fit
 from .twosls_regimes import TSLS_Regimes
 from .twosls_sp import BaseGM_Lag, GM_Lag
@@ -142,11 +146,14 @@ __all__ = [
     "GM_Endog_Error_Hom_Regimes",
     "GM_Endog_Error_Regimes",
     "GM_Error",
+    "GM_ErrorPooled",
+    "GM_ErrorRE",
     "GM_Error_Het",
     "GM_Error_Het_Regimes",
     "GM_Error_Hom",
     "GM_Error_Hom_Regimes",
     "GM_Error_Regimes",
+    "GM_KKP",
     "GM_Lag",
     "GM_Lag_Regimes",
     "Impacts",
@@ -185,6 +192,7 @@ __all__ = [
     "ProbitFit",
     "RasterWeights",
     "SUR",
+    "SURlagIV",
     "SparseWeights",
     "SpatialError",
     "SpatialLag",
@@ -228,6 +236,7 @@ __all__ = [
     "panel_Hausman",
     "panel_LMerror",
     "panel_LMlag",
+    "panel_gm",
     "panel_lm_tests",
     "panel_ml",
     "panel_rLMerror",
@@ -246,6 +255,7 @@ __all__ = [
     "stge_kb",
     "stge_pre",
     "sur",
+    "sur_lag",
     "sur_utils",
     "tsls_fit",
     "twosls",
