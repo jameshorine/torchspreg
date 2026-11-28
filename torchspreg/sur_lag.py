@@ -184,6 +184,18 @@ class SURlagIV:
     ... )  # doctest: +SKIP
     >>> reg.b3SLS[1].ravel().round(4)  # doctest: +SKIP
     array([ 5.611 ,  1.3872, -0.1551,  3.1884,  0.2583])
+
+    Dictionary input on a raster:
+
+    >>> import numpy as np
+    >>> from torchspreg import RasterWeights
+    >>> w = RasterWeights(np.ones((20, 20), bool), "rook")
+    >>> rng = np.random.default_rng(0)
+    >>> X = {r: np.c_[np.ones(400), rng.normal(size=(400, 2))] for r in range(2)}
+    >>> y = {r: X[r] @ [[1], [1], [-1]] + rng.normal(size=(400, 1)) for r in (0, 1)}
+    >>> reg = SURlagIV(y, X, w=w, spat_diag=True)
+    >>> reg.name_bigq[0], reg.joinrho[1]
+    (['W_var_1_1', 'W_var_2_1'], 2)
     """
 
     def __init__(  # noqa: PLR0912, PLR0913, PLR0915
