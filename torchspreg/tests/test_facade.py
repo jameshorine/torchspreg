@@ -40,10 +40,14 @@ def test_spreg_helper_drift(name):
         assert not missing, f"{module}.{name} lost parameters {missing}"
 
 
-def test_reimplemented_matches_snapshot():
-    """The per-module ``_REIMPLEMENTED`` dicts merge to the pre-#107 registry."""
+def test_reimplemented_keeps_snapshot():
+    """The per-module ``_REIMPLEMENTED`` dicts keep every pre-#107 entry.
+
+    New estimators add entries, so the snapshot (131 entries, equal to the
+    merged dict when it was taken) must be a subset, unchanged.
+    """
     snapshot = json.loads((DATA / "reimplemented_snapshot.json").read_text())
-    assert snapshot == C.REIMPLEMENTED
+    assert snapshot.items() <= C.REIMPLEMENTED.items()
 
 
 def test_reimplemented_rejects_duplicates(monkeypatch):
