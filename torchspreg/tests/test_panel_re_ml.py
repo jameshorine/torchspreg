@@ -257,10 +257,10 @@ def test_error_information_is_fisher():
     np.testing.assert_allclose(approx.std_err, dense.std_err, rtol=0.1)
 
 
-@KRON
 # ---------------------------------------------------------------------------
 # deprecated spreg.panel_re classes
 # ---------------------------------------------------------------------------
+@KRON
 def test_panel_re_lag(PRE, ncovr):
     ref, ours = assert_spreg_parity(
         PRE.Panel_RE_Lag,

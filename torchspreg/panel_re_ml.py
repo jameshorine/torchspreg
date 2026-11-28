@@ -1308,7 +1308,8 @@ class Panel_RE_Error(_REFacade):
     spreg_compat : bool
         Use spreg's search: L-BFGS-B over :math:`(\\lambda, \\phi)` on
         (-1, 1) x (0, 10^4), with default tolerances. The default searches
-        :math:`(\\lambda, \\phi^2)` as :class:`ML_ErrorRE`.
+        :math:`(\\lambda, \\phi^2)` as :class:`ML_ErrorRE`. Exact methods
+        only; ``"cheb"`` and ``"mc"`` always profile :math:`\\phi` out.
     method, device, dtype, vm_traces, slq_probes, slq_steps, trace_probes
         As :class:`ML_ErrorRE`.
     **logdet_kw
