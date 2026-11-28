@@ -159,11 +159,13 @@ def test_public_exports():
     for module in (
         "diagnostics",
         "diagnostics_panel",
+        "diagnostics_probit",
         "diagnostics_sp",
         "robust",
         "impacts",
         "regimes",
         "panel",
+        "panel_ml",
         "spsearch",
         "sur",
         "sur_utils",
@@ -173,3 +175,4 @@ def test_public_exports():
         assert all(hasattr(mod, name) for name in mod.__all__)
     assert torchspreg.spatial_lags is torchspreg.models.spatial_lags
     assert torchspreg.Impacts is torchspreg.impacts.Impacts
+    assert torchspreg.Probit is torchspreg.probit.Probit

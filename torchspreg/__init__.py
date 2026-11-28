@@ -8,8 +8,8 @@ classes. Regression diagnostics are in :mod:`torchspreg.diagnostics` and
 :mod:`torchspreg.diagnostics_sp`, robust covariance in :mod:`torchspreg.robust`,
 spatial impacts in :mod:`torchspreg.impacts`, spatial regimes in
 :mod:`torchspreg.regimes`, panel models in :mod:`torchspreg.panel` and
-specification search in :mod:`torchspreg.spsearch`. Example data are in
-:mod:`torchspreg.datasets`.
+:mod:`torchspreg.panel_ml`, and specification search in
+:mod:`torchspreg.spsearch`. Example data are in :mod:`torchspreg.datasets`.
 """
 
 import contextlib
@@ -20,6 +20,7 @@ from . import (
     dgp,
     diagnostics,
     diagnostics_panel,
+    diagnostics_probit,
     diagnostics_sp,
     diagnostics_sur,
     error_sp,
@@ -29,6 +30,8 @@ from . import (
     ols,
     ols_regimes,
     panel,
+    panel_ml,
+    probit,
     regimes,
     robust,
     spsearch,
@@ -73,6 +76,14 @@ from .operators import (
     as_operator,
 )
 from .panel import PanelFE, PanelOperator, PanelRE, PooledOLS
+from .panel_ml import (
+    ML_ErrorFE,
+    ML_ErrorPooled,
+    ML_LagFE,
+    Panel_FE_Error,
+    Panel_FE_Lag,
+)
+from .probit import BaseProbit, Probit, ProbitFit, fit_probit
 from .robust import KernelWeights, as_kernel, robust_vm
 from .solve import Traces, info_traces, resolvent
 from .spsearch import gets_gns, gets_sdm, stge_classic, stge_kb, stge_pre
@@ -87,6 +98,7 @@ __all__ = [
     "A2Operator",
     "BaseGM_Lag",
     "BaseOLS",
+    "BaseProbit",
     "BaseSUR",
     "BaseTSLS",
     "BaseThreeSLS",
@@ -113,8 +125,11 @@ __all__ = [
     "LogDet",
     "MLFit",
     "ML_Error",
+    "ML_ErrorFE",
+    "ML_ErrorPooled",
     "ML_Error_Regimes",
     "ML_Lag",
+    "ML_LagFE",
     "ML_Lag_Regimes",
     "MoranRes",
     "Multipliers",
@@ -124,8 +139,12 @@ __all__ = [
     "PanelFE",
     "PanelOperator",
     "PanelRE",
+    "Panel_FE_Error",
+    "Panel_FE_Lag",
     "PooledOLS",
     "PrecisionWarning",
+    "Probit",
+    "ProbitFit",
     "RasterWeights",
     "SUR",
     "SparseWeights",
@@ -145,11 +164,13 @@ __all__ = [
     "dgp",
     "diagnostics",
     "diagnostics_panel",
+    "diagnostics_probit",
     "diagnostics_sp",
     "diagnostics_sur",
     "error_sp",
     "error_sp_het",
     "fit_ols",
+    "fit_probit",
     "gets_gns",
     "gets_sdm",
     "i_multipliers",
@@ -165,8 +186,10 @@ __all__ = [
     "panel_LMerror",
     "panel_LMlag",
     "panel_lm_tests",
+    "panel_ml",
     "panel_rLMerror",
     "panel_rLMlag",
+    "probit",
     "regimes",
     "resolvent",
     "robust",

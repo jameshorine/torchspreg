@@ -20,6 +20,9 @@ blocks without forming the Kronecker product.
 | {class}`~torchspreg.PooledOLS` | OLS on the stacked data | `spreg.PooledOLS` |
 | {class}`~torchspreg.PanelFE` | within (unit effects; two-way with `time_effects`) | `spreg.PanelFE` |
 | {class}`~torchspreg.PanelRE` | random effects GLS {cite:p}`swamy1972` and the Hausman test {cite:p}`hausman1978` | `spreg.PanelRE` |
+| {class}`~torchspreg.ML_LagFE` | fixed-effects spatial lag by ML {cite:p}`elhorst2003` | `spreg.ML_LagFE` |
+| {class}`~torchspreg.ML_ErrorFE` | fixed-effects spatial error by ML {cite:p}`elhorst2003` | `spreg.ML_ErrorFE` |
+| {class}`~torchspreg.ML_ErrorPooled` | pooled spatial error by ML | `spreg.ML_ErrorPooled` |
 
 ```{code-cell} ipython3
 import contextlib
@@ -95,6 +98,26 @@ lags of $x$ per period), as do the other two classes for `slx_lags`. The
 Baltagi-Song-Koh LM tests (spreg's `spat_diag`) are not implemented yet, so
 `spat_diag` defaults to `False`.
 
+## Spatial panels by ML
+
+{class}`~torchspreg.ML_LagFE` and {class}`~torchspreg.ML_ErrorFE` demean by
+unit and fit the spatial lag or error model on $I_T \otimes W$
+{cite:p}`elhorst2014`, using
+$\log|I_{NT} - \rho (I_T \otimes W)| = T \log|I_N - \rho W|$ and traces $T$
+times those of $W$. Any log-determinant method works (spreg uses LU only).
+
+```{code-cell} ipython3
+lag = torchspreg.ML_LagFE(y, x, w, name_ds="NCOVR east", name_w="queen")
+print(lag.summary)
+```
+
+| spreg convention (kept) | |
+|---|---|
+| `y`, `x`, `u`, `predy` | demeaned data |
+| degrees of freedom | $NT - k$ (the $N$ effects are not counted) |
+| `mu_i` | $\bar y_i - \bar x_i'\beta - \rho (W\bar y)_i$ (lag), $\bar y_i - \bar x_i'\beta$ (error) |
+| `Panel_FE_Lag`, `Panel_FE_Error` | deprecated: `logll` lower by $(NT/2)\log(NT)$, legacy summary |
+
 ## The panel weights operator
 
 {class}`~torchspreg.PanelOperator` wraps any weights. Its products reshape
@@ -136,4 +159,18 @@ RE's estimate of `x1` is biased upward by the unit effects:
 
 ```{code-cell} ipython3
 pd.Series(big_re.betas[:, 0], index=big_re.name_x).round(3)
+```
+
+The fixed-effects spatial lag model on the same raster with the matrix-free
+Chebyshev log-determinant ($\rho = 0.5$):
+
+```{code-cell} ipython3
+from torchspreg.solve import resolvent
+
+P = PanelOperator(op, T)
+ys_lag = resolvent(P, 0.5, torch.from_numpy(ys.reshape(-1, 1))).numpy()
+t0 = time.perf_counter()
+big_lag = torchspreg.ML_LagFE(ys_lag, xs, op, method="cheb", name_x=["x1", "x2"])
+print(f"n = {big_lag.n:,} in {time.perf_counter() - t0:.1f} s")
+pd.DataFrame({"ML_LagFE": big_lag.betas[:, 0], "true": [2, -1, 0.5]}, index=big_lag.name_x)
 ```

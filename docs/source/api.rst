@@ -29,6 +29,7 @@ spreg-compatible models
    GM_Endog_Error_Hom
    GM_Combo_Hom
    GMM_Error
+   Probit
 
 Panels
 ------
@@ -52,6 +53,21 @@ period by period.
    panel.panel_means
    panel.time_inv_check
    panel.hausman
+
+Spatial panel models by ML (:mod:`torchspreg.panel_ml`, ``spreg.panel`` and
+``spreg.panel_fe``): log-determinants and traces of ``W`` times ``T``.
+
+.. autosummary::
+   :toctree: generated/
+
+   ML_LagFE
+   ML_ErrorFE
+   ML_ErrorPooled
+   Panel_FE_Lag
+   Panel_FE_Error
+   panel_ml.PanelSpatialLag
+   panel_ml.PanelSpatialError
+   panel_ml.PanelLogDet
 
 SUR and 3SLS
 ------------
@@ -100,6 +116,10 @@ Base estimators
    OLSFit
    tsls_fit
    TSLSFit
+   BaseProbit
+   fit_probit
+   ProbitFit
+   probit.newton
 
 Torch-native models
 -------------------
@@ -230,6 +250,21 @@ Pooled-panel LM tests without the dense ``NT x NT`` annihilator
    panel_rLMlag
    panel_rLMerror
    panel_lm_tests
+
+Probit diagnostics
+------------------
+
+Fit measures, the LR test and marginal effects of a probit
+(:mod:`torchspreg.diagnostics_probit`, ``spreg.diagnostics_probit``).
+
+.. autosummary::
+   :toctree: generated/
+
+   diagnostics_probit.pred_table
+   diagnostics_probit.probit_fit
+   diagnostics_probit.probit_lrtest
+   diagnostics_probit.mcfad_rho
+   diagnostics_probit.probit_ape
 
 Specification search
 --------------------
