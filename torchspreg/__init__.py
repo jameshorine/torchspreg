@@ -37,6 +37,7 @@ from . import (
     probit,
     regimes,
     robust,
+    skater_reg,
     spsearch,
     sur,
     sur_lag,
@@ -104,6 +105,13 @@ from .panel_ml import (
 )
 from .probit import BaseProbit, Probit, ProbitFit, fit_probit
 from .robust import KernelWeights, as_kernel, robust_vm
+from .skater_reg import (
+    GM_Lag_Endog_Regimes,
+    OLS_Endog_Regimes,
+    Skater_reg,
+    TSLS_Endog_Regimes,
+    optim_k,
+)
 from .solve import Traces, info_traces, resolvent
 from .spsearch import gets_gns, gets_sdm, stge_classic, stge_kb, stge_pre
 from .sur import SUR, BaseSUR, BaseThreeSLS, ThreeSLS
@@ -152,6 +160,7 @@ __all__ = [
     "GM_Error_Regimes",
     "GM_KKP",
     "GM_Lag",
+    "GM_Lag_Endog_Regimes",
     "GM_Lag_Regimes",
     "Impacts",
     "KernelWeights",
@@ -173,6 +182,7 @@ __all__ = [
     "NSLXWeights",
     "OLS",
     "OLSFit",
+    "OLS_Endog_Regimes",
     "OLS_Regimes",
     "PanelFE",
     "PanelOperator",
@@ -186,11 +196,13 @@ __all__ = [
     "RasterWeights",
     "SUR",
     "SURlagIV",
+    "Skater_reg",
     "SparseWeights",
     "SpatialError",
     "SpatialLag",
     "TSLS",
     "TSLSFit",
+    "TSLS_Endog_Regimes",
     "TSLS_Regimes",
     "TaylorLogDet",
     "ThreeSLS",
@@ -225,6 +237,7 @@ __all__ = [
     "nslx_weights",
     "ols",
     "ols_regimes",
+    "optim_k",
     "panel",
     "panel_LMerror",
     "panel_LMlag",
@@ -238,6 +251,7 @@ __all__ = [
     "resolvent",
     "robust",
     "robust_vm",
+    "skater_reg",
     "spatial_impacts",
     "spatial_lags",
     "spmultiplier",
