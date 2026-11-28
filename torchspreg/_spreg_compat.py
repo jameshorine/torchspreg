@@ -541,6 +541,31 @@ REIMPLEMENTED: dict[str, str] = {
         "torchspreg.diagnostics_panel.panel_Hausman: the same k x k algebra on "
         "the fits' betas and varb"
     ),
+    "spreg.sur_error.BaseSURerrorGM, _momentsGM_sur_Error (SURerrorGM)": (
+        "sur_error: one Gram of [X_r, y_r, W X_r, W y_r]; KP98 moments of the "
+        "n x G OLS residuals from two products with W; filtered cross "
+        "products and the FGLS step are p x p algebra"
+    ),
+    "spreg.sur_error.BaseSURerrorML, clik, jacob (SURerrorML)": (
+        "sur_error: Sigma(lambda) from the same Gram, one LogDet for every "
+        "lambda (LU as spreg, or matrix-free); spreg's L-BFGS-B steps"
+    ),
+    "spreg.ml_error.err_c_loglik_sp (SURerrorML)": (
+        "sur_error._err_start: Gram algebra and the LogDet; with regimes "
+        "spreg's returns inf on its sparse design (spreg_compat=True keeps "
+        "spreg's start values and errllik = -inf)"
+    ),
+    "spreg.sur_error.surerrvm (SURerrorML)": (
+        "sur_error.surerrvm: dense D_i once per equation for small n, else "
+        "log-determinant derivatives and shared-probe Hutchinson traces; "
+        "spreg inverts a dense n x n matrix G (G + 1) / 2 times"
+    ),
+    "spreg.summary_output.SUR (SURerrorGM, SURerrorML)": (
+        "sur_error._summary: the legacy report with lambda, same text"
+    ),
+    "spreg.regimes.buildR, wald_test (SURerrorML)": (
+        "torchspreg.regimes.buildR, wald_test"
+    ),
     "spreg.skater_reg.Skater_reg.fit (Skater_reg)": (
         "skater_reg.Skater_reg.fit: dissimilarities on the W edges (spreg: "
         "dense n x n euclidean_distances), the MST with scipy.sparse.csgraph, "

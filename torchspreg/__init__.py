@@ -41,6 +41,7 @@ from . import (
     skater_reg,
     spsearch,
     sur,
+    sur_error,
     sur_lag,
     sur_utils,
     twosls,
@@ -118,6 +119,7 @@ from .skater_reg import (
 from .solve import Traces, info_traces, resolvent
 from .spsearch import gets_gns, gets_sdm, stge_classic, stge_kb, stge_pre
 from .sur import SUR, BaseSUR, BaseThreeSLS, ThreeSLS
+from .sur_error import BaseSURerrorGM, BaseSURerrorML, SURerrorGM, SURerrorML
 from .sur_lag import SURlagIV
 from .twosls import TSLS, BaseTSLS, TSLSFit, tsls_fit
 from .twosls_regimes import TSLS_Regimes
@@ -133,6 +135,8 @@ __all__ = [
     "BaseOLS",
     "BaseProbit",
     "BaseSUR",
+    "BaseSURerrorGM",
+    "BaseSURerrorML",
     "BaseTSLS",
     "BaseThreeSLS",
     "BaseWLS",
@@ -202,6 +206,8 @@ __all__ = [
     "ProbitFit",
     "RasterWeights",
     "SUR",
+    "SURerrorGM",
+    "SURerrorML",
     "SURlagIV",
     "Skater_reg",
     "SparseWeights",
@@ -269,6 +275,7 @@ __all__ = [
     "stge_kb",
     "stge_pre",
     "sur",
+    "sur_error",
     "sur_lag",
     "sur_utils",
     "tsls_fit",

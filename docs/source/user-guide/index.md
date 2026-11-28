@@ -14,6 +14,7 @@ spsearch
 california
 regimes
 sur
+sur_error
 sur_lag
 panels
 raster
@@ -38,6 +39,7 @@ differentiable
 |---|---|
 | {doc}`regimes` | Coefficients that differ by region, Chow tests |
 | {doc}`sur` | Seemingly unrelated regressions and 3SLS |
+| {doc}`sur_error` | Spatial error SUR by GM and ML |
 | {doc}`sur_lag` | Spatial lag SUR by IV |
 | {doc}`panels` | Fixed, random and pooled spatial panels |
 
