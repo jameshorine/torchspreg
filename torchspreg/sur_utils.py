@@ -246,7 +246,7 @@ def sur_mat2dict(mat, ndim):
 
 
 def sur_dict2mat(dicts):
-    """Stack the arrays of a dictionary (keys ``0 .. n-1``) vertically."""
+    """Stack the arrays of a dictionary vertically, in key order 0 to n - 1."""
     return np.vstack([dicts[t] for t in range(len(dicts))])
 
 
@@ -299,7 +299,10 @@ def _sur_est(bigXX, bigXy, sig, bigK):  # noqa: N803
     n_eq = sig.shape[0]
     sigi = la.inv(sig)
     xsigx = np.vstack(
-        [np.hstack([bigXX[(r, t)] * sigi[r, t] for t in range(n_eq)]) for r in range(n_eq)]
+        [
+            np.hstack([bigXX[(r, t)] * sigi[r, t] for t in range(n_eq)])
+            for r in range(n_eq)
+        ]
     )
     xsigy = np.vstack(
         [sum(sigi[r, t] * bigXy[(r, t)] for t in range(n_eq)) for r in range(n_eq)]
@@ -488,7 +491,9 @@ class _Stack:
                     torch.nonzero(reg == j).flatten().to(dev) for j in range(self.nr)
                 ]
                 stats = [
-                    _moments(lambda r, ix=ix: A.index_select(0, ix[r]), ix.numel(), self.p)
+                    _moments(
+                        lambda r, ix=ix: A.index_select(0, ix[r]), ix.numel(), self.p
+                    )
                     for ix in self.rows
                 ]
             if not all(np.isfinite(np.diag(g)).all() for g, _, _ in stats):
@@ -590,12 +595,6 @@ class _Stack:
     def column(self, ix) -> torch.Tensor:
         """Columns ``ix`` of ``A`` (a view on the device)."""
         return self.A[:, int(ix[0]) : int(ix[-1]) + 1]
-
-
-def regime_index(regimes, regimes_set) -> np.ndarray:
-    """Position of each observation's regime in ``regimes_set``."""
-    lookup = {r: j for j, r in enumerate(regimes_set)}
-    return np.fromiter((lookup[r] for r in regimes), dtype=np.int64, count=len(regimes))
 
 
 def regime_csr(x, reg: np.ndarray, nr: int) -> sp.csr_array:

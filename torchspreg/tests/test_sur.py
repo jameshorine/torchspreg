@@ -15,12 +15,14 @@ import spreg
 import spreg.diagnostics_sur as ref_diag
 import spreg.sur_utils as ref_utils
 import torch
+from _parity import assert_close as _assert_close
+from _parity import assert_summary_close
 from _utils import ACCEL, device_dtype
 from libpysal.graph import Graph
 
-from torchspreg import PrecisionWarning, SparseWeights
-from torchspreg import diagnostics_sur as D
-from torchspreg import sur_utils as U
+from torchspreg import SparseWeights
+from torchspreg import diagnostics_sur as D  # noqa: N812
+from torchspreg import sur_utils as U  # noqa: N812
 from torchspreg.sur import SUR, BaseSUR, BaseThreeSLS, ThreeSLS
 
 #: closed-form estimators: every attribute agrees with spreg to rounding
@@ -61,7 +63,7 @@ def _columbus():
 
 
 def assert_close(a, b, where="", rtol=RTOL):
-    """Recursive comparison (dicts, lists, tuples, arrays, sparse, scalars)."""
+    """:func:`_parity.assert_close` that also compares sparse matrices and text."""
     if isinstance(a, dict):
         assert a.keys() == b.keys(), where
         for k in a:
@@ -73,41 +75,10 @@ def assert_close(a, b, where="", rtol=RTOL):
     elif sp.issparse(a):
         assert sp.issparse(b), where
         assert_close(a.toarray(), b.toarray(), where, rtol)
-    elif isinstance(a, np.ndarray):
-        assert isinstance(b, np.ndarray), (where, type(b))
-        assert a.shape == b.shape and a.dtype.kind == b.dtype.kind, where
-        if a.dtype.kind == "f":
-            scale = max(1.0, float(np.abs(a).max())) if a.size else 1.0
-            np.testing.assert_allclose(b, a, rtol=rtol, atol=1e-10 * scale, err_msg=where)
-        else:
-            np.testing.assert_array_equal(b, a, err_msg=where)
-    elif isinstance(a, float | np.floating):
-        assert isinstance(b, float | np.floating), (where, type(b))
-        assert b == pytest.approx(a, rel=rtol, abs=1e-300), where
-    elif isinstance(a, str):
-        if "\n" in a:
-            assert_summary_close(a, b)
-        else:
-            assert a == b, where
+    elif isinstance(a, str) and "\n" in a:
+        assert_summary_close(a, b)
     else:
-        assert type(a) is type(b) and a == b, (where, a, b)
-
-
-def assert_summary_close(a: str, b: str):
-    """Same text; numbers equal up to one unit in the last printed digit."""
-    la, lb = a.splitlines(), b.splitlines()
-    assert len(la) == len(lb)
-    for xa, xb in zip(la, lb, strict=True):
-        ta, tb = xa.split(), xb.split()
-        assert len(ta) == len(tb), (xa, xb)
-        for u, v in zip(ta, tb, strict=True):
-            try:
-                fu, fv = float(u), float(v)
-            except ValueError:
-                assert u == v, (xa, xb)
-            else:
-                ulp = 10.0 ** -(len(u.split(".")[1]) if "." in u else 0)
-                assert abs(fu - fv) <= max(1.01 * ulp, 1e-8 * abs(fu)), (xa, xb)
+        _assert_close(a, b, rtol, 1e-10, where)
 
 
 def assert_parity(ref, ours, rtol=RTOL, skip=()):
@@ -160,7 +131,9 @@ def test_sur_ncovr_values():
     np.testing.assert_allclose(
         reg.bSUR[0].ravel(), [5.1390718, 0.6776481, 0.2637240], atol=1e-7
     )
-    np.testing.assert_allclose(reg.sur_inf[1][:, 0], [0.2534996, 0.1121662, 0.0341996], atol=1e-7)
+    np.testing.assert_allclose(
+        reg.sur_inf[1][:, 0], [0.2534996, 0.1121662, 0.0341996], atol=1e-7
+    )
     assert reg.lmtest[0] == pytest.approx(680.168, abs=1e-3)
     assert reg.lrtest[0] == pytest.approx(768.385, abs=1e-3)
     assert reg.lmEtest[0] == pytest.approx(1333.586, abs=1e-3)
@@ -170,10 +143,14 @@ def test_sur_ncovr_values():
 
 def test_three_sls_ncovr():
     df, _, _ = _ncovr()
-    ref, ours = _pair(spreg.ThreeSLS, ThreeSLS, (Y2, X2, YEND2, Q2), df=df, name_ds="NAT")
+    ref, ours = _pair(
+        spreg.ThreeSLS, ThreeSLS, (Y2, X2, YEND2, Q2), df=df, name_ds="NAT"
+    )
     assert_parity(ref, ours)
     np.testing.assert_allclose(
-        ours.b3SLS[0].ravel(), [6.92426353, 1.42921826, 0.00049435, 3.5829275], atol=1e-8
+        ours.b3SLS[0].ravel(),
+        [6.92426353, 1.42921826, 0.00049435, 3.5829275],
+        atol=1e-8,
     )
     assert ref.summary == ours.summary
 
@@ -184,6 +161,7 @@ def test_three_sls_ncovr_3eq():
     q = [["FP59", "MA60"], ["FP69", "MA70"], ["FP79", "MA80"]]
     ref, ours = _pair(spreg.ThreeSLS, ThreeSLS, (Y3, X3, yend, q), df=df)
     assert_parity(ref, ours)
+    assert ref.summary == ours.summary
 
 
 @pytest.mark.parametrize("it", [False, True], ids=["two-step", "iterated"])
@@ -207,19 +185,51 @@ def test_sur_regimes_ncovr(it):
     assert ref.summary == ours.summary
 
 
+def _summary_diff(a: str, b: str) -> list:
+    return [
+        (u, v) for u, v in zip(a.splitlines(), b.splitlines(), strict=True) if u != v
+    ]
+
+
 def test_three_sls_regimes_ncovr():
     df, _, _ = _ncovr()
     regimes = df["SOUTH"].tolist()
-    ref, ours = _pair(
-        spreg.ThreeSLS,
-        ThreeSLS,
-        (Y2, X2, YEND2, Q2),
-        df=df,
-        regimes=regimes,
-        name_regimes="SOUTH",
+    args = (Y2, X2, YEND2, Q2)
+    kw = dict(df=df, regimes=regimes, name_regimes="SOUTH")
+    ref, compat = _pair(
+        spreg.ThreeSLS, ThreeSLS, args, our_kw={"spreg_compat": True}, **kw
     )
-    assert_parity(ref, ours)
-    assert ref.summary == ours.summary
+    assert_parity(ref, compat)
+    assert ref.summary == compat.summary
+    # default: each variable against its own copy in the other regime
+    ours = ThreeSLS(*copy.deepcopy(args), **kw)
+    assert_parity(ref, ours, skip=("chow_regimes", "summary"))
+    names = ours.name_bigX[0] + ours.name_bigyend[0]
+    b, V = ours.b3SLS[0], ours.varb[:8, :8]
+    joint, regi = ours.chow_regimes[0]
+    rows = []
+    for i, var in enumerate(ours.name_x_r[0]):
+        r = np.zeros((1, 8))
+        r[0, names.index(f"0_{var}")], r[0, names.index(f"1_{var}")] = 1.0, -1.0
+        rows.append(r)
+        stat = (r @ b).item() ** 2 / (r @ V @ r.T).item()
+        assert regi[i, 0] == pytest.approx(stat, rel=1e-10)
+    rr = np.vstack(rows)
+    stat = (b.T @ rr.T @ np.linalg.solve(rr @ V @ rr.T, rr @ b)).item()
+    assert joint[0] == pytest.approx(stat, rel=1e-10)
+    np.testing.assert_allclose(regi[:, 0], [90.867395, 28.411743, 25.444992, 4.557993])
+    changed = _summary_diff(ref.summary, ours.summary)
+    assert {v.split()[0] for _, v in changed} <= {
+        "CONSTANT",
+        "PS80",
+        "UE80",
+        "RD80",
+        "PS90",
+        "UE90",
+        "RD90",
+        "Global",
+    }
+    assert "Global test         4" in ours.summary
 
 
 # ---------------------------------------------------------------------------
@@ -279,23 +289,30 @@ def test_three_sls_dicts_columbus():
     assert_summary_close(ref.summary, ours.summary)
 
 
-def test_sur_regimes_columbus():
-    """Three regimes and a string regimes variable."""
+@pytest.mark.parametrize("compat", [True, False])
+def test_sur_regimes_columbus(compat):
+    """Three regimes, a string regimes variable and unequal k."""
     df, g, w = _columbus()
-    regimes = np.where(df["X"] < 35, "west", np.where(df["Y"] < 35, "se", "ne")).tolist()
+    regimes = np.where(
+        df["X"] < 35, "west", np.where(df["Y"] < 35, "se", "ne")
+    ).tolist()
     ref, ours = _pair(
         spreg.SUR,
         SUR,
-        (["CRIME", "HOVAL"], [["INC"], ["DISCBD"]]),
+        (["CRIME", "HOVAL"], [["INC", "OPEN"], ["DISCBD"]]),
         {"w": w},
-        {"w": g},
+        {"w": g, "spreg_compat": compat},
         df=df,
         regimes=regimes,
         spat_diag=True,
     )
     assert ours.nr == 3 and ours.regimes_set == ["ne", "se", "west"]
-    assert_parity(ref, ours)
-    assert_summary_close(ref.summary, ours.summary)
+    assert_parity(ref, ours, skip=() if compat else ("summary",))
+    if compat:
+        assert_summary_close(ref.summary, ours.summary)
+    else:  # spreg prints the first global test with k of the last equation
+        (line,) = [v for _, v in _summary_diff(ref.summary, ours.summary)]
+        assert line.split()[:3] == ["Global", "test", "6"]
 
 
 def test_base_classes_columbus():
@@ -304,7 +321,7 @@ def test_base_classes_columbus():
     ours = BaseSUR(bigy, bigX, iter=True)
     assert_parity(ref, ours)
     q = {r: bigX[r][:, 1:] ** 2 for r in range(3)}
-    yend = {r: bigX[(r + 1) % 3][:, 1:2] for r in range(3)}
+    yend = {r: bigy[(r + 1) % 3] for r in range(3)}
     ref = spreg.sur.BaseThreeSLS(bigy, bigX, yend, q)
     ours = BaseThreeSLS(bigy, bigX, yend, q)
     assert_parity(ref, ours)
@@ -315,8 +332,8 @@ def test_tensor_input_and_verbose(capsys):
     ref = BaseSUR(bigy, bigX, iter=True, verbose=True)
     printed = capsys.readouterr().out.splitlines()
     assert len(printed) == ref.niter and printed[0].startswith("1 ")
-    t = {r: torch.from_numpy(v) for r, v in bigy.items()}
-    tX = {r: torch.from_numpy(v) for r, v in bigX.items()}
+    t = {r: torch.tensor(v) for r, v in bigy.items()}
+    tX = {r: torch.tensor(v) for r, v in bigX.items()}
     ours = BaseSUR(t, tX, iter=True)
     assert ours.dtype == torch.float64 and ours.device.type == "cpu"
     assert_close(ref.bSUR, ours.bSUR)
@@ -334,7 +351,9 @@ def test_sur_utils_parity():
     assert_close(ref, ours)
     for const in (False, True):
         z = [["DISCBD"], ["X", "Y"]]
-        assert_close(ref_utils.sur_dictZ(df, z, const=const), U.sur_dictZ(df, z, const=const))
+        assert_close(
+            ref_utils.sur_dictZ(df, z, const=const), U.sur_dictZ(df, z, const=const)
+        )
     with pytest.raises(KeyError):
         U.sur_dictZ(df, [["X"]], form="bad")
     with pytest.raises(ValueError, match="mismatch"):
@@ -370,9 +389,13 @@ def test_diagnostics_sur_parity():
         ref_diag.sur_lrtest(n, m, reg.ldetS0, reg.ldetS1),
         D.sur_lrtest(n, m, reg.ldetS0, reg.ldetS1),
     )
-    assert_close(ref_diag.sur_lmtest(n, m, reg.sig_ols), D.sur_lmtest(n, m, reg.sig_ols))
+    assert_close(
+        ref_diag.sur_lmtest(n, m, reg.sig_ols), D.sur_lmtest(n, m, reg.sig_ols)
+    )
     lam = np.array([[0.3], [0.5], [0.1]])
-    assert_close(ref_diag.lam_setp(lam, reg.varb[:3, :3]), D.lam_setp(lam, reg.varb[:3, :3]))
+    assert_close(
+        ref_diag.lam_setp(lam, reg.varb[:3, :3]), D.lam_setp(lam, reg.varb[:3, :3])
+    )
     assert_close(
         ref_diag.sur_joinrho(m, reg.bigK, reg.bSUR, reg.varb),
         D.sur_joinrho(m, reg.bigK, reg.bSUR, reg.varb),
@@ -394,10 +417,24 @@ def test_diagnostics_sur_parity():
 def _long_panel(df, rng):
     """Columbus stacked as a two-period panel in shuffled row order."""
     a = pd.DataFrame(
-        {"ID": df["POLYID"], "T": 1990, "Y": df["CRIME"], "X1": df["INC"], "Z": df["X"]}
+        {
+            "ID": df["POLYID"],
+            "T": 1990,
+            "Y": df["CRIME"],
+            "X1": df["INC"],
+            "Z": df["X"],
+            "Q": df["OPEN"],
+        }
     )
     b = pd.DataFrame(
-        {"ID": df["POLYID"], "T": 2000, "Y": df["HOVAL"], "X1": df["DISCBD"], "Z": df["Y"]}
+        {
+            "ID": df["POLYID"],
+            "T": 2000,
+            "Y": df["HOVAL"],
+            "X1": df["DISCBD"],
+            "Z": df["Y"],
+            "Q": df["PLUMB"],
+        }
     )
     return pd.concat([a, b]).iloc[rng.permutation(2 * len(df))].reset_index(drop=True)
 
@@ -413,7 +450,9 @@ def test_splm_format():
     assert nx[1] == ["Constant_2000", "X1_2000"]
     np.testing.assert_array_equal(bigy[1][:, 0], wide["HOVAL"])
     np.testing.assert_array_equal(bigX[0][:, 1], wide["INC"])
-    bigZ, nz = U.sur_dictZ(long, [["Z"]], form="plm", const=True, space_id=["ID"], time_id=["T"])
+    bigZ, nz = U.sur_dictZ(
+        long, [["Z"]], form="plm", const=True, space_id=["ID"], time_id=["T"]
+    )
     assert nz[0] == ["Constant", "Z"] or nz[0] == ["Constant_1990", "Z_1990"]
     np.testing.assert_array_equal(bigZ[1][:, 1], wide["Y"])
     # SUR on the panel equals SUR on the wide data
@@ -421,8 +460,18 @@ def test_splm_format():
     cross = SUR(["CRIME", "HOVAL"], [["INC"], ["DISCBD"]], df=wide, iter=True)
     assert_close(cross.bSUR, panel.bSUR)
     assert panel.name_bigy == {0: "Y_1990", 1: "Y_2000"}
-    three = ThreeSLS(["Y"], [["X1"]], [["Z"]], [["X1"]], df=long, space_id="ID", time_id="T")
-    assert three.name_bigq[0] == ["X1_1990"]
+    three = ThreeSLS(
+        ["Y"], [["X1"]], [["Z"]], [["Q"]], df=long, space_id="ID", time_id="T"
+    )
+    assert three.name_bigq[0] == ["Q_1990"]
+    wide3 = ThreeSLS(
+        ["CRIME", "HOVAL"],
+        [["INC"], ["DISCBD"]],
+        [["X"], ["Y"]],
+        [["OPEN"], ["PLUMB"]],
+        df=wide,
+    )
+    assert_close(wide3.b3SLS, three.b3SLS)
     with pytest.raises(ValueError, match="time id"):
         U.sur_dictxy(long, ["Y"], [["X1"]], space_id="ID")
     with pytest.raises(ValueError, match="balanced"):
@@ -460,7 +509,13 @@ def test_accelerator_matches_cpu(device):
     dtype = device_dtype(device)
     kw = dict(df=df, w=g, spat_diag=True, iter=True)
     cpu = SUR(["CRIME", "HOVAL"], [["INC", "X"], ["DISCBD", "Y"]], **kw)
-    acc = SUR(["CRIME", "HOVAL"], [["INC", "X"], ["DISCBD", "Y"]], device=device, dtype=dtype, **kw)
+    acc = SUR(
+        ["CRIME", "HOVAL"],
+        [["INC", "X"], ["DISCBD", "Y"]],
+        device=device,
+        dtype=dtype,
+        **kw,
+    )
     assert acc.device.type == device and acc.dtype == dtype
     for attr in ("varb", "sig", "bigE", "corr"):
         np.testing.assert_allclose(
@@ -490,9 +545,7 @@ def _system(n, n_eq, k, seed=0, dtype=torch.float32):
 @pytest.mark.parametrize("device", ["cpu", *ACCEL])
 def test_scale(device):
     """n = 10^6, 5 equations: one streamed Gram; iterations cost no passes."""
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", PrecisionWarning)
-        dtype = device_dtype(device)
+    dtype = device_dtype(device)
     bigy, bigX, beta = _system(10**6, 5, 6)
     t0 = time.perf_counter()
     reg = BaseSUR(
@@ -502,8 +555,9 @@ def test_scale(device):
     )
     assert time.perf_counter() - t0 < 120
     assert reg.device.type == device and reg.bigE.shape == (10**6, 5)
-    for r in range(5):
-        np.testing.assert_allclose(reg.bSUR[r].ravel(), beta, atol=5e-3)
+    se = np.sqrt(np.diag(reg.varb)).reshape(5, -1)
+    for r in range(5):  # within 5 standard errors (the intercept's is ~0.05)
+        assert np.all(np.abs(reg.bSUR[r].ravel() - beta) < 5 * se[r])
     np.testing.assert_allclose(reg.corr[0, 1], 0.5, atol=5e-3)
     if device != "cpu":
         ref = BaseSUR(
@@ -528,5 +582,7 @@ def test_scale_three_sls(device):
     reg = BaseThreeSLS(cast(bigy), cast(bigX), cast(yend), cast(bigq))
     assert reg.device.type == device and reg.varb.shape == (25, 25)
     if device != "cpu":
-        ref = BaseThreeSLS(*[{r: v.double() for r, v in d.items()} for d in (bigy, bigX, yend, bigq)])
+        ref = BaseThreeSLS(
+            *[{r: v.double() for r, v in d.items()} for d in (bigy, bigX, yend, bigq)]
+        )
         assert_close(ref.b3SLS, reg.b3SLS, rtol=1e-3)

@@ -165,6 +165,9 @@ def test_public_exports():
         "regimes",
         "panel",
         "spsearch",
+        "sur",
+        "sur_utils",
+        "diagnostics_sur",
     ):
         mod = getattr(torchspreg, module)
         assert all(hasattr(mod, name) for name in mod.__all__)

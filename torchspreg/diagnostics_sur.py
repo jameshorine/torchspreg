@@ -11,7 +11,8 @@ The Lagrange multiplier tests on spatial error (:func:`surLMe`) and spatial lag
 :math:`W E`, :math:`W Y` and :math:`W \hat Y` and the traces
 :math:`\operatorname{tr}(WW)` and :math:`\operatorname{tr}(W'W)`; here these
 are one product of a :class:`~torchspreg.WeightsOperator` with an
-``n x 3 n_eq`` matrix and its exact traces. spreg forms ``W W`` and ``W' W`` as
+``n x 3 n_eq`` matrix (SciPy's kernel for CPU float64 sparse weights, as
+spreg) and its exact traces. spreg forms ``W W`` and ``W' W`` as
 sparse matrices for their diagonals.
 """
 
@@ -23,7 +24,7 @@ import torch
 from scipy import stats
 
 from ._config import as_cpu64, resolve_device_dtype
-from .operators import SparseWeights, WeightsOperator, _to_csr
+from .operators import SparseWeights, WeightsOperator, _to_csr, spreg_matmat
 from .sur_utils import _as_2d, _to_tensor, sur_corr, sur_dict2mat, sur_mat2dict
 
 __all__ = [
@@ -225,7 +226,9 @@ def _operator(WS, n, device=None, dtype=None) -> WeightsOperator:  # noqa: N803
         device, dtype = resolve_device_dtype(device, dtype)
         op = SparseWeights(_to_csr(WS), device=device, dtype=dtype)
     if op.n != n:
-        raise ValueError(f"weights describe {op.n} observations but the data have {n} rows")
+        raise ValueError(
+            f"weights describe {op.n} observations but the data have {n} rows"
+        )
     return op
 
 
@@ -262,7 +265,7 @@ def surLMe(n_eq, WS, bigE, sig, *, device=None, dtype=None):  # noqa: N802, N803
     op = _operator(WS, E.shape[0], device, dtype)
     with torch.no_grad():
         Ed = _dev(E, op)
-        EWE = as_cpu64(Ed.T @ op.matmat(Ed))
+        EWE = as_cpu64(Ed.T @ spreg_matmat(op, Ed))
     return _lme(EWE, sig, op.trace_w2, op.trace_wtw, n_eq)
 
 
@@ -297,12 +300,10 @@ def surLMlag(n_eq, WS, bigy, bigX, bigE, bigYP, sig, varb, *, device=None, dtype
     with torch.no_grad():
         Y = torch.cat([_dev(bigy[r], op) for r in range(n_eq)], dim=1)
         Ed, YP = _dev(E, op), _dev(bigYP, op)
-        WY, WYP = op.matmat(torch.cat([Y, YP], dim=1)).split(n_eq, dim=1)
+        WY, WYP = spreg_matmat(op, torch.cat([Y, YP], dim=1)).split(n_eq, dim=1)
         EWY = as_cpu64(Ed.T @ WY)
         inner = as_cpu64(WYP.T @ WYP)
         wyp = as_cpu64(WYP)
     XtWYP = np.vstack([np.asarray(bigX[r].T @ wyp) for r in range(n_eq)])
     bigK = [bigX[r].shape[1] for r in range(n_eq)]
-    return _lmlag(
-        EWY, inner, XtWYP, bigK, sig, varb, op.trace_w2, op.trace_wtw, n_eq
-    )
+    return _lmlag(EWY, inner, XtWYP, bigK, sig, varb, op.trace_w2, op.trace_wtw, n_eq)

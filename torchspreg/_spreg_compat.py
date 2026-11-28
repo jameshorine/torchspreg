@@ -357,6 +357,43 @@ REIMPLEMENTED: dict[str, str] = {
         "(W yhat) by projection and exact traces; spreg forms the dense NT x NT "
         "annihilator and calls w.full()"
     ),
+    "spreg.summary_output.SUR (SUR, ThreeSLS)": (
+        "sur._summary: the legacy report, same text; the global Chow test with "
+        "each equation's k (spreg_compat=True: the last equation's, as spreg)"
+    ),
+    "spreg.sur.BaseSUR, BaseThreeSLS (SUR, ThreeSLS)": (
+        "sur.BaseSUR, BaseThreeSLS: one streamed Gram of the distinct columns "
+        "on the device; every FGLS step and first stage is (sum k)-sized algebra"
+    ),
+    "spreg.sur_utils.sur_crossprod (SUR, ThreeSLS)": (
+        "sur_utils.sur_crossprod: every Z_r'Z_s and Z_r'y_s from one Gram"
+    ),
+    "spreg.sur_utils.sur_dictxy, sur_dictZ (SUR, ThreeSLS)": (
+        "sur_utils.sur_dictxy, sur_dictZ: also the splm format (spreg's uses "
+        "dict.has_key)"
+    ),
+    "spreg.sur_utils.sur_mat2dict, sur_dict2mat, sur_corr, sur_est, "
+    "sur_resids, sur_predict, filter_dict, check_k (SUR, ThreeSLS)": (
+        "torchspreg.sur_utils: the same functions"
+    ),
+    "spreg.regimes.Regimes_Frame (SUR, ThreeSLS)": (
+        "sur_utils._Stack: per-regime Grams; regime_csr builds spreg's sparse "
+        "bigX attribute"
+    ),
+    "spreg.regimes._get_regimes_set, spreg.user_output.check_regimes "
+    "(SUR, ThreeSLS)": "torchspreg.regimes.regime_index, check_regimes",
+    "spreg.regimes._chow_run (SUR, ThreeSLS)": (
+        "torchspreg.regimes.chow_test; ThreeSLS passes kryd (spreg's 0 pairs "
+        "the wrong coefficients; spreg_compat=True keeps it)"
+    ),
+    "spreg.diagnostics_sur.surLMe, surLMlag (SUR)": (
+        "diagnostics_sur: one product of W with [E, Y, YP] and exact traces; "
+        "spreg forms W W and W'W"
+    ),
+    "spreg.diagnostics_sur.sur_setp, sur_lrtest, sur_lmtest, sur_chow, "
+    "sur_joinrho, lam_setp (SUR, ThreeSLS)": (
+        "torchspreg.diagnostics_sur: the same tests"
+    ),
 }
 
 SUPPORTED_METHODS = ("FULL", "LU", "ORD", "CHEB", "MC")
