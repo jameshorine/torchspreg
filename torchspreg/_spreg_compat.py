@@ -58,6 +58,7 @@ REUSED: dict[str, tuple[str, tuple[str, ...]]] = {
     "_spat_pseudo_r2": ("spreg.output", ("reg",)),
     "_summary_dwh": ("spreg.output", ("reg",)),
     "_summary_iteration": ("spreg.output", ("reg",)),
+    "_probit_out": ("spreg.output", ("reg", "spat_diag")),
     "_summary_impacts": (
         "spreg.output",
         ("reg", "w", "spat_impacts", "slx_lags", "slx_vars"),
@@ -372,6 +373,77 @@ REIMPLEMENTED: dict[str, str] = {
     "spreg.utils.set_endog (GM_Combo_Regimes)": (
         "twosls_sp.set_endog; with regime_lag_sep on the union of the regime "
         "W's, one product for all regimes"
+    ),
+    "spreg.summary_output.SUR (SUR, ThreeSLS)": (
+        "sur._summary: the legacy report, same text; the global Chow test with "
+        "each equation's k (spreg_compat=True: the last equation's, as spreg)"
+    ),
+    "spreg.sur.BaseSUR, BaseThreeSLS (SUR, ThreeSLS)": (
+        "sur.BaseSUR, BaseThreeSLS: one streamed Gram of the distinct columns "
+        "on the device; every FGLS step and first stage is (sum k)-sized algebra"
+    ),
+    "spreg.sur_utils.sur_crossprod (SUR, ThreeSLS)": (
+        "sur_utils.sur_crossprod: every Z_r'Z_s and Z_r'y_s from one Gram"
+    ),
+    "spreg.sur_utils.sur_dictxy, sur_dictZ (SUR, ThreeSLS)": (
+        "sur_utils.sur_dictxy, sur_dictZ: also the splm format (spreg's uses "
+        "dict.has_key)"
+    ),
+    "spreg.sur_utils.sur_mat2dict, sur_dict2mat, sur_corr, sur_est, "
+    "sur_resids, sur_predict, filter_dict, check_k (SUR, ThreeSLS)": (
+        "torchspreg.sur_utils: the same functions"
+    ),
+    "spreg.regimes.Regimes_Frame (SUR, ThreeSLS)": (
+        "sur_utils._Stack: per-regime Grams; regime_csr builds spreg's sparse "
+        "bigX attribute"
+    ),
+    "spreg.regimes._get_regimes_set, spreg.user_output.check_regimes "
+    "(SUR, ThreeSLS)": "torchspreg.regimes.regime_index, check_regimes",
+    "spreg.regimes._chow_run (SUR, ThreeSLS)": (
+        "torchspreg.regimes.chow_test; ThreeSLS passes kryd (spreg's 0 pairs "
+        "the wrong coefficients; spreg_compat=True keeps it)"
+    ),
+    "spreg.diagnostics_sur.surLMe, surLMlag (SUR)": (
+        "diagnostics_sur: one product of W with [E, Y, YP] and exact traces; "
+        "spreg forms W W and W'W"
+    ),
+    "spreg.diagnostics_sur.sur_setp, sur_lrtest, sur_lmtest, sur_chow, "
+    "sur_joinrho, lam_setp (SUR, ThreeSLS)": (
+        "torchspreg.diagnostics_sur: the same tests"
+    ),
+    "spreg.panel.BaseML_LagFE, BaseML_ErrorFE (ML_LagFE, ML_ErrorFE)": (
+        "torchspreg.panel_ml.PanelSpatialLag / PanelSpatialError: T times any "
+        "N-level log-determinant and traces (spreg: LU, w.full(), dense inverse, "
+        "kron(I_T, .) in the information matrix)"
+    ),
+    "spreg.panel.BaseML_ErrorPooled (ML_ErrorPooled)": (
+        "torchspreg.panel_ml.PanelSpatialError on PanelOperator, any method "
+        "(spreg forces LU on kron(I_T, W))"
+    ),
+    "spreg.panel_fe.lag_c_loglik_sp, err_c_loglik_sp (ML_LagFE)": (
+        "torchspreg.panel_ml.PanelLogDet: T log|I - rho W| from any LogDet"
+    ),
+    "spreg.utils.inverse_prod (ML_LagFE)": (
+        "torchspreg.resolvent on PanelOperator: (N, T) blocks, no kron(I_T, W)"
+    ),
+    "spreg.summary_output.Panel_FE_Lag, Panel_FE_Error (Panel_FE_Lag)": (
+        "panel_ml._PanelMLFacade._legacy_summary: the deprecated layout"
+    ),
+    "spreg.probit.BaseProbit": (
+        "torchspreg.probit.fit_probit: log-likelihood, score and Hessian from "
+        "one pass over row blocks on the device (erfc/erfcx, finite in the tails)"
+    ),
+    "spreg.probit.newton": (
+        "torchspreg.probit.newton: the same iteration and stopping rule"
+    ),
+    "spreg.diagnostics_probit (pred_table, probit_fit, probit_lrtest, "
+    "mcfad_rho, probit_ape)": (
+        "torchspreg.diagnostics_probit: the same values and types; inputs may "
+        "be tensors, chi2.sf without spreg's scipy.stats.chisqprob patch, and "
+        "an LR df option"
+    ),
+    "spreg.diagnostics.se_betas, t_stat (Probit)": (
+        "torchspreg.diagnostics.se_betas, t_stat (z_stat=True) on betas and vm"
     ),
 }
 

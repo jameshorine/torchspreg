@@ -35,6 +35,7 @@ spreg-compatible models
    GM_Error_Het_Regimes
    GM_Endog_Error_Het_Regimes
    GM_Combo_Het_Regimes
+   Probit
 
 Panels
 ------
@@ -59,6 +60,54 @@ period by period.
    panel.time_inv_check
    panel.hausman
 
+Spatial panel models by ML (:mod:`torchspreg.panel_ml`, ``spreg.panel`` and
+``spreg.panel_fe``): log-determinants and traces of ``W`` times ``T``.
+
+.. autosummary::
+   :toctree: generated/
+
+   ML_LagFE
+   ML_ErrorFE
+   ML_ErrorPooled
+   Panel_FE_Lag
+   Panel_FE_Error
+   panel_ml.PanelSpatialLag
+   panel_ml.PanelSpatialError
+   panel_ml.PanelLogDet
+
+SUR and 3SLS
+------------
+
+Systems of equations (:mod:`torchspreg.sur`, ``spreg.sur``), their utilities
+(:mod:`torchspreg.sur_utils`) and tests (:mod:`torchspreg.diagnostics_sur`).
+
+.. autosummary::
+   :toctree: generated/
+
+   SUR
+   ThreeSLS
+   BaseSUR
+   BaseThreeSLS
+   sur_utils.sur_dictxy
+   sur_utils.sur_dictZ
+   sur_utils.sur_crossprod
+   sur_utils.sur_est
+   sur_utils.sur_resids
+   sur_utils.sur_predict
+   sur_utils.sur_mat2dict
+   sur_utils.sur_dict2mat
+   sur_utils.sur_corr
+   sur_utils.filter_dict
+   sur_utils.check_k
+   diagnostics_sur.sur_setp
+   diagnostics_sur.sur_lrtest
+   diagnostics_sur.sur_lmtest
+   diagnostics_sur.sur_chow
+   diagnostics_sur.sur_joinrho
+   diagnostics_sur.lam_setp
+   diagnostics_sur.surLMe
+   diagnostics_sur.surLMlag
+
 Base estimators
 ---------------
 
@@ -73,6 +122,10 @@ Base estimators
    OLSFit
    tsls_fit
    TSLSFit
+   BaseProbit
+   fit_probit
+   ProbitFit
+   probit.newton
 
 Torch-native models
 -------------------
@@ -203,6 +256,21 @@ Pooled-panel LM tests without the dense ``NT x NT`` annihilator
    panel_rLMlag
    panel_rLMerror
    panel_lm_tests
+
+Probit diagnostics
+------------------
+
+Fit measures, the LR test and marginal effects of a probit
+(:mod:`torchspreg.diagnostics_probit`, ``spreg.diagnostics_probit``).
+
+.. autosummary::
+   :toctree: generated/
+
+   diagnostics_probit.pred_table
+   diagnostics_probit.probit_fit
+   diagnostics_probit.probit_lrtest
+   diagnostics_probit.mcfad_rho
+   diagnostics_probit.probit_ape
 
 Specification search
 --------------------

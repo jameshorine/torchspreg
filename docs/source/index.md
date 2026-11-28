@@ -19,6 +19,7 @@ user-guide/gmm
 user-guide/durbin
 user-guide/regimes
 user-guide/panels
+user-guide/sur
 user-guide/spsearch
 user-guide/california
 user-guide/raster
