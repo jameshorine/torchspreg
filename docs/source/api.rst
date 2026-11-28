@@ -143,6 +143,21 @@ joint test on the lag coefficients is
 
    SURlagIV
 
+Spatial error SUR
+-----------------
+
+Spatial error SUR by GM and ML (:mod:`torchspreg.sur_error`,
+``spreg.sur_error``).
+
+.. autosummary::
+   :toctree: generated/
+
+   SURerrorGM
+   SURerrorML
+   BaseSURerrorGM
+   BaseSURerrorML
+   sur_error.surerrvm
+
 Base estimators
 ---------------
 
