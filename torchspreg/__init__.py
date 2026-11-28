@@ -38,6 +38,7 @@ from . import (
     robust,
     spsearch,
     sur,
+    sur_error,
     sur_utils,
     twosls,
     twosls_regimes,
@@ -104,6 +105,7 @@ from .robust import KernelWeights, as_kernel, robust_vm
 from .solve import Traces, info_traces, resolvent
 from .spsearch import gets_gns, gets_sdm, stge_classic, stge_kb, stge_pre
 from .sur import SUR, BaseSUR, BaseThreeSLS, ThreeSLS
+from .sur_error import BaseSURerrorGM, BaseSURerrorML, SURerrorGM, SURerrorML
 from .twosls import TSLS, BaseTSLS, TSLSFit, tsls_fit
 from .twosls_regimes import TSLS_Regimes
 from .twosls_sp import BaseGM_Lag, GM_Lag
@@ -118,6 +120,8 @@ __all__ = [
     "BaseOLS",
     "BaseProbit",
     "BaseSUR",
+    "BaseSURerrorGM",
+    "BaseSURerrorML",
     "BaseTSLS",
     "BaseThreeSLS",
     "BaseWLS",
@@ -178,6 +182,8 @@ __all__ = [
     "ProbitFit",
     "RasterWeights",
     "SUR",
+    "SURerrorGM",
+    "SURerrorML",
     "SparseWeights",
     "SpatialError",
     "SpatialLag",
@@ -237,6 +243,7 @@ __all__ = [
     "stge_kb",
     "stge_pre",
     "sur",
+    "sur_error",
     "sur_utils",
     "tsls_fit",
     "twosls",

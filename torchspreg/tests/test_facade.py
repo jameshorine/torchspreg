@@ -171,6 +171,7 @@ def test_public_exports():
         "sur_utils",
         "diagnostics_sur",
         "nslx",
+        "sur_error",
     ):
         mod = getattr(torchspreg, module)
         assert all(hasattr(mod, name) for name in mod.__all__)

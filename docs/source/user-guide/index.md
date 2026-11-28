@@ -14,6 +14,7 @@ spsearch
 california
 regimes
 sur
+sur_error
 panels
 raster
 simulation
@@ -37,6 +38,7 @@ differentiable
 |---|---|
 | {doc}`regimes` | Coefficients that differ by region, Chow tests |
 | {doc}`sur` | Seemingly unrelated regressions and 3SLS |
+| {doc}`sur_error` | Spatial error SUR by GM and ML |
 | {doc}`panels` | Fixed, random and pooled spatial panels |
 
 ## Scale and simulation

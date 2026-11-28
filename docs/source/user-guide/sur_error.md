@@ -1,0 +1,80 @@
+---
+jupytext:
+  text_representation:
+    format_name: myst
+kernelspec:
+  display_name: Python 3
+  language: python
+  name: python3
+---
+
+# Spatial error SUR
+
+Each equation of a SUR system gets a spatially autoregressive error,
+$y_g = X_g \beta_g + u_g$, $u_g = \lambda_g W u_g + \varepsilon_g$, with
+$E[\varepsilon_g \varepsilon_h'] = \sigma_{gh} I$
+{cite:p}`anselin1988,anselin2016sur`. Both classes mirror `spreg.sur_error`:
+
+| Class | $\lambda_g$ | $\beta$ | Tests |
+|---|---|---|---|
+| {class}`~torchspreg.SURerrorGM` | KP moments of each equation's OLS residuals {cite:p}`kelejian1999` | one FGLS step on filtered data | Chow between equations |
+| {class}`~torchspreg.SURerrorML` | ML, alternating with FGLS | FGLS | LR on $\Sigma$ and on the $\lambda_g$; with `vm`, Wald tests on the $\lambda_g$ |
+
+One Gram matrix of $[X_g, y_g, W X_g, W y_g]$ makes every filtered cross
+product and $\Sigma(\lambda)$ a small matrix product. One log-determinant
+object serves all $\lambda_g$: sparse LU by default (as spreg), or `"cheb"`
+and `"mc"` for large $n$. The `vm` traces are dense for $n \le 5000$, else
+log-determinant derivatives and Hutchinson probes shared by the equations.
+
+```{code-cell} ipython3
+import warnings
+
+import geopandas as gpd
+import libpysal
+import numpy as np
+import pandas as pd
+from libpysal.graph import Graph
+
+import torchspreg
+
+warnings.filterwarnings("ignore")  # islands in the contiguity graph
+
+libpysal.examples.load_example("NCOVR")
+gdf = gpd.read_file(libpysal.examples.get_path("NAT.shp"))
+w = Graph.build_contiguity(gdf, rook=False).transform("r")
+ys, xs = ["HR80", "HR90"], [["PS80", "UE80"], ["PS90", "UE90"]]
+```
+
+## ML
+
+```{code-cell} ipython3
+ml = torchspreg.SURerrorML(
+    ys, xs, w, df=gdf, vm=True, spat_diag=True, name_ds="NCOVR", name_w="queen"
+)
+print(ml.summary)
+```
+
+`LR test on lambda` compares with the non-spatial SUR; the `lambda` row of the
+Chow tests asks whether $\lambda_1 = \lambda_2$.
+
+## GM
+
+```{code-cell} ipython3
+gm = torchspreg.SURerrorGM(ys, xs, w, df=gdf)
+pd.DataFrame(
+    {"GM": gm.lamsur.ravel(), "ML": ml.lamsur.ravel()},
+    index=["lambda_1", "lambda_2"],
+).round(4)
+```
+
+## Notes
+
+- spreg's ML stops when an iteration changes the log likelihood by at most
+  `epsilon`; on NCOVR its $\lambda$ are about $2 \times 10^{-7}$ from the joint
+  optimum. `method="lu"` follows spreg's steps; `"ord"`, `"cheb"` and `"mc"`
+  use the exact gradient.
+- With `regimes`, spreg's per-equation ML starts fail (its `errllik` is
+  $-\infty$). torchspreg fits each equation; `spreg_compat=True` reproduces
+  spreg.
+- `method="cheb"` with three equations on a $10^6$-cell raster runs in the
+  test suite (`test_scale_raster`), on the CPU and on MPS.
