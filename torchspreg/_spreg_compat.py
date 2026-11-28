@@ -491,6 +491,30 @@ REIMPLEMENTED: dict[str, str] = {
         "w.full() and inv(B'B)); spreg PR 220 fixes, spreg_compat=True keeps "
         "spreg's LMJ p-value"
     ),
+    "spreg.panel.BaseML_LagRE, panel_re.BasePanel_RE_Lag (ML_LagRE)": (
+        "panel_re_ml._fit_lag: phi and rho searches on within and between "
+        "Grams ((k + 2) x (k + 2)), traces from info_traces (spreg: w.full(), "
+        "spinv); spreg PR 215's phi information entries, spreg_compat=True "
+        "keeps spreg's"
+    ),
+    "spreg.panel.BaseML_ErrorRE, panel_utils._error_re_filter (ML_ErrorRE)": (
+        "panel_re_ml._ErrorRE: sparse LU of I + T phi BB', or Lanczos "
+        "quadrature on BB' (spreg: w.full(), dense Cholesky and inverses)"
+    ),
+    "spreg.panel_re.BasePanel_RE_Error, err_c_loglik_ord (Panel_RE_Error)": (
+        "panel_re_ml._ErrorRE on the symmetric similar matrix of W, without "
+        "its eigendecomposition; betas of the likelihood (spreg's depend on "
+        "eigenvector signs)"
+    ),
+    "spreg.summary_output.Panel_FE_Lag, Panel_FE_Error (Panel_RE_Lag, "
+    "Panel_RE_Error)": "panel_ml._PanelMLFacade._legacy_summary",
+    "spreg.output._summary_impacts (ML_LagRE)": (
+        "summary_impacts: matrix-free multipliers on the N-level W"
+    ),
+    "spreg.diagnostics_panel.panel_Hausman (panel_Hausman)": (
+        "torchspreg.diagnostics_panel.panel_Hausman: the same k x k algebra on "
+        "the fits' betas and varb"
+    ),
 }
 
 SUPPORTED_METHODS = ("FULL", "LU", "ORD", "CHEB", "MC")

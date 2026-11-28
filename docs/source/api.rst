@@ -80,6 +80,18 @@ Spatial panel models by ML (:mod:`torchspreg.panel_ml`, ``spreg.panel`` and
    panel_ml.PanelSpatialError
    panel_ml.PanelLogDet
 
+Random-effects spatial panels by ML (:mod:`torchspreg.panel_re_ml`,
+``spreg.panel`` and ``spreg.panel_re``): sparse LU or Lanczos quadrature on
+:math:`I + T\phi BB'`.
+
+.. autosummary::
+   :toctree: generated/
+
+   ML_LagRE
+   ML_ErrorRE
+   Panel_RE_Lag
+   Panel_RE_Error
+
 SUR and 3SLS
 ------------
 
@@ -276,6 +288,7 @@ Pooled-panel LM tests without the dense ``NT x NT`` annihilator
    panel_lm_tests
    BSK_tests
    diagnostics_panel.lmc_re_terms
+   panel_Hausman
 
 Probit diagnostics
 ------------------

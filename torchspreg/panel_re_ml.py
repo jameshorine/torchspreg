@@ -118,6 +118,8 @@ __all__ = [
 _LN2PI = math.log(2.0 * math.pi)
 _DEPRECATED = "This function is deprecated and was superseded by spreg.{} in panel.py"
 _MATRIX_FREE = ("cheb", "mc")
+#: solves inside Hutchinson trace estimates (Monte Carlo error dominates)
+_TRACE_TOL = 1e-9
 
 
 # ---------------------------------------------------------------------------
@@ -151,8 +153,7 @@ def _cg(apply, B: torch.Tensor, tol: float = 1e-10, maxiter: int = 2000):
         rs = rs_new
     if bool(active.any()):
         warnings.warn(
-            f"conjugate gradients did not reach tol={tol:g} in {maxiter} "
-            "iterations",
+            f"conjugate gradients did not reach tol={tol:g} in {maxiter} iterations",
             RuntimeWarning,
             stacklevel=2,
         )
@@ -249,7 +250,9 @@ class _Between:
                     "ML_ErrorRE"
                 )
             self._csr = S
-            self.s = to_device(torch.from_numpy(s).reshape(-1, 1), cross.device, cross.dtype)
+            self.s = to_device(
+                torch.from_numpy(s).reshape(-1, 1), cross.device, cross.dtype
+            )
 
     @property
     def csr(self) -> sp.csr_array:
@@ -271,11 +274,11 @@ class _Between:
     def Bt(self, lam: float, Z):
         return Z - lam * self.rmv(Z)
 
-    def binv(self, lam: float, Z):
+    def binv(self, lam: float, Z, tol: float = 1e-12):
         """:math:`B^{-1} Z` (similar to the resolvent of ``W``)."""
         if self.symmetrized:
-            return self.s * resolvent(self.cross, lam, Z / self.s)
-        return resolvent(self.cross, lam, Z)
+            return self.s * resolvent(self.cross, lam, Z / self.s, tol=tol)
+        return resolvent(self.cross, lam, Z, tol=tol)
 
 
 class _ExactM:
@@ -315,7 +318,7 @@ class _ErrorRE:
         normalize: bool = True,
         exact: bool = True,
         slq_probes: int = 16,
-        slq_steps: int = 30,
+        slq_steps: int = 20,
         cg_tol: float = 1e-10,
         vm_traces: str = "auto",
         trace_probes: int = 32,
@@ -344,8 +347,12 @@ class _ErrorRE:
                 self.probes = torch.eye(self.N, dtype=op.dtype, device=op.device)
                 self._probe_scale = float(self.N)
             else:
-                self.probes = _rademacher(self.N, int(slq_probes), seed, op.device, op.dtype)
+                self.probes = _rademacher(
+                    self.N, int(slq_probes), seed, op.device, op.dtype
+                )
                 self._probe_scale = 1.0
+            cross = op.op
+            self._frob = cross.trace_w2 if symmetrized else cross.trace_wtw
         self.nfev = 0
 
     # -- pieces ----------------------------------------------------------------
@@ -386,41 +393,55 @@ class _ErrorRE:
 
     # -- matrix-free path ------------------------------------------------------
     def _quadrature(self, lam: float):
-        """Lanczos on :math:`BB'`: SLQ probes and the quadratic forms of ``U``."""
+        """Lanczos on :math:`A = BB'` from the SLQ probes, the columns of ``U``
+        and their pairwise sums."""
         U = self.Zbar - lam * self.VZbar
         nu = as_cpu64(U.norm(dim=0))
-        Un = U / to_device(torch.from_numpy(np.where(nu > 0, nu, 1.0)), U.device, U.dtype)
+        Un = U / to_device(
+            torch.from_numpy(np.where(nu > 0, nu, 1.0)), U.device, U.dtype
+        )
         k1 = self.k1
         pairs = [(i, j) for i in range(k1) for j in range(i + 1, k1)]
         cols = [self.probes, Un]
         if pairs:
             ii, jj = (list(t) for t in zip(*pairs, strict=True))
-            cols += [Un[:, ii] + Un[:, jj], Un[:, ii] - Un[:, jj]]
+            cols.append(Un[:, ii] + Un[:, jj])
         alpha, beta, norms = _lanczos(
             self._apply_a(lam), torch.cat(cols, dim=1), self.slq_steps
         )
         theta, Y = _gauss(alpha, beta)
         w = Y[:, 0, :] ** 2 * (norms**2)[:, None]
-        return theta, w, nu, pairs
+        p = self.probes.shape[1]
+        # tr(A) = |B|_F^2 = N + lam^2 tr(V'V) (zero diagonal): control variate
+        tr_a = self.N + lam * lam * self._frob
+        za = alpha[:p, 0] * norms[:p] ** 2  # z'Az
+        return dict(theta=theta, w=w, nu=nu, pairs=pairs, tr_a=tr_a, za=za)
 
-    def _profile(self, lam: float, quad=None):
+    def _slq(self, quad: dict, c: float) -> float:
+        """:math:`\\log|I + cA|` by SLQ, with the linear part of
+        :math:`\\log(1 + c\\theta)` traced exactly."""
+        p = self.probes.shape[1]
+        theta, w = quad["theta"][:p], quad["w"][:p]
+        a1 = c / (1.0 + c * quad["tr_a"] / self.N)
+        est = (w * np.log1p(c * theta)).sum(1) - a1 * quad["za"]
+        return float(est.mean()) * self._probe_scale + a1 * quad["tr_a"]
+
+    def _profile(self, lam: float):
         """``(value, ratio)`` minimizing over the ratio at ``lam``."""
         self.nfev += 1
-        theta, w, nu, pairs = self._quadrature(lam) if quad is None else quad
+        quad = self._quadrature(lam)
         p, k1, T = self.probes.shape[1], self.k1, self.T
+        theta, w, pairs = quad["theta"][p:], quad["w"][p:], quad["pairs"]
         Gw = self.within(lam)
-        npair = len(pairs)
-        scale = np.outer(nu, nu)
+        scale = np.outer(quad["nu"], quad["nu"])
 
         def f(s):
-            ratio = s / (1.0 - s)
-            c = T * ratio
-            ld_m = float((w[:p] * np.log1p(c * theta[:p])).sum(1).mean()) * self._probe_scale
-            q = (w[p:] / (1.0 + c * theta[p:])).sum(1)
+            c = T * s / (1.0 - s)
+            q = (w / (1.0 + c * theta)).sum(1)
             Q = np.diag(q[:k1])
             for m, (i, j) in enumerate(pairs):
-                Q[i, j] = Q[j, i] = 0.25 * (q[k1 + m] - q[k1 + npair + m])
-            return self.value(Gw + T * Q * scale, ld_m, lam)
+                Q[i, j] = Q[j, i] = 0.5 * (q[k1 + m] - q[i] - q[j])
+            return self.value(Gw + T * Q * scale, self._slq(quad, c), lam)
 
         res = minimize_scalar(
             f, bounds=(0.0, 1.0 - 1e-12), method="bounded", options={"xatol": 1e-11}
@@ -428,10 +449,7 @@ class _ErrorRE:
         return float(res.fun), float(res.x / (1.0 - res.x))
 
     def ld_m_slq(self, lam: float, ratio: float) -> float:
-        theta, w, _, _ = self._quadrature(lam)
-        p = self.probes.shape[1]
-        ld = (w[:p] * np.log1p(self.T * ratio * theta[:p])).sum(1).mean()
-        return float(ld) * self._probe_scale
+        return self._slq(self._quadrature(lam), self.T * ratio)
 
     # -- estimates ---------------------------------------------------------------
     def finish(self, lam: float, ratio: float, cholesky: bool) -> dict:
@@ -452,7 +470,9 @@ class _ErrorRE:
         b = np.linalg.solve(xsxs, G[1:, 0])
         ee = G[0, 0] - G[0, 1:] @ b
         sig2 = ee / n
-        v = to_device(torch.from_numpy(np.r_[1.0, -b]).reshape(-1, 1), U.device, U.dtype)
+        v = to_device(
+            torch.from_numpy(np.r_[1.0, -b]).reshape(-1, 1), U.device, U.dtype
+        )
         within = (self.D - lam * self.WD) @ v
         rb = U @ v  # B (ybar - xbar b)
         if cholesky and m is not None:
@@ -462,7 +482,10 @@ class _ErrorRE:
         else:
             c = T * ratio
             wb = _matrix_function(
-                self._apply_a(lam), rb, lambda t: 1.0 / np.sqrt(1.0 + c * t), 4 * self.slq_steps
+                self._apply_a(lam),
+                rb,
+                lambda t: 1.0 / np.sqrt(1.0 + c * t),
+                4 * self.slq_steps,
             )
         e_filtered = within + wb.repeat(T, 1)
         return dict(
@@ -474,7 +497,7 @@ class _ErrorRE:
             m=m,
         )
 
-    def _h_solver(self, lam, ratio, m):
+    def _h_solver(self, lam, ratio, m, tol=_TRACE_TOL):
         if m is not None:
 
             def solve(R):
@@ -483,14 +506,16 @@ class _ErrorRE:
 
             return solve
         apply = self._apply_m(lam, self.T * ratio)
-        return lambda R: _cg(apply, R, self.cg_tol)
+        return lambda R: _cg(apply, R, tol)
 
     def _how(self) -> str:
         how = self.vm_traces
         if how == "auto":
             how = "dense" if self.N <= _DENSE_TRACE_MAX_N else "stochastic"
         if how not in ("dense", "stochastic"):
-            raise ValueError(f"vm_traces must be 'auto', 'dense' or 'stochastic', got {how!r}")
+            raise ValueError(
+                f"vm_traces must be 'auto', 'dense' or 'stochastic', got {how!r}"
+            )
         return how
 
     def _probe_blocks(self):
@@ -545,8 +570,9 @@ class _ErrorRE:
         W = bt.cross
 
         def S(Z):
-            return W.matmat(resolvent(W, lam, Z)) + resolvent(
-                W, lam, W.rmatmat(Z), transpose=True
+            tol = _TRACE_TOL
+            return W.matmat(resolvent(W, lam, Z, tol=tol)) + resolvent(
+                W, lam, W.rmatmat(Z), tol=tol, transpose=True
             )
 
         def P(Z):
@@ -554,7 +580,8 @@ class _ErrorRE:
 
         acc = dict.fromkeys(("hshs", "hshp", "hsh", "hphp", "hph", "hh"), 0.0)
         count, exact = 0, False
-        for Z, exact in self._probe_blocks():
+        for Z, block_exact in self._probe_blocks():
+            exact = block_exact
             Hz = H(Z)
             HSz, HPz = H(S(Z)), H(P(Z))
             SHz, PHz = S(Hz), P(Hz)
@@ -611,16 +638,21 @@ class _ErrorRE:
         bt = self.between
         apply = lambda V: V + c * bt.B(lam, bt.B(lam, V))  # noqa: E731
         tr = info_traces(
-            bt.cross, lam, logdet=self.logdet, how="stochastic", probes=self.trace_probes
+            bt.cross,
+            lam,
+            logdet=self.logdet,
+            how="stochastic",
+            probes=self.trace_probes,
         )
         acc = np.zeros(6)
         count, exact = 0, False
-        for Z, exact in self._probe_blocks():
-            qz = _cg(apply, Z, self.cg_tol)
+        for Z, block_exact in self._probe_blocks():
+            exact = block_exact
+            qz = _cg(apply, Z, _TRACE_TOL)
             Bz, Bqz = bt.B(lam, Z), bt.B(lam, qz)
-            SBiz = bt.mv(bt.binv(lam, Z))
+            SBiz = bt.mv(bt.binv(lam, Z, _TRACE_TOL))
             SBqz = bt.mv(Bqz)
-            SBiqz = bt.mv(bt.binv(lam, qz))
+            SBiqz = bt.mv(bt.binv(lam, qz, _TRACE_TOL))
             for i, (a, b) in enumerate(
                 [(Bz, Bqz), (Z, qz), (SBiz, qz), (Bqz, Bqz), (SBqz, qz), (SBiqz, qz)]
             ):
@@ -674,8 +706,9 @@ def _fit_lag(
         v = np.r_[-b, 1.0, -rho]
         ew, eb = v @ Gw @ v, v @ Gb @ v
         res_phi = search(
-            lambda p, ew=ew, eb=eb: 0.5 * n * math.log(ew + T * p * p * eb)
-            - 0.5 * N * math.log(p * p),
+            lambda p, ew=ew, eb=eb: (
+                0.5 * n * math.log(ew + T * p * p * eb) - 0.5 * N * math.log(p * p)
+            ),
             phi_bounds,
         )
         phi = float(res_phi.x)
@@ -686,10 +719,10 @@ def _fit_lag(
         e01 = G[k, k + 1] - G[:k, k] @ b1
         e11 = G[k + 1, k + 1] - G[:k, k + 1] @ b1
         res_rho = search(
-            lambda r, e00=e00, e01=e01, e11=e11: 0.5
-            * n
-            * math.log((e00 - 2 * r * e01 + r * r * e11) / n)
-            - logdet.value(r),
+            lambda r, e00=e00, e01=e01, e11=e11: (
+                0.5 * n * math.log((e00 - 2 * r * e01 + r * r * e11) / n)
+                - logdet.value(r)
+            ),
             rho_bounds,
         )
         rho = float(res_rho.x)
@@ -713,7 +746,9 @@ def _fit_lag(
     xTwpy, wpy2 = Gq[:k, k], Gq[k, k]
     y64, u64, pe64 = as_cpu64(y), as_cpu64(u), as_cpu64(predy_e)
     sig2 = float((u64.T @ u64)[0, 0]) / n
-    tr = info_traces(op.op, rho, logdet=cross_logdet, how=vm_traces, probes=trace_probes)
+    tr = info_traces(
+        op.op, rho, logdet=cross_logdet, how=vm_traces, probes=trace_probes
+    )
     s = sig2
     v = np.zeros((k + 3, k + 3))
     v[:k, :k] = G[:k, :k] / s
@@ -818,7 +853,7 @@ class _REFacade(_PanelMLFacade):
         x0=(0.0, 0.1),
         vm_traces="auto",
         slq_probes=16,
-        slq_steps=30,
+        slq_steps=20,
         trace_probes=32,
     ):
         exact = self.method.lower() not in _MATRIX_FREE
@@ -901,7 +936,9 @@ class _REFacade(_PanelMLFacade):
         self.nfev = core.nfev
 
     def _fit_lag(self, data, *, legacy, epsilon, spreg_compat, vm_traces, trace_probes):
-        bounds = ((0.0, 1.0), (-1.0, 1.0)) if legacy else ((1e-8, 0.99999999), (-0.99, 0.99))
+        bounds = (
+            ((0.0, 1.0), (-1.0, 1.0)) if legacy else ((1e-8, 0.99999999), (-0.99, 0.99))
+        )
         fit = _fit_lag(
             data,
             self._cross_logdet,
@@ -1137,7 +1174,7 @@ class ML_ErrorRE(_REFacade):
         dtype=None,
         vm_traces="auto",
         slq_probes=16,
-        slq_steps=30,
+        slq_steps=20,
         trace_probes=32,
         **logdet_kw,
     ):
@@ -1307,7 +1344,7 @@ class Panel_RE_Error(_REFacade):
         dtype=None,
         vm_traces="auto",
         slq_probes=16,
-        slq_steps=30,
+        slq_steps=20,
         trace_probes=32,
         **logdet_kw,
     ):

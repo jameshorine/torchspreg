@@ -539,7 +539,7 @@ def BSK_tests(  # noqa: N802 (spreg's name)
     return _bsk(reg, PanelOperator(cross, n // cross.n), which, GM_BSK, spreg_compat)
 
 
-def panel_Hausman(panel_fe, panel_re, sp_lag=True):  # noqa: N802 (spreg's name)
+def panel_Hausman(panel_fe, panel_re, sp_lag=True):  # noqa: N802, ARG001 (spreg's)
     r"""Hausman test of random against fixed effects in a spatial panel.
 
     ``spreg.diagnostics_panel.panel_Hausman`` as fixed in spreg 1.9.2 (PR

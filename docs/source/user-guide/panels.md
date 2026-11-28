@@ -23,6 +23,8 @@ blocks without forming the Kronecker product.
 | {class}`~torchspreg.ML_LagFE` | fixed-effects spatial lag by ML {cite:p}`elhorst2003` | `spreg.ML_LagFE` |
 | {class}`~torchspreg.ML_ErrorFE` | fixed-effects spatial error by ML {cite:p}`elhorst2003` | `spreg.ML_ErrorFE` |
 | {class}`~torchspreg.ML_ErrorPooled` | pooled spatial error by ML | `spreg.ML_ErrorPooled` |
+| {class}`~torchspreg.ML_LagRE` | random-effects spatial lag by ML {cite:p}`elhorst2003` | `spreg.ML_LagRE` |
+| {class}`~torchspreg.ML_ErrorRE` | random-effects spatial error by ML {cite:p}`elhorst2003` | `spreg.ML_ErrorRE` |
 
 ```{code-cell} ipython3
 import contextlib
@@ -137,6 +139,54 @@ print(lag.summary)
 | degrees of freedom | $NT - k$ (the $N$ effects are not counted) |
 | `mu_i` | $\bar y_i - \bar x_i'\beta - \rho (W\bar y)_i$ (lag), $\bar y_i - \bar x_i'\beta$ (error) |
 | `Panel_FE_Lag`, `Panel_FE_Error` | deprecated: `logll` lower by $(NT/2)\log(NT)$, legacy summary |
+
+## Random effects by ML
+
+{class}`~torchspreg.ML_LagRE` alternates searches over $\rho$ and the
+quasi-demeaning weight $\phi$, as spreg, on $(k+2) \times (k+2)$ Gram
+matrices. {class}`~torchspreg.ML_ErrorRE` maximizes over $\lambda$ and
+$\phi = \sigma^2_u / \sigma^2$; its likelihood needs
+$M = I_N + T\phi BB'$ with $B = I - \lambda W$:
+
+| method | $\log\lvert M\rvert$ and $U'M^{-1}U$ | search |
+|---|---|---|
+| `"lu"` (default), `"full"`, `"ord"` | sparse LU of $M$ | spreg's joint L-BFGS-B |
+| `"cheb"`, `"mc"` | Lanczos quadrature on $BB'$ {cite:p}`ubaru2017` | $\phi$ profiled out, bounded search on $\lambda$ |
+
+spreg forms $W$ densely with Cholesky factors and inverses of size $N$.
+{func}`~torchspreg.panel_Hausman` tests random against fixed effects
+{cite:p}`elhorst2014`:
+
+```{code-cell} ipython3
+re_lag = torchspreg.ML_LagRE(y, x, w, spat_impacts=None)
+re_err = torchspreg.ML_ErrorRE(y, x, w)
+fe_lag = torchspreg.ML_LagFE(y, x, w, spat_impacts=None)
+fe_err = torchspreg.ML_ErrorFE(y, x, w)
+with contextlib.redirect_stdout(io.StringIO()):
+    W = w.to_W()
+    ref_lag, ref_err = spreg.ML_LagRE(y, x, W), spreg.ML_ErrorRE(y, x, W)
+pd.DataFrame({
+    "torchspreg": np.r_[re_lag.betas[:, 0], re_err.betas[:, 0]],
+    "spreg": np.r_[ref_lag.betas[:, 0], ref_err.betas[:, 0]],
+}, index=[f"lag {n}" for n in re_lag.name_x] + [f"error {n}" for n in re_err.name_x])
+```
+
+```{code-cell} ipython3
+pd.DataFrame(
+    [torchspreg.panel_Hausman(fe_lag, re_lag), torchspreg.panel_Hausman(fe_err, re_err)],
+    index=["lag", "error"], columns=["H", "p-value"],
+)
+```
+
+| defect in spreg (fixed by default) | `spreg_compat=True` |
+|---|---|
+| `ML_LagRE`: asymmetric $\phi$ entries of the information matrix (spreg PR 215) | keeps spreg's |
+| `Panel_RE_Error`: search on $(\lambda, \phi)$ that can stop at its start value | keeps spreg's |
+
+The deprecated `Panel_RE_Lag` and `Panel_RE_Error` keep spreg's conventions
+(no $(N/2)\log\phi^2$ in `logll`; $\sigma^2_u = \phi^2\sigma^2$).
+spreg's `Panel_RE_Error` betas depend on the signs of eigenvectors; torchspreg
+reports those of its likelihood.
 
 ## The panel weights operator
 
