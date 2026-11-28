@@ -36,6 +36,7 @@ spreg-compatible models
    GM_Endog_Error_Het_Regimes
    GM_Combo_Het_Regimes
    Probit
+   NSLX
 
 Panels
 ------
@@ -126,6 +127,9 @@ Base estimators
    fit_probit
    ProbitFit
    probit.newton
+   BaseNSLX
+   fit_nslx
+   NSLXFit
 
 Torch-native models
 -------------------
@@ -192,6 +196,16 @@ test of the spatial Durbin model (``ML_Lag(slx_lags=...)``,
 
    spatial_lags
    comfac_test
+
+The nonlinear SLX model (:class:`NSLX`) uses distance-decay weights from a
+``k``-nearest-neighbour graph built once (:mod:`torchspreg.nslx`,
+``spreg.utils.make_wnslx``).
+
+.. autosummary::
+   :toctree: generated/
+
+   nslx_weights
+   NSLXWeights
 
 Diagnostics
 -----------

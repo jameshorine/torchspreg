@@ -59,6 +59,7 @@ REUSED: dict[str, tuple[str, tuple[str, ...]]] = {
     "_summary_dwh": ("spreg.output", ("reg",)),
     "_summary_iteration": ("spreg.output", ("reg",)),
     "_probit_out": ("spreg.output", ("reg", "spat_diag")),
+    "_nslx_out": ("spreg.output", ("reg", "section")),
     "_summary_impacts": (
         "spreg.output",
         ("reg", "w", "spat_impacts", "slx_lags", "slx_vars"),
@@ -456,6 +457,23 @@ REIMPLEMENTED: dict[str, str] = {
     ),
     "spreg.diagnostics.se_betas, t_stat (Probit)": (
         "torchspreg.diagnostics.se_betas, t_stat (z_stat=True) on betas and vm"
+    ),
+    "spreg.utils.make_wnslx (NSLX)": (
+        "nslx.nslx_weights: one multithreaded scipy k-d tree query into n x k "
+        "arrays (arc distances as libpysal's Arc_KDTree); to_csr() gives "
+        "spreg's matrix"
+    ),
+    "spreg.user_output.check_coords (NSLX)": (
+        "nslx._check_coords: arrays, DataFrame columns or a point GeoSeries "
+        "(any index; spreg's reads data[0])"
+    ),
+    "spreg.nslx.nlmod, _nltransform, nslxobj (NSLX)": (
+        "nslx.fit_nslx: W(alpha) x from n x k arrays on the device, the "
+        "Jacobian by reverse-mode autograd (spreg's analytic gradients are "
+        "wrong: an extra log(alpha d) for 'exponential', NaN for 'power')"
+    ),
+    "spreg.diagnostics.log_likelihood, akaike, schwarz (NSLX)": (
+        "torchspreg.diagnostics.log_likelihood, akaike, schwarz from utu, n, k"
     ),
     "spreg.diagnostics_panel.BSK_tests (BSK_tests)": (
         "torchspreg.diagnostics_panel.BSK_tests: products of W and W' per "

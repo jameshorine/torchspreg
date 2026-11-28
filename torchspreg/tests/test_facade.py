@@ -170,9 +170,11 @@ def test_public_exports():
         "sur",
         "sur_utils",
         "diagnostics_sur",
+        "nslx",
     ):
         mod = getattr(torchspreg, module)
         assert all(hasattr(mod, name) for name in mod.__all__)
     assert torchspreg.spatial_lags is torchspreg.models.spatial_lags
     assert torchspreg.Impacts is torchspreg.impacts.Impacts
     assert torchspreg.Probit is torchspreg.probit.Probit
+    assert torchspreg.NSLX is torchspreg.nslx.NSLX
