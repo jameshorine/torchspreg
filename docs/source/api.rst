@@ -35,6 +35,10 @@ spreg-compatible models
    GM_Error_Het_Regimes
    GM_Endog_Error_Het_Regimes
    GM_Combo_Het_Regimes
+   GM_Error_Hom_Regimes
+   GM_Endog_Error_Hom_Regimes
+   GM_Combo_Hom_Regimes
+   GMM_Error_Regimes
    Probit
    NSLX
 

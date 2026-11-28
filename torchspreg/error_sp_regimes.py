@@ -1,16 +1,19 @@
-r"""GM spatial error models with regimes (spreg ``error_sp(_het)_regimes``).
+r"""GM error models with regimes (spreg ``error_sp(_het, _hom)_regimes``).
 
-The KP98 (Kelejian and Prucha 1998, 1999) and heteroskedastic (Arraiz et al.
-2010) GM error, endogenous-error and combo models with coefficients by regime:
+The KP98 (Kelejian and Prucha 1998, 1999), heteroskedastic (Arraiz et al.
+2010) and homoskedastic (Drukker et al. 2013) GM error, endogenous-error and
+combo models with coefficients by regime:
 
-=========================  ================================================
-Class                      Model
-=========================  ================================================
-:class:`GM_Error_Regimes`  KP98 error model
-GM_Endog_Error_Regimes     KP98 error model with endogenous variables
-:class:`GM_Combo_Regimes`  KP98 SARAR (``W y`` instrumented)
-``*_Het_Regimes``          the same with the heteroskedastic GM steps
-=========================  ================================================
+==========================  ================================================
+Class                       Model
+==========================  ================================================
+:class:`GM_Error_Regimes`   KP98 error model
+GM_Endog_Error_Regimes      KP98 error model with endogenous variables
+:class:`GM_Combo_Regimes`   KP98 SARAR (``W y`` instrumented)
+``*_Het_Regimes``           the same with the heteroskedastic GM steps
+``*_Hom_Regimes``           the same with the homoskedastic GM steps
+:class:`GMM_Error_Regimes`  one entry point: ``estimator`` x model
+==========================  ================================================
 
 Two fits, chosen by spreg's option rules:
 
@@ -22,18 +25,20 @@ Two fits, chosen by spreg's option rules:
 
 As spreg, the pooled fits filter the columns ``[1, X]`` and then split them by
 regime, :math:`(W X)_r`. KP98 pooled fits are built from segment Grams of
-``[Z, H]`` (no ``n x K`` design). The heteroskedastic pooled fits use the
-expanded design as a dense ``n x K`` tensor, because spreg's covariance filters
-the regime columns, :math:`X_r - \lambda W X_r`. Nothing ``n x n`` is formed.
+``[Z, H]`` (no ``n x K`` design). The het and hom pooled fits use the expanded
+design as a dense ``n x K`` tensor, because spreg's covariance filters the
+regime columns, :math:`X_r - \lambda W X_r`. Nothing ``n x n`` is formed; the
+hom traces come from the trace kernels (:class:`~torchspreg.GM_Error_Hom`).
 
 Differences from spreg (``spreg_compat=False``, the default):
 
-- pooled ``GM_Endog_Error_Het_Regimes`` and ``GM_Combo_Het_Regimes``: the data
-  are filtered with the current :math:`\lambda` in every iteration (spreg
-  filters with the first-step :math:`\lambda_1` throughout, so ``max_iter``
-  does not change the betas), and the combo model clips :math:`\rho` to
-  ``[-0.9, 0.9]`` as :class:`~torchspreg.GM_Combo_Het` (spreg's pooled
-  regimes classes do not clip);
+- pooled ``GM_Endog_Error_Het_Regimes``, ``GM_Combo_Het_Regimes`` and the
+  three ``*_Hom_Regimes``: the data are filtered with the current
+  :math:`\lambda` in every iteration (spreg filters with the first-step
+  :math:`\lambda_1` throughout, so ``max_iter`` does not change the betas),
+  and ``GM_Combo_Het_Regimes`` clips :math:`\rho` to ``[-0.9, 0.9]`` as
+  :class:`~torchspreg.GM_Combo_Het` (spreg's pooled regimes classes do not
+  clip);
 - separate ``GM_Endog_Error_Het_Regimes``: the last coefficient is not clipped
   (as :class:`~torchspreg.GM_Endog_Error_Het`), and :math:`\lambda` is named
   ``r_lambda`` (spreg: ``rlambda``);
@@ -48,10 +53,10 @@ Differences from spreg (``spreg_compat=False``, the default):
 - the Chow test of pooled endogenous models locates the coefficients by the
   design (as :class:`~torchspreg.TSLS_Regimes`).
 
-``spreg_compat=True`` reproduces all of these. In both modes the
-heteroskedastic classes pass ``hard_bound`` to the moment solver, so they raise
-as soon as any :math:`\lambda` step reaches :math:`\pm 0.99`, as spreg.
-``GMM_Error_Regimes`` and the homoskedastic variants are not here yet.
+``spreg_compat=True`` reproduces all of these. In both modes the het and hom
+classes pass ``hard_bound`` to the moment solver, so they raise as soon as any
+:math:`\lambda` step reaches :math:`\pm 0.99`, as spreg. spreg's hom classes
+fail on SciPy 2.0 (``get_vc_hom`` uses ``scipy.sparse.csr``); these do not.
 
 References
 ----------
@@ -63,6 +68,9 @@ Kelejian, H. H. and Prucha, I. R. (1999). *International Economic Review*
 
 Arraiz, I., Drukker, D. M., Kelejian, H. H. and Prucha, I. R. (2010).
 *Journal of Regional Science* 50(2), 592-614.
+
+Drukker, D. M., Egger, P. and Prucha, I. R. (2013). *Econometric Reviews*
+32(5-6), 686-733.
 
 Anselin, L. (1990). Spatial dependence and spatial structural instability in
 applied regression analysis. *Journal of Regional Science* 30(2), 185-207.
@@ -107,16 +115,27 @@ from .error_sp_het import (
     _omega_gs2sls,
     _vm_het,
 )
+from .error_sp_hom import (
+    _fit_gm_endog_error_hom,
+    _fit_gm_error_hom,
+    _Hom,
+    _vm_hom,
+    _vm_hom_ols,
+)
 from .operators import as_operator, spreg_matmat
 from .twosls_regimes import _assemble, _assemble_vec, _chow, _expand_csr, _make_design
 from .twosls_sp import set_endog
 
 __all__ = [
+    "GMM_Error_Regimes",
     "GM_Combo_Het_Regimes",
+    "GM_Combo_Hom_Regimes",
     "GM_Combo_Regimes",
     "GM_Endog_Error_Het_Regimes",
+    "GM_Endog_Error_Hom_Regimes",
     "GM_Endog_Error_Regimes",
     "GM_Error_Het_Regimes",
+    "GM_Error_Hom_Regimes",
     "GM_Error_Regimes",
 ]
 
@@ -312,6 +331,54 @@ def _pooled_het_endog(
     return out | dict(iteration=iteration, warns=warns, psi=vc3, psi_se=het.psi_se)
 
 
+def _pooled_hom(op, design, yt, Z, Q, opts, compat) -> dict:
+    """spreg's pooled ``GM_(Endog_)Error_Hom_Regimes`` on the dense regime design.
+
+    ``Q`` None is the error model. ``compat`` filters with the first-step
+    lambda in every iteration (spreg).
+    """
+    max_iter, epsilon, _ = opts["it"]
+    hom = _Hom(op, opts["A1"])
+    hb = dict(hard_bound=opts["hard_bound"])
+    kx = len(design.name_x)
+    with torch.no_grad():
+        Zd = design.expand_dense(Z)
+        if Q is None:
+            u = _ols(yt, Zd).u
+        else:
+            Hb = torch.cat([Z[:, : design.p - design.k_yend], Q], 1)
+            H = _dense(Hb, _hcols(design, Q.shape[1]), design)
+            tsls = _tsls(yt, Zd[:, :kx], Zd[:, kx:], H)
+            u = tsls.u
+        lam1 = lam = optim_moments(hom.moments(u), **hb)
+        iteration, eps = 0, np.inf
+        while iteration < max_iter and eps > epsilon:
+            lf = lam1 if compat else lam
+            Zs = design.expand_dense(spatial_filter(op, lf, Z))
+            ys = spatial_filter(op, lf, yt)
+            if Q is None:
+                b = _ols(ys, Zs).betas
+            else:
+                b = _tsls(ys, Zs[:, :kx], Zs[:, kx:], H).betas
+            u = yt - _times(Zd, b)
+            moments = hom.moments(u)
+            e = spatial_filter(op, lam, u)
+            if Q is None:
+                psi = hom.psi(e)
+            else:
+                psi = hom.psi(e, hom.a1a2(e, Zs, H, tsls.hthi)[0])
+            lam2 = optim_moments(moments, psi, **hb)
+            eps, lam = abs(lam2 - lam), lam2
+            iteration += 1
+        # spreg filters the regime columns here: X_r - lam W X_r
+        if Q is None:
+            vm, sig2 = _vm_hom_ols(hom, Zd, u, lam, moments[0])
+        else:
+            vm, sig2 = _vm_hom(hom, H, tsls.hthi, Zd, u, lam, moments[0])
+        out = _result(op, yt, _times(Zd, b), b, lam, vm, sig2=sig2)
+    return out | dict(iteration=iteration, warns=[], psi=psi)
+
+
 # ===========================================================================
 # facade base
 # ===========================================================================
@@ -322,53 +389,75 @@ class _RegimeModel(RegimeResult):
 
 
 _TITLES = {
-    # (kind, het): (pooled, pooled with SLX)
-    ("error", False): (
+    # (kind, est): (pooled, pooled with SLX)
+    ("error", "kp98"): (
         "GM SPATIALLY WEIGHTED MODEL - REGIMES",
         "GM SPATIALLY WEIGHTED MODEL + SLX (SLX-Error) - REGIMES",
     ),
-    ("endog", False): (
+    ("endog", "kp98"): (
         "GM SPATIALLY WEIGHTED 2SLS - REGIMES",
         "GM SPATIALLY WEIGHTED 2SLS WITH SLX (SLX-Error) - REGIMES",
     ),
-    ("combo", False): (
+    ("combo", "kp98"): (
         "SPATIALLY WEIGHTED 2SLS - GM-COMBO MODEL - REGIMES",
         "SPATIALLY WEIGHTED 2SLS - GM-COMBO WITH SLX (GNSM) - REGIMES",
     ),
-    ("error", True): (
+    ("error", "het"): (
         "GM SPATIALLY WEIGHTED MODEL (HET) - REGIMES",
         "GM SPATIALLY WEIGHTED MODEL + SLX (Error-HET) - REGIMES",
     ),
-    ("endog", True): (
+    ("endog", "het"): (
         "GM SPATIALLY WEIGHTED 2SLS (HET) - REGIMES",
         "GM SPATIALLY WEIGHTED 2SLS + SLX (Error-HET) - REGIMES",
     ),
-    ("combo", True): (
+    ("combo", "het"): (
         "GM SPATIALLY WEIGHTED 2SLS-COMBO MODEL (HET) - REGIMES",
         "GM SPATIALLY WEIGHTED 2SLS-COMBO + SLX (GNSM-HET) - REGIMES",
     ),
+    ("error", "hom"): (
+        "GM SPATIALLY WEIGHTED MODEL (HOM) - REGIMES",
+        "GM SPATIALLY WEIGHTED MODEL + SLX (Error-HOM) - REGIMES",
+    ),
+    ("endog", "hom"): (
+        "GM SPATIALLY WEIGHTED 2SLS (HOM) - REGIMES",
+        "GM SPATIALLY WEIGHTED 2SLS WITH SLX (Error-HOM) - REGIMES",
+    ),
+    ("combo", "hom"): (
+        "GM SPATIALLY WEIGHTED 2SLS-COMBO MODEL (HOM) - REGIMES",
+        "GM SPATIALLY WEIGHTED 2SLS-COMBO WITH SLX (GNSM-HOM) - REGIMES",
+    ),
 }
-# per-regime titles: (kind, het) -> {(slx, lag): title}
+# per-regime titles: (kind, est) -> {(slx, lag): title}
 _SUB_TITLES = {
-    ("error", False): {
+    ("error", "kp98"): {
         (False, False): "GM SPATIALLY WEIGHTED LEAST SQUARES ESTIMATION - REGIME %s",
         (True, False): "GM SPATIALLY WEIGHTED LEAST SQUARES ESTIMATION - REGIME %s",
     },
-    ("endog", False): {
+    ("endog", "kp98"): {
         (False, True): "SPATIALLY WEIGHTED 2SLS - GM-COMBO MODEL - REGIME %s",
         (False, False): "SPATIALLY WEIGHTED 2SLS (GM) - REGIME %s",
         (True, True): "GM SPATIAL COMBO MODEL + SLX (GNSM) - REGIME %s",
         (True, False): "GM SPATIALLY WEIGHTED 2SLS + SLX (SLX-Error) - REGIME %s",
     },
-    ("error", True): {
+    ("error", "het"): {
         (False, False): "GM SPATIALLY WEIGHTED LS (HET) - REGIME %s",
         (True, False): "GM SPATIALLY WEIGHTED LS + SLX (Error-HET) - REGIME %s",
     },
-    ("endog", True): {
+    ("endog", "het"): {
         (False, True): "GM SPATIALLY WEIGHTED 2SLS-COMBO MODEL (HET)- REGIME %s",
         (False, False): "GM SPATIALLY WEIGHTED 2SLS (HET) - REGIME %s",
         (True, True): "GM SPATIAL COMBO MODEL + SLX (GNSM-HET) - REGIME %s",
         (True, False): "GM SPATIALLY WEIGHTED 2SLS + SLX (Error-HET) - REGIME %s",
+    },
+    ("error", "hom"): {  # spreg's titles say 2SLS
+        (False, False): "GM SPATIALLY WEIGHTED 2SLS (HOM) - REGIME %s",
+        (True, False): "GM SPATIALLY WEIGHTED 2SLS + SLX (Error-HOM) - REGIME %s",
+    },
+    ("endog", "hom"): {
+        (False, True): "GM SPATIALLY WEIGHTED 2SLS-COMBO MODEL (HOM)- REGIME %s",
+        (False, False): "GM SPATIALLY WEIGHTED 2SLS (HOM) - REGIME %s",
+        (True, True): "GM SPATIAL COMBO MODEL + SLX (GNSM-HOM) - REGIME %s",
+        (True, False): "GM SPATIALLY WEIGHTED 2SLS + SLX (Error-HOM) - REGIME %s",
     },
 }
 
@@ -415,22 +504,27 @@ class _GMRegimes(SpregFacade):
         self.output["regime"] = design.rlist + ["_Global"]
         self.output["equation"] = 0
 
-    def _set_iteration(self, fit, max_iter, step1c) -> None:
-        self.step1c = step1c
+    def _set_iteration(self, fit, est, opts) -> None:
+        max_iter, _, step1c = opts["it"]
+        if est == "het":
+            self.step1c = step1c
+        else:
+            self.A1 = opts["A1"]
         self.iteration = fit["iteration"]
         self.iter_stop = C.iter_msg(self.iteration, max_iter)
         for msg in fit["warns"]:
             C.set_warn(self, msg)
 
     # -- separate fits -------------------------------------------------------------
-    def _separate(self, kind, het, op, w, index, data, names, opts) -> None:
+    def _separate(self, kind, est, op, w, index, data, names, opts) -> None:
         """One model per regime on its restricted ``W`` (spreg's ``*_multi``).
 
         ``data`` = (y, x_constant, yend, q) NumPy; ``names`` = (name_x, name_yend,
         name_q); ``opts`` holds ``slx_lags``, ``add_lag`` (w_lags, lag_q, base,
         tensors) or None, ``it``, ``inv_method``, ``hard_bound``, ``psi``,
-        ``clip``, ``title_slx`` and ``vm``/``latex``.
+        ``clip``, ``A1``, ``title_slx`` and ``vm``/``latex``.
         """
+        het, iterative = est == "het", est != "kp98"
         y, xk, yend, q = data
         name_x, name_yend, name_q = names
         compat, tags = self._compat, self.regimes_set
@@ -456,7 +550,7 @@ class _GMRegimes(SpregFacade):
                     base = Xt[:, 1:] if base is None else base
                     Yt, Qt, _ = set_endog(op_u, yt, base, Yt, Qt, w_lags, lag_q)
         lag = add_lag is not None
-        titles = _SUB_TITLES[("endog" if endog else "error", het)]
+        titles = _SUB_TITLES[("endog" if endog else "error", est)]
         title = titles[(bool(opts["title_slx"]), lag)]
         results, frames = {}, []
         for r in tags:
@@ -464,26 +558,29 @@ class _GMRegimes(SpregFacade):
             sel = torch.as_tensor(ids, device=yt.device)
             m = _RegimeModel()
             if not endog:
-                fit = self._fit_error_r(w_i[r], yt[sel], Xt[sel], het, opts)
-                m._set_fit(fit, w_i[r], x=Xc[ids], y=y[ids], **self._attrs(fit, het))
+                fit = self._fit_error_r(w_i[r], yt[sel], Xt[sel], est, opts)
+                m._set_fit(fit, w_i[r], x=Xc[ids], y=y[ids], **self._attrs(fit, est))
             else:
                 ye, h = Yt[sel], torch.cat([Xt[sel], Qt[sel]], 1)
-                fit = self._fit_endog_r(w_i[r], yt[sel], Xt[sel], ye, h, het, opts)
+                fit = self._fit_endog_r(w_i[r], yt[sel], Xt[sel], ye, h, est, opts)
                 ye_np = as_cpu64(ye)
                 extra = dict(x=Xc[ids], y=y[ids], yend=ye_np)
                 extra["z"] = np.hstack((Xc[ids], ye_np))
-                if het:
+                if iterative:
                     extra["q"] = as_cpu64(Qt[sel])
                     extra["h"] = np.hstack((Xc[ids], extra["q"]))
                     extra["hth"] = fit.extra["hth"]
                 m._set_fit(fit, w_i[r], k=extra["z"].shape[1], **extra)
-                for key, val in self._attrs(fit, het).items():
+                for key, val in self._attrs(fit, est).items():
                     setattr(m, key, val)
-            if het:
-                m.step1c = opts["it"][2]
+            if iterative:
+                if het:
+                    m.step1c = opts["it"][2]
+                else:
+                    m.A1 = opts["A1"]
                 m.iteration = fit.iteration
                 m.iter_stop = C.iter_msg(fit.iteration, opts["it"][0])
-                for msg in fit.extra["warns"]:
+                for msg in fit.extra.get("warns", ()):
                     C.set_warn(m, msg)
             C.set_warn(m, wwarn[r])
             if lag:
@@ -491,8 +588,8 @@ class _GMRegimes(SpregFacade):
                 wy = as_cpu64(ye[:, -1:])
                 m.predy_e, m.e_pred, warn = _sp_att(w_i[r], m.y, m.predy, wy, m.rho)
                 C.set_warn(m, warn)
-            if not (het and endog):
-                m.w = w_i[r]  # spreg's het endogenous fits keep no w
+            if not (iterative and endog):
+                m.w = w_i[r]  # spreg's het/hom endogenous fits keep no w
             m.title = title % r
             m.name_ds = self.name_ds
             m.name_y = f"{r}_{self.name_y}"
@@ -500,11 +597,7 @@ class _GMRegimes(SpregFacade):
                 m.name_x = [f"{r}_{i}" for i in name_x]
                 m.name_yend = [f"{r}_{i}" for i in name_yend]
                 sep = "" if (het and compat) else "_"
-                m.name_z = (
-                    m.name_x
-                    + m.name_yend
-                    + [f"{r}{sep}lambda" if het else f"{r}_lambda"]
-                )
+                m.name_z = m.name_x + m.name_yend + [f"{r}{sep}lambda"]
                 m.name_q = [f"{r}_{i}" for i in name_q]
                 m.name_h = m.name_x + m.name_q
             else:
@@ -522,9 +615,9 @@ class _GMRegimes(SpregFacade):
             else:
                 vnames = m.name_x
                 types = ["x"] * (len(vnames) - 1) + ["lambda"]
-                if het:
+                if iterative:
                     types[0] = "o"
-            if het:
+            if iterative:
                 m.other_top = getattr(m, "other_top", "") + C._summary_iteration(m)
             frames.append(
                 pd.DataFrame(
@@ -535,7 +628,7 @@ class _GMRegimes(SpregFacade):
         self._stack(results, regi_ids, frames, endog, lag)
 
     @staticmethod
-    def _attrs(fit, het) -> dict:
+    def _attrs(fit, est) -> dict:
         out = dict(
             betas=fit.betas,
             u=fit.u,
@@ -543,28 +636,36 @@ class _GMRegimes(SpregFacade):
             e_filtered=fit.e_filtered,
             vm=fit.vm,
         )
-        if not het:
+        if est != "het":
             out["sig2"] = fit.extra["sig2"]
-        elif "xtx" in fit.extra:
+        if est != "kp98" and "xtx" in fit.extra:
             out["xtx"] = fit.extra["xtx"]
         return out
 
     @staticmethod
-    def _fit_error_r(op_r, y, X, het, opts):
-        if not het:
+    def _fit_error_r(op_r, y, X, est, opts):
+        if est == "kp98":
             return _fit_gm_error(op_r, y, X)
         max_iter, epsilon, step1c = opts["it"]
+        if est == "hom":
+            return _fit_gm_error_hom(
+                op_r, y, X, max_iter, epsilon, opts["A1"], opts["hard_bound"]
+            )
         return _fit_gm_error_het(
             op_r, y, X, max_iter, epsilon, step1c, opts["hard_bound"], *opts["psi"]
         )
 
     @staticmethod
-    def _fit_endog_r(op_r, y, X, yend, h, het, opts):
-        if not het:
+    def _fit_endog_r(op_r, y, X, yend, h, est, opts):
+        if est == "kp98":
             fit = _fit_gm_endog_error(op_r, y, X, yend, h)
             fit.extra["sig2"] = float(fit.extra["sig2"])
             return fit
         max_iter, epsilon, step1c = opts["it"]
+        if est == "hom":
+            return _fit_gm_endog_error_hom(
+                op_r, y, X, yend, h, max_iter, epsilon, opts["A1"], opts["hard_bound"]
+            )
         return _fit_gm_endog_error_het(
             op_r, y, X, yend, h, max_iter, epsilon, step1c, opts["inv_method"],
             opts["hard_bound"], opts["clip"], *opts["psi"],
@@ -607,7 +708,7 @@ class _GMRegimes(SpregFacade):
         self.device, self.dtype = first.device, first.dtype
 
     # -- pooled fits -------------------------------------------------------------
-    def _pooled_error(self, het, op, index, y, xk, name_x, c2r, slx_lags, opts):
+    def _pooled_error(self, est, op, index, y, xk, name_x, c2r, slx_lags, opts):
         design = _make_design(
             index, self.regimes_set, xk.shape[1], self.constant_regi, c2r[1:],
             name_x, 0, None,
@@ -615,32 +716,34 @@ class _GMRegimes(SpregFacade):
         with torch.no_grad():
             Z = design.columns(xk, device=op.device, dtype=op.dtype)
             yt = _dev(y, op)
-        if het:
+        if est == "het":
             fit = _pooled_het_error(
                 op, design, yt, Z, opts["it"], opts["hard_bound"], self._compat,
                 opts["psi"],
             )  # fmt: skip
+        elif est == "hom":
+            fit = _pooled_hom(op, design, yt, Z, None, opts, self._compat)
         else:
             fit = _pooled_kp98(op, design, yt, Z)
         self._set_fit(
             fit, op, y=y, x=design.expand(design.columns(xk)), betas=fit["betas"],
             u=fit["u"], predy=fit["predy"], e_filtered=fit["e_filtered"], vm=fit["vm"],
         )  # fmt: skip
-        if het:
-            self._set_iteration(fit, opts["it"][0], opts["it"][2])
-        else:
+        if est != "kp98":
+            self._set_iteration(fit, est, opts)
+        if est != "het":
             self.sig2 = fit["sig2"]
         self.kr, self.kf, self.kryd, self.nr = design.kr, design.kf, 0, design.nr
         self.kf += 1
-        self.title = _TITLES[("error", het)][slx_lags > 0]
+        self.title = _TITLES[("error", est)][slx_lags > 0]
         self.name_x = design.name_x + ["lambda"]
         self._chow(design)
         self._pooled_frame(design, self.name_x)
-        if het:
+        if est != "kp98":
             self.other_top = C._summary_iteration(self)
         self._summarize(vm=opts["vm"], latex=opts["latex"])
 
-    def _pooled_endog(self, kind, het, op, index, data, names, c2r, opts):
+    def _pooled_endog(self, kind, est, op, index, data, names, c2r, opts):
         """Pooled endogenous or combo model; ``data`` are NumPy arrays."""
         y, xk, yend, q = data
         name_x, name_yend, name_q = names
@@ -652,11 +755,13 @@ class _GMRegimes(SpregFacade):
         with torch.no_grad():
             Z = design.columns(xk, yend, device=op.device, dtype=op.dtype)
             Q, yt = _dev(q, op), _dev(y, op)
-        if het:
+        if est == "het":
             fit = _pooled_het_endog(
                 op, design, yt, Z, Q, opts["it"], opts["inv_method"],
                 opts["hard_bound"], opts["clip"], self._compat, opts["psi"],
             )  # fmt: skip
+        elif est == "hom":
+            fit = _pooled_hom(op, design, yt, Z, Q, opts, self._compat)
         else:
             fit = _pooled_kp98(op, design, yt, Z, Q)
         hcols = _hcols(design, q.shape[1])
@@ -675,14 +780,14 @@ class _GMRegimes(SpregFacade):
             e_filtered=fit["e_filtered"],
             vm=fit["vm"],
         )
-        if het:
+        if est != "kp98":
             Ah = np.hstack([A[:, : design.p - design.k_yend], q])
             attrs["h"] = _expand_csr(Ah, index, hcols, nr)
-        else:
+        if est != "het":
             attrs["sig2"] = fit["sig2"]
         self._set_fit(fit, op, **attrs)
-        if het:
-            self._set_iteration(fit, opts["it"][0], opts["it"][2])
+        if est != "kp98":
+            self._set_iteration(fit, est, opts)
         self.kr, self.kf, self.kryd, self.nr = design.kr, design.kf, design.kryd, nr
         self.kf += 1
         self.name_x, self.name_yend = design.name_x, design.name_yend
@@ -693,7 +798,7 @@ class _GMRegimes(SpregFacade):
         self.name_h = C.USER.set_name_h(self.name_x, self.name_q)
         self._chow(design)
         self._pooled_frame(design, self.name_z)
-        self.title = _TITLES[(kind, het)][opts["title_slx"] > 0]
+        self.title = _TITLES[(kind, est)][opts["title_slx"] > 0]
         top = ""
         if kind == "combo":
             self.rho = self.betas[-2]
@@ -702,7 +807,7 @@ class _GMRegimes(SpregFacade):
             C.set_warn(self, warn)
             self.output.iat[-2, self.output.columns.get_loc("var_type")] = "rho"
             top = C._spat_pseudo_r2(self)
-        if het:
+        if est != "kp98":
             top += C._summary_iteration(self)
         if top:
             self.other_top = top
@@ -712,7 +817,8 @@ class _GMRegimes(SpregFacade):
 def _opts(**kw) -> dict:
     base = dict(
         add_lag=None, it=(1, 1e-5, False), inv_method="power_exp", hard_bound=False,
-        psi=("exact", 64, 0), clip=False, title_slx=0, vm=False, latex=False,
+        psi=("exact", 64, 0), clip=False, A1="het", title_slx=0, vm=False,
+        latex=False,
     )  # fmt: skip
     return base | kw
 
@@ -722,7 +828,7 @@ def _opts(**kw) -> dict:
 # ===========================================================================
 class _ErrorRegimes(_GMRegimes):
     def _fit_error(
-        self, het, y, x, regimes, w, constant_regi, cols2regi, regime_err_sep,
+        self, est, y, x, regimes, w, constant_regi, cols2regi, regime_err_sep,
         slx_lags, slx_vars, names, device, dtype, opts,
     ):  # fmt: skip
         name_y, name_x, name_w, name_ds, name_regimes = names
@@ -739,7 +845,7 @@ class _ErrorRegimes(_GMRegimes):
         self.n, self.y = n, y
         index = self._regimes(regimes, name_regimes, n, x_constant.shape[1])
         c2r = R.check_cols2regi(constant_regi, cols2regi, x_constant)
-        if het:
+        if est == "het":
             self.step1c = opts["it"][2]
         self.regime_err_sep = regime_err_sep
         if regime_err_sep:
@@ -747,13 +853,13 @@ class _ErrorRegimes(_GMRegimes):
                 raise ValueError(_SEP_ERR)
             opts["title_slx"] = slx_lags
             self._separate(
-                "error", het, op, w, index, (y, x_constant, None, None),
+                "error", est, op, w, index, (y, x_constant, None, None),
                 (name_x, None, None), opts,
             )  # fmt: skip
             self._summarize(vm=opts["vm"], latex=opts["latex"])
         else:
             self._pooled_error(
-                het, op, index, y, x_constant, name_x, c2r, slx_lags, opts
+                est, op, index, y, x_constant, name_x, c2r, slx_lags, opts
             )
 
 
@@ -883,7 +989,7 @@ class GM_Error_Regimes(_ErrorRegimes):  # noqa: N801 (spreg's name)
     ):
         self._compat = bool(spreg_compat)
         self._fit_error(
-            False, y, x, regimes, w, constant_regi, cols2regi, regime_err_sep,
+            "kp98", y, x, regimes, w, constant_regi, cols2regi, regime_err_sep,
             slx_lags, slx_vars, (name_y, name_x, name_w, name_ds, name_regimes),
             device, dtype, _opts(vm=vm, latex=latex),
         )  # fmt: skip
@@ -962,7 +1068,7 @@ class GM_Error_Het_Regimes(_ErrorRegimes):  # noqa: N801 (spreg's name)
             psi=(psi, psi_probes, seed), vm=vm, latex=latex,
         )  # fmt: skip
         self._fit_error(
-            True, y, x, regimes, w, constant_regi, cols2regi, regime_err_sep,
+            "het", y, x, regimes, w, constant_regi, cols2regi, regime_err_sep,
             slx_lags, slx_vars, (name_y, name_x, name_w, name_ds, name_regimes),
             device, dtype, opts,
         )  # fmt: skip
@@ -973,7 +1079,7 @@ class GM_Error_Het_Regimes(_ErrorRegimes):  # noqa: N801 (spreg's name)
 # ===========================================================================
 class _EndogRegimes(_GMRegimes):
     def _fit_endog(
-        self, het, y, x, yend, q, regimes, w, constant_regi, cols2regi,
+        self, est, y, x, yend, q, regimes, w, constant_regi, cols2regi,
         regime_err_sep, slx_lags, names, device, dtype, opts,
     ):  # fmt: skip
         """spreg's ``GM_Endog_Error(_Het)_Regimes``."""
@@ -992,7 +1098,7 @@ class _EndogRegimes(_GMRegimes):
         index = self._regimes(regimes, name_regimes, n, x_constant.shape[1])
         self.name_w = C.name_w(name_w, w)
         self.n, self.y = n, y
-        if het:
+        if est == "het":
             self.step1c = opts["it"][2]
         name_yend = U.set_name_yend(name_yend, yend)
         self.name_y = U.set_name_y(name_y)
@@ -1001,22 +1107,22 @@ class _EndogRegimes(_GMRegimes):
         c2r = R.check_cols2regi(constant_regi, cols2regi, x_constant, yend=yend)
         opts["title_slx"] = slx_lags
         self._dispatch(
-            "endog", het, op, w, index, regime_err_sep, c2r,
+            "endog", est, op, w, index, regime_err_sep, c2r,
             (y, x_constant, yend, q), (name_x, name_yend, name_q), opts,
         )  # fmt: skip
 
-    def _dispatch(self, kind, het, op, w, index, err_sep, c2r, data, names, opts):
+    def _dispatch(self, kind, est, op, w, index, err_sep, c2r, data, names, opts):
         self.regime_err_sep = err_sep
         if err_sep:
             if set(c2r) != {True}:
                 raise ValueError(_SEP_ERR)
-            self._separate(kind, het, op, w, index, data, names, opts)
+            self._separate(kind, est, op, w, index, data, names, opts)
             self._summarize(vm=opts["vm"], latex=opts["latex"])
         else:
-            self._pooled_endog(kind, het, op, index, data, names, c2r, opts)
+            self._pooled_endog(kind, est, op, index, data, names, c2r, opts)
 
     def _fit_combo(
-        self, het, y, x, regimes, yend, q, w, slx_lags, w_lags, lag_q,
+        self, est, y, x, regimes, yend, q, w, slx_lags, w_lags, lag_q,
         constant_regi, cols2regi, regime_err_sep, regime_lag_sep, names, device,
         dtype, opts,
     ):  # fmt: skip
@@ -1104,7 +1210,7 @@ class _EndogRegimes(_GMRegimes):
         index = self._regimes(regimes_c, name_regimes, n, x_constant.shape[1])
         self.name_w = C.name_w(name_w, w)
         self.n, self.y = n, y
-        if het:
+        if est == "het":
             self.step1c = opts["it"][2]
         yend_np = None if yend2 is None else as_cpu64(yend2)
         q_np = None if q2 is None else as_cpu64(q2)
@@ -1120,7 +1226,7 @@ class _EndogRegimes(_GMRegimes):
         if not regime_err_sep:
             opts["title_slx"] = slx_lags
         self._dispatch(
-            "combo", het, op, w, index, regime_err_sep, c2r_full,
+            "combo", est, op, w, index, regime_err_sep, c2r_full,
             (y, x_constant, yend_np, q_np), (name_x, name_yend, name_q), opts,
         )  # fmt: skip
 
@@ -1231,7 +1337,7 @@ class GM_Endog_Error_Regimes(_EndogRegimes):  # noqa: N801 (spreg's name)
         self._compat = bool(spreg_compat)
         names = (name_y, name_x, name_yend, name_q, name_w, name_ds, name_regimes)
         self._fit_endog(
-            False, y, x, yend, q, regimes, w, constant_regi, cols2regi,
+            "kp98", y, x, yend, q, regimes, w, constant_regi, cols2regi,
             regime_err_sep, slx_lags, names, device, dtype, _opts(vm=vm, latex=latex),
         )  # fmt: skip
 
@@ -1317,7 +1423,7 @@ class GM_Endog_Error_Het_Regimes(_EndogRegimes):  # noqa: N801 (spreg's name)
             clip=self._compat and regime_err_sep, vm=vm, latex=latex,
         )  # fmt: skip
         self._fit_endog(
-            True, y, x, yend, q, regimes, w, constant_regi, cols2regi,
+            "het", y, x, yend, q, regimes, w, constant_regi, cols2regi,
             regime_err_sep, slx_lags, names, device, dtype, opts,
         )  # fmt: skip
 
@@ -1390,7 +1496,7 @@ class GM_Combo_Regimes(_EndogRegimes):  # noqa: N801 (spreg's name)
         self._compat = bool(spreg_compat)
         names = (name_y, name_x, name_yend, name_q, name_w, name_ds, name_regimes)
         self._fit_combo(
-            False, y, x, regimes, yend, q, w, slx_lags, w_lags, lag_q,
+            "kp98", y, x, regimes, yend, q, w, slx_lags, w_lags, lag_q,
             constant_regi, cols2regi, regime_err_sep, regime_lag_sep, names,
             device, dtype, _opts(vm=vm, latex=latex),
         )  # fmt: skip
@@ -1477,7 +1583,377 @@ class GM_Combo_Het_Regimes(_EndogRegimes):  # noqa: N801 (spreg's name)
             hard_bound=hard_bound, psi=(psi, psi_probes, seed), vm=vm, latex=latex,
         )  # fmt: skip
         self._fit_combo(
-            True, y, x, regimes, yend, q, w, slx_lags, w_lags, lag_q,
+            "het", y, x, regimes, yend, q, w, slx_lags, w_lags, lag_q,
             constant_regi, cols2regi, regime_err_sep, regime_lag_sep, names,
             device, dtype, opts,
         )  # fmt: skip
+
+
+# ===========================================================================
+# homoskedastic variants (spreg error_sp_hom_regimes)
+# ===========================================================================
+_HOM = """
+    max_iter : int
+        Maximum iterations of steps 2a and 2b.
+    epsilon : float
+        Convergence tolerance on lambda.
+    A1 : {"het", "hom", "hom_sc"}
+        The first moment matrix (see :class:`~torchspreg.GM_Error_Hom`).
+    hard_bound : bool
+        Raise as soon as a lambda step reaches :math:`\\pm 0.99`."""
+
+_HOM_ATTRS = """
+    sig2 : float
+        Variance of the filtered residuals (pooled fits).
+    iteration, iter_stop, A1
+        Iterations, stop reason and the ``A1`` option."""
+
+#: hom ``vm`` includes lambda
+_ATTRS_HOM = _ATTRS.replace(" (KP98: lambda excluded, as spreg)", ", lambda included")
+
+
+class GM_Error_Hom_Regimes(_ErrorRegimes):  # noqa: N801 (spreg's name)
+    __doc__ = (
+        r"""Homoskedastic GM error model with regimes.
+
+    ``spreg.GM_Error_Hom_Regimes`` (Drukker et al. 2013).
+
+    Parameters
+    ----------
+    y, x, regimes, w
+        See :class:`GM_Error_Regimes`."""
+        + _HOM
+        + _COMMON
+        + r"""
+    regime_err_sep, regime_lag_sep, slx_lags, slx_vars
+        See :class:`GM_Error_Regimes`."""
+        + _TAIL
+        + "\n"
+        + _ATTRS_HOM
+        + _HOM_ATTRS
+        + r"""
+
+    Examples
+    --------
+    >>> import geopandas as gpd, libpysal
+    >>> from libpysal.graph import Graph
+    >>> gdf = gpd.read_file(libpysal.examples.get_path("columbus.shp"))
+    >>> w = Graph.build_contiguity(gdf, rook=False).transform("r")
+    >>> m = GM_Error_Hom_Regimes(gdf[["HOVAL"]], gdf[["INC", "CRIME"]],
+    ...                          gdf["NSA"].tolist(), w)
+    >>> round(float(m.betas[-1, 0]), 4)
+    0.1439
+    """
+    )
+
+    def __init__(
+        self,
+        y,
+        x,
+        regimes,
+        w,
+        max_iter=1,
+        epsilon=0.00001,
+        A1="het",
+        cores=False,  # noqa: ARG002
+        constant_regi="many",
+        cols2regi="all",
+        regime_err_sep=False,
+        regime_lag_sep=False,  # noqa: ARG002 (ignored, as spreg)
+        slx_lags=0,
+        slx_vars="all",
+        vm=False,
+        name_y=None,
+        name_x=None,
+        name_w=None,
+        name_ds=None,
+        name_regimes=None,
+        latex=False,
+        hard_bound=False,
+        spreg_compat=False,
+        device=None,
+        dtype=None,
+    ):
+        _check_iter(max_iter, epsilon)
+        self._compat = bool(spreg_compat)
+        opts = _opts(
+            it=(max_iter, epsilon, False), A1=A1, hard_bound=hard_bound, vm=vm,
+            latex=latex,
+        )  # fmt: skip
+        self._fit_error(
+            "hom", y, x, regimes, w, constant_regi, cols2regi, regime_err_sep,
+            slx_lags, slx_vars, (name_y, name_x, name_w, name_ds, name_regimes),
+            device, dtype, opts,
+        )  # fmt: skip
+
+
+class GM_Endog_Error_Hom_Regimes(_EndogRegimes):  # noqa: N801 (spreg's name)
+    __doc__ = (
+        r"""Homoskedastic GS2SLS error model with endogenous variables and regimes.
+
+    ``spreg.GM_Endog_Error_Hom_Regimes``.
+
+    Parameters
+    ----------"""
+        + _ENDOG
+        + _HOM
+        + _COMMON
+        + _ENDOG_TAIL
+        + "\n"
+        + _ATTRS_HOM
+        + r"""
+    h : scipy.sparse.csr_array
+        Instruments (pooled fits)."""
+        + _HOM_ATTRS
+        + r"""
+
+    Examples
+    --------
+    >>> import geopandas as gpd, libpysal
+    >>> from libpysal.graph import Graph
+    >>> gdf = gpd.read_file(libpysal.examples.get_path("columbus.shp"))
+    >>> w = Graph.build_contiguity(gdf, rook=False).transform("r")
+    >>> m = GM_Endog_Error_Hom_Regimes(gdf[["HOVAL"]], gdf[["INC"]], gdf[["CRIME"]],
+    ...                                gdf[["DISCBD"]], gdf["NSA"].tolist(), w)
+    >>> round(float(m.betas[-1, 0]), 4)
+    0.1824
+    """
+    )
+
+    def __init__(
+        self,
+        y,
+        x,
+        yend,
+        q,
+        regimes,
+        w,
+        constant_regi="many",
+        cols2regi="all",
+        regime_err_sep=False,
+        regime_lag_sep=False,  # noqa: ARG002 (ignored, as spreg)
+        slx_lags=0,
+        max_iter=1,
+        epsilon=0.00001,
+        A1="het",
+        cores=False,  # noqa: ARG002
+        vm=False,
+        name_y=None,
+        name_x=None,
+        name_yend=None,
+        name_q=None,
+        name_w=None,
+        name_ds=None,
+        name_regimes=None,
+        latex=False,
+        hard_bound=False,
+        spreg_compat=False,
+        device=None,
+        dtype=None,
+    ):
+        _check_iter(max_iter, epsilon)
+        self._compat = bool(spreg_compat)
+        names = (name_y, name_x, name_yend, name_q, name_w, name_ds, name_regimes)
+        opts = _opts(
+            it=(max_iter, epsilon, False), A1=A1, hard_bound=hard_bound, vm=vm,
+            latex=latex,
+        )  # fmt: skip
+        self._fit_endog(
+            "hom", y, x, yend, q, regimes, w, constant_regi, cols2regi,
+            regime_err_sep, slx_lags, names, device, dtype, opts,
+        )  # fmt: skip
+
+
+class GM_Combo_Hom_Regimes(_EndogRegimes):  # noqa: N801 (spreg's name)
+    __doc__ = (
+        r"""Homoskedastic GS2SLS combo model with regimes.
+
+    ``spreg.GM_Combo_Hom_Regimes``. :math:`\rho` is not clipped (as
+    :class:`~torchspreg.GM_Combo_Hom`).
+
+    Parameters
+    ----------
+    y, x, regimes, yend, q, w
+        See :class:`GM_Combo_Regimes`."""
+        + _HOM
+        + _COMMON
+        + _COMBO_TAIL
+        + "\n"
+        + _ATTRS_HOM
+        + _COMBO_ATTRS
+        + _HOM_ATTRS
+        + r"""
+
+    Examples
+    --------
+    >>> import geopandas as gpd, libpysal
+    >>> from libpysal.graph import Graph
+    >>> gdf = gpd.read_file(libpysal.examples.get_path("columbus.shp"))
+    >>> w = Graph.build_contiguity(gdf, rook=False).transform("r")
+    >>> m = GM_Combo_Hom_Regimes(gdf[["HOVAL"]], gdf[["INC"]], gdf["NSA"].tolist(),
+    ...                          gdf[["CRIME"]], gdf[["DISCBD"]], w=w)
+    >>> round(float(m.rho[0]), 4)
+    -0.0697
+    """
+    )
+
+    def __init__(
+        self,
+        y,
+        x,
+        regimes,
+        yend=None,
+        q=None,
+        w=None,
+        slx_lags=0,
+        w_lags=1,
+        lag_q=True,
+        cores=False,  # noqa: ARG002
+        max_iter=1,
+        epsilon=0.00001,
+        A1="het",
+        constant_regi="many",
+        cols2regi="all",
+        regime_err_sep=False,
+        regime_lag_sep=False,
+        vm=False,
+        name_y=None,
+        name_x=None,
+        name_yend=None,
+        name_q=None,
+        name_w=None,
+        name_ds=None,
+        name_regimes=None,
+        latex=False,
+        hard_bound=False,
+        spreg_compat=False,
+        device=None,
+        dtype=None,
+    ):
+        _check_iter(max_iter, epsilon)
+        self._compat = bool(spreg_compat)
+        names = (name_y, name_x, name_yend, name_q, name_w, name_ds, name_regimes)
+        opts = _opts(
+            it=(max_iter, epsilon, False), A1=A1, hard_bound=hard_bound, vm=vm,
+            latex=latex,
+        )  # fmt: skip
+        self._fit_combo(
+            "hom", y, x, regimes, yend, q, w, slx_lags, w_lags, lag_q,
+            constant_regi, cols2regi, regime_err_sep, regime_lag_sep, names,
+            device, dtype, opts,
+        )  # fmt: skip
+
+
+# ===========================================================================
+# GMM_Error_Regimes
+# ===========================================================================
+_GMM_WARN = (
+    "Combination of arguments passed to GMM_Error_Regimes not allowed. Using "
+    "default arguments instead."
+)
+_ESTIMATORS = {
+    # estimator: (error, endogenous, combo)
+    "het": (GM_Error_Het_Regimes, GM_Endog_Error_Het_Regimes, GM_Combo_Het_Regimes),
+    "hom": (GM_Error_Hom_Regimes, GM_Endog_Error_Hom_Regimes, GM_Combo_Hom_Regimes),
+    "kp98": (GM_Error_Regimes, GM_Endog_Error_Regimes, GM_Combo_Regimes),
+}
+
+
+class GMM_Error_Regimes(  # noqa: N801 (spreg's name)
+    GM_Error_Regimes,
+    GM_Combo_Regimes,
+    GM_Endog_Error_Regimes,
+    GM_Error_Het_Regimes,
+    GM_Combo_Het_Regimes,
+    GM_Endog_Error_Het_Regimes,
+    GM_Error_Hom_Regimes,
+    GM_Combo_Hom_Regimes,
+    GM_Endog_Error_Hom_Regimes,
+):
+    """GM error models with regimes through one entry point.
+
+    ``spreg.GMM_Error_Regimes``: dispatches on ``estimator`` and on the model
+    (``add_wy`` for the combo model, else ``yend`` for the endogenous model).
+    An unknown estimator falls back to :class:`GM_Error_Het_Regimes` with a
+    warning and without ``**kwargs`` (``device`` and ``dtype`` are kept), as
+    spreg.
+
+    Parameters
+    ----------
+    y, x, regimes, w
+        See :class:`GM_Error_Regimes`.
+    yend, q : array, optional
+        Endogenous variables and their external instruments.
+    estimator : {"het", "hom", "kp98"}
+        Heteroskedastic, homoskedastic or KP98 GM steps.
+    constant_regi, cols2regi, regime_err_sep, slx_lags, vm, latex
+        As in the dispatched class.
+    regime_lag_sep : bool
+        Combo models only.
+    add_wy : bool
+        Add :math:`W y` (combo model).
+    name_y, name_x, name_w, name_regimes, name_yend, name_q, name_ds : optional
+        Names for the summary.
+    **kwargs
+        Passed to the dispatched class (``max_iter``, ``A1``, ``step1c``,
+        ``w_lags``, ``spreg_compat``, ``device``, ...).
+
+    Examples
+    --------
+    >>> import geopandas as gpd, libpysal
+    >>> from libpysal.graph import Graph
+    >>> gdf = gpd.read_file(libpysal.examples.get_path("columbus.shp"))
+    >>> w = Graph.build_contiguity(gdf, rook=False).transform("r")
+    >>> m = GMM_Error_Regimes(gdf[["HOVAL"]], gdf[["INC", "CRIME"]],
+    ...                       gdf["NSA"].tolist(), w, estimator="hom")
+    >>> m.title
+    'GM SPATIALLY WEIGHTED MODEL (HOM) - REGIMES'
+    """
+
+    def __init__(
+        self,
+        y,
+        x,
+        regimes,
+        w,
+        yend=None,
+        q=None,
+        estimator="het",
+        constant_regi="many",
+        cols2regi="all",
+        regime_err_sep=False,
+        regime_lag_sep=False,
+        add_wy=False,
+        slx_lags=0,
+        vm=False,
+        name_y=None,
+        name_x=None,
+        name_w=None,
+        name_regimes=None,
+        name_yend=None,
+        name_q=None,
+        name_ds=None,
+        latex=False,
+        **kwargs,
+    ):
+        common = dict(
+            y=y, x=x, regimes=regimes, w=w, slx_lags=slx_lags, vm=vm,
+            name_y=name_y, name_x=name_x, constant_regi=constant_regi,
+            cols2regi=cols2regi, regime_err_sep=regime_err_sep, name_w=name_w,
+            name_regimes=name_regimes, name_ds=name_ds, latex=latex,
+        )  # fmt: skip
+        if estimator not in _ESTIMATORS:
+            C.set_warn(self, _GMM_WARN)
+            keep = {k: kwargs[k] for k in ("device", "dtype") if k in kwargs}
+            GM_Error_Het_Regimes.__init__(self, **common, **keep)
+            return
+        error, endog, combo = _ESTIMATORS[estimator]
+        endog_kw = dict(yend=yend, q=q, name_yend=name_yend, name_q=name_q)
+        if add_wy:
+            combo.__init__(
+                self, **common, **endog_kw, regime_lag_sep=regime_lag_sep, **kwargs
+            )
+        elif yend is not None:
+            endog.__init__(self, **common, **endog_kw, **kwargs)
+        else:
+            error.__init__(self, **common, **kwargs)
