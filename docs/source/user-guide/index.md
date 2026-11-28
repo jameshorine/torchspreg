@@ -1,0 +1,46 @@
+# User guide
+
+Each page covers one family of models or one topic, with runnable examples.
+New to torchspreg? Start with the {doc}`tutorial`.
+
+```{toctree}
+:hidden:
+
+ols
+gmm
+durbin
+spsearch
+california
+regimes
+sur
+panels
+raster
+simulation
+differentiable
+```
+
+## Cross-sectional models
+
+| Page | Covers |
+|---|---|
+| {doc}`ols` | OLS, LM and Moran diagnostics, robust standard errors |
+| {doc}`gmm` | GMM lag, error and SARAR models, endogenous regressors |
+| {doc}`durbin` | Spatial Durbin models and impacts |
+| {doc}`spsearch` | Choosing a model by a sequence of tests |
+| {doc}`california` | A worked example: California housing |
+
+## Regimes, systems and panels
+
+| Page | Covers |
+|---|---|
+| {doc}`regimes` | Coefficients that differ by region, Chow tests |
+| {doc}`sur` | Seemingly unrelated regressions and 3SLS |
+| {doc}`panels` | Fixed, random and pooled spatial panels |
+
+## Scale and simulation
+
+| Page | Covers |
+|---|---|
+| {doc}`raster` | Millions of raster cells, GPUs |
+| {doc}`simulation` | Simulating spatial data |
+| {doc}`differentiable` | The likelihood as a PyTorch loss |
