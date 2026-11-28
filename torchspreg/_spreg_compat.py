@@ -475,6 +475,12 @@ REIMPLEMENTED: dict[str, str] = {
     "spreg.diagnostics.log_likelihood, akaike, schwarz (NSLX)": (
         "torchspreg.diagnostics.log_likelihood, akaike, schwarz from utu, n, k"
     ),
+    "spreg.diagnostics_panel.BSK_tests (BSK_tests)": (
+        "torchspreg.diagnostics_panel.BSK_tests: products of W and W' per "
+        "period, exact trace kernels and the ML traces for LMC_RE (spreg: "
+        "w.full() and inv(B'B)); spreg PR 220 fixes, spreg_compat=True keeps "
+        "spreg's LMJ p-value"
+    ),
 }
 
 SUPPORTED_METHODS = ("FULL", "LU", "ORD", "CHEB", "MC")

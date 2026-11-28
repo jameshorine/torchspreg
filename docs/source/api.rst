@@ -270,6 +270,8 @@ Pooled-panel LM tests without the dense ``NT x NT`` annihilator
    panel_rLMlag
    panel_rLMerror
    panel_lm_tests
+   BSK_tests
+   diagnostics_panel.lmc_re_terms
 
 Probit diagnostics
 ------------------

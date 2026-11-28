@@ -94,9 +94,29 @@ pd.DataFrame({
 ```
 
 {class}`~torchspreg.PooledOLS` takes `robust="white"` and `slx_lags` (spatial
-lags of $x$ per period), as do the other two classes for `slx_lags`. The
-Baltagi-Song-Koh LM tests (spreg's `spat_diag`) are not implemented yet, so
-`spat_diag` defaults to `False`.
+lags of $x$ per period), as do the other two classes for `slx_lags`.
+
+## Baltagi-Song-Koh tests
+
+{func}`~torchspreg.BSK_tests` tests random effects and spatial error
+correlation {cite:p}`baltagi2003`. The facades run them as spreg does:
+
+| Test | Null | Residuals | Run by |
+|---|---|---|---|
+| `LM1` | no random effects | pooled OLS | `PooledOLS(spat_diag=True)` |
+| `LM2` | no spatial error | pooled OLS | `PooledOLS(spat_diag=True)` |
+| `LMJ` | neither | pooled OLS | `PooledOLS(spat_diag=True)` |
+| `LMC_spatial` | no spatial error, given random effects | random effects | `PanelRE(spat_diag=True)` |
+| `LMC_RE` | no random effects, given spatial error | pooled ML spatial error | `ML_ErrorPooled(nonspat_diag=True)` |
+
+```{code-cell} ipython3
+pooled = torchspreg.PooledOLS(y, x, w, spat_diag=False)
+torchspreg.BSK_tests(pooled, w)  # refits RE and the spatial error model as needed
+```
+
+`LMC_RE` takes its traces from the ML variance instead of spreg's dense
+inverse of $B'B$. torchspreg fixes three defects of spreg main (spreg PR 220);
+`spreg_compat=True` keeps spreg's LMJ p-value.
 
 ## Spatial panels by ML
 
