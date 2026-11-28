@@ -43,6 +43,9 @@ GM_TOL = {"lamsur": (0, 1e-6), "bigE": (1e-6, 1e-8)}
 #: ~5e-8 under 1e-13 relative changes of the objective. The issue's tolerances
 #: (lambda 1e-6 absolute, betas and tests rtol 1e-6) hold, except lamtest:
 #: (lambda_1 - lambda_2)^2 / v amplifies that noise to ~1e-5 relative.
+#: Measured: spreg against itself on randomly reordered NCOVR rows moves
+#: lambda by up to 1.2e-7 and lamtest by up to 4.9e-6 relative (7 orders);
+#: torchspreg is 7.6e-8 and 3.7e-6 from spreg.
 ML_TOL = {
     "lamsur": (0, 1e-6),
     "lamols": (0, 1e-6),
@@ -156,6 +159,14 @@ def test_ml_ncovr():
     assert ours.likrlambda[0] == pytest.approx(1014.032, abs=1e-3)
 
 
+def test_ml_ncovr_3eq():
+    """Three equations without vm (spreg's surerrvm would need 6 dense
+    inverses); the 3-equation covariance is checked in test_surerrvm_3eq."""
+    df, g, w = _ncovr()
+    ref, ours = _pair(spreg.SURerrorML, SURerrorML, (Y3, X3, w), df=df, spat_diag=True)
+    assert_parity(ref, ours, ML_TOL)
+
+
 @pytest.mark.parametrize(
     "nonspat_diag,spat_diag,vm",
     [(False, False, False), (True, False, True), (False, True, True)],
@@ -232,6 +243,16 @@ def test_surerrvm_matches_spreg():
     sig = np.array([[30.0, 9.0], [9.0, 28.0]])
     ref = ref_se.surerrvm(w.n, 2, w, lam, sig)
     np.testing.assert_allclose(surerrvm(w.n, 2, w, lam, sig), ref, rtol=1e-8)
+
+
+def test_surerrvm_3eq():
+    """vech(Sigma) blocks with three equations, on a small lattice."""
+    w = libpysal.weights.lat2W(12, 12)
+    w.transform = "r"
+    lam = np.array([[0.5], [0.2], [-0.3]])
+    sig = np.array([[2.0, 0.6, 0.3], [0.6, 1.5, 0.4], [0.3, 0.4, 1.0]])
+    ref = ref_se.surerrvm(w.n, 3, w, lam, sig)
+    np.testing.assert_allclose(surerrvm(w.n, 3, w, lam, sig), ref, rtol=1e-8)
 
 
 def test_traces_stochastic():
