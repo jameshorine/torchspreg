@@ -21,6 +21,7 @@ spreg                                       torchspreg
 ``diagnostics_panel.panel_rLMlag``          :func:`panel_rLMlag`
 ``diagnostics_panel.panel_rLMerror``        :func:`panel_rLMerror`
 (all four)                                  :func:`panel_lm_tests`
+``diagnostics_panel.panel_Hausman``         :func:`panel_Hausman`
 ``diagnostics_panel.BSK_tests``             :func:`BSK_tests`
 ==========================================  ================================
 
@@ -49,6 +50,7 @@ from .solve import Traces, info_traces
 __all__ = [
     "BSK_tests",
     "lmc_re_terms",
+    "panel_Hausman",
     "panel_LMerror",
     "panel_LMlag",
     "panel_lm_tests",
@@ -538,3 +540,62 @@ def BSK_tests(  # noqa: N802 (spreg's name)
     if n % cross.n:
         raise ValueError(f"{n} observations are not a multiple of N = {cross.n}")
     return _bsk(reg, PanelOperator(cross, n // cross.n), which, GM_BSK, spreg_compat)
+
+
+def panel_Hausman(panel_fe, panel_re, sp_lag=True):  # noqa: N802, ARG001 (spreg's)
+    r"""Hausman test of random against fixed effects in a spatial panel.
+
+    ``spreg.diagnostics_panel.panel_Hausman`` as fixed in spreg 1.9.2 (PR
+    209) (Elhorst 2014): :math:`H = d'(V_{FE} - V_{RE})^{-1} d`,
+    chi-squared with ``len(d)`` degrees of freedom. The model is detected
+    from ``rho`` (lag: ``d`` covers the regressors and rho) or ``lam``
+    (error: the regressors only); ``V`` is each fit's ``varb``.
+
+    Parameters
+    ----------
+    panel_fe : fitted model
+        :class:`~torchspreg.ML_LagFE` or :class:`~torchspreg.ML_ErrorFE`
+        (or the deprecated ``Panel_FE_*``), torchspreg's or spreg's.
+    panel_re : fitted model
+        :class:`~torchspreg.ML_LagRE` or :class:`~torchspreg.ML_ErrorRE`
+        (or ``Panel_RE_*``), with the same spatial term.
+    sp_lag : bool
+        Unused, as in spreg (the model comes from the attributes).
+
+    Returns
+    -------
+    tuple of float
+        Statistic and p-value.
+
+    Raises
+    ------
+    ValueError
+        If the fits do not share ``rho`` or ``lam``.
+
+    Examples
+    --------
+    >>> import numpy as np, scipy.sparse as sp
+    >>> from torchspreg import ML_LagFE, ML_LagRE
+    >>> N, T = 100, 3
+    >>> W = sp.diags_array([np.ones(N - 1), np.ones(N - 1)], offsets=[-1, 1])
+    >>> W = sp.csr_array(W / W.sum(1)[:, None])
+    >>> rng = np.random.default_rng(0)
+    >>> x = rng.normal(size=(N * T, 1))
+    >>> y = x + np.tile(rng.normal(size=(N, 1)), (T, 1)) + rng.normal(size=(N * T, 1))
+    >>> fe = ML_LagFE(y, x, W, spat_impacts=None)
+    >>> re = ML_LagRE(y, x, W, spat_impacts=None)
+    >>> stat, p = panel_Hausman(fe, re)
+    >>> bool(p > 0.01)
+    True
+    """
+    b_fe = np.asarray(panel_fe.betas, dtype=np.float64)
+    b_re = np.asarray(panel_re.betas, dtype=np.float64)
+    if hasattr(panel_fe, "rho") and hasattr(panel_re, "rho"):
+        d = b_fe - b_re[1:-1]
+    elif hasattr(panel_fe, "lam") and hasattr(panel_re, "lam"):
+        d = b_fe[:-1] - b_re[1:-2]
+    else:
+        raise ValueError("Only same spatial interaction allowed")
+    vard = np.asarray(panel_fe.varb) - np.asarray(panel_re.varb)[1:, 1:]
+    h = (d.T @ np.linalg.inv(vard) @ d)[0, 0]
+    return np.float64(h), np.float64(stats.chi2.sf(h, d.shape[0]))

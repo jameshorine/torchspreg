@@ -98,6 +98,18 @@ Kelejian and Prucha 2007).
    panel_gm.kkp_tau
    panel_gm.KKPFit
 
+Random-effects spatial panels by ML (:mod:`torchspreg.panel_re_ml`,
+``spreg.panel`` and ``spreg.panel_re``): sparse LU or Lanczos quadrature on
+:math:`I + T\phi BB'`.
+
+.. autosummary::
+   :toctree: generated/
+
+   ML_LagRE
+   ML_ErrorRE
+   Panel_RE_Lag
+   Panel_RE_Error
+
 SUR and 3SLS
 ------------
 
