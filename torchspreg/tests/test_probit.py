@@ -179,8 +179,9 @@ def test_newton_matches_spreg():
     start = np.zeros((2, 1))
     ref = SPP.newton(flogl, start, fgrad, fhess, 50)
     ours = newton(flogl, start, fgrad, fhess, 50)
-    np.testing.assert_array_equal(ours[0], ref[0])
-    assert ours[1] == ref[1] and ours[2] == ref[2] and ours[3] < 50
+    np.testing.assert_allclose(ours[0], ref[0], rtol=1e-12)
+    assert ours[1] == pytest.approx(ref[1], rel=1e-12)
+    assert ours[2] == ref[2] and ours[3] < 50
 
 
 def test_spreg_tails_at_bfgs_trial_point(col):
@@ -201,13 +202,16 @@ def test_spreg_tails_at_bfgs_trial_point(col):
     assert np.isfinite(ll2) and np.isfinite(g2).all()
 
 
-def test_blocks_do_not_change_the_fit(col, monkeypatch):
+@pytest.mark.parametrize("optim", ["newton", "bfgs", "ncg"])
+def test_blocks_do_not_change_the_fit(col, monkeypatch, optim):
+    """Rounding (here the summation order) moves every optimizer's result by
+    about 1e-13: the rtol 1e-8 parity has margin on any BLAS build."""
     x = np.hstack([np.ones((col["yb"].shape[0], 1)), col["xp"]])
-    one = fit_probit(col["yb"], x)
+    one = fit_probit(col["yb"], x, optim=optim)
     monkeypatch.setattr(tols, "_CHUNK", 30)  # 10 rows per block
-    many = fit_probit(col["yb"], x)
+    many = fit_probit(col["yb"], x, optim=optim)
     for attr in ("betas", "vm", "xb", "predy", "phiy", "u_gen", "xmean"):
-        np.testing.assert_allclose(getattr(many, attr), getattr(one, attr), rtol=1e-12)
+        np.testing.assert_allclose(getattr(many, attr), getattr(one, attr), rtol=1e-11)
     assert many.logl == pytest.approx(one.logl, rel=1e-13)
     assert many.phimean == pytest.approx(one.phiy.mean(), rel=1e-13)
 

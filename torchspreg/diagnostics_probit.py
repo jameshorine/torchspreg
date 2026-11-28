@@ -162,7 +162,10 @@ def probit_ape(regprob):
     means, :math:`\phi(\bar x'\beta)` (``"xmean"``). Their variance is
     spreg's :math:`s^2 D V D'` with :math:`D = I - (\bar x'\beta)\,\beta\bar
     x'`, the Jacobian of :math:`\phi(\bar x'\beta)\beta` scaled by
-    :math:`\phi(\bar x'\beta)`, which spreg uses for both scales.
+    :math:`\phi(\bar x'\beta)`, which spreg uses for both scales. For
+    ``"phimean"`` this is an approximation: the exact delta-method Jacobian
+    of the average effects is :math:`n^{-1}\sum_i\phi_i(I - x_i'\beta\,\beta
+    x_i')` (Greene, 2003, ch. 21).
 
     Parameters
     ----------
