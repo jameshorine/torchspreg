@@ -64,10 +64,18 @@ spreg defects
   :math:`2N/\phi^2`, :math:`-2\operatorname{tr}(WA^{-1})/\phi` and
   :math:`-N/(\phi\sigma^2)`; ``spreg_compat=True`` keeps spreg's. Only the
   :math:`\phi` row and column of ``vm`` change.
-- ``Panel_RE_Error``: spreg searches :math:`\lambda` on (-1, 1); L-BFGS-B can
-  step to :math:`\lambda = 1`, where the log-likelihood is infinite, stop at
-  the start value and fail with a singular information matrix (NCOVR east).
-  The default searches (-0.999, 0.999); ``spreg_compat=True`` keeps (-1, 1).
+- ``Panel_RE_Error``: spreg's L-BFGS-B over :math:`(\lambda, \phi)` on
+  (-1, 1) can step to :math:`\lambda = 1`, where the log-likelihood is
+  infinite, stop at the start value and fail with a singular information
+  matrix (NCOVR east); at :math:`\phi = 0` its gradient in :math:`\phi`
+  vanishes, so it can also stall there. The default searches
+  :math:`(\lambda, \phi^2)` on (-0.999, 0.999) x [0, inf) as
+  ``ML_ErrorRE`` (spreg PR 213); ``spreg_compat=True`` keeps spreg's search.
+- ``Panel_RE_Error``: spreg's final betas filter the unit means with the
+  symmetric similar matrix where its likelihood uses ``W``, which mixes
+  eigenvector coordinates with ``W``'s: they change with the signs of the
+  eigenvectors (by 0.4% on spreg's test data). torchspreg's betas are those
+  of the likelihood; ``lam``, ``phi`` and ``logll`` match spreg's.
 
 ``ML_ErrorRE`` is spreg's as corrected by spreg PR 213. The deprecated
 classes keep their own conventions: ``Panel_RE_Lag`` omits
@@ -92,6 +100,7 @@ from scipy.sparse.linalg import splu
 
 from . import _spreg_compat as C  # noqa: N812
 from ._config import as_cpu64, to_device
+from ._probes import probe_batches
 from .logdet import make_logdet
 from .models import _gram
 from .operators import WeightsOperator, spreg_matmat
@@ -331,7 +340,12 @@ class _ErrorRE:
         self.VZbar = self.between.mv(self.Zbar)
         self.Zbar64, self.VZbar64 = as_cpu64(self.Zbar), as_cpu64(self.VZbar)
         if not exact:
-            self.probes = _rademacher(self.N, int(slq_probes), seed, op.device, op.dtype)
+            if slq_probes == "exact":  # columns of the identity: exact traces
+                self.probes = torch.eye(self.N, dtype=op.dtype, device=op.device)
+                self._probe_scale = float(self.N)
+            else:
+                self.probes = _rademacher(self.N, int(slq_probes), seed, op.device, op.dtype)
+                self._probe_scale = 1.0
         self.nfev = 0
 
     # -- pieces ----------------------------------------------------------------
@@ -345,7 +359,13 @@ class _ErrorRE:
         if not ee > 0:
             return np.inf
         ee = ee / self.n if self.normalize else ee
-        log_b = self.logdet.value(lam)
+        try:  # |lam| = 1 (spreg's legacy bound): B may be singular, as spreg's inf
+            with np.errstate(divide="ignore", invalid="ignore"):
+                log_b = self.logdet.value(lam)
+        except RuntimeError:
+            return np.inf
+        if not math.isfinite(log_b):
+            return np.inf
         return 0.5 * self.n * math.log(ee) + 0.5 * ld_m - self.T * log_b
 
     def _apply_a(self, lam):
@@ -395,7 +415,7 @@ class _ErrorRE:
         def f(s):
             ratio = s / (1.0 - s)
             c = T * ratio
-            ld_m = float((w[:p] * np.log1p(c * theta[:p])).sum(1).mean())
+            ld_m = float((w[:p] * np.log1p(c * theta[:p])).sum(1).mean()) * self._probe_scale
             q = (w[p:] / (1.0 + c * theta[p:])).sum(1)
             Q = np.diag(q[:k1])
             for m, (i, j) in enumerate(pairs):
@@ -410,7 +430,8 @@ class _ErrorRE:
     def ld_m_slq(self, lam: float, ratio: float) -> float:
         theta, w, _, _ = self._quadrature(lam)
         p = self.probes.shape[1]
-        return float((w[:p] * np.log1p(self.T * ratio * theta[:p])).sum(1).mean())
+        ld = (w[:p] * np.log1p(self.T * ratio * theta[:p])).sum(1).mean()
+        return float(ld) * self._probe_scale
 
     # -- estimates ---------------------------------------------------------------
     def finish(self, lam: float, ratio: float, cholesky: bool) -> dict:
@@ -473,14 +494,10 @@ class _ErrorRE:
         return how
 
     def _probe_blocks(self):
-        p, batch = int(self.trace_probes), 16
-        gen = torch.Generator(device="cpu").manual_seed(self.seed + 1)
-        done = 0
-        while done < p:
-            b = min(batch, p - done)
-            Z = torch.randint(0, 2, (self.N, b), generator=gen, dtype=torch.int8)
-            yield to_device(Z.to(torch.float64) * 2 - 1, self.op.device, self.op.dtype)
-            done += b
+        """Hutchinson probes: Rademacher, or identity columns for ``"exact"``."""
+        return probe_batches(
+            self.N, self.trace_probes, 16, self.seed + 1, self.op.device, self.op.dtype
+        )
 
     def information(self, lam: float, ratio: float, sig2: float, m) -> np.ndarray:
         """Information of (lambda, sigma2_u, sigma2), spreg's ``BaseML_ErrorRE``."""
@@ -536,8 +553,8 @@ class _ErrorRE:
             return bt.B(lam, bt.Bt(lam, Z))
 
         acc = dict.fromkeys(("hshs", "hshp", "hsh", "hphp", "hph", "hh"), 0.0)
-        count = 0
-        for Z in self._probe_blocks():
+        count, exact = 0, False
+        for Z, exact in self._probe_blocks():
             Hz = H(Z)
             HSz, HPz = H(S(Z)), H(P(Z))
             SHz, PHz = S(Hz), P(Hz)
@@ -551,7 +568,7 @@ class _ErrorRE:
             ).items():
                 acc[key] += float(as_cpu64((a * c).sum()))
             count += Z.shape[1]
-        return {key: val / count for key, val in acc.items()}
+        return {key: val / (1 if exact else count) for key, val in acc.items()}
 
     def legacy_vm(self, lam, phi, sig2, varb) -> np.ndarray:
         """``spreg.panel_re.BasePanel_RE_Error``'s covariance (its formulas)."""
@@ -593,10 +610,12 @@ class _ErrorRE:
     def _legacy_traces(self, lam, c) -> list:
         bt = self.between
         apply = lambda V: V + c * bt.B(lam, bt.B(lam, V))  # noqa: E731
-        tr = info_traces(bt.cross, lam, logdet=self.logdet, how="stochastic")
+        tr = info_traces(
+            bt.cross, lam, logdet=self.logdet, how="stochastic", probes=self.trace_probes
+        )
         acc = np.zeros(6)
-        count = 0
-        for Z in self._probe_blocks():
+        count, exact = 0, False
+        for Z, exact in self._probe_blocks():
             qz = _cg(apply, Z, self.cg_tol)
             Bz, Bqz = bt.B(lam, Z), bt.B(lam, qz)
             SBiz = bt.mv(bt.binv(lam, Z))
@@ -607,7 +626,7 @@ class _ErrorRE:
             ):
                 acc[i] += float(as_cpu64((a * b).sum()))
             count += Z.shape[1]
-        acc /= count
+        acc /= 1 if exact else count
         return [2 * tr.t1, acc[0], acc[1], 2 * acc[2], acc[3], 2 * acc[4], 2 * acc[5]]
 
 
@@ -767,10 +786,12 @@ _TORCH = """    method : {"lu", "full", "ord", "cheb", "mc"}
     vm_traces : {"auto", "dense", "stochastic"}
         Information-matrix traces: dense up to ``N = 5000`` with ``"auto"``.
 """
-_ERROR_TORCH = """    slq_probes, slq_steps : int
-        Matrix-free methods: Rademacher probes and Lanczos steps for
-        :math:`\\log|M|` and the quadratic forms.
-    trace_probes : int
+_ERROR_TORCH = """    slq_probes : int or "exact"
+        Matrix-free methods: Rademacher probes for :math:`\\log|M|`
+        (``"exact"``: the ``N`` columns of the identity, for small ``N``).
+    slq_steps : int
+        Lanczos steps for :math:`\\log|M|` and the quadratic forms.
+    trace_probes : int or "exact"
         Hutchinson probes for stochastic traces.
 """
 
@@ -793,7 +814,7 @@ class _REFacade(_PanelMLFacade):
         *,
         legacy,
         epsilon,
-        bounds,
+        spreg_compat=False,
         x0=(0.0, 0.1),
         vm_traces="auto",
         slq_probes=16,
@@ -812,31 +833,30 @@ class _REFacade(_PanelMLFacade):
             vm_traces=vm_traces,
             trace_probes=trace_probes,
         )
-        if exact:
-            if legacy:  # spreg.panel_re: (lambda, phi), sig2_u = phi^2 sigma2
-                res = minimize(
-                    lambda p: core.exact_value(p[0], p[1] ** 2),
-                    x0,
-                    bounds=(bounds, (0.0, 10000.0)),
-                    method="L-BFGS-B",
-                )
-                lam, phi = (float(v) for v in res.x)
-                ratio = phi**2
-            else:
-                res = minimize(
-                    lambda p: core.exact_value(p[0], p[1]),
-                    x0,
-                    bounds=(bounds, (0.0, None)),
-                    method="L-BFGS-B",
-                    jac="3-point",
-                    options={"ftol": 1e-12, "gtol": epsilon},
-                )
-                lam, ratio = (float(v) for v in res.x)
-                phi = ratio
+        if exact and spreg_compat:  # spreg.panel_re: (lambda, phi), phi^2 = ratio
+            res = minimize(
+                lambda p: core.exact_value(p[0], p[1] ** 2),
+                x0,
+                bounds=((-1.0, 1.0), (0.0, 10000.0)),
+                method="L-BFGS-B",
+            )
+            lam, phi = (float(v) for v in res.x)
+            ratio = phi**2
+        elif exact:  # spreg.panel (PR 213): the ratio itself, so 0 is reachable
+            res = minimize(
+                lambda p: core.exact_value(p[0], p[1]),
+                x0,
+                bounds=((-0.999, 0.999), (0.0, None)),
+                method="L-BFGS-B",
+                jac="3-point",
+                options={"ftol": 1e-12, "gtol": epsilon},
+            )
+            lam, ratio = (float(v) for v in res.x)
+            phi = math.sqrt(ratio) if legacy else ratio
         else:
             res = minimize_scalar(
                 lambda lam: core._profile(lam)[0],
-                bounds=bounds,
+                bounds=(-0.999, 0.999),
                 method="bounded",
                 options={"xatol": epsilon},
             )
@@ -1142,7 +1162,6 @@ class ML_ErrorRE(_REFacade):
             data,
             legacy=False,
             epsilon=epsilon,
-            bounds=(-0.999, 0.999),
             vm_traces=vm_traces,
             slq_probes=slq_probes,
             slq_steps=slq_steps,
@@ -1249,8 +1268,9 @@ class Panel_RE_Error(_REFacade):
     y, x, w, epsilon, vm, name_y, name_x, name_w, name_ds
         As :class:`ML_ErrorRE`.
     spreg_compat : bool
-        Search lambda on spreg's (-1, 1), where L-BFGS-B can stop at the start
-        value; the default is (-0.999, 0.999).
+        Use spreg's search: L-BFGS-B over :math:`(\\lambda, \\phi)` on
+        (-1, 1) x (0, 10^4), with default tolerances. The default searches
+        :math:`(\\lambda, \\phi^2)` as :class:`ML_ErrorRE`.
     method, device, dtype, vm_traces, slq_probes, slq_steps, trace_probes
         As :class:`ML_ErrorRE`.
     **logdet_kw
@@ -1308,7 +1328,7 @@ class Panel_RE_Error(_REFacade):
             data,
             legacy=True,
             epsilon=epsilon,
-            bounds=(-1.0, 1.0) if spreg_compat else (-0.999, 0.999),
+            spreg_compat=spreg_compat,
             vm_traces=vm_traces,
             slq_probes=slq_probes,
             slq_steps=slq_steps,
