@@ -526,6 +526,7 @@ def test_scale_panel_gm(device, quiet_precision):
     assert abs(re.lam - 0.5) < 0.01
     assert abs(re.sig2_v - 1.0) < 0.02 and abs(re.sig2_1 - (T + 1)) < 0.2
     assert np.all(np.isfinite(re.std_err))
-    pooled = PG.GM_ErrorPooled(y, x, w, nonspat_diag=False)
+    pooled = PG.GM_ErrorPooled(y, x, w)  # with the BSK LMC_RE test
     np.testing.assert_allclose(pooled.betas[:3, 0], [1.0, 2.0, -1.0], atol=0.01)
-    assert np.all(np.isfinite(pooled.std_err))
+    assert np.all(np.isfinite(pooled.std_err)) and pooled.device.type == device
+    assert pooled.bsk["Statistic"][0] > 10  # the unit effects
