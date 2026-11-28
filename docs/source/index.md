@@ -2,20 +2,49 @@
 
 **Matrix-free, differentiable spatial econometrics in PyTorch.**
 
-torchspreg estimates maximum-likelihood spatial lag and spatial error models at
-raster scale, with millions of observations, on CPU, Apple silicon (MPS) and
-CUDA. It is built to work with the PySAL ecosystem. It takes `libpysal`
-weights, and its `ML_Lag` and `ML_Error` classes reproduce the interface and
-results of {mod}`spreg`.
+torchspreg fits spatial regression models (OLS diagnostics, ML and GMM lag and
+error models, Durbin, regimes, panels, SUR and probit) at raster scale, with
+millions of observations, on CPU, Apple silicon (MPS) and CUDA. It is built to
+work with the PySAL ecosystem: it takes `libpysal` weights, and its classes
+reproduce the interface and results of [spreg](https://pysal.org/spreg/).
+
+## Where to start
+
+| If you want to | Read |
+|---|---|
+| install torchspreg | {doc}`installation` |
+| run a spatial regression analysis from start to finish | {doc}`user-guide/tutorial` |
+| switch from spreg | {doc}`user-guide/quickstart` |
+| find a model or topic | {doc}`user-guide/index` |
+| look up a class or function | {doc}`api` |
 
 ```{toctree}
-:maxdepth: 2
+:caption: Get started
+:hidden:
 
 installation
+user-guide/tutorial
 user-guide/quickstart
-user-guide/california
-user-guide/raster
-user-guide/differentiable
+```
+
+```{toctree}
+:caption: User guide
+:hidden:
+
+user-guide/index
+```
+
+```{toctree}
+:caption: Benchmarks
+:hidden:
+
+benchmarks
+```
+
+```{toctree}
+:caption: Reference
+:hidden:
+
 api
 references
 ```

@@ -1,0 +1,176 @@
+---
+jupytext:
+  text_representation:
+    format_name: myst
+kernelspec:
+  display_name: Python 3
+  language: python
+  name: python3
+---
+
+# Spatial panels
+
+A balanced panel observes $N$ units over $T$ periods. torchspreg stacks it
+period by period (time-major), as spreg does, so the panel weights are
+$I_T \otimes W$. {class}`~torchspreg.PanelOperator` applies them to $(N, T)$
+blocks without forming the Kronecker product.
+
+| Class | Model | spreg |
+|---|---|---|
+| {class}`~torchspreg.PooledOLS` | OLS on the stacked data | `spreg.PooledOLS` |
+| {class}`~torchspreg.PanelFE` | within (unit effects; two-way with `time_effects`) | `spreg.PanelFE` |
+| {class}`~torchspreg.PanelRE` | random effects GLS {cite:p}`swamy1972` and the Hausman test {cite:p}`hausman1978` | `spreg.PanelRE` |
+| {class}`~torchspreg.ML_LagFE` | fixed-effects spatial lag by ML {cite:p}`elhorst2003` | `spreg.ML_LagFE` |
+| {class}`~torchspreg.ML_ErrorFE` | fixed-effects spatial error by ML {cite:p}`elhorst2003` | `spreg.ML_ErrorFE` |
+| {class}`~torchspreg.ML_ErrorPooled` | pooled spatial error by ML | `spreg.ML_ErrorPooled` |
+
+```{code-cell} ipython3
+import contextlib
+import io
+import time
+import warnings
+
+import geopandas as gpd
+import libpysal
+import numpy as np
+import pandas as pd
+import spreg
+import torch
+from libpysal.graph import Graph
+
+import torchspreg
+from torchspreg import PanelOperator, RasterWeights
+
+warnings.filterwarnings("ignore")  # islands in the contiguity graph
+
+libpysal.examples.load_example("NCOVR")
+gdf = gpd.read_file(libpysal.examples.get_path("NAT.shp"))
+east = [9, 10, 11, 12, 13, 23, 24, 25, 33, 34, 36, 37, 42, 44, 45, 50, 51, 54]
+gdf = gdf[gdf["STFIPS"].isin(east)]
+w = Graph.build_contiguity(gdf, rook=False).transform("r")
+y = gdf[["HR70", "HR80", "HR90"]]                          # wide: one column per year
+x = gdf[["RD70", "RD80", "RD90", "PS70", "PS80", "PS90"]]  # T columns per variable
+```
+
+## Data layout
+
+Wide input has one column per period, and `x` groups the $T$ columns of each
+variable. Long input stacks the periods: rows `0:N` are period 1. Names lose
+their digits (`HR70` becomes `HR`).
+
+## Fixed and random effects
+
+`time_effects=True` adds period dummies (the first omitted), making
+{class}`~torchspreg.PanelFE` two-way:
+
+```{code-cell} ipython3
+fe = torchspreg.PanelFE(y, x, w, time_effects=True, name_ds="NCOVR east", name_w="queen")
+print(fe.summary)
+```
+
+{class}`~torchspreg.PanelRE` reports the variance components, the
+quasi-demeaning weight $\theta$ and the Hausman test of random against fixed
+effects:
+
+```{code-cell} ipython3
+re = torchspreg.PanelRE(y, x, w, name_ds="NCOVR east", name_w="queen")
+print(re.summary)
+```
+
+The Hausman test rejects random effects. It is not robust to spatial
+autocorrelation.
+
+The results match spreg's:
+
+```{code-cell} ipython3
+with contextlib.redirect_stdout(io.StringIO()):
+    ref_fe = spreg.PanelFE(y, x, w.to_W(), time_effects=True)
+    ref_re = spreg.PanelRE(y, x, w.to_W(), spat_diag=False)
+rows = [f"FE {n}" for n in fe.name_x] + [f"RE {n}" for n in re.name_x] + ["Hausman"]
+pd.DataFrame({
+    "torchspreg": np.r_[fe.betas[:, 0], re.betas[:, 0], re.hausman_stat],
+    "spreg": np.r_[ref_fe.betas[:, 0], ref_re.betas[:, 0], ref_re.hausman_stat],
+}, index=rows)
+```
+
+{class}`~torchspreg.PooledOLS` takes `robust="white"` and `slx_lags` (spatial
+lags of $x$ per period), as do the other two classes for `slx_lags`. The
+Baltagi-Song-Koh LM tests (spreg's `spat_diag`) are not implemented yet, so
+`spat_diag` defaults to `False`.
+
+## Spatial panels by ML
+
+{class}`~torchspreg.ML_LagFE` and {class}`~torchspreg.ML_ErrorFE` demean by
+unit and fit the spatial lag or error model on $I_T \otimes W$
+{cite:p}`elhorst2014`, using
+$\log|I_{NT} - \rho (I_T \otimes W)| = T \log|I_N - \rho W|$ and traces $T$
+times those of $W$. Any log-determinant method works (spreg uses LU only).
+
+```{code-cell} ipython3
+lag = torchspreg.ML_LagFE(y, x, w, name_ds="NCOVR east", name_w="queen")
+print(lag.summary)
+```
+
+| spreg convention (kept) | |
+|---|---|
+| `y`, `x`, `u`, `predy` | demeaned data |
+| degrees of freedom | $NT - k$ (the $N$ effects are not counted) |
+| `mu_i` | $\bar y_i - \bar x_i'\beta - \rho (W\bar y)_i$ (lag), $\bar y_i - \bar x_i'\beta$ (error) |
+| `Panel_FE_Lag`, `Panel_FE_Error` | deprecated: `logll` lower by $(NT/2)\log(NT)$, legacy summary |
+
+## The panel weights operator
+
+{class}`~torchspreg.PanelOperator` wraps any weights. Its products reshape
+$(NT, p)$ data to $(N, Tp)$ and multiply once by $W$; its traces are $T$
+times those of $W$:
+
+```{code-cell} ipython3
+P = PanelOperator(w, T=3)
+X = torch.randn(P.n, 2, dtype=torch.float64)
+WX = P @ X                        # = kron(I_3, W) @ X
+print(P.n, WX.shape, P.trace_wtw / w.to_W().trcWtW)
+```
+
+## At raster scale
+
+Fixed and random effects on a 500 × 500 raster over 10 periods (2.5 million
+observations), with a time-varying regressor correlated with the unit effects
+(so FE is consistent and RE is not):
+
+```{code-cell} ipython3
+side, T = 500, 10
+N = side * side
+rng = np.random.default_rng(0)
+mu = rng.normal(size=(1, N))
+x1 = rng.normal(size=(T, N)) + 0.5 * mu
+x2 = rng.normal(size=(T, N))
+ys = 1 + 2 * x1 - x2 + mu + rng.normal(size=(T, N))
+xs = np.column_stack([x1.ravel(), x2.ravel()])  # long: period by period
+
+op = RasterWeights(np.ones((side, side), dtype=bool), contiguity="queen")
+t0 = time.perf_counter()
+big_fe = torchspreg.PanelFE(ys.reshape(-1, 1), xs, op, slx_lags=1, name_x=["x1", "x2"])
+big_re = torchspreg.PanelRE(ys.reshape(-1, 1), xs, op, name_x=["x1", "x2"])
+print(f"n = {big_fe.n:,} in {time.perf_counter() - t0:.1f} s")
+pd.DataFrame({"FE": big_fe.betas[:, 0], "true": [2, -1, 0, 0]}, index=big_fe.name_x)
+```
+
+RE's estimate of `x1` is biased upward by the unit effects:
+
+```{code-cell} ipython3
+pd.Series(big_re.betas[:, 0], index=big_re.name_x).round(3)
+```
+
+The fixed-effects spatial lag model on the same raster with the matrix-free
+Chebyshev log-determinant ($\rho = 0.5$):
+
+```{code-cell} ipython3
+from torchspreg.solve import resolvent
+
+P = PanelOperator(op, T)
+ys_lag = resolvent(P, 0.5, torch.from_numpy(ys.reshape(-1, 1))).numpy()
+t0 = time.perf_counter()
+big_lag = torchspreg.ML_LagFE(ys_lag, xs, op, method="cheb", name_x=["x1", "x2"])
+print(f"n = {big_lag.n:,} in {time.perf_counter() - t0:.1f} s")
+pd.DataFrame({"ML_LagFE": big_lag.betas[:, 0], "true": [2, -1, 0.5]}, index=big_lag.name_x)
+```

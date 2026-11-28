@@ -8,8 +8,9 @@ renames or removes breaks only the facades that use it (and the named test
 runs against the latest spreg release and spreg ``main``.
 
 Helpers whose spreg version would densify or require a libpysal ``W`` are
-vendored instead (:data:`VENDORED`); the impacts report, for example, comes
-from the matrix-free :mod:`torchspreg.impacts`.
+reimplemented instead and listed in :data:`REIMPLEMENTED` (spreg function:
+how torchspreg does it); the impacts report, for example, comes from the
+matrix-free :mod:`torchspreg.impacts`. No spreg code runs for these.
 """
 
 from __future__ import annotations
@@ -30,10 +31,10 @@ from .models import comfac_test, spatial_lags
 
 __all__ = [
     "DIAG",
+    "REIMPLEMENTED",
     "REUSED",
     "SUPPORTED_METHODS",
     "USER",
-    "VENDORED",
     "RegressionPropsVM",
     "RegressionPropsY",
     "check_method",
@@ -42,6 +43,8 @@ __all__ = [
     "iter_msg",
     "name_w",
     "quiet_output",
+    "regime_impact_selection",
+    "regime_spat_diag_out",
     "set_warn",
     "spat_diag_out",
     "summary_impacts",
@@ -55,14 +58,14 @@ REUSED: dict[str, tuple[str, tuple[str, ...]]] = {
     "_spat_pseudo_r2": ("spreg.output", ("reg",)),
     "_summary_dwh": ("spreg.output", ("reg",)),
     "_summary_iteration": ("spreg.output", ("reg",)),
+    "_probit_out": ("spreg.output", ("reg", "spat_diag")),
+    "_nslx_out": ("spreg.output", ("reg", "section")),
     "_summary_impacts": (
         "spreg.output",
         ("reg", "w", "spat_impacts", "slx_lags", "slx_vars"),
     ),
     "pr2_aspatial": ("spreg.diagnostics_tsls", ("tslsreg",)),
     "pr2_spatial": ("spreg.diagnostics_tsls", ("tslsreg",)),
-    "_nslx_out": ("spreg.output", ("reg", "section")),
-    "log_likelihood": ("spreg.diagnostics", ("reg",)),
     "akaike": ("spreg.diagnostics", ("reg",)),
     "schwarz": ("spreg.diagnostics", ("reg",)),
     "set_warn": ("spreg.utils", ("reg", "warn")),
@@ -72,26 +75,32 @@ REUSED: dict[str, tuple[str, tuple[str, ...]]] = {
     "check_arrays": ("spreg.user_output", ()),
     "check_y": ("spreg.user_output", ("y", "n", "name_y")),
     "check_endog": ("spreg.user_output", ("arrays", "names")),
-    "check_constant": ("spreg.user_output", ("x", "name_x")),
-    "check_coords": ("spreg.user_output", ("data", "name_coords")),
+    "check_constant": ("spreg.user_output", ("x", "name_x", "just_rem")),
     "check_numeric_bool": ("spreg.user_output", ("array",)),
     "check_robust": ("spreg.user_output", ("robust", "wk")),
     "check_spat_diag": ("spreg.user_output", ("spat_diag", "w", "robust", "slx_lags")),
     "set_robust": ("spreg.user_output", ("robust",)),
     "set_name_ds": ("spreg.user_output", ("name_ds",)),
     "set_name_y": ("spreg.user_output", ("name_y",)),
-    "set_name_x": ("spreg.user_output", ("name_x", "x")),
+    "set_name_x": ("spreg.user_output", ("name_x", "x", "constant")),
     "set_name_yend": ("spreg.user_output", ("name_yend", "yend")),
     "set_name_q": ("spreg.user_output", ("name_q", "q")),
     "set_name_h": ("spreg.user_output", ("name_x", "name_q")),
     "set_name_yend_sp": ("spreg.user_output", ("name_y",)),
-    "set_name_spatial_lags": ("spreg.user_output", ("names", "w_lags")),
-    "set_name_q_sp": ("spreg.user_output", ("name_x", "w_lags", "name_q", "lag_q")),
+    "set_name_spatial_lags": ("spreg.user_output", ("names", "w_lags", "slx_vars")),
+    "set_name_q_sp": (
+        "spreg.user_output",
+        ("name_x", "w_lags", "name_q", "lag_q", "force_all"),
+    ),
     "set_name_w": ("spreg.user_output", ("name_w", "w")),
+    "_sp_effects": (
+        "spreg.sputils",
+        ("reg", "variables", "spmult", "slx_lags", "slx_vars"),
+    ),
 }
 
 #: spreg helpers torchspreg replaces, and why.
-VENDORED: dict[str, str] = {
+REIMPLEMENTED: dict[str, str] = {
     "spreg.user_output.check_weights": (
         "torchspreg.operators.as_operator: any weights (Graph, W, sparse, "
         "WeightsOperator) without building a libpysal W or densifying"
@@ -130,6 +139,10 @@ VENDORED: dict[str, str] = {
     "spreg.sputils.spmultiplier": (
         "torchspreg.impacts.spmultiplier: 'full' and 'power' multipliers from "
         "eigenvalues or trace moments, without the dense inverse or powers of W"
+    ),
+    "spreg.sputils.i_multipliers": (
+        "torchspreg.impacts.i_multipliers: row and column sums from two "
+        "resolvent solves, the diagonal by probing or Rademacher probes"
     ),
     "spreg.sputils._sp_effects": (
         "torchspreg.impacts.spatial_impacts: direct, indirect and total "
@@ -185,6 +198,19 @@ VENDORED: dict[str, str] = {
     "spreg.utils.sp_att": (
         "error_sp._sp_att: (I - rho W)^-1 by the matrix-free resolvent"
     ),
+    "spreg.utils.set_endog (GM_Lag)": (
+        "twosls_sp.set_endog: W y and W^j X by WeightsOperator products; with "
+        "yend and slx_lags the instruments start at W^(s+1) X unless "
+        "spreg_compat=True"
+    ),
+    "spreg.utils.sp_att (GM_Lag)": (
+        "twosls_sp.sp_att: (I - rho W)^-1 (predy - rho W y) by one resolvent "
+        "solve on the device, with hard_bound"
+    ),
+    "spreg.output._spat_diag_out (GM_Lag)": (
+        "GM_Lag._spat_diag: the AK test from W [u, Z] and S1, and the common "
+        "factor test on vm, without a libpysal W"
+    ),
     "spreg.error_sp_het.get_vc_het": (
         "error_sp_het.psi_het: Hadamard forms of W, no A1 E A1 product"
     ),
@@ -194,17 +220,248 @@ VENDORED: dict[str, str] = {
     "spreg.error_sp_het.get_a1a2": (
         "error_sp_het._Het.a1a2: transposed resolvent instead of inverse_prod"
     ),
+    "spreg.panel_utils.prepare_panel": (
+        "panel.prepare_panel: takes any weights; SLX lags by PanelOperator"
+    ),
+    "spreg.panel_utils.check_panel": (
+        "panel.check_panel: the number of units instead of a libpysal W"
+    ),
+    "spreg.panel_utils.demean_panel": (
+        "panel.demean_panel: means of a (T, N, k) view, no kron(J_T, I_N)"
+    ),
+    "spreg.panel_utils.time_inv_check": (
+        "panel.time_inv_check: also on tensors, with a float32 threshold"
+    ),
+    "spreg.utils.get_lags (panel)": (
+        "panel.PanelOperator: W per period on (N, T p) blocks, no kron(I_T, W)"
+    ),
+    "spreg.output._nonspat_mid (PooledOLS)": (
+        "PooledOLS._nonspat_mid: torchspreg.diagnostics on the device"
+    ),
     "spreg.error_sp_het.get_Omega_GS2SLS": (
         "error_sp_het._omega_gs2sls: H'Sigma H and H'Sigma [a1 a2] as Grams"
     ),
-    "spreg.utils.make_wnslx": (
-        "nslx.nslx_weights: one multithreaded k-d tree query into n x k arrays "
-        "(libpysal's KDTree is deprecated); to_csr() gives spreg's matrix"
+    "spreg.utils.get_A1_hom, get_A2_hom": (
+        "operators.A1Operator, A2Operator: applied matrix-free, exact traces"
     ),
-    "spreg.nslx.nlmod / _nltransform / nslxobj": (
-        "nslx.fit_nslx: W(alpha) x from n x k arrays on the device, the Jacobian "
-        "by forward-mode autograd (spreg's analytic gradients are wrong: an "
-        "extra log(alpha d) for 'exponential', NaN for 'power')"
+    "spreg.error_sp_hom.moments_hom": (
+        "error_sp_hom.moments_hom: A1 and A2 applied to [u, W u]"
+    ),
+    "spreg.error_sp_hom.get_vc_hom": (
+        "error_sp_hom.psi_hom: traces from the trace kernels, no A1 A1 product; "
+        "no scipy.sparse.csr reference (removed in SciPy 2.0)"
+    ),
+    "spreg.error_sp_hom.get_omega_hom, get_omega_hom_ols": (
+        "error_sp_hom._vm_hom, _vm_hom_ols: k x k Grams on the device"
+    ),
+    "spreg.regimes.w_regimes": (
+        "torchspreg.regimes.w_regimes (also w_regime, w_regimes_union): "
+        "operators from a masked CSR or a label-aware raster stencil, no "
+        "libpysal w_subset"
+    ),
+    "spreg.regimes.Regimes_Frame": (
+        "torchspreg.regimes.RegimeDesign: an integer regime index and "
+        "per-regime Grams instead of the n x (k R) sparse design (regimeX_setup, "
+        "x2xsp)"
+    ),
+    "spreg.regimes.Wald": (
+        "torchspreg.regimes.Wald: accepts an array q (spreg's `if not q` raises)"
+    ),
+    "spreg.regimes._get_weighted_var": (
+        "torchspreg.regimes.regime_ols: group-wise FGLS from regime-weighted "
+        "segment Grams, without rescaling y and X"
+    ),
+    "spreg.ols_regimes.OLS_Regimes._ols_regimes_multi": (
+        "OLS_Regimes._fit_multi: batched per-regime solves from segment Grams "
+        "(no processes); per-regime diagnostics on the device"
+    ),
+    "spreg.robust.robust_vm (OLS_Regimes)": (
+        "torchspreg.regimes.regime_ols: White from per-regime Grams of Z o u; "
+        "HAC from the n p-entry sparse X o u"
+    ),
+    "spreg.output._nonspat_mid (OLS_Regimes)": (
+        "ols_regimes._het_tests: Breusch-Pagan, Koenker-Bassett and White from "
+        "the sparse regime design; White only over products that can be non-zero, "
+        "with the rank of the regressors"
+    ),
+    "spreg.output._nonspat_top (OLS_Regimes)": (
+        "ols_regimes._f_stat: spreg's F test from predy (the constant may be "
+        "per regime)"
+    ),
+    "spreg.output._spat_diag_out (OLS_Regimes)": (
+        "OLS_Regimes._spat_diag: LM tests from W [u, y, predy] on any operator, "
+        "Moran's moments from W X of the sparse design; no Koley-Bera tests"
+    ),
+    "spreg.regimes.check_const_regi": (
+        "torchspreg.regimes.check_const_regi: per-regime ranges from one "
+        "scatter_reduce on the device"
+    ),
+    "spreg.ml_error.BaseML_Error.get_x_lag": (
+        "SpatialError.fit(design=..., wx='split'): (W X)_r from the regime Grams "
+        "of [Z, W Z], without the n x K design"
+    ),
+    "spreg.output._summary_impacts (ML regimes)": (
+        "regime_impact_selection + summary_impacts: spreg's selection of the "
+        "regime coefficients, multipliers from torchspreg.impacts"
+    ),
+    "spreg.output._spat_diag_out (ML regimes)": (
+        "regime_spat_diag_out: the common factor test on vm, without a W"
+    ),
+    "spreg.ml_lag_regimes._work, spreg.ml_error_regimes._work_error": (
+        "torchspreg.regimes.separate_ml: one SpatialLag or SpatialError per "
+        "regime operator, on the device"
+    ),
+    "spreg.twosls_regimes.TSLS_Regimes": (
+        "torchspreg.twosls_regimes.regime_tsls: H'H, Z'H and H'y assembled from "
+        "segment Grams of [1, x, yend, q], no n x (k R) design in the fit"
+    ),
+    "spreg.twosls_regimes._optimal_weight": (
+        "twosls_regimes._ogmm: S = (H u)'(H u) as one segment Gram"
+    ),
+    "spreg.robust.robust_vm (TSLS_Regimes)": (
+        "twosls_regimes.regime_tsls: White from a segment Gram of A u; HAC from "
+        "kernel-weighted Grams per regime pair over the non-zeros of K"
+    ),
+    "spreg.regimes.Chow (TSLS_Regimes)": (
+        "twosls_regimes._chow: restrictions located by the design columns "
+        "(spreg's buildR1var is wrong with kryd > 0 and a global exogenous "
+        "variable; spreg_compat=True keeps spreg's)"
+    ),
+    "spreg.diagnostics_sp.akTest (TSLS_Regimes)": (
+        "RegimeTSLSFit.ak_test: u'WZ from one product W'u and segment sums"
+    ),
+    "spreg.twosls_sp_regimes.GM_Lag_Regimes": (
+        "torchspreg.twosls_sp_regimes.GM_Lag_Regimes: W y and the instruments by "
+        "products with the block-diagonal regime operator; separate fits batched "
+        "by regime_tsls (no w_subset per regime, no multiprocessing)"
+    ),
+    "spreg.utils.set_endog_sparse": (
+        "twosls_sp.set_endog on the union of the regime W's: W_r y_r and "
+        "W_r X_r of every regime from one product (spreg's duplicates "
+        "instruments for w_lags >= 3)"
+    ),
+    "spreg.twosls_sp_regimes.GM_Lag_Regimes.sp_att_reg": (
+        "GM_Lag_Regimes._rho_by_regime: one resolvent solve per regime on its "
+        "restricted operator"
+    ),
+    "spreg.output._summary_impacts (GM_Lag_Regimes)": (
+        "GM_Lag_Regimes._pooled_impacts: torchspreg.impacts.spmultiplier on the "
+        "operator; spreg's _sp_effects with spreg_compat, else by name and by "
+        "regime with regime_lag_sep"
+    ),
+    "spreg.output._spat_diag_out (GM_Lag_Regimes)": (
+        "twosls_sp_regimes._diag_out: AK from W [u, Z] on the (regime) "
+        "operator and the common factor test on vm"
+    ),
+    "spreg.diagnostics_panel.panel_LMlag, panel_LMerror, panel_rLMlag, "
+    "panel_rLMerror": (
+        "torchspreg.diagnostics_panel: I_T kron W by PanelOperator, (W yhat)'M "
+        "(W yhat) by projection and exact traces; spreg forms the dense NT x NT "
+        "annihilator and calls w.full()"
+    ),
+    "spreg.error_sp_regimes.GM_Error_Regimes, GM_Endog_Error_Regimes, "
+    "GM_Combo_Regimes": (
+        "torchspreg.error_sp_regimes: pooled KP98 fits from segment Grams of "
+        "[Z, H] on the implicit regime design; separate fits per restricted "
+        "operator (no w_subset, no multiprocessing)"
+    ),
+    "spreg.error_sp_het_regimes.GM_Error_Het_Regimes, "
+    "GM_Endog_Error_Het_Regimes, GM_Combo_Het_Regimes": (
+        "torchspreg.error_sp_regimes: pooled fits on the dense n x K regime "
+        "design (spreg's covariance filters X_r), A1 and Psi matrix-free as "
+        "GM_*_Het; separate fits per restricted operator"
+    ),
+    "spreg.utils.set_endog (GM_Combo_Regimes)": (
+        "twosls_sp.set_endog; with regime_lag_sep on the union of the regime "
+        "W's, one product for all regimes"
+    ),
+    "spreg.summary_output.SUR (SUR, ThreeSLS)": (
+        "sur._summary: the legacy report, same text; the global Chow test with "
+        "each equation's k (spreg_compat=True: the last equation's, as spreg)"
+    ),
+    "spreg.sur.BaseSUR, BaseThreeSLS (SUR, ThreeSLS)": (
+        "sur.BaseSUR, BaseThreeSLS: one streamed Gram of the distinct columns "
+        "on the device; every FGLS step and first stage is (sum k)-sized algebra"
+    ),
+    "spreg.sur_utils.sur_crossprod (SUR, ThreeSLS)": (
+        "sur_utils.sur_crossprod: every Z_r'Z_s and Z_r'y_s from one Gram"
+    ),
+    "spreg.sur_utils.sur_dictxy, sur_dictZ (SUR, ThreeSLS)": (
+        "sur_utils.sur_dictxy, sur_dictZ: also the splm format (spreg's uses "
+        "dict.has_key)"
+    ),
+    "spreg.sur_utils.sur_mat2dict, sur_dict2mat, sur_corr, sur_est, "
+    "sur_resids, sur_predict, filter_dict, check_k (SUR, ThreeSLS)": (
+        "torchspreg.sur_utils: the same functions"
+    ),
+    "spreg.regimes.Regimes_Frame (SUR, ThreeSLS)": (
+        "sur_utils._Stack: per-regime Grams; regime_csr builds spreg's sparse "
+        "bigX attribute"
+    ),
+    "spreg.regimes._get_regimes_set, spreg.user_output.check_regimes "
+    "(SUR, ThreeSLS)": "torchspreg.regimes.regime_index, check_regimes",
+    "spreg.regimes._chow_run (SUR, ThreeSLS)": (
+        "torchspreg.regimes.chow_test; ThreeSLS passes kryd (spreg's 0 pairs "
+        "the wrong coefficients; spreg_compat=True keeps it)"
+    ),
+    "spreg.diagnostics_sur.surLMe, surLMlag (SUR)": (
+        "diagnostics_sur: one product of W with [E, Y, YP] and exact traces; "
+        "spreg forms W W and W'W"
+    ),
+    "spreg.diagnostics_sur.sur_setp, sur_lrtest, sur_lmtest, sur_chow, "
+    "sur_joinrho, lam_setp (SUR, ThreeSLS)": (
+        "torchspreg.diagnostics_sur: the same tests"
+    ),
+    "spreg.panel.BaseML_LagFE, BaseML_ErrorFE (ML_LagFE, ML_ErrorFE)": (
+        "torchspreg.panel_ml.PanelSpatialLag / PanelSpatialError: T times any "
+        "N-level log-determinant and traces (spreg: LU, w.full(), dense inverse, "
+        "kron(I_T, .) in the information matrix)"
+    ),
+    "spreg.panel.BaseML_ErrorPooled (ML_ErrorPooled)": (
+        "torchspreg.panel_ml.PanelSpatialError on PanelOperator, any method "
+        "(spreg forces LU on kron(I_T, W))"
+    ),
+    "spreg.panel_fe.lag_c_loglik_sp, err_c_loglik_sp (ML_LagFE)": (
+        "torchspreg.panel_ml.PanelLogDet: T log|I - rho W| from any LogDet"
+    ),
+    "spreg.utils.inverse_prod (ML_LagFE)": (
+        "torchspreg.resolvent on PanelOperator: (N, T) blocks, no kron(I_T, W)"
+    ),
+    "spreg.summary_output.Panel_FE_Lag, Panel_FE_Error (Panel_FE_Lag)": (
+        "panel_ml._PanelMLFacade._legacy_summary: the deprecated layout"
+    ),
+    "spreg.probit.BaseProbit": (
+        "torchspreg.probit.fit_probit: log-likelihood, score and Hessian from "
+        "one pass over row blocks on the device (erfc/erfcx, finite in the tails)"
+    ),
+    "spreg.probit.newton": (
+        "torchspreg.probit.newton: the same iteration and stopping rule"
+    ),
+    "spreg.diagnostics_probit (pred_table, probit_fit, probit_lrtest, "
+    "mcfad_rho, probit_ape)": (
+        "torchspreg.diagnostics_probit: the same values and types; inputs may "
+        "be tensors, chi2.sf without spreg's scipy.stats.chisqprob patch, and "
+        "an LR df option"
+    ),
+    "spreg.diagnostics.se_betas, t_stat (Probit)": (
+        "torchspreg.diagnostics.se_betas, t_stat (z_stat=True) on betas and vm"
+    ),
+    "spreg.utils.make_wnslx (NSLX)": (
+        "nslx.nslx_weights: one multithreaded scipy k-d tree query into n x k "
+        "arrays (arc distances as libpysal's Arc_KDTree); to_csr() gives "
+        "spreg's matrix"
+    ),
+    "spreg.user_output.check_coords (NSLX)": (
+        "nslx._check_coords: arrays, DataFrame columns or a point GeoSeries "
+        "(any index; spreg's reads data[0])"
+    ),
+    "spreg.nslx.nlmod, _nltransform, nslxobj (NSLX)": (
+        "nslx.fit_nslx: W(alpha) x from n x k arrays on the device, the "
+        "Jacobian by forward-mode autograd (spreg's analytic gradients are "
+        "wrong: an extra log(alpha d) for 'exponential', NaN for 'power')"
+    ),
+    "spreg.diagnostics.log_likelihood, akaike, schwarz (NSLX)": (
+        "torchspreg.diagnostics.log_likelihood, akaike, schwarz from utu, n, k"
     ),
 }
 
@@ -253,14 +510,48 @@ def _impact_selection(reg, slx_lags: int, slx_vars) -> np.ndarray:
     return S
 
 
-def summary_impacts(reg, op, spat_impacts, slx_lags=0, slx_vars="All", **kw):
+def regime_impact_selection(reg, slx_lags: int):
+    """``S`` and names for the impacts of a pooled regimes model.
+
+    spreg's ``_summary_impacts(..., regimes=True)``: the ``x`` coefficients
+    other than the regime constants, and for lag ``j`` the coefficient
+    ``j * m`` places further on, ``m`` being the number of those variables in
+    the first regime (``_sp_effects``).
+    """
+    out = reg.output
+    var = out[out["var_type"] == "x"]
+    var = var[~var["var_names"].str.endswith("_CONSTANT")]
+    idx = var.index.to_numpy()
+    k = idx.size
+    S = np.zeros((k * (slx_lags + 1) + 1, len(out)))
+    S[np.arange(k), idx] = 1.0
+    if slx_lags:
+        chunk = int((var["regime"] == out["regime"].iloc[0]).sum())
+        for j in range(slx_lags):
+            S[k * (j + 1) + np.arange(k), idx + (j + 1) * chunk] = 1.0
+    S[-1, np.flatnonzero(out["var_type"].to_numpy() == "rho")] = 1.0
+    return S, list(var["var_names"])
+
+
+def summary_impacts(
+    reg,
+    op,
+    spat_impacts,
+    slx_lags=0,
+    slx_vars="All",
+    *,
+    selection=None,
+    names=None,
+    **kw,
+):
     """spreg's impacts report (``spreg.output._summary_impacts``), matrix-free.
 
     Returns ``(sp_multipliers, text, impacts)``: spreg's dictionary of
     ``(adi, aii, ati)`` by method, the summary text, and a dictionary of
-    :class:`torchspreg.impacts.Impacts` by method. ``kw`` is passed to
-    :func:`torchspreg.impacts.spatial_impacts` (``durbin``, ``draws``,
-    ``series``, ``how``, ``logdet``, ...).
+    :class:`torchspreg.impacts.Impacts` by method. ``selection`` and ``names``
+    (from :func:`regime_impact_selection`) replace the coefficient selection.
+    ``kw`` is passed to :func:`torchspreg.impacts.spatial_impacts`
+    (``durbin``, ``draws``, ``series``, ``how``, ``logdet``, ...).
     """
     methods = [spat_impacts] if isinstance(spat_impacts, str) else spat_impacts
     methods = [m.lower() for m in methods]
@@ -273,10 +564,11 @@ def summary_impacts(reg, op, spat_impacts, slx_lags=0, slx_vars="All", **kw):
         return None, text, {}
     if "all" in methods:
         methods = ["simple", "full", "power"]
-    S = _impact_selection(reg, slx_lags, slx_vars)
+    S = _impact_selection(reg, slx_lags, slx_vars) if selection is None else selection
     params = S @ np.asarray(reg.betas, dtype=np.float64).ravel()
     k = (S.shape[0] - 1) // (slx_lags + 1)
-    names = list(reg.output.loc[reg.output["var_type"] == "x", "var_names"])
+    if names is None:
+        names = list(reg.output.loc[reg.output["var_type"] == "x", "var_names"])
     kw.setdefault("_backend_cache", {})  # eigenvalues or moments shared by methods
     if kw.get("draws"):
         kw["cov"] = S @ np.asarray(reg.vm, dtype=np.float64) @ S.T
@@ -343,6 +635,32 @@ def spat_diag_out(reg) -> str:
         vt = reg.output["var_type"]
         ix, iw, ir = (reg.output.index[vt == t].tolist() for t in ("x", "wx", "rho"))
         idx = ix + iw + ir
+        reg.cfh_test = comfac_test(
+            reg.rho, reg.betas[ix], reg.betas[iw], reg.vm[np.ix_(idx, idx)]
+        )
+        stat, p = reg.cfh_test
+        name = "Common Factor Hypothesis Test"
+        out += f"{name:<27s}    {len(iw):2d}   {stat:12.3f}        {p:9.4f}\n"
+    return out
+
+
+def regime_spat_diag_out(reg, slx_vars="All") -> str:
+    """spreg's ML spatial-dependence block for a pooled regimes model.
+
+    The common factor test pairs the ``x`` coefficients of every regime (then
+    the global ones) with the regime ``wx`` coefficients, as spreg's
+    ``_spat_diag_out``. spreg runs it for any ``slx_vars`` (and fails when
+    some ``x`` are not lagged); here it is skipped then.
+    """
+    out = "\nDIAGNOSTICS FOR SPATIAL DEPENDENCE\n"
+    out += "TEST                              DF         VALUE           PROB\n"
+    if reg.slx_lags == 1 and not isinstance(slx_vars, list):
+        o = reg.output
+        iw = o.index[(o["var_type"] == "wx") & (o["regime"] != "_Global")].tolist()
+        ix = []
+        for m in o["regime"].unique():
+            ix.extend(o.index[(o["regime"] == m) & (o["var_type"] == "x")].tolist())
+        idx = ix + iw + o.index[o["var_type"] == "rho"].tolist()
         reg.cfh_test = comfac_test(
             reg.rho, reg.betas[ix], reg.betas[iw], reg.vm[np.ix_(idx, idx)]
         )

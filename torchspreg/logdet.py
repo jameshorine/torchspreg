@@ -168,7 +168,7 @@ class LULogDet(LogDet):
     """Exact log-determinant from a sparse LU factorization (``method="lu"``).
 
     Not differentiable; the information-matrix traces fall back to dense or
-    Hutchinson estimates (see :func:`torchspreg.solve.info_traces`).
+    Hutchinson estimates (see :func:`torchspreg.info_traces`).
     """
 
     method = "lu"

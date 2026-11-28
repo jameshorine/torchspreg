@@ -55,7 +55,7 @@ from scipy import optimize
 from . import _spreg_compat as C  # noqa: N812
 from ._config import as_cpu64, to_device
 from ._facade import SpregFacade
-from .operators import A1Operator, WeightsOperator
+from .operators import A1Operator, WeightsOperator, spreg_matmat
 from .solve import resolvent
 
 __all__ = [
@@ -109,7 +109,7 @@ def _lags(op: WeightsOperator, X: torch.Tensor, lags: int) -> list[torch.Tensor]
     """``[W X, W^2 X, ..., W^lags X]`` (spreg ``get_lags``, one block each)."""
     out, cur = [], X
     for _ in range(lags):
-        cur = op.matmat(cur)
+        cur = spreg_matmat(op, cur)
         out.append(cur)
     return out
 
@@ -141,7 +141,7 @@ def spatial_filter(op: WeightsOperator, lam: float, B: torch.Tensor) -> torch.Te
     if T * n != B.shape[0]:
         raise ValueError(f"B has {B.shape[0]} rows, not a multiple of n = {n}")
     if T == 1:
-        return B - lam * op.matmat(B)
+        return B - lam * spreg_matmat(op, B)
     Bm = B.reshape(T, n, -1)
     p = Bm.shape[2]
     blocks = Bm.permute(1, 0, 2).reshape(n, T * p).contiguous()
@@ -181,8 +181,8 @@ def moments_kp98(op: WeightsOperator, u) -> list[np.ndarray]:
     n = op.n
     with torch.no_grad():
         u = _dev(u, op)
-        wu = op.matmat(u)
-        wwu = op.matmat(wu)
+        wu = spreg_matmat(op, u)
+        wwu = spreg_matmat(op, wu)
         # one product each, in spreg's orientation (see _cross)
         u2, uwu, wu2 = _cross(u, u)[0, 0], _cross(u, wu)[0, 0], _cross(wu, wu)[0, 0]
         uwwu, wwu2 = _cross(u, wwu)[0, 0], _cross(wwu, wwu)[0, 0]
@@ -234,8 +234,8 @@ def moments_2eqs(a1: A1Operator, op: WeightsOperator, u) -> list[np.ndarray]:
     n = float(op.n)
     with torch.no_grad():
         u = _dev(u, op)
-        wu = op.matmat(u)
-        wwu = op.matmat(wu)
+        wu = spreg_matmat(op, u)
+        wwu = spreg_matmat(op, wu)
         A = a1.matmat(torch.cat([u, wu], 1))
         V = torch.cat([u, wu, wwu], 1)
         S = _cross(V, V)
@@ -441,7 +441,7 @@ def _finish(op, y, Z, b, lam, vm, **extra) -> GMFit:
     """Predictions, residuals and filtered residuals back to NumPy once."""
     predy = _times(Z, b)
     u = y - predy
-    e_f = u - lam * op.matmat(u)
+    e_f = u - lam * spreg_matmat(op, u)
     return GMFit(
         betas=np.vstack((b, np.array([[lam]]))),
         lam=float(lam),
@@ -525,20 +525,24 @@ def _flex_wx(op, x, xt, name_x, slx_lags, slx_vars):
     )
 
 
-def _set_endog(op, yt, xt, yendt, qt, w_lags, lag_q, slx_lags, mask):
+def _set_endog(
+    op, yt, xt, yendt, qt, w_lags, lag_q, slx_lags, mask, spreg_compat=False
+):
     """Spatial lag of y and spatial instruments (spreg ``utils.set_endog``).
 
     ``xt`` excludes the constant. Returns device tensors ``yend``, ``q`` and
-    the SLX lags ``wx`` (None without SLX). spreg's choices are reproduced:
-    with ``yend`` the instruments lag ``W^(slx+1) X`` again, and the SLX
-    variable selection is applied to the lags of every order.
+    the SLX lags ``wx`` (None without SLX). With ``yend`` and SLX, the
+    instruments start at ``W^(slx+1) X``, as their names say; spreg starts at
+    ``W^(slx+2) X`` (``spreg_compat=True`` reproduces it; see
+    :func:`torchspreg.twosls_sp.set_endog`). The SLX variable selection is
+    applied to the lags of every order, as spreg.
     """
-    yl = op.matmat(yt)
+    yl = spreg_matmat(op, yt)
     lag_x = None
     if yendt is not None:
         if slx_lags > 0:
-            lags = _lags(op, xt, slx_lags + 1)
-            lag_x, lag_xq = torch.cat(lags[:slx_lags], 1), lags[slx_lags]
+            lags = _lags(op, xt, slx_lags + (1 if spreg_compat else 0))
+            lag_x, lag_xq = torch.cat(lags[:slx_lags], 1), lags[-1]
         else:
             lag_xq = xt
         lag_vars = torch.cat([lag_xq, qt], 1) if lag_q else lag_xq
@@ -596,6 +600,7 @@ class _GMFacade(SpregFacade):
         lag_q,
         slx_lags,
         slx_vars,
+        spreg_compat=False,
     ):
         """Inputs of the combo models: W y as endogenous, spatial instruments."""
         name_yend, name_q = names.pop("name_yend"), names.pop("name_q")
@@ -609,8 +614,9 @@ class _GMFacade(SpregFacade):
             yendt = None if yend is None else _dev(yend, op)
             qt = None if q is None else _dev(q, op)
             yend2, q2, wx = _set_endog(
-                op, yt, xt[:, 1:], yendt, qt, w_lags, lag_q, slx_lags, mask
-            )
+                op, yt, xt[:, 1:], yendt, qt, w_lags, lag_q, slx_lags, mask,
+                spreg_compat,
+            )  # fmt: skip
         if wx is not None:
             x = np.hstack((x, as_cpu64(wx)))
             xt = torch.cat([xt, wx], 1)
@@ -900,6 +906,10 @@ class GM_Combo(_GMFacade):
         See :class:`GM_Error`.
     name_y, name_x, name_yend, name_q, name_w, name_ds : str or list, optional
         Names for the summary.
+    spreg_compat : bool
+        With ``yend`` and ``slx_lags = s > 0``, spreg's instruments start at
+        :math:`W^{s+2} X` while their names say :math:`W^{s+1} X`. The default
+        uses :math:`W^{s+1} X`; True reproduces spreg.
 
     Attributes
     ----------
@@ -940,6 +950,7 @@ class GM_Combo(_GMFacade):
         hard_bound=False,
         device=None,
         dtype=None,
+        spreg_compat=False,
     ):
         names = dict(
             name_y=name_y,
@@ -962,6 +973,7 @@ class GM_Combo(_GMFacade):
             lag_q,
             slx_lags,
             slx_vars,
+            spreg_compat,
         )
         self._op = op
         h = torch.cat([xt, q2], 1)

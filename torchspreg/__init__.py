@@ -5,9 +5,11 @@ The torch-native core lives in :mod:`torchspreg.models` (``SpatialLag``,
 :mod:`torchspreg.logdet`, :mod:`torchspreg.solve` and :mod:`torchspreg.nn`.
 ``ML_Lag`` and ``ML_Error`` mirror the interface of the corresponding ``spreg``
 classes. Regression diagnostics are in :mod:`torchspreg.diagnostics` and
-:mod:`torchspreg.diagnostics_sp`, robust covariance in :mod:`torchspreg.robust`
-and spatial impacts in :mod:`torchspreg.impacts`. Example data are in
-:mod:`torchspreg.datasets`.
+:mod:`torchspreg.diagnostics_sp`, robust covariance in :mod:`torchspreg.robust`,
+spatial impacts in :mod:`torchspreg.impacts`, spatial regimes in
+:mod:`torchspreg.regimes`, panel models in :mod:`torchspreg.panel` and
+:mod:`torchspreg.panel_ml`, and specification search in
+:mod:`torchspreg.spsearch`. Example data are in :mod:`torchspreg.datasets`.
 """
 
 import contextlib
@@ -17,20 +19,49 @@ from . import (
     datasets,
     dgp,
     diagnostics,
+    diagnostics_panel,
+    diagnostics_probit,
     diagnostics_sp,
+    diagnostics_sur,
     error_sp,
     error_sp_het,
+    error_sp_regimes,
     impacts,
     nn,
     ols,
+    ols_regimes,
+    panel,
+    panel_ml,
+    probit,
+    regimes,
     robust,
+    spsearch,
+    sur,
+    sur_utils,
     twosls,
+    twosls_regimes,
 )
 from ._config import PrecisionWarning
+from .diagnostics_panel import (
+    panel_lm_tests,
+    panel_LMerror,
+    panel_LMlag,
+    panel_rLMerror,
+    panel_rLMlag,
+)
 from .diagnostics_sp import LMtests, MoranRes, lm_tests, moran_res
 from .error_sp import GM_Combo, GM_Endog_Error, GM_Error
-from .error_sp_het import GM_Combo_Het, GM_Endog_Error_Het, GM_Error_Het, GMM_Error
-from .impacts import Impacts, Multipliers, spatial_impacts, spmultiplier
+from .error_sp_het import GM_Combo_Het, GM_Endog_Error_Het, GM_Error_Het
+from .error_sp_hom import GM_Combo_Hom, GM_Endog_Error_Hom, GM_Error_Hom, GMM_Error
+from .error_sp_regimes import (
+    GM_Combo_Het_Regimes,
+    GM_Combo_Regimes,
+    GM_Endog_Error_Het_Regimes,
+    GM_Endog_Error_Regimes,
+    GM_Error_Het_Regimes,
+    GM_Error_Regimes,
+)
+from .impacts import Impacts, Multipliers, i_multipliers, spatial_impacts, spmultiplier
 from .logdet import (
     ChebLogDet,
     DenseLogDet,
@@ -40,10 +71,11 @@ from .logdet import (
     TaylorLogDet,
     make_logdet,
 )
-from .ml_error import ML_Error
-from .ml_lag import ML_Lag
+from .ml_error import ML_Error, ML_Error_Regimes
+from .ml_lag import ML_Lag, ML_Lag_Regimes
 from .models import MLFit, SpatialError, SpatialLag, comfac_test, spatial_lags
 from .ols import OLS, BaseOLS, BaseWLS, OLSFit, fit_ols
+from .ols_regimes import OLS_Regimes
 from .operators import (
     A1Operator,
     A2Operator,
@@ -52,15 +84,33 @@ from .operators import (
     WeightsOperator,
     as_operator,
 )
+from .panel import PanelFE, PanelOperator, PanelRE, PooledOLS
+from .panel_ml import (
+    ML_ErrorFE,
+    ML_ErrorPooled,
+    ML_LagFE,
+    Panel_FE_Error,
+    Panel_FE_Lag,
+)
+from .probit import BaseProbit, Probit, ProbitFit, fit_probit
 from .robust import KernelWeights, as_kernel, robust_vm
 from .solve import Traces, info_traces, resolvent
+from .spsearch import gets_gns, gets_sdm, stge_classic, stge_kb, stge_pre
+from .sur import SUR, BaseSUR, BaseThreeSLS, ThreeSLS
 from .twosls import TSLS, BaseTSLS, TSLSFit, tsls_fit
+from .twosls_regimes import TSLS_Regimes
+from .twosls_sp import BaseGM_Lag, GM_Lag
+from .twosls_sp_regimes import GM_Lag_Regimes
 
 __all__ = [
     "A1Operator",
     "A2Operator",
+    "BaseGM_Lag",
     "BaseOLS",
+    "BaseProbit",
+    "BaseSUR",
     "BaseTSLS",
+    "BaseThreeSLS",
     "BaseWLS",
     "ChebLogDet",
     "DenseLogDet",
@@ -68,10 +118,21 @@ __all__ = [
     "GMM_Error",
     "GM_Combo",
     "GM_Combo_Het",
+    "GM_Combo_Het_Regimes",
+    "GM_Combo_Hom",
+    "GM_Combo_Regimes",
     "GM_Endog_Error",
     "GM_Endog_Error_Het",
+    "GM_Endog_Error_Het_Regimes",
+    "GM_Endog_Error_Hom",
+    "GM_Endog_Error_Regimes",
     "GM_Error",
     "GM_Error_Het",
+    "GM_Error_Het_Regimes",
+    "GM_Error_Hom",
+    "GM_Error_Regimes",
+    "GM_Lag",
+    "GM_Lag_Regimes",
     "Impacts",
     "KernelWeights",
     "LMtests",
@@ -79,19 +140,36 @@ __all__ = [
     "LogDet",
     "MLFit",
     "ML_Error",
+    "ML_ErrorFE",
+    "ML_ErrorPooled",
+    "ML_Error_Regimes",
     "ML_Lag",
+    "ML_LagFE",
+    "ML_Lag_Regimes",
     "MoranRes",
     "Multipliers",
     "OLS",
     "OLSFit",
+    "OLS_Regimes",
+    "PanelFE",
+    "PanelOperator",
+    "PanelRE",
+    "Panel_FE_Error",
+    "Panel_FE_Lag",
+    "PooledOLS",
     "PrecisionWarning",
+    "Probit",
+    "ProbitFit",
     "RasterWeights",
+    "SUR",
     "SparseWeights",
     "SpatialError",
     "SpatialLag",
     "TSLS",
     "TSLSFit",
+    "TSLS_Regimes",
     "TaylorLogDet",
+    "ThreeSLS",
     "Traces",
     "WeightsOperator",
     "as_kernel",
@@ -100,10 +178,18 @@ __all__ = [
     "datasets",
     "dgp",
     "diagnostics",
+    "diagnostics_panel",
+    "diagnostics_probit",
     "diagnostics_sp",
+    "diagnostics_sur",
     "error_sp",
     "error_sp_het",
+    "error_sp_regimes",
     "fit_ols",
+    "fit_probit",
+    "gets_gns",
+    "gets_sdm",
+    "i_multipliers",
     "impacts",
     "info_traces",
     "lm_tests",
@@ -111,14 +197,32 @@ __all__ = [
     "moran_res",
     "nn",
     "ols",
+    "ols_regimes",
+    "panel",
+    "panel_LMerror",
+    "panel_LMlag",
+    "panel_lm_tests",
+    "panel_ml",
+    "panel_rLMerror",
+    "panel_rLMlag",
+    "probit",
+    "regimes",
     "resolvent",
     "robust",
     "robust_vm",
     "spatial_impacts",
     "spatial_lags",
     "spmultiplier",
+    "spsearch",
+    "stge_classic",
+    "stge_kb",
+    "stge_pre",
+    "sur",
+    "sur_utils",
     "tsls_fit",
     "twosls",
+    "twosls_regimes",
+    "twosls_sp_regimes",
 ]
 
 with contextlib.suppress(PackageNotFoundError):

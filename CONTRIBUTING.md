@@ -67,7 +67,7 @@ A new spreg helper the facade calls goes in `REUSED` in
 `test_facade.py::test_spreg_helper_drift` catches a change in spreg. CI runs it
 against the latest spreg release and spreg `main`. A helper reimplemented
 instead (because spreg's version needs a libpysal `W` or densifies) goes in
-`VENDORED` with the reason.
+`REIMPLEMENTED` with the reason.
 
 ## Dependency policy
 
@@ -79,5 +79,5 @@ pinned in `ci/313-oldest.yaml`.
 
 Releases are cut by tagging `vX.Y.Z` on `main`. The `release.yml` workflow
 builds the distributions, creates a GitHub release with generated notes, and
-publishes to PyPI through trusted publishing. The conda-forge feedstock picks up
-new versions automatically.
+publishes to PyPI through trusted publishing. A conda-forge recipe
+(staged-recipes) will follow the first PyPI release.
