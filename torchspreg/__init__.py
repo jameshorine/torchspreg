@@ -23,6 +23,7 @@ from . import (
     diagnostics_sp,
     error_sp,
     error_sp_het,
+    error_sp_regimes,
     impacts,
     nn,
     ols,
@@ -46,6 +47,14 @@ from .diagnostics_sp import LMtests, MoranRes, lm_tests, moran_res
 from .error_sp import GM_Combo, GM_Endog_Error, GM_Error
 from .error_sp_het import GM_Combo_Het, GM_Endog_Error_Het, GM_Error_Het
 from .error_sp_hom import GM_Combo_Hom, GM_Endog_Error_Hom, GM_Error_Hom, GMM_Error
+from .error_sp_regimes import (
+    GM_Combo_Het_Regimes,
+    GM_Combo_Regimes,
+    GM_Endog_Error_Het_Regimes,
+    GM_Endog_Error_Regimes,
+    GM_Error_Het_Regimes,
+    GM_Error_Regimes,
+)
 from .impacts import Impacts, Multipliers, i_multipliers, spatial_impacts, spmultiplier
 from .logdet import (
     ChebLogDet,
@@ -91,13 +100,19 @@ __all__ = [
     "GMM_Error",
     "GM_Combo",
     "GM_Combo_Het",
+    "GM_Combo_Het_Regimes",
     "GM_Combo_Hom",
+    "GM_Combo_Regimes",
     "GM_Endog_Error",
     "GM_Endog_Error_Het",
+    "GM_Endog_Error_Het_Regimes",
     "GM_Endog_Error_Hom",
+    "GM_Endog_Error_Regimes",
     "GM_Error",
     "GM_Error_Het",
+    "GM_Error_Het_Regimes",
     "GM_Error_Hom",
+    "GM_Error_Regimes",
     "GM_Lag",
     "GM_Lag_Regimes",
     "Impacts",
@@ -140,6 +155,7 @@ __all__ = [
     "diagnostics_sp",
     "error_sp",
     "error_sp_het",
+    "error_sp_regimes",
     "fit_ols",
     "gets_gns",
     "gets_sdm",
