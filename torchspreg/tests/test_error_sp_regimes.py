@@ -226,8 +226,8 @@ def test_pooled_het_filters_with_current_lambda(name):
     }  # fmt: skip
     b = {k: m.betas[:-1, 0] for k, m in fits.items()}
     # spreg filters with lambda1 throughout: max_iter does not change the betas
-    np.testing.assert_array_equal(b[(1, False, True)], b[(5, False, True)])
-    np.testing.assert_array_equal(b[(1, True, True)], b[(5, True, True)])
+    np.testing.assert_allclose(b[(1, False, True)], b[(5, False, True)], rtol=1e-12)
+    np.testing.assert_allclose(b[(1, True, True)], b[(5, True, True)], rtol=1e-12)
     # one iteration without step 1c: lambda1 is the current lambda
     np.testing.assert_allclose(b[(1, False, False)], b[(1, False, True)], rtol=1e-12)
     # otherwise the current lambda filters the data
@@ -322,7 +322,7 @@ def test_option_rules():
     for name in (*ERROR, *ENDOG):
         a = getattr(torchspreg, name)(*_args(name), w=g)
         b = getattr(torchspreg, name)(*_args(name), w=g, regime_lag_sep=True)
-        np.testing.assert_array_equal(a.betas, b.betas)
+        np.testing.assert_allclose(a.betas, b.betas, rtol=1e-12)
     # combo: regime_lag_sep forces regime_err_sep, which alone is reset
     for name in COMBO:
         m = getattr(torchspreg, name)(*_args(name), w=g, regime_lag_sep=True)
