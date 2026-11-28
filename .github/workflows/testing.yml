@@ -67,6 +67,7 @@ jobs:
       - name: run tests
         run: |
           pytest torchspreg \
+            --runslow \
             --verbose -r a \
             --numprocesses logical \
             --color yes \
