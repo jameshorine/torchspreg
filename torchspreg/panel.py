@@ -806,7 +806,7 @@ class PooledOLS(_PanelFacade):
     spat_diag : bool
         Run the Baltagi-Song-Koh tests in ``BSK_list``
         (:func:`~torchspreg.BSK_tests`); stored as ``bsk``.
-    BSK_list : list of str
+    BSK_list : "all", str or list of str
         Tests for ``spat_diag``.
     spreg_compat : bool
         spreg main's LMJ p-value (see :func:`~torchspreg.BSK_tests`).
@@ -921,7 +921,8 @@ class PooledOLS(_PanelFacade):
         other_end = ""
         if spat_diag:
             other_end = "\nSPATIAL DIAGNOSTIC TESTS\n" + f"{'-' * 84}\n" + _TEST_HEAD
-            other_end += _bsk(self, data, list(BSK_list), spreg_compat)
+            which = BSK_list if isinstance(BSK_list, str) else list(BSK_list)
+            other_end += _bsk(self, data, which, spreg_compat)
         self._summarize(vm=vm, robust=robust, other_end=other_end, latex=latex)
 
     def _nonspat_mid(self, U, X) -> str:

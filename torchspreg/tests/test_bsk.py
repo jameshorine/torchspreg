@@ -352,6 +352,11 @@ def test_facade_off_and_compat(ncovr, ours):
     po = PooledOLS(*args)
     assert "SPATIAL DIAGNOSTIC TESTS" in po.summary
     assert list(po.bsk["Test"]) == [TD.BSK_TESTS[t][0] for t in ("LM1", "LM2", "LMJ")]
+    # a string BSK_list, as spreg's which: "all" or one test
+    assert len(PooledOLS(*args, BSK_list="all").bsk) == 5
+    assert list(PooledOLS(*args, BSK_list="LM1").bsk["Test"]) == [
+        TD.BSK_TESTS["LM1"][0]
+    ]
 
 
 def test_summary_rows(ncovr, ours):
