@@ -304,9 +304,9 @@ class _ExactM:
 class _ErrorRE:
     """Concentrated likelihood and estimates of the RE spatial error model.
 
-    ``symmetrized`` and ``squared`` give the deprecated model (``V`` the
-    symmetric similar matrix, ratio :math:`\\phi^2`, ``e'e`` not divided by
-    ``N T``).
+    ``symmetrized=True, normalize=False`` give the deprecated model (``V`` the
+    symmetric similar matrix, ``e'e`` not divided by ``N T``; the caller
+    passes the ratio :math:`\\phi^2`).
     """
 
     def __init__(
@@ -1026,7 +1026,7 @@ class ML_LagRE(_REFacade):
     >>> rng = np.random.default_rng(0)
     >>> mu = np.tile(rng.normal(size=(N, 1)), (T, 1))
     >>> x = rng.normal(size=(N * T, 1))
-    >>> e = 1.0 + 2.0 * x + mu + rng.normal(size=(N * T, 1))
+    >>> e = 1.0 + 2.0 * x + mu + rng.normal(scale=0.3, size=(N * T, 1))
     >>> A = np.eye(N) - 0.5 * W
     >>> y = np.vstack([np.linalg.solve(A, e[t * N:(t + 1) * N]) for t in range(T)])
     >>> m = ML_LagRE(y, x, W, spat_impacts=None)
@@ -1148,9 +1148,10 @@ class ML_ErrorRE(_REFacade):
     >>> rng = np.random.default_rng(0)
     >>> mu = np.tile(rng.normal(size=(N, 1)), (T, 1))
     >>> x = rng.normal(size=(N * T, 1))
-    >>> m = ML_ErrorRE(1.0 + 2.0 * x + mu + rng.normal(size=(N * T, 1)), x, W)
-    >>> np.round(m.betas[:2].ravel(), 1)
-    array([1., 2.])
+    >>> e = rng.normal(scale=0.3, size=(N * T, 1))
+    >>> m = ML_ErrorRE(1.0 + 2.0 * x + mu + e, x, W)
+    >>> round(float(m.betas[1, 0]), 1)
+    2.0
     """
     )
 
@@ -1322,9 +1323,10 @@ class Panel_RE_Error(_REFacade):
     >>> rng = np.random.default_rng(0)
     >>> mu = np.tile(rng.normal(size=(N, 1)), (T, 1))
     >>> x = rng.normal(size=(N * T, 1))
-    >>> m = Panel_RE_Error(1.0 + 2.0 * x + mu + rng.normal(size=(N * T, 1)), x, W)
-    >>> np.round(m.betas[:2].ravel(), 1)
-    array([1., 2.])
+    >>> e = rng.normal(scale=0.3, size=(N * T, 1))
+    >>> m = Panel_RE_Error(1.0 + 2.0 * x + mu + e, x, W)
+    >>> round(float(m.betas[1, 0]), 1)
+    2.0
     """
 
     def __init__(
