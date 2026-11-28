@@ -396,9 +396,10 @@ class Skater_reg:  # noqa: N801 (spreg's name)
       regressor; here ``W x``.
     * Edges with zero dissimilarity (duplicate attributes) stay in the graph;
       spreg drops them, which can split it into islands.
-    * With islands, spreg's first cut compares only the two new regions'
-      SSR across trees and reports that as the score; here every cut
-      maximizes the fall of the total SSR, which is the score.
+    * With islands, spreg keeps the SSR of the last cut's two regions only:
+      cuts in other trees are ranked by their new SSR alone (so it keeps
+      cutting the last-cut tree), and the reported score is partial. Here
+      every cut maximizes the fall of the total SSR, which is the score.
     * When no cut meets the quorum, the labels are kept; spreg sets them to
       ``None``.
 
