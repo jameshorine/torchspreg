@@ -262,7 +262,7 @@ Pooled-panel LM tests without the dense ``NT x NT`` annihilator
 Probit diagnostics
 ------------------
 
-Fit measures, the LR test and marginal effects of a probit
+Fit measures, the LR test, marginal effects and spatial tests of a probit
 (:mod:`torchspreg.diagnostics_probit`, ``spreg.diagnostics_probit``).
 
 .. autosummary::
@@ -273,6 +273,8 @@ Fit measures, the LR test and marginal effects of a probit
    diagnostics_probit.probit_lrtest
    diagnostics_probit.mcfad_rho
    diagnostics_probit.probit_ape
+   diagnostics_probit.sp_tests
+   diagnostics_probit.moran_KP
 
 Specification search
 --------------------

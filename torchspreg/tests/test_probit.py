@@ -306,8 +306,8 @@ def test_errors(col):
         Probit(col["y"], x)
     with pytest.raises(ValueError, match="scalem"):
         Probit(y, x, scalem="median")
-    with pytest.raises(NotImplementedError, match="spatial tests"):
-        Probit(y, x, col["w"], spat_diag=True)
+    with pytest.raises(ValueError, match="spat_diag"):
+        Probit(y, x, spat_diag=True)
     with pytest.raises(ValueError, match="weights"):
         Probit(y, x, slx_lags=1)
     with pytest.raises(ValueError, match="shape"):
