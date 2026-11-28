@@ -78,6 +78,21 @@ __all__ = [
     "psi_hom",
 ]
 
+#: spreg helpers this module reimplements: spreg name -> how torchspreg does
+#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.
+_REIMPLEMENTED: dict[str, str] = {
+    "spreg.error_sp_hom.moments_hom": (
+        "error_sp_hom.moments_hom: A1 and A2 applied to [u, W u]"
+    ),
+    "spreg.error_sp_hom.get_vc_hom": (
+        "error_sp_hom.psi_hom: traces from the trace kernels, no A1 A1 product; "
+        "no scipy.sparse.csr reference (removed in SciPy 2.0)"
+    ),
+    "spreg.error_sp_hom.get_omega_hom, get_omega_hom_ols": (
+        "error_sp_hom._vm_hom, _vm_hom_ols: k x k Grams on the device"
+    ),
+}
+
 _A1_KINDS = ("hom_sc", "hom", "het")
 
 

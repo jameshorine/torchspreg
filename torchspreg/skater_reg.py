@@ -55,6 +55,28 @@ __all__ = [
     "optim_k",
 ]
 
+#: spreg helpers this module reimplements: spreg name -> how torchspreg does
+#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.
+_REIMPLEMENTED: dict[str, str] = {
+    "spreg.skater_reg.Skater_reg.fit (Skater_reg)": (
+        "skater_reg.Skater_reg.fit: dissimilarities on the W edges (spreg: "
+        "dense n x n euclidean_distances), the MST with scipy.sparse.csgraph, "
+        "every cut of a tree scored from prefix sums of z z' over its DFS order; "
+        "W is not mutated (spreg sets W.transform = 'b')"
+    ),
+    "spreg.skater_reg.Skater_reg.score_spreg, score_stats, find_cut (Skater_reg)": (
+        "skater_reg._RegScorer: OLS and 2SLS SSR from per-group Grams and "
+        "residuals, batched k x k solves for the candidate cuts; statsmodels "
+        "is not needed for model_family='statsmodels'"
+    ),
+    "spreg.utils.optim_k (Skater_reg)": (
+        "skater_reg.optim_k: Mojena's rule two, spreg's arithmetic"
+    ),
+    "spreg.utils.set_endog (GM_Lag_Endog_Regimes)": (
+        "skater_reg.Skater_reg._scorer: W y and W x by operators.spreg_matmat"
+    ),
+}
+
 deletion = namedtuple("deletion", ("in_node", "out_node", "score"))
 
 _KINDS = {

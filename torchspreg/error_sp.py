@@ -69,6 +69,34 @@ __all__ = [
     "spatial_filter",
 ]
 
+#: spreg helpers this module reimplements: spreg name -> how torchspreg does
+#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.
+_REIMPLEMENTED: dict[str, str] = {
+    "spreg.error_sp._momentsGM_Error": (
+        "error_sp.moments_kp98: two products with W and the exact tr(W'W), "
+        "without forming W'W"
+    ),
+    "spreg.utils._moments2eqs": (
+        "error_sp.moments_2eqs: A1 applied matrix-free (A1Operator)"
+    ),
+    "spreg.utils.optim_moments": (
+        "error_sp.optim_moments: same L-BFGS-B start, scaling and bounds, "
+        "on the k x k moments"
+    ),
+    "spreg.utils.get_spFilter": (
+        "error_sp.spatial_filter: on the device, panels without kron(I_T, W)"
+    ),
+    "spreg.utils.set_endog": (
+        "error_sp._set_endog: lags with WeightsOperator products (needs a W)"
+    ),
+    "spreg.user_output.flex_wx (GM)": (
+        "error_sp._flex_wx: lags with WeightsOperator products (needs a W)"
+    ),
+    "spreg.utils.sp_att": (
+        "error_sp._sp_att: (I - rho W)^-1 by the matrix-free resolvent"
+    ),
+}
+
 _BOUND = 0.99
 
 

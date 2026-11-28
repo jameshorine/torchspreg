@@ -75,6 +75,29 @@ __all__ = [
     "time_inv_check",
 ]
 
+#: spreg helpers this module reimplements: spreg name -> how torchspreg does
+#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.
+_REIMPLEMENTED: dict[str, str] = {
+    "spreg.panel_utils.prepare_panel": (
+        "panel.prepare_panel: takes any weights; SLX lags by PanelOperator"
+    ),
+    "spreg.panel_utils.check_panel": (
+        "panel.check_panel: the number of units instead of a libpysal W"
+    ),
+    "spreg.panel_utils.demean_panel": (
+        "panel.demean_panel: means of a (T, N, k) view, no kron(J_T, I_N)"
+    ),
+    "spreg.panel_utils.time_inv_check": (
+        "panel.time_inv_check: also on tensors, with a float32 threshold"
+    ),
+    "spreg.utils.get_lags (panel)": (
+        "panel.PanelOperator: W per period on (N, T p) blocks, no kron(I_T, W)"
+    ),
+    "spreg.output._nonspat_mid (PooledOLS)": (
+        "PooledOLS._nonspat_mid: torchspreg.diagnostics on the device"
+    ),
+}
+
 _WIDE_WARN = (
     "Assuming panel is in wide format.\n"
     "y[:, 0] refers to T0, y[:, 1] refers to T1, etc.\n"

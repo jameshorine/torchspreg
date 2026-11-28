@@ -67,6 +67,29 @@ from .twosls_sp import set_endog, sp_att
 
 __all__ = ["GM_Lag_Regimes"]
 
+#: spreg helpers this module reimplements: spreg name -> how torchspreg does
+#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.
+_REIMPLEMENTED: dict[str, str] = {
+    "spreg.twosls_sp_regimes.GM_Lag_Regimes": (
+        "torchspreg.twosls_sp_regimes.GM_Lag_Regimes: W y and the instruments by "
+        "products with the block-diagonal regime operator; separate fits batched "
+        "by regime_tsls (no w_subset per regime, no multiprocessing)"
+    ),
+    "spreg.twosls_sp_regimes.GM_Lag_Regimes.sp_att_reg": (
+        "GM_Lag_Regimes._rho_by_regime: one resolvent solve per regime on its "
+        "restricted operator"
+    ),
+    "spreg.output._summary_impacts (GM_Lag_Regimes)": (
+        "GM_Lag_Regimes._pooled_impacts: torchspreg.impacts.spmultiplier on the "
+        "operator; spreg's _sp_effects with spreg_compat, else by name and by "
+        "regime with regime_lag_sep"
+    ),
+    "spreg.output._spat_diag_out (GM_Lag_Regimes)": (
+        "twosls_sp_regimes._diag_out: AK from W [u, Z] on the (regime) "
+        "operator and the common factor test on vm"
+    ),
+}
+
 _SEP_WARN = "regime_err_sep set to True when regime_lag_sep=True."
 _GROUPWISE_WARN = (
     "Groupwise heteroskedasticity is not currently available for this method,\n"

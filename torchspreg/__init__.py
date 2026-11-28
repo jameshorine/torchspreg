@@ -57,10 +57,28 @@ from .diagnostics_panel import (
     panel_rLMerror,
     panel_rLMlag,
 )
-from .diagnostics_sp import LMtests, MoranRes, lm_tests, moran_res
-from .error_sp import GM_Combo, GM_Endog_Error, GM_Error
-from .error_sp_het import GM_Combo_Het, GM_Endog_Error_Het, GM_Error_Het
-from .error_sp_hom import GM_Combo_Hom, GM_Endog_Error_Hom, GM_Error_Hom, GMM_Error
+from .diagnostics_sp import (
+    LMtests,
+    MoranRes,
+    lm_tests,
+    moran_res,
+)
+from .error_sp import (
+    GM_Combo,
+    GM_Endog_Error,
+    GM_Error,
+)
+from .error_sp_het import (
+    GM_Combo_Het,
+    GM_Endog_Error_Het,
+    GM_Error_Het,
+)
+from .error_sp_hom import (
+    GM_Combo_Hom,
+    GM_Endog_Error_Hom,
+    GM_Error_Hom,
+    GMM_Error,
+)
 from .error_sp_regimes import (
     GM_Combo_Het_Regimes,
     GM_Combo_Hom_Regimes,
@@ -73,7 +91,13 @@ from .error_sp_regimes import (
     GM_Error_Regimes,
     GMM_Error_Regimes,
 )
-from .impacts import Impacts, Multipliers, i_multipliers, spatial_impacts, spmultiplier
+from .impacts import (
+    Impacts,
+    Multipliers,
+    i_multipliers,
+    spatial_impacts,
+    spmultiplier,
+)
 from .logdet import (
     ChebLogDet,
     DenseLogDet,
@@ -83,11 +107,36 @@ from .logdet import (
     TaylorLogDet,
     make_logdet,
 )
-from .ml_error import ML_Error, ML_Error_Regimes
-from .ml_lag import ML_Lag, ML_Lag_Regimes
-from .models import MLFit, SpatialError, SpatialLag, comfac_test, spatial_lags
-from .nslx import NSLX, BaseNSLX, NSLXFit, NSLXWeights, fit_nslx, nslx_weights
-from .ols import OLS, BaseOLS, BaseWLS, OLSFit, fit_ols
+from .ml_error import (
+    ML_Error,
+    ML_Error_Regimes,
+)
+from .ml_lag import (
+    ML_Lag,
+    ML_Lag_Regimes,
+)
+from .models import (
+    MLFit,
+    SpatialError,
+    SpatialLag,
+    comfac_test,
+    spatial_lags,
+)
+from .nslx import (
+    NSLX,
+    BaseNSLX,
+    NSLXFit,
+    NSLXWeights,
+    fit_nslx,
+    nslx_weights,
+)
+from .ols import (
+    OLS,
+    BaseOLS,
+    BaseWLS,
+    OLSFit,
+    fit_ols,
+)
 from .ols_regimes import OLS_Regimes
 from .operators import (
     A1Operator,
@@ -97,8 +146,17 @@ from .operators import (
     WeightsOperator,
     as_operator,
 )
-from .panel import PanelFE, PanelOperator, PanelRE, PooledOLS
-from .panel_gm import GM_KKP, GM_ErrorPooled, GM_ErrorRE
+from .panel import (
+    PanelFE,
+    PanelOperator,
+    PanelRE,
+    PooledOLS,
+)
+from .panel_gm import (
+    GM_KKP,
+    GM_ErrorPooled,
+    GM_ErrorRE,
+)
 from .panel_ml import (
     ML_ErrorFE,
     ML_ErrorPooled,
@@ -106,9 +164,23 @@ from .panel_ml import (
     Panel_FE_Error,
     Panel_FE_Lag,
 )
-from .panel_re_ml import ML_ErrorRE, ML_LagRE, Panel_RE_Error, Panel_RE_Lag
-from .probit import BaseProbit, Probit, ProbitFit, fit_probit
-from .robust import KernelWeights, as_kernel, robust_vm
+from .panel_re_ml import (
+    ML_ErrorRE,
+    ML_LagRE,
+    Panel_RE_Error,
+    Panel_RE_Lag,
+)
+from .probit import (
+    BaseProbit,
+    Probit,
+    ProbitFit,
+    fit_probit,
+)
+from .robust import (
+    KernelWeights,
+    as_kernel,
+    robust_vm,
+)
 from .skater_reg import (
     GM_Lag_Endog_Regimes,
     OLS_Endog_Regimes,
@@ -116,17 +188,50 @@ from .skater_reg import (
     TSLS_Endog_Regimes,
     optim_k,
 )
-from .solve import Traces, info_traces, resolvent
-from .spsearch import gets_gns, gets_sdm, stge_classic, stge_kb, stge_pre
-from .sur import SUR, BaseSUR, BaseThreeSLS, ThreeSLS
-from .sur_error import BaseSURerrorGM, BaseSURerrorML, SURerrorGM, SURerrorML
+from .solve import (
+    Traces,
+    info_traces,
+    resolvent,
+)
+from .spsearch import (
+    gets_gns,
+    gets_sdm,
+    stge_classic,
+    stge_kb,
+    stge_pre,
+)
+from .sur import (
+    SUR,
+    BaseSUR,
+    BaseThreeSLS,
+    ThreeSLS,
+)
+from .sur_error import (
+    BaseSURerrorGM,
+    BaseSURerrorML,
+    SURerrorGM,
+    SURerrorML,
+)
 from .sur_lag import SURlagIV
-from .twosls import TSLS, BaseTSLS, TSLSFit, tsls_fit
+from .twosls import (
+    TSLS,
+    BaseTSLS,
+    TSLSFit,
+    tsls_fit,
+)
 from .twosls_regimes import TSLS_Regimes
-from .twosls_sp import BaseGM_Lag, GM_Lag
+from .twosls_sp import (
+    BaseGM_Lag,
+    GM_Lag,
+)
 from .twosls_sp_regimes import GM_Lag_Regimes
 
 __all__ = [
+    "GM_KKP",
+    "NSLX",
+    "OLS",
+    "SUR",
+    "TSLS",
     "A1Operator",
     "A2Operator",
     "BSK_tests",
@@ -165,7 +270,6 @@ __all__ = [
     "GM_Error_Hom",
     "GM_Error_Hom_Regimes",
     "GM_Error_Regimes",
-    "GM_KKP",
     "GM_Lag",
     "GM_Lag_Endog_Regimes",
     "GM_Lag_Regimes",
@@ -186,10 +290,8 @@ __all__ = [
     "ML_Lag_Regimes",
     "MoranRes",
     "Multipliers",
-    "NSLX",
     "NSLXFit",
     "NSLXWeights",
-    "OLS",
     "OLSFit",
     "OLS_Endog_Regimes",
     "OLS_Regimes",
@@ -205,7 +307,6 @@ __all__ = [
     "Probit",
     "ProbitFit",
     "RasterWeights",
-    "SUR",
     "SURerrorGM",
     "SURerrorML",
     "SURlagIV",
@@ -213,7 +314,6 @@ __all__ = [
     "SparseWeights",
     "SpatialError",
     "SpatialLag",
-    "TSLS",
     "TSLSFit",
     "TSLS_Endog_Regimes",
     "TSLS_Regimes",

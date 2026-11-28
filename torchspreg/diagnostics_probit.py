@@ -50,6 +50,17 @@ __all__ = [
     "moran_KP",
 ]
 
+#: spreg helpers this module reimplements: spreg name -> how torchspreg does
+#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.
+_REIMPLEMENTED: dict[str, str] = {
+    "spreg.diagnostics_probit (pred_table, probit_fit, probit_lrtest, "
+    "mcfad_rho, probit_ape)": (
+        "torchspreg.diagnostics_probit: the same values and types; inputs may "
+        "be tensors, chi2.sf without spreg's scipy.stats.chisqprob patch, and "
+        "an LR df option"
+    ),
+}
+
 #: scales of the marginal effects
 SCALEM = ("phimean", "xmean")
 

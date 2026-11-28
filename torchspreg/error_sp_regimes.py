@@ -139,6 +139,37 @@ __all__ = [
     "GM_Error_Regimes",
 ]
 
+#: spreg helpers this module reimplements: spreg name -> how torchspreg does
+#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.
+_REIMPLEMENTED: dict[str, str] = {
+    "spreg.error_sp_regimes.GM_Error_Regimes, GM_Endog_Error_Regimes, "
+    "GM_Combo_Regimes": (
+        "torchspreg.error_sp_regimes: pooled KP98 fits from segment Grams of "
+        "[Z, H] on the implicit regime design; separate fits per restricted "
+        "operator (no w_subset, no multiprocessing)"
+    ),
+    "spreg.error_sp_het_regimes.GM_Error_Het_Regimes, "
+    "GM_Endog_Error_Het_Regimes, GM_Combo_Het_Regimes": (
+        "torchspreg.error_sp_regimes: pooled fits on the dense n x K regime "
+        "design (spreg's covariance filters X_r), A1 and Psi matrix-free as "
+        "GM_*_Het; separate fits per restricted operator"
+    ),
+    "spreg.error_sp_hom_regimes.GM_Error_Hom_Regimes, "
+    "GM_Endog_Error_Hom_Regimes, GM_Combo_Hom_Regimes": (
+        "torchspreg.error_sp_regimes: pooled fits on the dense n x K regime "
+        "design, A1/A2 traces from the trace kernels as GM_*_Hom (no get_vc_hom, "
+        "so no scipy.sparse.csr); separate fits per restricted operator"
+    ),
+    "spreg.error_sp_regimes.GMM_Error_Regimes (GMM_Error_Regimes)": (
+        "torchspreg.error_sp_regimes.GMM_Error_Regimes: the same dispatch over "
+        "estimator x model"
+    ),
+    "spreg.utils.set_endog (GM_Combo_Regimes)": (
+        "twosls_sp.set_endog; with regime_lag_sep on the union of the regime "
+        "W's, one product for all regimes"
+    ),
+}
+
 _SLX_WARN = "WX is computed using the complete W, i.e. not trimmed by regimes."
 _SEP_ERR = "All coefficients must vary across regimes if regime_err_sep = True."
 _LAG_SEP_WARN = "regime_err_sep set to True when regime_lag_sep=True."

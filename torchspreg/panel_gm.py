@@ -74,6 +74,37 @@ __all__ = [
     "kkp_tau",
 ]
 
+#: spreg helpers this module reimplements: spreg name -> how torchspreg does
+#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.
+_REIMPLEMENTED: dict[str, str] = {
+    "spreg.panel.BaseGM_ErrorPooled (GM_ErrorPooled)": (
+        "panel_gm._fit_pooled: the GM_Error_Het engine on PanelOperator "
+        "(spreg forms kron(I_T, W))"
+    ),
+    "spreg.panel.BaseGM_ErrorRE (GM_ErrorRE)": (
+        "panel_gm.fit_gm_error_re: W u per period on (T, N) blocks, Q1 as a "
+        "mean over periods (spreg: sparse kron(I_T, W) and kron(J_T / T, I_N))"
+    ),
+    "spreg.panel.BaseGM_ErrorRE._moments_kkp (GM_ErrorRE)": (
+        "panel_gm.kkp_moments: the same (T, N) formulas, on the device"
+    ),
+    "spreg.panel.BaseGM_ErrorRE._get_Tau (GM_ErrorRE)": (
+        "panel_gm.kkp_tau: exact trace kernels (spreg forms W'W); T_W of KKP "
+        "2007 as spreg PR 216, spreg_compat=True keeps spreg's"
+    ),
+    "spreg.sp_panels.BaseGM_KKP, _moments_kkp, _get_Tau (GM_KKP)": (
+        "panel_gm.fit_gm_error_re, kkp_moments, kkp_tau"
+    ),
+    "spreg.sp_panels._get_panel_data (GM_KKP)": "panel_gm._kkp_panel_data",
+    "spreg.regimes.Regimes_Frame (GM_KKP)": (
+        "torchspreg.regimes.RegimeDesign.expand_dense: the N T x k R design on "
+        "the device"
+    ),
+    "spreg.summary_output.GM_Panels (GM_KKP)": (
+        "panel_gm.GM_KKP._legacy_summary: the deprecated layout and Chow test"
+    ),
+}
+
 _RULE = "-" * 84 + "\n"
 _BSK_WARN = (
     "Warning: The properties of the LM Conditional RE test using GM have not been\n"

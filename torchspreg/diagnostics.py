@@ -65,6 +65,15 @@ __all__ = [
     "constant_check",
 ]
 
+#: spreg helpers this module reimplements: spreg name -> how torchspreg does
+#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.
+_REIMPLEMENTED: dict[str, str] = {
+    "spreg.diagnostics.dwh": (
+        "torchspreg.diagnostics.dwh: first stages and the augmented regression "
+        "from the Gram of [Z, H, y], without a pass over the data"
+    ),
+}
+
 # elements per streamed row block (32 MB in float64)
 _CHUNK = 1 << 22
 _WHITE_CI_MAX = 30.0

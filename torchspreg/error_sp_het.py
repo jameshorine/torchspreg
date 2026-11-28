@@ -75,6 +75,23 @@ __all__ = [
     "psi_het",
 ]
 
+#: spreg helpers this module reimplements: spreg name -> how torchspreg does
+#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.
+_REIMPLEMENTED: dict[str, str] = {
+    "spreg.error_sp_het.get_vc_het": (
+        "error_sp_het.psi_het: Hadamard forms of W, no A1 E A1 product"
+    ),
+    "spreg.error_sp_het.get_vm_het": (
+        "error_sp_het._vm_het: Sigma as a vector, Grams on the device"
+    ),
+    "spreg.error_sp_het.get_a1a2": (
+        "error_sp_het._Het.a1a2: transposed resolvent instead of inverse_prod"
+    ),
+    "spreg.error_sp_het.get_Omega_GS2SLS": (
+        "error_sp_het._omega_gs2sls: H'Sigma H and H'Sigma [a1 a2] as Grams"
+    ),
+}
+
 _PSI_METHODS = ("exact", "hutchinson")
 _LAM_WARN = "Spatial error parameter was outside the bounds of -0.99 and 0.99"
 _RHO_WARN = "Spatial lag parameter was outside the bounds of -0.99 and 0.99"

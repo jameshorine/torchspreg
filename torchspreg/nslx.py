@@ -107,6 +107,28 @@ __all__ = [
     "nslx_weights",
 ]
 
+#: spreg helpers this module reimplements: spreg name -> how torchspreg does
+#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.
+_REIMPLEMENTED: dict[str, str] = {
+    "spreg.utils.make_wnslx (NSLX)": (
+        "nslx.nslx_weights: one multithreaded scipy k-d tree query into n x k "
+        "arrays (arc distances as libpysal's Arc_KDTree); to_csr() gives "
+        "spreg's matrix"
+    ),
+    "spreg.user_output.check_coords (NSLX)": (
+        "nslx._check_coords: arrays, DataFrame columns or a point GeoSeries "
+        "(any index; spreg's reads data[0])"
+    ),
+    "spreg.nslx.nlmod, _nltransform, nslxobj (NSLX)": (
+        "nslx.fit_nslx: W(alpha) x from n x k arrays on the device, the "
+        "Jacobian by reverse-mode autograd (spreg's analytic gradients are "
+        "wrong: an extra log(alpha d) for 'exponential', NaN for 'power')"
+    ),
+    "spreg.diagnostics.log_likelihood, akaike, schwarz (NSLX)": (
+        "torchspreg.diagnostics.log_likelihood, akaike, schwarz from utu, n, k"
+    ),
+}
+
 TRANSFORMS = ("exponential", "power")
 METRICS = ("euclidean", "arc")
 #: libpysal's ``RADIUS_EARTH_KM``, the radius of spreg's arc distances

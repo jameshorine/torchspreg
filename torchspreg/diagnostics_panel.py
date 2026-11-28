@@ -58,6 +58,27 @@ __all__ = [
     "panel_rLMlag",
 ]
 
+#: spreg helpers this module reimplements: spreg name -> how torchspreg does
+#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.
+_REIMPLEMENTED: dict[str, str] = {
+    "spreg.diagnostics_panel.panel_LMlag, panel_LMerror, panel_rLMlag, "
+    "panel_rLMerror": (
+        "torchspreg.diagnostics_panel: I_T kron W by PanelOperator, (W yhat)'M "
+        "(W yhat) by projection and exact traces; spreg forms the dense NT x NT "
+        "annihilator and calls w.full()"
+    ),
+    "spreg.diagnostics_panel.BSK_tests (BSK_tests)": (
+        "torchspreg.diagnostics_panel.BSK_tests: products of W and W' per "
+        "period, exact trace kernels and the ML traces for LMC_RE (spreg: "
+        "w.full() and inv(B'B)); spreg PR 220 fixes, spreg_compat=True keeps "
+        "spreg's LMJ p-value"
+    ),
+    "spreg.diagnostics_panel.panel_Hausman (panel_Hausman)": (
+        "torchspreg.diagnostics_panel.panel_Hausman: the same k x k algebra on "
+        "the fits' betas and varb"
+    ),
+}
+
 
 def _chi2(stat: float) -> tuple[float, float]:
     return float(stat), float(stats.chi2.sf(stat, 1))

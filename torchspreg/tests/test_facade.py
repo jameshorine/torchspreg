@@ -2,6 +2,9 @@
 
 import importlib
 import inspect
+import json
+import pkgutil
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -14,6 +17,7 @@ from torchspreg import _spreg_compat as C  # noqa: N812
 from torchspreg._facade import SpregFacade
 from torchspreg.operators import as_operator
 
+DATA = Path(__file__).parent / "data"
 MODELS = {
     "lag": (spreg.ML_Lag, torchspreg.ML_Lag),
     "error": (spreg.ML_Error, torchspreg.ML_Error),
@@ -34,6 +38,19 @@ def test_spreg_helper_drift(name):
         sig = inspect.signature(obj).parameters
         missing = [p for p in params if p not in sig]
         assert not missing, f"{module}.{name} lost parameters {missing}"
+
+
+def test_reimplemented_matches_snapshot():
+    """The per-module ``_REIMPLEMENTED`` dicts merge to the pre-#107 registry."""
+    snapshot = json.loads((DATA / "reimplemented_snapshot.json").read_text())
+    assert snapshot == C.REIMPLEMENTED
+
+
+def test_reimplemented_rejects_duplicates(monkeypatch):
+    key = next(iter(torchspreg.ols._REIMPLEMENTED))
+    monkeypatch.setitem(torchspreg.probit._REIMPLEMENTED, key, "twice")
+    with pytest.raises(ValueError, match="is in both"):
+        C.collect_reimplemented()
 
 
 def test_private_helpers_resolve_lazily():
@@ -154,29 +171,13 @@ def test_slx_names_and_columns(columbus):
 
 
 def test_public_exports():
-    assert torchspreg.__all__ == sorted(torchspreg.__all__)
+    # the order of __all__ is checked by ruff (RUF022)
     assert all(hasattr(torchspreg, name) for name in torchspreg.__all__)
-    for module in (
-        "diagnostics",
-        "diagnostics_panel",
-        "diagnostics_probit",
-        "diagnostics_sp",
-        "robust",
-        "impacts",
-        "regimes",
-        "panel",
-        "panel_ml",
-        "panel_gm",
-        "spsearch",
-        "sur",
-        "sur_lag",
-        "sur_utils",
-        "diagnostics_sur",
-        "nslx",
-        "sur_error",
-    ):
-        mod = getattr(torchspreg, module)
-        assert all(hasattr(mod, name) for name in mod.__all__)
+    for info in pkgutil.iter_modules(torchspreg.__path__):
+        if info.name.startswith("_") or info.name == "tests":
+            continue
+        mod = getattr(torchspreg, info.name)
+        assert all(hasattr(mod, name) for name in mod.__all__), info.name
     assert torchspreg.spatial_lags is torchspreg.models.spatial_lags
     assert torchspreg.Impacts is torchspreg.impacts.Impacts
     assert torchspreg.Probit is torchspreg.probit.Probit
