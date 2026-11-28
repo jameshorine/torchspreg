@@ -32,6 +32,7 @@ from . import (
     ols,
     ols_regimes,
     panel,
+    panel_gm,
     panel_ml,
     probit,
     regimes,
@@ -92,6 +93,7 @@ from .operators import (
     as_operator,
 )
 from .panel import PanelFE, PanelOperator, PanelRE, PooledOLS
+from .panel_gm import GM_KKP, GM_ErrorPooled, GM_ErrorRE
 from .panel_ml import (
     ML_ErrorFE,
     ML_ErrorPooled,
@@ -139,11 +141,14 @@ __all__ = [
     "GM_Endog_Error_Hom_Regimes",
     "GM_Endog_Error_Regimes",
     "GM_Error",
+    "GM_ErrorPooled",
+    "GM_ErrorRE",
     "GM_Error_Het",
     "GM_Error_Het_Regimes",
     "GM_Error_Hom",
     "GM_Error_Hom_Regimes",
     "GM_Error_Regimes",
+    "GM_KKP",
     "GM_Lag",
     "GM_Lag_Regimes",
     "Impacts",
@@ -220,6 +225,7 @@ __all__ = [
     "panel",
     "panel_LMerror",
     "panel_LMlag",
+    "panel_gm",
     "panel_lm_tests",
     "panel_ml",
     "panel_rLMerror",
