@@ -63,6 +63,7 @@ from .logdet import LogDet, make_logdet
 from .models import MLFit, SpatialError, SpatialLag
 from .operators import as_operator, spreg_matmat
 from .panel import (
+    _TEST_HEAD,
     PanelData,
     PanelOperator,
     _PanelFacade,
@@ -245,15 +246,6 @@ def _varb(vm1: np.ndarray) -> np.ndarray:
 def _pr2(y, pred) -> float:
     """Squared Pearson correlation (spreg's ``pr2_aspatial``)."""
     return float(stats.pearsonr(y.flatten(), pred.flatten())[0] ** 2)
-
-
-def _check_nonspat_diag(nonspat_diag) -> None:
-    if nonspat_diag:
-        raise NotImplementedError(
-            "The Baltagi-Song-Koh LMC_RE test (nonspat_diag=True) is not in "
-            "torchspreg yet (issue #34); pass nonspat_diag=False or use "
-            "spreg.ML_ErrorPooled."
-        )
 
 
 # ---------------------------------------------------------------------------
@@ -665,9 +657,9 @@ class ML_ErrorPooled(_PanelMLFacade):
     method : {"lu", "full", "ord", "cheb", "mc"}
         Cross-sectional log-determinant method, multiplied by ``T``.
     nonspat_diag : bool
-        spreg's Baltagi-Song-Koh ``LMC_RE`` test; not implemented yet
-        (issue #34), so the default is False (spreg's is True) and True
-        raises ``NotImplementedError``.
+        Run the Baltagi-Song-Koh ``LMC_RE`` test
+        (:func:`~torchspreg.BSK_tests`) with the fit's lambda and traces;
+        stored as ``bsk``.
     vm, name_y, name_x, name_w, name_ds, latex
         As :class:`ML_ErrorFE`.
     device, dtype, vm_traces, **logdet_kw
@@ -688,6 +680,8 @@ class ML_ErrorPooled(_PanelMLFacade):
         The weights as passed.
     logll, aic, schwarz, pr2, std_err, z_stat
         Fit statistics, as spreg.
+    bsk : pandas.DataFrame
+        The ``LMC_RE`` test (with ``nonspat_diag``).
     summary : str
     torch_fit : MLFit
 
@@ -714,7 +708,7 @@ class ML_ErrorPooled(_PanelMLFacade):
         slx_lags=0,
         slx_vars="all",
         time_effects=False,
-        nonspat_diag=False,
+        nonspat_diag=True,
         vm=False,
         name_y=None,
         name_x=None,
@@ -726,7 +720,6 @@ class ML_ErrorPooled(_PanelMLFacade):
         vm_traces="auto",
         **logdet_kw,
     ):
-        _check_nonspat_diag(nonspat_diag)
         method = C.check_method(method)
         data = self._prepare(
             y,
@@ -775,7 +768,14 @@ class ML_ErrorPooled(_PanelMLFacade):
         self._set_output(self.name_x, self._var_types(data, constant=True) + ["lambda"])
         self._ml_criteria()
         self.other_top = self._ml_top()
-        self._summarize(vm=vm, other_end="", latex=latex)
+        other_end = ""
+        if nonspat_diag:
+            from .diagnostics_panel import _bsk, _bsk_text
+
+            self.bsk = _bsk(self, data.op, ["LMC_RE"])
+            other_end = "\nDIAGNOSTIC TESTS\n" + _RULE + _TEST_HEAD
+            other_end += _bsk_text(self.bsk)
+        self._summarize(vm=vm, other_end=other_end, latex=latex)
 
 
 class _LegacyFE(_PanelMLFacade):

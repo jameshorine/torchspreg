@@ -43,6 +43,7 @@ from . import (
 )
 from ._config import PrecisionWarning
 from .diagnostics_panel import (
+    BSK_tests,
     panel_lm_tests,
     panel_LMerror,
     panel_LMlag,
@@ -105,6 +106,7 @@ from .twosls_sp_regimes import GM_Lag_Regimes
 __all__ = [
     "A1Operator",
     "A2Operator",
+    "BSK_tests",
     "BaseGM_Lag",
     "BaseOLS",
     "BaseProbit",

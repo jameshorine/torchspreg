@@ -445,6 +445,12 @@ REIMPLEMENTED: dict[str, str] = {
     "spreg.diagnostics.se_betas, t_stat (Probit)": (
         "torchspreg.diagnostics.se_betas, t_stat (z_stat=True) on betas and vm"
     ),
+    "spreg.diagnostics_panel.BSK_tests (BSK_tests)": (
+        "torchspreg.diagnostics_panel.BSK_tests: products of W and W' per "
+        "period, exact trace kernels and the ML traces for LMC_RE (spreg: "
+        "w.full() and inv(B'B)); spreg PR 220 fixes, spreg_compat=True keeps "
+        "spreg's LMJ p-value"
+    ),
 }
 
 SUPPORTED_METHODS = ("FULL", "LU", "ORD", "CHEB", "MC")

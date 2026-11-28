@@ -21,19 +21,34 @@ spreg                                       torchspreg
 ``diagnostics_panel.panel_rLMlag``          :func:`panel_rLMlag`
 ``diagnostics_panel.panel_rLMerror``        :func:`panel_rLMerror`
 (all four)                                  :func:`panel_lm_tests`
+``diagnostics_panel.BSK_tests``             :func:`BSK_tests`
 ==========================================  ================================
+
+:func:`BSK_tests` gives the Baltagi, Song and Koh (2003) tests for random
+effects and spatial error correlation. spreg's ``LMC_RE`` densifies ``W`` and
+inverts :math:`B'B`; here its traces come from :func:`~torchspreg.info_traces`
+and the exact trace kernels, and its quadratic form from products with ``W``
+and ``W'``.
 """
 
 from __future__ import annotations
 
+import math
+
+import numpy as np
+import pandas as pd
 import torch
 from scipy import stats
 
-from ._config import to_cpu64
+from ._config import to_cpu64, to_device
 from .models import _gram
-from .panel import _ols, prepare_panel
+from .operators import spreg_matmat
+from .panel import PanelOperator, _cross_section, _ols, prepare_panel
+from .solve import Traces, info_traces
 
 __all__ = [
+    "BSK_tests",
+    "lmc_re_terms",
     "panel_LMerror",
     "panel_LMlag",
     "panel_lm_tests",
@@ -197,3 +212,326 @@ panel_rLMlag.__doc__ = _doc(
 panel_rLMerror.__doc__ = _doc(
     "Robust LM error test in a pooled panel (``spreg.panel_rLMerror``).", "rlme"
 )
+
+
+# ---------------------------------------------------------------------------
+# Baltagi, Song and Koh (2003)
+# ---------------------------------------------------------------------------
+#: spreg's order of the BSK tests, with their row labels and degrees of freedom
+BSK_TESTS = {
+    "LM1": ("LM Marginal RE (LM1)", 1),
+    "LM2": ("LM Marginal Spatial (LM2)", 1),
+    "LMJ": ("LM Joint (LMJ)", 2),
+    "LMC_spatial": ("LM Conditional Spatial", 1),
+    "LMC_RE": ("LM Conditional RE", 1),
+}
+_SEM_MODELS = (
+    "BaseGM_ErrorPooled",
+    "GM_ErrorPooled",
+    "BaseML_ErrorPooled",
+    "ML_ErrorPooled",
+)
+
+
+def _vec64(t: torch.Tensor) -> np.ndarray:
+    return to_cpu64(t.detach()).numpy().reshape(-1)
+
+
+def _norm_sf(stat: float, spreg_compat: bool) -> float:
+    # spreg's 1 - cdf is 0 beyond z = 8.3; sf keeps the tail
+    return float(1 - stats.norm.cdf(stat) if spreg_compat else stats.norm.sf(stat))
+
+
+def _bsk_marginal(U: torch.Tensor, op: PanelOperator) -> tuple[float, float]:
+    """LM1 and LM2 (BSK eqs. 2.12 and 2.16) from pooled OLS residuals."""
+    T, N = op.T, op.N
+    u, wu = _vec64(U), _vec64(op.matmat(U))
+    utu = float(u @ u)
+    usum = u.reshape(T, N).sum(0)
+    lm1 = math.sqrt(N * T / (2 * (T - 1))) * (float(usum @ usum) / utu - 1)
+    lm2 = math.sqrt(N**2 * T / op.op.s1) * float(u @ wu) / utu
+    return lm1, lm2
+
+
+def _bsk_joint(lm1: float, lm2: float, spreg_compat: bool) -> tuple[float, float]:
+    """LMJ (eq. 2.19) with the p-value of the mixture in eq. 2.20."""
+    lmj = float((lm1 > 0) * lm1**2 + (lm2 > 0) * lm2**2)
+    if lmj <= 0:
+        return 0.0, 1.0
+    if spreg_compat and (lm1 > 0) != (lm2 > 0):  # spreg main drops chi2(2)
+        return lmj, float(0.5 * (1 - stats.chi2.cdf(lmj, 1)))
+    if spreg_compat:
+        p1, p2 = 1 - stats.chi2.cdf(lmj, 1), 1 - stats.chi2.cdf(lmj, 2)
+    else:
+        p1, p2 = stats.chi2.sf(lmj, 1), stats.chi2.sf(lmj, 2)
+    return lmj, float(0.5 * p1 + 0.25 * p2)
+
+
+def _bsk_cond_spatial(U: torch.Tensor, op: PanelOperator) -> float:
+    """LM conditional spatial (eqs. 2.24-2.25) from random-effects residuals."""
+    T, N = op.T, op.N
+    u, wu = _vec64(U), _vec64(op.matmat(U))
+    umat = u.reshape(T, N)
+    ubar, wubar = umat.mean(0), wu.reshape(T, N).mean(0)
+    sig1 = T * float(ubar @ ubar) / N
+    sigv = float(np.square(umat - ubar).sum()) / (N * (T - 1))
+    quad_mean = 2 * float(ubar @ wubar)
+    quad_full = 2 * float(u @ wu)
+    d = 0.5 * (sigv / sig1**2 * T * quad_mean + (quad_full - T * quad_mean) / sigv)
+    return d / math.sqrt(((T - 1) + sigv**2 / sig1**2) * op.op.s1)
+
+
+def lmc_re_terms(op, lam: float, traces: Traces | None = None) -> dict[str, float]:
+    r"""Trace terms of the BSK conditional RE test, without :math:`(B'B)^{-1}`.
+
+    Parameters
+    ----------
+    op : WeightsOperator
+        Cross-sectional ``N x N`` weights (zero diagonal).
+    lam : float
+        Spatial error parameter; :math:`B = I - \lambda W`.
+    traces : Traces, optional
+        :func:`~torchspreg.info_traces` of ``op`` at ``lam`` (computed when
+        omitted).
+
+    Returns
+    -------
+    dict
+        spreg's ``h, d, e, g, c``, with :math:`t_1, t_2, t_3` the traces of
+        :math:`M = W B^{-1}`:
+
+        .. math::
+
+            h &= \operatorname{tr}(B'B) = N + \lambda^2 \operatorname{tr}(W'W)\\
+            d &= \operatorname{tr}(W'B + B'W) = -2\lambda \operatorname{tr}(W'W)\\
+            e &= \operatorname{tr}((B'B)^2) = N + \lambda^2 (2 \operatorname{tr}
+            (WW) + 4 \operatorname{tr}(W'W)) - 4\lambda^3 \operatorname{tr}(W'WW)
+            + \lambda^4 \lVert W'W \rVert_F^2\\
+            g &= \operatorname{tr}((W'B + B'W)(B'B)^{-1}) = 2 t_1\\
+            c &= \operatorname{tr}([(W'B + B'W)(B'B)^{-1}]^2) = 2 (t_2 + t_3)
+
+    Examples
+    --------
+    >>> import numpy as np, scipy.sparse as sp
+    >>> from torchspreg import as_operator
+    >>> W = sp.csr_array(np.array([[0, 1.0], [1.0, 0]]))
+    >>> t = lmc_re_terms(as_operator(W), 0.5)
+    >>> float(t["h"]), float(t["d"])
+    (2.5, -2.0)
+    """
+    lam = float(lam)
+    if traces is None:
+        traces = info_traces(op, lam)
+    n, tww = op.n, op.trace_wtw
+    e = n + lam**2 * (2 * op.trace_w2 + 4 * tww) - 4 * lam**3 * op.trace_wtww
+    return {
+        "h": n + lam**2 * tww,
+        "d": -2 * lam * tww,
+        "e": e + lam**4 * op.frob_wtw,
+        "g": 2 * traces.t1,
+        "c": 2 * (traces.t2 + traces.t3),
+    }
+
+
+def _bsk_cond_re(U: torch.Tensor, lam: float, op: PanelOperator, traces) -> float:
+    """LM conditional RE (eqs. 2.26-2.31) from pooled SEM residuals."""
+    T, N, w = op.T, op.N, op.op
+    u, wu = _vec64(U), _vec64(op.matmat(U))
+    v = u - lam * wu
+    sig2 = float(v @ v) / (N * T)
+    terms = lmc_re_terms(w, lam, traces)
+    h, d, e, g, c = (terms[k] for k in "hdegc")
+    # (B'B) ubar = ubar - lam (W ubar + W' ubar) + lam^2 W'W ubar
+    ubar = op.to_blocks(U).mean(0)
+    wbar = spreg_matmat(w, ubar)
+    bbu = ubar - lam * (wbar + w.rmatmat(ubar)) + lam**2 * w.rmatmat(wbar)
+    quad = float(np.square(_vec64(bbu)).sum())
+    dmu = -(T / (2 * sig2)) * h + T**2 * quad / (2 * sig2**2)
+    num = dmu * sig2**2 * math.sqrt(max((2 / T) * (N * c - g**2), 0.0))
+    den2 = T * N * e * c - N * d**2 - T * g**2 * e + 2 * g * h * d - h**2 * c
+    den = sig2 * math.sqrt(max(den2, 0.0))
+    return 0.0 if den == 0 else num / den
+
+
+def _tensor(a, op: PanelOperator) -> torch.Tensor:
+    a = np.array(a, dtype=np.float64)  # a copy: pandas arrays can be read-only
+    return to_device(torch.from_numpy(a.reshape(a.shape[0], -1)), op.device, op.dtype)
+
+
+def _no_constant(x) -> np.ndarray:
+    """Drop the constant column (first in spreg's ``x``) before a refit."""
+    x = np.asarray(x, dtype=np.float64)
+    return x[:, 1:] if x.shape[1] and np.all(x[:, 0] == 1.0) else x
+
+
+def _n_level(tr: Traces, T: int) -> Traces:
+    return Traces(tr.t1 / T, tr.t2 / T, tr.t3 / T, tr.t3_se / T, tr.how)
+
+
+def _sem_fit(reg, op: PanelOperator, gm: bool):
+    """lambda, residuals and N-level traces of the pooled spatial error model."""
+    if type(reg).__name__ in _SEM_MODELS:
+        lam = float(np.asarray(reg.betas)[-1, 0])
+        tr = getattr(getattr(reg, "torch_fit", None), "traces", None)
+        # torchspreg's ML_ErrorPooled: the traces of its variance, at lambda
+        traces = _n_level(tr, op.T) if tr is not None else info_traces(op.op, lam)
+        return lam, _tensor(reg.u, op), traces
+    if gm:
+        raise NotImplementedError(
+            "GM_BSK=True needs the GM pooled spatial error model, not in "
+            "torchspreg yet; use GM_BSK=False (ML)."
+        )
+    from .panel_ml import PanelSpatialError
+
+    Y, X = _tensor(reg.y, op), _tensor(reg.x, op)
+    # spreg's BaseML_ErrorPooled uses LU; matrix-free log-det above N = 3000
+    method = "lu" if op.N <= 3000 else "auto"
+    fit = PanelSpatialError(op, method=method).fit(Y, X)
+    U = Y - X @ to_device(torch.from_numpy(fit.betas[:-1]), op.device, op.dtype)
+    return float(fit.spatial), U, _n_level(fit.traces, op.T)
+
+
+def _bsk(reg, op: PanelOperator, which, gm=False, spreg_compat=False) -> pd.DataFrame:
+    """The BSK table for ``reg`` on the panel operator ``op``."""
+    from .panel import PanelRE
+
+    if isinstance(which, str):
+        which = list(BSK_TESTS) if which == "all" else [which]
+    unknown = [t for t in which if t not in BSK_TESTS]
+    if unknown:
+        raise ValueError(f"unknown BSK tests {unknown}; expected {list(BSK_TESTS)}")
+    if op.T < 2:
+        raise ValueError("the BSK tests need at least two periods")
+    name = type(reg).__name__
+    stat, pval = {}, {}
+    if {"LM1", "LM2", "LMJ"} & set(which):
+        if name == "PooledOLS":
+            U = _tensor(reg.u, op)
+        else:  # spreg main refits without w and fails (spreg PR 220)
+            U = _ols(_tensor(reg.y, op), _tensor(reg.x, op)).U
+        lm1, lm2 = _bsk_marginal(U, op)
+        stat["LM1"], stat["LM2"] = lm1, lm2
+        pval["LM1"], pval["LM2"] = (_norm_sf(s, spreg_compat) for s in (lm1, lm2))
+        stat["LMJ"], pval["LMJ"] = _bsk_joint(lm1, lm2, spreg_compat)
+    if "LMC_spatial" in which:
+        if name == "PanelRE":
+            U = _tensor(reg.u, op)
+        else:
+            re = PanelRE(
+                reg.y,
+                _no_constant(reg.x),
+                op,
+                spat_diag=False,
+                device=op.device,
+                dtype=op.dtype,
+            )
+            U = re.torch_fit.U
+        stat["LMC_spatial"] = _bsk_cond_spatial(U, op)
+        pval["LMC_spatial"] = _norm_sf(stat["LMC_spatial"], spreg_compat)
+    if "LMC_RE" in which:
+        lam, U, traces = _sem_fit(reg, op, gm)
+        stat["LMC_RE"] = _bsk_cond_re(U, lam, op, traces)
+        pval["LMC_RE"] = _norm_sf(stat["LMC_RE"], spreg_compat)
+    rows = [t for t in BSK_TESTS if t in which]
+    return pd.DataFrame(
+        {
+            "Test": [BSK_TESTS[t][0] for t in rows],
+            "Statistic": [float(stat[t]) for t in rows],
+            "df": [BSK_TESTS[t][1] for t in rows],
+            "p-value": [float(pval[t]) for t in rows],
+        }
+    )
+
+
+def _bsk_text(bsk: pd.DataFrame) -> str:
+    """spreg's summary rows for a BSK table."""
+    cols = (bsk["Test"], bsk["df"], bsk["Statistic"], bsk["p-value"])
+    return "".join(
+        f"{t:30s} {df:3d}   {s:12.4f}       {p:8.5f}\n"
+        for t, df, s, p in zip(*cols, strict=True)
+    )
+
+
+def BSK_tests(  # noqa: N802 (spreg's name)
+    reg,
+    w,
+    which="all",
+    GM_BSK=False,  # noqa: N803
+    *,
+    spreg_compat=False,
+    device=None,
+    dtype=None,
+) -> pd.DataFrame:
+    r"""Baltagi, Song and Koh (2003) LM tests for random effects and spatial
+    error correlation in a balanced panel (``spreg.diagnostics_panel.BSK_tests``).
+
+    Parameters
+    ----------
+    reg : fitted panel model
+        :class:`~torchspreg.PooledOLS`, :class:`~torchspreg.PanelRE` or
+        :class:`~torchspreg.ML_ErrorPooled`, torchspreg's or spreg's; any
+        object with time-major ``y``, ``x``, ``u`` and ``betas``. A test
+        refits the model it needs on ``reg.y`` and ``reg.x`` unless ``reg``
+        is that model.
+    w : Graph, W, sparse matrix, WeightsOperator or PanelOperator
+        Cross-sectional ``N x N`` weights; never densified.
+    which : "all", str or list of str
+        Among ``"LM1"``, ``"LM2"``, ``"LMJ"``, ``"LMC_spatial"`` and
+        ``"LMC_RE"``; rows come in this order.
+    GM_BSK : bool
+        Refit the pooled spatial error model by GM for ``LMC_RE``; not
+        implemented yet (``NotImplementedError`` when the refit is needed).
+    spreg_compat : bool
+        Reproduce spreg main: the ``LMJ`` p-value without its
+        :math:`\chi^2(2)` term when one of LM1, LM2 is not positive, and
+        p-values as ``1 - cdf``.
+    device, dtype : optional
+        Device and dtype of the ``N T``-length work (float64 by default).
+
+    Returns
+    -------
+    pandas.DataFrame
+        Columns ``Test``, ``Statistic``, ``df`` and ``p-value``.
+
+    Notes
+    -----
+    Residuals: pooled OLS for LM1, LM2 and LMJ, random effects for
+    ``LMC_spatial``, the pooled ML spatial error model for ``LMC_RE``.
+
+    - LM1 and LM2 are one-sided standard normal (eqs. 2.12, 2.16), with
+      :math:`b = \operatorname{tr}(W'W + WW)` from the exact trace kernels.
+    - LMJ sums the squares of the positive ones. Under the null it is
+      :math:`\tfrac14\chi^2(0) + \tfrac12\chi^2(1) + \tfrac14\chi^2(2)`
+      whatever the signs (eq. 2.20).
+    - ``LMC_RE`` takes its traces from :func:`lmc_re_terms` (exact for
+      ``N <= 5000``, Hutchinson estimates above, as the ML variance) and
+      :math:`\bar u'(B'B)^2\bar u` from products with ``W`` and ``W'``.
+
+    Fixed spreg main defects (spreg PR 220): LM1, LM2 and LMJ work for a
+    model other than ``PooledOLS`` (spreg refits without ``w``:
+    ``TypeError``); ``which="LM2"`` alone works (``UnboundLocalError``);
+    the LMJ p-value.
+
+    References
+    ----------
+    Baltagi, B. H., Song, S. H. and Koh, W. (2003). Testing panel data
+    regression models with spatial error correlation. *Journal of
+    Econometrics*, 117(1), 123-150.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> from torchspreg import PooledOLS, RasterWeights
+    >>> w = RasterWeights(np.ones((10, 10), dtype=bool), contiguity="rook")
+    >>> rng = np.random.default_rng(0)
+    >>> x = rng.standard_normal((w.n * 3, 1))
+    >>> y = 1.0 + 2.0 * x + rng.standard_normal((w.n * 3, 1))
+    >>> res = BSK_tests(PooledOLS(y, x, w, spat_diag=False), w, ["LM1", "LM2"])
+    >>> list(res["Test"])
+    ['LM Marginal RE (LM1)', 'LM Marginal Spatial (LM2)']
+    """
+    cross = _cross_section(w, device, dtype)
+    n = np.shape(reg.y)[0]
+    if n % cross.n:
+        raise ValueError(f"{n} observations are not a multiple of N = {cross.n}")
+    return _bsk(reg, PanelOperator(cross, n // cross.n), which, GM_BSK, spreg_compat)
