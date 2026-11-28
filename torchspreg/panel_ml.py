@@ -17,8 +17,9 @@ with
 
 (:class:`PanelLogDet`) and information-matrix traces ``T`` times those of
 :math:`W (I_N - \rho W)^{-1}`. Every log-determinant method applies, the
-matrix-free ``"cheb"`` and ``"mc"`` included. Nothing ``N x N`` (with a
-matrix-free method) or ``NT x NT`` is formed.
+matrix-free ``"cheb"`` and ``"mc"`` included. Nothing ``NT x NT`` is formed;
+nothing ``N x N`` either with a matrix-free method and ``N > 5000`` (dense
+traces below that).
 
 spreg helpers
 -------------
@@ -43,7 +44,8 @@ demeaned data, ``n = N T`` and the degrees of freedom ``N T - k`` ignore the
 ``N`` fixed effects. ``ML_ErrorFE`` adds :math:`(NT/2)\log(NT)` to make its
 log-likelihood the usual one; the deprecated classes omit that constant, so
 their ``logll`` (and ``aic``, ``schwarz``) are lower by
-:math:`(NT/2)\log(NT)`.
+:math:`(NT/2)\log(NT)`. As in spreg, :math:`\sigma^2` has no Lee and Yu
+(2010) bias correction.
 """
 
 from __future__ import annotations
@@ -140,6 +142,7 @@ class _PanelML:
         dtype=None,
         epsilon: float = 1e-7,
         vm_traces: str = "auto",
+        tr3: str = "exact",
         trace_probes: int = 32,
         bounds=(-1.0, 1.0),
         **logdet_kw,
@@ -159,7 +162,7 @@ class _PanelML:
         self.method = self.logdet.method
         self.epsilon = float(epsilon)
         self.vm_traces = vm_traces
-        self.tr3 = "exact"
+        self.tr3 = tr3
         self.trace_probes = int(trace_probes)
         self.bounds = (float(bounds[0]), float(bounds[1]))
 
@@ -198,7 +201,7 @@ class PanelSpatialLag(_PanelML, SpatialLag):
         Number of periods (taken from a :class:`~torchspreg.PanelOperator`).
     method : {"auto", "full", "ord", "lu", "cheb", "mc"}
         Cross-sectional log-determinant method.
-    device, dtype, epsilon, vm_traces, trace_probes, **logdet_kw
+    device, dtype, epsilon, vm_traces, tr3, trace_probes, **logdet_kw
         As :class:`~torchspreg.SpatialLag`.
     bounds : tuple of float
         Search interval for rho (spreg's ``ML_LagFE`` uses (-0.99, 0.99)).
@@ -390,7 +393,7 @@ _FE_PARAMS = """
     x : array or pandas object, shape (N, k T) or (N T, k)
         Regressors without a constant (see :func:`~torchspreg.panel.check_panel`).
     w : Graph, W, sparse matrix, WeightsOperator or PanelOperator
-        Cross-sectional ``N x N`` weights (row-standardized); never densified.
+        Cross-sectional ``N x N`` weights (row-standardized).
     slx_lags : int
         Number of spatial lags of ``x``.
     slx_vars : "all" or list of bool

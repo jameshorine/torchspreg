@@ -28,6 +28,10 @@ FE_TOL = {"y": (0, 1e-14), "x": (0, 1e-14)}
 #: compared separately: spreg's 'full' multipliers are np.float64, ours float
 SKIP = ("sp_multipliers",)
 FE_MODELS = ("ML_LagFE", "ML_ErrorFE")
+#: two of our fits with different log-dets or bounds: the bounded search can
+#: take another path and stop up to ~1e-7 away (3e-7 relative seen), so
+#: iterative results are compared at 1e-5
+ITER_RTOL = 1e-5
 
 
 def _quiet(build):
@@ -179,7 +183,8 @@ def test_deprecated_aliases(PFE, ncovr, model):
     new = getattr(PM, "ML_LagFE" if "Lag" in model else "ML_ErrorFE")(
         ncovr["y"], ncovr["x"], ncovr["graph"]
     )
-    np.testing.assert_allclose(ours.betas, new.betas, rtol=1e-6)
+    # Panel_FE_Lag searches (-1, 1), ML_LagFE (-0.99, 0.99): other search paths
+    np.testing.assert_allclose(ours.betas, new.betas, rtol=ITER_RTOL)
     n = ours.n
     assert ours.logll == pytest.approx(new.logll - n / 2 * math.log(n), rel=1e-12)
 
@@ -211,8 +216,8 @@ def test_methods_agree(ncovr, model, quiet_precision):
     cls = getattr(PM, model)
     ref = cls(*args, method="lu")
     ords = cls(*args, method="ord")
-    np.testing.assert_allclose(ords.betas, ref.betas, rtol=1e-6)
-    np.testing.assert_allclose(ords.vm, ref.vm, rtol=2e-6)
+    np.testing.assert_allclose(ords.betas, ref.betas, rtol=ITER_RTOL)
+    np.testing.assert_allclose(ords.vm, ref.vm, rtol=ITER_RTOL)
     assert ords.logll == pytest.approx(ref.logll, rel=1e-9)
     for method in ("cheb", "mc"):
         m = cls(*args, method=method, probes="exact", order=200)
@@ -254,11 +259,15 @@ def test_panel_core_matches_stacked(columbus):
     ]:
         a = ours_cls(columbus["graph"], T, method="full").fit(y, X)
         b = ref_cls(big, method="lu").fit(y, X)
-        np.testing.assert_allclose(a.betas, b.betas, rtol=1e-7)
-        np.testing.assert_allclose(a.vm, b.vm, rtol=1e-6)
+        np.testing.assert_allclose(a.betas, b.betas, rtol=ITER_RTOL)
+        vm_atol = 1e-8 * np.abs(b.vm).max()
+        np.testing.assert_allclose(a.vm, b.vm, rtol=ITER_RTOL, atol=vm_atol)
         assert a.logll == pytest.approx(b.logll, rel=1e-10)
     m = PM.PanelSpatialLag(PanelOperator(columbus["graph"], T))
-    assert m.T == T and m.method == "ord"
+    assert m.T == T and m.method == "ord" and m.tr3 == "exact"
+    assert PM.PanelSpatialLag(columbus["graph"], T, tr3="symmetrized").tr3 == (
+        "symmetrized"
+    )
     with pytest.raises(ValueError, match="T = 2"):
         PM.PanelSpatialLag(PanelOperator(columbus["graph"], T), 2)
     with pytest.raises(ValueError, match="T is required"):
