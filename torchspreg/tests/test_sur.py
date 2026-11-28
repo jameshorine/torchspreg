@@ -20,7 +20,7 @@ from _parity import assert_summary_close
 from _utils import ACCEL, device_dtype
 from libpysal.graph import Graph
 
-from torchspreg import SparseWeights
+from torchspreg import RasterWeights, SparseWeights
 from torchspreg import diagnostics_sur as D  # noqa: N812
 from torchspreg import sur_utils as U  # noqa: N812
 from torchspreg.sur import SUR, BaseSUR, BaseThreeSLS, ThreeSLS
@@ -116,7 +116,7 @@ def test_sur_ncovr(spec, it):
         SUR,
         (ys, xs),
         {"w": w},
-        {"w": g},
+        {"w": g, "spreg_compat": True},
         df=df,
         iter=it,
         spat_diag=True,
@@ -126,10 +126,19 @@ def test_sur_ncovr(spec, it):
     assert_parity(ref, ours)
     assert ours.niter == ref.niter and (ours.niter > 1) == it
     assert ref.summary == ours.summary
+    # default: only spreg's LM lag score is corrected
+    fixed = SUR(
+        ys, xs, df=df, w=g, iter=it, spat_diag=True, name_ds="NAT", name_w="queen"
+    )
+    assert_parity(ref, fixed, skip=("lmlagtest", "summary"))
+    assert not np.isclose(fixed.lmlagtest[0], ref.lmlagtest[0], rtol=1e-3)
+    changed = _summary_diff(ref.summary, fixed.summary)
+    assert [v.split("  ")[0] for _, v in changed] == ["Lagrange Multiplier (lag)"]
 
 
 def test_sur_ncovr_values():
-    """spreg's documented example (its LM lag value changed since the docstring)."""
+    """spreg's documented example; spreg >= 1.8.3 prints another LM lag value
+    (see :func:`test_surlmlag_dense`)."""
     df, g, _ = _ncovr()
     reg = SUR(Y2, X2, df=df, w=g, spat_diag=True, name_ds="nat")
     np.testing.assert_allclose(
@@ -141,6 +150,7 @@ def test_sur_ncovr_values():
     assert reg.lmtest[0] == pytest.approx(680.168, abs=1e-3)
     assert reg.lrtest[0] == pytest.approx(768.385, abs=1e-3)
     assert reg.lmEtest[0] == pytest.approx(1333.586, abs=1e-3)
+    assert reg.lmlagtest[0] == pytest.approx(1275.821, abs=1e-3)
     assert [round(t[0], 3) for t in reg.surchow] == [26.729, 8.241, 9.384]
     assert reg.llik == pytest.approx(-19902.966, abs=1e-3)
 
@@ -177,7 +187,7 @@ def test_sur_regimes_ncovr(it):
         SUR,
         (Y2, X2),
         {"w": w},
-        {"w": g},
+        {"w": g, "spreg_compat": True},
         df=df,
         regimes=regimes,
         iter=it,
@@ -267,7 +277,7 @@ def test_sur_dicts_columbus(it, nonspat_diag):
         SUR,
         (bigy, bigX),
         {"w": w},
-        {"w": g},
+        {"w": g, "spreg_compat": True},
         iter=it,
         maxiter=50,
         epsilon=1e-10,
@@ -313,12 +323,13 @@ def test_sur_regimes_columbus(compat):
         spat_diag=True,
     )
     assert ours.nr == 3 and ours.regimes_set == ["ne", "se", "west"]
-    assert_parity(ref, ours, skip=() if compat else ("summary",))
+    assert_parity(ref, ours, skip=() if compat else ("summary", "lmlagtest"))
     if compat:
         assert_summary_close(ref.summary, ours.summary)
     else:  # spreg prints the first global test with k of the last equation
-        (line,) = [v for _, v in _summary_diff(ref.summary, ours.summary)]
-        assert line.split()[:3] == ["Global", "test", "6"]
+        glob, lag = [v for _, v in _summary_diff(ref.summary, ours.summary)]
+        assert glob.split()[:3] == ["Global", "test", "6"]
+        assert lag.startswith("Lagrange Multiplier (lag)")
 
 
 def test_base_classes_columbus():
@@ -410,7 +421,10 @@ def test_diagnostics_sur_parity():
     for weights in (w.sparse, g, SparseWeights(w.sparse)):
         assert_close(ref, D.surLMe(m, weights, reg.bigE, reg.sig))
     args = (bigy, bigX, reg.bigE, reg.bigYP, reg.sig, reg.varb)
-    assert_close(ref_diag.surLMlag(m, w.sparse, *args), D.surLMlag(m, g, *args))
+    assert_close(
+        ref_diag.surLMlag(m, w.sparse, *args),
+        D.surLMlag(m, g, *args, spreg_compat=True),
+    )
     # Chow test across equations: equal k
     bX = {r: bigX[r][:, :2] for r in range(3)}
     reg = spreg.sur.BaseSUR(bigy, bX)
@@ -592,3 +606,145 @@ def test_scale_three_sls(device):
             *[{r: v.double() for r, v in d.items()} for d in (bigy, bigX, yend, bigq)]
         )
         assert_close(ref.b3SLS, reg.b3SLS, rtol=1e-3)
+
+
+# ---------------------------------------------------------------------------
+# spatial LM tests (issue #35)
+
+
+def _dense_lm(bigy, bigX, bSUR, sig, W):  # noqa: N803
+    """LM error and lag statistics re-derived densely from the likelihood.
+
+    ``y ~ N(mu, Omega)`` with ``mu = A^{-1} X b`` (lag) or ``X b`` (error) and
+    ``Omega = A^{-1} (Sigma kron I) A^{-T}``, ``A = I - diag(rho) kron W``.
+    The score is autograd of the log-likelihood at ``rho = 0``; the
+    information is the Gaussian one, ``J_mu' Omega^{-1} J_mu + tr(Omega^{-1}
+    dOmega_i Omega^{-1} dOmega_j) / 2``; LM is ``s' [I^{-1}]_{rho rho} s``.
+    """
+    m, n = len(bigy), W.shape[0]
+    Wd, eye = torch.tensor(W.toarray()), torch.eye(n, dtype=torch.float64)
+    Xb = torch.block_diag(*[torch.tensor(bigX[r]) for r in range(m)])
+    y = torch.cat([torch.tensor(bigy[r]) for r in range(m)]).ravel()
+    K = Xb.shape[1]
+    iu = tuple(torch.triu_indices(m, m))
+
+    def unpack(theta):
+        S = torch.zeros(m, m, dtype=theta.dtype).index_put(iu, theta[K + m :])
+        rho = torch.diag(theta[K : K + m])
+        A = torch.eye(n * m, dtype=theta.dtype) - torch.kron(rho, Wd)
+        return S + S.T - torch.diag(S.diagonal()), A
+
+    def omega(theta):
+        S, A = unpack(theta)
+        Ai = torch.linalg.inv(A)
+        return Ai @ torch.kron(S, eye) @ Ai.T
+
+    means = {
+        "error": lambda t: Xb @ t[:K],
+        "lag": lambda t: torch.linalg.solve(unpack(t)[1], Xb @ t[:K]),
+    }
+    b = torch.tensor(np.vstack([bSUR[r] for r in range(m)])).ravel()
+    theta = torch.cat([b, torch.zeros(m), torch.tensor(sig)[iu]])
+    rho = slice(K, K + m)
+    out = []
+    for mu in means.values():
+        t = theta.clone().requires_grad_(True)
+        om, r = omega(t), y - mu(t)
+        loglik = -0.5 * torch.logdet(om) - 0.5 * r @ torch.linalg.solve(om, r)
+        s = torch.autograd.grad(loglik, t)[0][rho]
+        Jm = torch.autograd.functional.jacobian(mu, theta)
+        Jo = torch.autograd.functional.jacobian(omega, theta)
+        Oi = torch.linalg.inv(omega(theta))
+        M = torch.einsum("ij,jkp->ikp", Oi, Jo)
+        info = Jm.T @ Oi @ Jm + 0.5 * torch.einsum("ijp,jiq->pq", M, M)
+        out.append((s @ torch.linalg.inv(info)[rho, rho] @ s).item())
+    return tuple(out)
+
+
+@pytest.mark.parametrize("it", [False, True], ids=["two-step", "iterated"])
+def test_surlmlag_dense(it):
+    """Both tests equal the dense re-derivation; spreg's LM lag does not.
+
+    spreg >= 1.8.3 sums the columns of ``Sigma^{-1} E'WY`` (a matrix product
+    since its sparse-array migration); the score of ``rho_r`` is
+    ``sum_t sigma^{tr} e_t'W y_r``, from the elementwise product.
+    """
+    _, g, w = _columbus()
+    bigy, bigX = _columbus_dicts()
+    reg = SUR(bigy, bigX, w=g, spat_diag=True, iter=it, maxiter=50, epsilon=1e-10)
+    lme, lmlag = _dense_lm(bigy, bigX, reg.bSUR, reg.sig, w.sparse)
+    assert reg.lmEtest[0] == pytest.approx(lme, rel=1e-8)
+    assert reg.lmlagtest[0] == pytest.approx(lmlag, rel=1e-8)
+    args = (bigy, bigX, reg.bigE, reg.bigYP, reg.sig, reg.varb)
+    assert_close(D.surLMlag(3, w.sparse, *args), reg.lmlagtest)
+    spreg_lag = ref_diag.surLMlag(3, w.sparse, *args)[0]
+    assert spreg_lag > 5 * lmlag  # 117.4 against 11.9 (two-step)
+
+
+@pytest.mark.parametrize("spec", ["2eq", "3eq"])
+def test_surlm_functions_ncovr(spec):
+    """The functions on NCOVR (queen) against spreg's, from spreg's fit."""
+    df, g, w = _ncovr()
+    ys, xs = (Y2, X2) if spec == "2eq" else (Y3, X3)
+    bigy, bigX, _, _ = U.sur_dictxy(df, ys, xs)
+    reg = spreg.sur.BaseSUR(copy.deepcopy(bigy), copy.deepcopy(bigX))
+    m = reg.n_eq
+    assert_close(
+        ref_diag.surLMe(m, w.sparse, reg.bigE, reg.sig),
+        D.surLMe(m, g, reg.bigE, reg.sig),
+    )
+    args = (bigy, bigX, reg.bigE, reg.bigYP, reg.sig, reg.varb)
+    assert_close(
+        ref_diag.surLMlag(m, w.sparse, *args),
+        D.surLMlag(m, g, *args, spreg_compat=True),
+    )
+
+
+def _raster_system(side, n_eq, seed=2):
+    """``n_eq`` equations on a ``side x side`` rook raster; the first two have
+    spatial dependence (``y + 0.05 W y``; errors ``e + 0.3 W e``)."""
+    op = RasterWeights(np.ones((side, side), bool), "rook")
+    bigy, bigX, beta = _system(side * side, n_eq, 4, seed=seed, dtype=torch.float64)
+    bigy[0] = bigy[0] + 0.05 * op.matmat(bigy[0])
+    e = bigy[1] - bigX[1] @ torch.as_tensor(beta)[:, None]
+    bigy[1] = bigy[1] + 0.3 * op.matmat(e)
+    return op, bigy, bigX
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("device", ["cpu", *ACCEL])
+def test_scale_spatial_lm(device):
+    """n = 10^6 rook raster, 5 equations: both LM tests from the stencil
+    operator and its exact traces, against spreg's sparse ``W W`` and ``W'W``."""
+    op, bigy, bigX = _raster_system(1000, 5)
+    dtype = device_dtype(device)
+    cast = lambda d: {r: v.to(dtype).to(device) for r, v in d.items()}  # noqa: E731
+    t0 = time.perf_counter()
+    reg = SUR(
+        cast(bigy),
+        cast(bigX),
+        w=op.to(device, dtype),
+        spat_diag=True,
+        nonspat_diag=False,
+        device=device,
+        dtype=dtype,
+    )
+    assert time.perf_counter() - t0 < 120
+    assert reg.device.type == device and reg.bigE.shape == (10**6, 5)
+    if device == "cpu":
+        W = libpysal.weights.lat2SW(1000, 1000, "rook", row_st=True).tocsr()
+        y = {r: v.numpy() for r, v in bigy.items()}
+        X = {r: v.numpy() for r, v in bigX.items()}
+        args = (y, X, reg.bigE, reg.bigYP, reg.sig, reg.varb)
+        assert_close(ref_diag.surLMe(5, W, reg.bigE, reg.sig), reg.lmEtest)
+        assert_close(
+            ref_diag.surLMlag(5, W, *args), D.surLMlag(5, W, *args, spreg_compat=True)
+        )
+        assert_close(D.surLMlag(5, W, *args), reg.lmlagtest)
+        assert reg.lmEtest[0] > 1000 and reg.lmlagtest[0] > 1000
+    else:
+        ref = SUR(bigy, bigX, w=op, spat_diag=True, nonspat_diag=False)
+        for attr in ("lmEtest", "lmlagtest"):
+            np.testing.assert_allclose(
+                getattr(reg, attr)[0], getattr(ref, attr)[0], rtol=1e-3, err_msg=attr
+            )
