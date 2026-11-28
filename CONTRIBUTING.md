@@ -33,8 +33,12 @@ pre-commit install
   that compares with spreg (or another reference implementation) on a
   `libpysal.examples` dataset.
 - Tests run with `-W error`. A warning from torchspreg is a failure; a known
-  upstream warning goes in the `filterwarnings` list in `pyproject.toml` with a
-  comment.
+  upstream warning goes in the `_FILTERS` list in `torchspreg/tests/conftest.py`
+  with a comment.
+- Scale tests (for example n = 10^6) are marked `slow` and skipped by default,
+  so `pytest torchspreg` stays fast. Run them with `pytest --runslow` (or
+  `-m slow`). CI runs them; run a new estimator's own slow tests locally
+  before opening its PR.
 - Accelerator tests are marked `mps` or `cuda` and skip without the hardware.
   GitHub-hosted runners have no usable MPS or CUDA device, so run
   `pytest -m "mps or cuda"` locally before submitting device-specific changes.
