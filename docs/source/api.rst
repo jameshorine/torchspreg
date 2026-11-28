@@ -83,6 +83,21 @@ Spatial panel models by ML (:mod:`torchspreg.panel_ml`, ``spreg.panel`` and
    panel_ml.PanelSpatialError
    panel_ml.PanelLogDet
 
+Spatial error panels by GM (:mod:`torchspreg.panel_gm`, ``spreg.panel`` and
+``spreg.sp_panels``): pooled (Arraiz et al. 2010) and random effects (Kapoor,
+Kelejian and Prucha 2007).
+
+.. autosummary::
+   :toctree: generated/
+
+   GM_ErrorPooled
+   GM_ErrorRE
+   GM_KKP
+   panel_gm.fit_gm_error_re
+   panel_gm.kkp_moments
+   panel_gm.kkp_tau
+   panel_gm.KKPFit
+
 SUR and 3SLS
 ------------
 
@@ -115,6 +130,18 @@ Systems of equations (:mod:`torchspreg.sur`, ``spreg.sur``), their utilities
    diagnostics_sur.lam_setp
    diagnostics_sur.surLMe
    diagnostics_sur.surLMlag
+
+Spatial lag SUR
+---------------
+
+Spatial lag SUR by 3SLS (:mod:`torchspreg.sur_lag`, ``spreg.sur_lag``); its
+joint test on the lag coefficients is
+:func:`~torchspreg.diagnostics_sur.sur_joinrho`.
+
+.. autosummary::
+   :toctree: generated/
+
+   SURlagIV
 
 Base estimators
 ---------------

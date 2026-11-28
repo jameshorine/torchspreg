@@ -430,8 +430,6 @@ def test_errors(ncovr, ours):
     path = sp.diags_array([ones, ones], offsets=[-1, 1], format="csr")
     with pytest.raises(ValueError, match="not a multiple"):
         BSK_tests(reg, path, "LM1")  # N + 1 units
-    with pytest.raises(NotImplementedError, match="GM_BSK"):
-        BSK_tests(reg, g, "LMC_RE", GM_BSK=True)
     # GM_BSK is ignored when the model is already the spatial error model
     BSK_tests(ours["ML_ErrorPooled"], g, "LMC_RE", GM_BSK=True)
     one = PooledOLS(reg.y[: g.n], reg.x[: g.n, 1:], g, spat_diag=False)
