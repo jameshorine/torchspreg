@@ -69,7 +69,15 @@ if "sphinx_immaterial" in extensions:
         "repo_url": "https://github.com/jameshorine/torchspreg",
         "repo_name": "torchspreg",
         "edit_uri": "blob/main/docs/source",
-        "features": ["navigation.tabs", "navigation.top", "search.highlight"],
+        "features": [
+            "navigation.tabs",
+            "navigation.sections",
+            "navigation.top",
+            "navigation.footer",
+            "toc.follow",
+            "toc.sticky",
+            "search.highlight",
+        ],
         "palette": [
             {
                 "media": "(prefers-color-scheme: light)",
