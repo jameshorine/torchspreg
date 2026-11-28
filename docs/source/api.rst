@@ -39,6 +39,9 @@ spreg-compatible models
    GM_Endog_Error_Hom_Regimes
    GM_Combo_Hom_Regimes
    GMM_Error_Regimes
+   OLS_Endog_Regimes
+   TSLS_Endog_Regimes
+   GM_Lag_Endog_Regimes
    Probit
    NSLX
 
@@ -416,6 +419,8 @@ Spatial regimes
    regimes.buildR1var
    twosls_regimes.regime_tsls
    twosls_regimes.RegimeTSLSFit
+   Skater_reg
+   optim_k
 
 Differentiable losses
 ---------------------
