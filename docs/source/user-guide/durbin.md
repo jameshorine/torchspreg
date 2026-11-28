@@ -6,6 +6,10 @@ kernelspec:
   display_name: Python 3
   language: python
   name: python3
+guide:
+  group: Cross-sectional models
+  order: 30
+  summary: Spatial Durbin models and impacts
 ---
 
 # Spatial Durbin and impacts
