@@ -33,6 +33,7 @@ from . import (
     ols_regimes,
     panel,
     panel_ml,
+    panel_re_ml,
     probit,
     regimes,
     robust,
@@ -45,6 +46,7 @@ from . import (
 from ._config import PrecisionWarning
 from .diagnostics_panel import (
     BSK_tests,
+    panel_Hausman,
     panel_lm_tests,
     panel_LMerror,
     panel_LMlag,
@@ -99,6 +101,7 @@ from .panel_ml import (
     Panel_FE_Error,
     Panel_FE_Lag,
 )
+from .panel_re_ml import ML_ErrorRE, ML_LagRE, Panel_RE_Error, Panel_RE_Lag
 from .probit import BaseProbit, Probit, ProbitFit, fit_probit
 from .robust import KernelWeights, as_kernel, robust_vm
 from .solve import Traces, info_traces, resolvent
@@ -155,9 +158,11 @@ __all__ = [
     "ML_Error",
     "ML_ErrorFE",
     "ML_ErrorPooled",
+    "ML_ErrorRE",
     "ML_Error_Regimes",
     "ML_Lag",
     "ML_LagFE",
+    "ML_LagRE",
     "ML_Lag_Regimes",
     "MoranRes",
     "Multipliers",
@@ -172,6 +177,8 @@ __all__ = [
     "PanelRE",
     "Panel_FE_Error",
     "Panel_FE_Lag",
+    "Panel_RE_Error",
+    "Panel_RE_Lag",
     "PooledOLS",
     "PrecisionWarning",
     "Probit",
@@ -218,12 +225,14 @@ __all__ = [
     "ols",
     "ols_regimes",
     "panel",
+    "panel_Hausman",
     "panel_LMerror",
     "panel_LMlag",
     "panel_lm_tests",
     "panel_ml",
     "panel_rLMerror",
     "panel_rLMlag",
+    "panel_re_ml",
     "probit",
     "regimes",
     "resolvent",
