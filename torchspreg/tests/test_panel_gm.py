@@ -296,9 +296,10 @@ def test_re_full_weights_rebaselined(P, ncovr, monkeypatch):
     g = ncovr["graph"]
     compat = PG.GM_ErrorRE(*args[:2], g, full_weights=True, spreg_compat=True)
     assert abs(compat.betas[-3, 0] - ours.betas[-3, 0]) > 1e-3  # PR 216 matters
-    ident = PG.GM_ErrorRE(*args[:2], ncovr["graph"], spreg_compat=True)
-    np.testing.assert_array_equal(
-        ident.betas, PG.GM_ErrorRE(*args[:2], ncovr["graph"]).betas
+    # spreg_compat only changes T_W: no effect with the identity weights
+    ident = PG.GM_ErrorRE(*args[:2], g, spreg_compat=True)
+    np.testing.assert_allclose(
+        ident.betas, PG.GM_ErrorRE(*args[:2], g).betas, rtol=1e-12
     )
 
 

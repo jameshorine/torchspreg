@@ -17,7 +17,7 @@ by :math:`\Xi`, then GLS on filtered data with
 :math:`\theta = 1 - \sigma_v / \sigma_1`.
 
 spreg forms ``kron(I_T, W)`` and ``Q1 = kron(J_T / T, I_N)`` as ``NT x NT``
-sparse matrices. Here ``W u`` and ``W W u`` come from products on ``(N, T)``
+sparse matrices. Here ``W u`` and ``W W u`` come from products on ``(T, N)``
 blocks, ``Q1`` is a mean over periods, and the traces in :math:`\Xi`
 (:func:`kkp_tau`) come from the exact trace kernels (Hutchinson estimates for
 an operator that only has products). Nothing ``N x N`` or ``NT x NT`` is formed.
