@@ -53,6 +53,21 @@ period by period.
    panel.time_inv_check
    panel.hausman
 
+Spatial panel models by ML (:mod:`torchspreg.panel_ml`, ``spreg.panel`` and
+``spreg.panel_fe``): log-determinants and traces of ``W`` times ``T``.
+
+.. autosummary::
+   :toctree: generated/
+
+   ML_LagFE
+   ML_ErrorFE
+   ML_ErrorPooled
+   Panel_FE_Lag
+   Panel_FE_Error
+   panel_ml.PanelSpatialLag
+   panel_ml.PanelSpatialError
+   panel_ml.PanelLogDet
+
 Base estimators
 ---------------
 
