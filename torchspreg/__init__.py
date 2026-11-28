@@ -22,6 +22,7 @@ from . import (
     diagnostics_panel,
     diagnostics_probit,
     diagnostics_sp,
+    diagnostics_sur,
     error_sp,
     error_sp_het,
     impacts,
@@ -34,6 +35,8 @@ from . import (
     regimes,
     robust,
     spsearch,
+    sur,
+    sur_utils,
     twosls,
     twosls_regimes,
 )
@@ -84,6 +87,7 @@ from .probit import BaseProbit, Probit, ProbitFit, fit_probit
 from .robust import KernelWeights, as_kernel, robust_vm
 from .solve import Traces, info_traces, resolvent
 from .spsearch import gets_gns, gets_sdm, stge_classic, stge_kb, stge_pre
+from .sur import SUR, BaseSUR, BaseThreeSLS, ThreeSLS
 from .twosls import TSLS, BaseTSLS, TSLSFit, tsls_fit
 from .twosls_regimes import TSLS_Regimes
 from .twosls_sp import BaseGM_Lag, GM_Lag
@@ -95,7 +99,9 @@ __all__ = [
     "BaseGM_Lag",
     "BaseOLS",
     "BaseProbit",
+    "BaseSUR",
     "BaseTSLS",
+    "BaseThreeSLS",
     "BaseWLS",
     "ChebLogDet",
     "DenseLogDet",
@@ -140,6 +146,7 @@ __all__ = [
     "Probit",
     "ProbitFit",
     "RasterWeights",
+    "SUR",
     "SparseWeights",
     "SpatialError",
     "SpatialLag",
@@ -147,6 +154,7 @@ __all__ = [
     "TSLSFit",
     "TSLS_Regimes",
     "TaylorLogDet",
+    "ThreeSLS",
     "Traces",
     "WeightsOperator",
     "as_kernel",
@@ -158,6 +166,7 @@ __all__ = [
     "diagnostics_panel",
     "diagnostics_probit",
     "diagnostics_sp",
+    "diagnostics_sur",
     "error_sp",
     "error_sp_het",
     "fit_ols",
@@ -192,6 +201,8 @@ __all__ = [
     "stge_classic",
     "stge_kb",
     "stge_pre",
+    "sur",
+    "sur_utils",
     "tsls_fit",
     "twosls",
     "twosls_regimes",

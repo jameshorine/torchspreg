@@ -1,0 +1,113 @@
+---
+jupytext:
+  text_representation:
+    format_name: myst
+kernelspec:
+  display_name: Python 3
+  language: python
+  name: python3
+---
+
+# SUR
+
+Seemingly unrelated regressions fit $G$ equations
+$y_g = X_g \beta_g + \varepsilon_g$ whose errors are correlated across
+equations, $E[\varepsilon_g \varepsilon_h'] = \sigma_{gh} I$, by feasible GLS
+{cite:p}`zellner1962`. Three-stage least squares adds endogenous regressors
+{cite:p}`zellner1962threesls`. Both mirror `spreg.sur` {cite:p}`anselin1988`:
+
+| Class | Estimator | Tests |
+|---|---|---|
+| {class}`~torchspreg.SUR` | two-step FGLS, or iterated to ML (`iter=True`) | LM {cite:p}`breusch1980` and LR on $\Sigma$, Chow between equations, LM error and lag with `spat_diag` |
+| {class}`~torchspreg.ThreeSLS` | 3SLS from the 2SLS residuals | Chow between equations |
+
+The data pass is one Gram matrix of all distinct columns, on the device. Every
+FGLS iteration and first stage is then $(\sum k)$-sized algebra on the CPU,
+so iterating costs no further passes over the data.
+
+```{code-cell} ipython3
+import time
+import warnings
+
+import geopandas as gpd
+import libpysal
+import numpy as np
+import pandas as pd
+import torch
+from libpysal.graph import Graph
+
+import torchspreg
+
+warnings.filterwarnings("ignore")  # islands in the contiguity graph
+
+libpysal.examples.load_example("NCOVR")
+gdf = gpd.read_file(libpysal.examples.get_path("NAT.shp"))
+w = Graph.build_contiguity(gdf, rook=False).transform("r")
+```
+
+## Two equations
+
+Homicide rates in 1980 and 1990, each on its own year's population structure
+(`PS`) and unemployment (`UE`). Names come from `df`, and a constant is
+added to each equation:
+
+```{code-cell} ipython3
+reg = torchspreg.SUR(
+    ["HR80", "HR90"], [["PS80", "UE80"], ["PS90", "UE90"]],
+    df=gdf, w=w, spat_diag=True, iter=True, name_ds="NCOVR", name_w="queen",
+)
+print(reg.summary)
+```
+
+The LM and LR tests reject a diagonal $\Sigma$, so SUR is more efficient than
+equation-by-equation OLS. The Chow tests ask whether each coefficient is the
+same in both years.
+
+## Endogenous regressors
+
+{class}`~torchspreg.ThreeSLS` instruments `RD` (resource deprivation) with
+`FP` (share of families below poverty):
+
+```{code-cell} ipython3
+tsls = torchspreg.ThreeSLS(
+    ["HR80", "HR90"], [["PS80", "UE80"], ["PS90", "UE90"]],
+    [["RD80"], ["RD90"]], [["FP79"], ["FP89"]], df=gdf, name_ds="NCOVR",
+)
+pd.DataFrame({r: tsls.b3SLS[r].ravel() for r in tsls.b3SLS},
+             index=["CONSTANT", "PS", "UE", "RD"]).round(4)
+```
+
+## Regimes
+
+`regimes` lets every coefficient vary by regime; the summary adds Chow tests
+across regimes within each equation. For {class}`~torchspreg.ThreeSLS`,
+spreg's Chow tests pair the wrong coefficients (it ignores that the endogenous
+variables come after the exogenous ones of every regime); torchspreg fixes them and `spreg_compat=True` reproduces spreg.
+
+```{code-cell} ipython3
+south = torchspreg.SUR(
+    ["HR80", "HR90"], [["PS80", "UE80"], ["PS90", "UE90"]],
+    df=gdf, regimes=gdf["SOUTH"].tolist(), name_regimes="SOUTH",
+)
+joint, regi = south.chow_regimes[0]
+pd.DataFrame(regi, index=south.name_x_r[0], columns=["chi2", "p"]).round(4)
+```
+
+## At scale
+
+Five equations with $10^6$ observations each and correlated errors, iterated
+to convergence:
+
+```{code-cell} ipython3
+n, G = 10**6, 5
+rng = np.random.default_rng(0)
+E = rng.multivariate_normal(np.zeros(G), 0.5 * np.eye(G) + 0.5, size=n)
+bigX = {g: np.column_stack([np.ones(n), rng.normal(size=(n, 2))]) for g in range(G)}
+bigy = {g: bigX[g] @ [[1.0], [0.5], [-0.5]] + E[:, [g]] for g in range(G)}
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+t0 = time.perf_counter()
+big = torchspreg.BaseSUR(bigy, bigX, iter=True, device=device)
+print(f"{device}: {time.perf_counter() - t0:.1f} s, niter = {big.niter}")
+print(big.corr.round(3))
+```
