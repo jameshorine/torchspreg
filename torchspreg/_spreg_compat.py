@@ -358,6 +358,22 @@ REIMPLEMENTED: dict[str, str] = {
         "(W yhat) by projection and exact traces; spreg forms the dense NT x NT "
         "annihilator and calls w.full()"
     ),
+    "spreg.error_sp_regimes.GM_Error_Regimes, GM_Endog_Error_Regimes, "
+    "GM_Combo_Regimes": (
+        "torchspreg.error_sp_regimes: pooled KP98 fits from segment Grams of "
+        "[Z, H] on the implicit regime design; separate fits per restricted "
+        "operator (no w_subset, no multiprocessing)"
+    ),
+    "spreg.error_sp_het_regimes.GM_Error_Het_Regimes, "
+    "GM_Endog_Error_Het_Regimes, GM_Combo_Het_Regimes": (
+        "torchspreg.error_sp_regimes: pooled fits on the dense n x K regime "
+        "design (spreg's covariance filters X_r), A1 and Psi matrix-free as "
+        "GM_*_Het; separate fits per restricted operator"
+    ),
+    "spreg.utils.set_endog (GM_Combo_Regimes)": (
+        "twosls_sp.set_endog; with regime_lag_sep on the union of the regime "
+        "W's, one product for all regimes"
+    ),
     "spreg.summary_output.SUR (SUR, ThreeSLS)": (
         "sur._summary: the legacy report, same text; the global Chow test with "
         "each equation's k (spreg_compat=True: the last equation's, as spreg)"

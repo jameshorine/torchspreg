@@ -29,6 +29,12 @@ spreg-compatible models
    GM_Endog_Error_Hom
    GM_Combo_Hom
    GMM_Error
+   GM_Error_Regimes
+   GM_Endog_Error_Regimes
+   GM_Combo_Regimes
+   GM_Error_Het_Regimes
+   GM_Endog_Error_Het_Regimes
+   GM_Combo_Het_Regimes
    Probit
 
 Panels
