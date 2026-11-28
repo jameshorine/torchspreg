@@ -109,3 +109,51 @@ big = torchspreg.ML_Lag_Regimes(ys[:, None], xs, regimes, op, method="cheb",
 print(f"n = {op.n:,} in {time.perf_counter() - t0:.1f} s")
 pd.DataFrame({"rho": big.betas[2::3].ravel(), "true": rho}).round(3)
 ```
+
+## Endogenous regimes
+
+The regimes can also come from the data {cite:p}`anselin2024endog`:
+SKATER {cite:p}`assuncao2006` cuts the minimum spanning tree of $W$, weighted
+by attribute distances, where the regressions' SSR falls most.
+
+| Class | Objective | Model fitted on the regimes |
+|---|---|---|
+| {class}`~torchspreg.Skater_reg` | OLS, 2SLS or S2SLS lag SSR | none |
+| {class}`~torchspreg.OLS_Endog_Regimes` | OLS SSR | {class}`~torchspreg.OLS_Regimes` |
+| {class}`~torchspreg.TSLS_Endog_Regimes` | 2SLS SSR | {class}`~torchspreg.TSLS_Regimes` |
+| {class}`~torchspreg.GM_Lag_Endog_Regimes` | S2SLS SSR (instruments $W x$) | {class}`~torchspreg.GM_Lag_Regimes` |
+
+spreg builds an $n \times n$ distance matrix and refits a regression for
+every candidate cut. Here distances are computed on the $W$ edges only, and
+all cuts of a tree are scored at once: a cut separates a subtree, a
+contiguous range of the depth-first order, so its cross products are a
+difference of prefix sums. Without `n_clusters`, {func}`~torchspreg.optim_k`
+picks the number of regimes from the SSR trace {cite:p}`mojena1977`:
+
+```{code-cell} ipython3
+endog = torchspreg.OLS_Endog_Regimes(y, x, w, quorum=6, name_y="HOVAL",
+                                     name_x=["INC", "CRIME"])
+pd.DataFrame({"regimes": range(2, len(endog.SSR) + 2), "SSR": endog.SSR}).round(1)
+```
+
+`spreg_compat=True` reproduces spreg, which binarizes the caller's `W` and
+instruments the lag model with $W x$ without its first column.
+
+The same search on a 1000 × 1000 raster (four quadrant regimes, $n = 10^6$):
+
+```{code-cell} ipython3
+side = 1000
+op = RasterWeights(np.ones((side, side), dtype=bool), contiguity="rook")
+rows, cols = np.indices((side, side))
+truth = ((rows >= side // 2) * 2 + (cols >= side // 2)).ravel()
+b = np.array([[1.0, 2.0], [3.0, -1.0], [-2.0, 0.5], [0.0, -2.0]])[truth]
+xr = rng.normal(size=(op.n, 1))
+yr = b[:, :1] + b[:, 1:] * xr + 0.5 * rng.normal(size=(op.n, 1))
+coords = np.c_[rows.ravel(), cols.ravel()] / side
+
+t0 = time.perf_counter()
+sk = torchspreg.Skater_reg().fit(4, op, coords, {"reg": "OLS", "y": yr, "x": xr},
+                                 quorum=10_000)
+print(f"n = {op.n:,} in {time.perf_counter() - t0:.1f} s")
+pd.crosstab(truth, sk.current_labels_, rownames=["true"], colnames=["found"])
+```
