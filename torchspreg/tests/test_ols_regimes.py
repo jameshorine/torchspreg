@@ -313,11 +313,13 @@ def test_accelerator(device):
         ref = OLS_Regimes(*args, **kw)
         got = OLS_Regimes(*args, device=device, dtype=device_dtype(device), **kw)
         assert got.device.type == device
+        # float32 sums on the device; inverting X'X amplifies them in vm to
+        # about 1.2e-4 relative on baltim (measured over 10 runs on MPS)
         for attr in ("betas", "vm", "lm_error", "lm_lag", "moran_res"):
             np.testing.assert_allclose(
-                getattr(got, attr), getattr(ref, attr), rtol=1e-4, atol=1e-8
+                getattr(got, attr), getattr(ref, attr), rtol=5e-4, atol=1e-8
             )
-        np.testing.assert_allclose(got.chow.joint, ref.chow.joint, rtol=1e-4)
+        np.testing.assert_allclose(got.chow.joint, ref.chow.joint, rtol=5e-4)
 
 
 @pytest.mark.slow
