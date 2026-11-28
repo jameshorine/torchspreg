@@ -597,7 +597,8 @@ class Probit(BaseProbit):
         Independent variables, excluding the constant.
     w : Graph, W, sparse matrix or WeightsOperator, optional
         Spatial weights; needed for ``slx_lags > 0`` and ``spat_diag``. Stored
-        as given in ``w``; a WeightsOperator sets the device of the fit.
+        as given in ``w``. In those cases a WeightsOperator sets the device of
+        the fit (moved to ``device``/``dtype`` when they are given).
     slx_lags : int
         Number of spatial lags of ``x`` to include (SLX probit); the lags are
         built on the device (:func:`torchspreg.spatial_lags`).

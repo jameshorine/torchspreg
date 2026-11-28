@@ -226,13 +226,16 @@ def probit_ape(regprob):
 def _operator(w, n=None, device=None, dtype=None) -> WeightsOperator:
     """Weights as an operator for the probit tests.
 
-    A :class:`~torchspreg.WeightsOperator` is used as given; anything else
-    becomes a :class:`~torchspreg.SparseWeights` (CPU float64 by default, the
-    parity path). Unlike :func:`~torchspreg.as_operator`, ``W`` need not be
+    A :class:`~torchspreg.WeightsOperator` is used as given (moved when
+    ``device`` or ``dtype`` is set); anything else becomes a
+    :class:`~torchspreg.SparseWeights` (CPU float64 by default, the parity
+    path). Unlike :func:`~torchspreg.as_operator`, ``W`` need not be
     row-standardized or have a zero diagonal, as in spreg.
     """
+    if w is None:
+        raise ValueError("the spatial tests need weights: pass w")
     if isinstance(w, WeightsOperator):
-        op = w
+        op = w if device is None and dtype is None else w.to(device, dtype)
     else:
         csr = _to_csr(w)
         if csr.shape[0] != csr.shape[1]:
@@ -348,7 +351,8 @@ def sp_tests(regprob=None, obj_list=None, *, w=None, verbose=None):
     Raises
     ------
     ValueError
-        If neither input is given, or the weights do not match ``n``.
+        If neither input is given, no weights are found, or the weights do
+        not match ``n``.
 
     References
     ----------
@@ -376,7 +380,7 @@ def sp_tests(regprob=None, obj_list=None, *, w=None, verbose=None):
     array([1.7213, 0.0852])
     """
     if regprob is not None:
-        op = _operator(regprob.w if w is None else w, regprob.n)
+        op = _operator(getattr(regprob, "w", None) if w is None else w, regprob.n)
         args = (regprob.predy, regprob.phiy, regprob.u_naive, regprob.u_gen)
         xb = getattr(regprob, "xb", None)
     elif obj_list is not None:

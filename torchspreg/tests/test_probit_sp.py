@@ -244,6 +244,10 @@ def test_errors(col):
         PD.moran_KP(np.ones((3, 2)), np.ones(3), np.ones(3))
     with pytest.raises(ValueError, match="spat_diag"):
         Probit(col["yb"], col["xp"], spat_diag=True)
+    x = np.hstack([np.ones((ours.n, 1)), col["xp"]])
+    for no_w in (Probit(col["yb"], col["xp"]), fit_probit(col["yb"], x)):
+        with pytest.raises(ValueError, match="need weights"):
+            PD.sp_tests(no_w)
 
 
 @pytest.mark.parametrize("device", ACCEL)
@@ -253,8 +257,19 @@ def test_spat_diag_on_accelerator(col, device):
     op = SparseWeights(col["w"].sparse, device=device, dtype=dtype)
     ours = Probit(col["yb"], col["xp"], op, spat_diag=True)
     assert ours.device.type == device
+    # a CPU operator follows device=
+    moved = Probit(
+        col["yb"],
+        col["xp"],
+        SparseWeights(col["w"].sparse),
+        spat_diag=True,
+        device=device,
+        dtype=dtype,
+    )
+    assert moved.device.type == device
     for t in TESTS:  # measured 2.5e-7 on MPS
         np.testing.assert_allclose(getattr(ours, t), getattr(ref, t), rtol=1e-4)
+        np.testing.assert_allclose(getattr(moved, t), getattr(ref, t), rtol=1e-4)
 
 
 # ---------------------------------------------------------------------------
