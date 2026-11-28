@@ -80,6 +80,21 @@ Spatial panel models by ML (:mod:`torchspreg.panel_ml`, ``spreg.panel`` and
    panel_ml.PanelSpatialError
    panel_ml.PanelLogDet
 
+Spatial error panels by GM (:mod:`torchspreg.panel_gm`, ``spreg.panel`` and
+``spreg.sp_panels``): pooled (Arraiz et al. 2010) and random effects (Kapoor,
+Kelejian and Prucha 2007).
+
+.. autosummary::
+   :toctree: generated/
+
+   GM_ErrorPooled
+   GM_ErrorRE
+   GM_KKP
+   panel_gm.fit_gm_error_re
+   panel_gm.kkp_moments
+   panel_gm.kkp_tau
+   panel_gm.KKPFit
+
 SUR and 3SLS
 ------------
 

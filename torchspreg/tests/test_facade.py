@@ -166,6 +166,7 @@ def test_public_exports():
         "regimes",
         "panel",
         "panel_ml",
+        "panel_gm",
         "spsearch",
         "sur",
         "sur_lag",
