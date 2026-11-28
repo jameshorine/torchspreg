@@ -29,6 +29,8 @@ blocks without forming the Kronecker product.
 | {class}`~torchspreg.ML_ErrorPooled` | pooled spatial error by ML | `spreg.ML_ErrorPooled` |
 | {class}`~torchspreg.ML_LagRE` | random-effects spatial lag by ML {cite:p}`elhorst2003` | `spreg.ML_LagRE` |
 | {class}`~torchspreg.ML_ErrorRE` | random-effects spatial error by ML {cite:p}`elhorst2003` | `spreg.ML_ErrorRE` |
+| {class}`~torchspreg.GM_ErrorPooled` | pooled spatial error by heteroskedastic GM {cite:p}`arraiz2010` | `spreg.GM_ErrorPooled` |
+| {class}`~torchspreg.GM_ErrorRE` | random-effects spatial error by GM {cite:p}`kapoor2007` | `spreg.GM_ErrorRE` |
 
 ```{code-cell} ipython3
 import contextlib
@@ -191,6 +193,32 @@ The deprecated `Panel_RE_Lag` and `Panel_RE_Error` keep spreg's conventions
 (no $(N/2)\log\phi^2$ in `logll`; $\sigma^2_u = \phi^2\sigma^2$).
 spreg's `Panel_RE_Error` betas depend on the signs of eigenvectors; torchspreg
 reports those of its likelihood.
+
+## Spatial error panels by GM
+
+{class}`~torchspreg.GM_ErrorPooled` runs the heteroskedastic GM estimator of
+{class}`~torchspreg.GM_Error_Het` on the stacked panel {cite:p}`arraiz2010`.
+{class}`~torchspreg.GM_ErrorRE` estimates $\lambda$, $\sigma^2_v$ and
+$\sigma^2_1$ from the moments of {cite:t}`kapoor2007`, then fits GLS on the
+filtered data. Neither forms $I_T \otimes W$; spreg builds it as an
+$NT \times NT$ sparse matrix.
+
+```{code-cell} ipython3
+gm_pooled = torchspreg.GM_ErrorPooled(y, x, w)
+gm_re = torchspreg.GM_ErrorRE(y, x, w)
+with contextlib.redirect_stdout(io.StringIO()):
+    ref_pooled, ref_re = spreg.GM_ErrorPooled(y, x, W), spreg.GM_ErrorRE(y, x, W)
+pd.DataFrame({
+    "torchspreg": np.r_[gm_pooled.betas[:, 0], gm_re.betas[:, 0]],
+    "spreg": np.r_[ref_pooled.betas[:, 0], ref_re.betas[:, 0]],
+}, index=[f"pooled {n}" for n in gm_pooled.name_x] + [f"RE {n}" for n in gm_re.name_x])
+```
+
+| defect in spreg (fixed by default) | `spreg_compat=True` |
+|---|---|
+| `GM_ErrorRE(full_weights=True)`: $T_{12}$ divided by $N$ twice, factor 2 of $T_{22}$ dropped (spreg PR 216) | keeps spreg's |
+
+The deprecated `GM_KKP` keeps spreg's legacy layout and regimes.
 
 ## The panel weights operator
 

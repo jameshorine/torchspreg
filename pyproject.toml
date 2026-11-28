@@ -25,7 +25,9 @@ classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
     "Operating System :: OS Independent",
+    "Environment :: GPU :: NVIDIA CUDA",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering :: GIS",
@@ -65,7 +67,9 @@ docs = [
 dev = ["pre-commit", "ruff", "torchspreg[tests]"]
 
 [project.urls]
+Documentation = "https://jameshorine.github.io/torchspreg/"
 Repository = "https://github.com/jameshorine/torchspreg"
+Changelog = "https://github.com/jameshorine/torchspreg/releases"
 Issues = "https://github.com/jameshorine/torchspreg/issues"
 
 [tool.setuptools.packages.find]

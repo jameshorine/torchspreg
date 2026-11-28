@@ -1,6 +1,8 @@
 # torchspreg
 
 [![Continuous Integration](https://github.com/jameshorine/torchspreg/actions/workflows/testing.yml/badge.svg)](https://github.com/jameshorine/torchspreg/actions/workflows/testing.yml)
+[![PyPI](https://img.shields.io/pypi/v/torchspreg)](https://pypi.org/project/torchspreg/)
+[![Docs](https://img.shields.io/badge/docs-online-blue)](https://jameshorine.github.io/torchspreg/)
 [![SPEC 0 — Minimum Supported Dependencies](https://img.shields.io/badge/SPEC-0-green?labelColor=%23004811&color=%235CA038)](https://scientific-python.org/specs/spec-0000/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
@@ -17,8 +19,8 @@ Apple silicon (MPS) and CUDA. Built for [PySAL](https://pysal.org):
 * matrix-free: never forms an n × n matrix, so memory grows with n;
 * differentiable: the likelihoods work as PyTorch losses.
 
-New to it? The
-[tutorial](https://github.com/jameshorine/torchspreg/blob/main/docs/source/user-guide/tutorial.md)
+**Documentation:** <https://jameshorine.github.io/torchspreg/>. New to it? The
+[tutorial](https://jameshorine.github.io/torchspreg/stable/user-guide/tutorial.html)
 walks through an analysis from OLS diagnostics to spatial Durbin impacts.
 
 ## Installation
@@ -120,15 +122,16 @@ reproduces spreg with `spreg_compat=True`.
 | ML lag and error | `ML_Lag`, `ML_Error`; SLX and spatial Durbin via `slx_lags`; impacts |
 | GMM | `GM_Lag`, `GM_Error`, `GM_Endog_Error`, `GM_Combo` (KP98, `_Het`, `_Hom`), `GMM_Error`, `TSLS` |
 | Regimes | `OLS_Regimes`, `TSLS_Regimes`, `GM_Lag_Regimes`, `ML_Lag_Regimes`, `ML_Error_Regimes`, the GM error regimes (KP98, `_Het`, `_Hom`), `GMM_Error_Regimes` |
-| Panels | `PooledOLS`, `ML_LagFE`, `ML_ErrorFE`, `ML_ErrorPooled`, `BSK_tests` |
-| Systems | `SUR`, `ThreeSLS`, with spatial LM tests |
+| Endogenous regimes | `Skater_reg`, `OLS_Endog_Regimes`, `TSLS_Endog_Regimes`, `GM_Lag_Endog_Regimes` |
+| Panels | `PooledOLS`, `PanelFE`, `PanelRE`; ML: `ML_LagFE`, `ML_ErrorFE`, `ML_ErrorPooled`, `ML_LagRE`, `ML_ErrorRE`; GM: `GM_ErrorPooled`, `GM_ErrorRE`; `BSK_tests`, `panel_Hausman` |
+| Systems | `SUR`, `ThreeSLS`, with spatial LM tests; spatial SUR: `SURerrorGM`, `SURerrorML`, `SURlagIV` |
 | Limited dependent | `Probit`, with spatial tests on its residuals |
 | Nonlinear SLX | `NSLX` |
 | Specification search | `stge_classic`, `stge_kb`, `stge_pre`, `gets_gns`, `gets_sdm` |
 | PyTorch | `torchspreg.nn` losses; `SpatialLag`, `SpatialError` on any device |
 
-Planned: random-effects panels, spatial SUR models, endogenous regimes (see the
-[issues](https://github.com/jameshorine/torchspreg/issues)).
+Every spreg estimator family has a counterpart
+([tracking issue](https://github.com/jameshorine/torchspreg/issues/45)).
 
 ## Contributing
 
