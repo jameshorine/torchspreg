@@ -41,6 +41,32 @@ from .robust import check_robust
 
 __all__ = ["OLS_Regimes"]
 
+#: spreg helpers this module reimplements: spreg name -> how torchspreg does
+#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.
+_REIMPLEMENTED: dict[str, str] = {
+    "spreg.ols_regimes.OLS_Regimes._ols_regimes_multi": (
+        "OLS_Regimes._fit_multi: batched per-regime solves from segment Grams "
+        "(no processes); per-regime diagnostics on the device"
+    ),
+    "spreg.robust.robust_vm (OLS_Regimes)": (
+        "torchspreg.regimes.regime_ols: White from per-regime Grams of Z o u; "
+        "HAC from the n p-entry sparse X o u"
+    ),
+    "spreg.output._nonspat_mid (OLS_Regimes)": (
+        "ols_regimes._het_tests: Breusch-Pagan, Koenker-Bassett and White from "
+        "the sparse regime design; White only over products that can be non-zero, "
+        "with the rank of the regressors"
+    ),
+    "spreg.output._nonspat_top (OLS_Regimes)": (
+        "ols_regimes._f_stat: spreg's F test from predy (the constant may be "
+        "per regime)"
+    ),
+    "spreg.output._spat_diag_out (OLS_Regimes)": (
+        "OLS_Regimes._spat_diag: LM tests from W [u, y, predy] on any operator, "
+        "Moran's moments from W X of the sparse design; no Koley-Bera tests"
+    ),
+}
+
 # eigenvalues of the equilibrated White Gram below this share of the largest
 # count as exact collinearity
 _RANK_TOL = 1e-10

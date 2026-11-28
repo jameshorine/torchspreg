@@ -6,6 +6,10 @@ kernelspec:
   display_name: Python 3
   language: python
   name: python3
+guide:
+  group: Regimes, systems and panels
+  order: 110
+  summary: Fixed, random and pooled spatial panels
 ---
 
 # Spatial panels

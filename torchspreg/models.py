@@ -35,6 +35,22 @@ from .solve import Traces, info_traces, resolvent
 
 __all__ = ["MLFit", "SpatialLag", "SpatialError", "spatial_lags", "comfac_test"]
 
+#: spreg helpers this module reimplements: spreg name -> how torchspreg does
+#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.
+_REIMPLEMENTED: dict[str, str] = {
+    "spreg.utils.get_lags": (
+        "torchspreg.spatial_lags: one operator product per lag order, on the "
+        "device (also get_lags_split and the panel form)"
+    ),
+    "spreg.diagnostics_sp.comfac_test": (
+        "torchspreg.comfac_test: the same Wald test, k x k algebra on vm"
+    ),
+    "spreg.ml_error.BaseML_Error.get_x_lag": (
+        "SpatialError.fit(design=..., wx='split'): (W X)_r from the regime Grams "
+        "of [Z, W Z], without the n x K design"
+    ),
+}
+
 _LN2PI = math.log(2.0 * math.pi)
 
 

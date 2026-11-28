@@ -6,6 +6,10 @@ kernelspec:
   display_name: Python 3
   language: python
   name: python3
+guide:
+  group: Regimes, systems and panels
+  order: 100
+  summary: Spatial lag SUR by IV
 ---
 
 # Spatial lag SUR

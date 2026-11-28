@@ -39,6 +39,18 @@ from .robust import as_kernel, check_robust, robust_vm
 
 __all__ = ["BaseTSLS", "TSLS", "TSLSFit", "tsls_fit"]
 
+#: spreg helpers this module reimplements: spreg name -> how torchspreg does
+#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.
+_REIMPLEMENTED: dict[str, str] = {
+    "spreg.output._spat_diag_out (TSLS)": (
+        "torchspreg.twosls._ak_summary (type 'yend'): spreg's spDcache needs a "
+        "libpysal W and forms (W' + W) W"
+    ),
+    "spreg.user_output.flex_wx (TSLS)": (
+        "torchspreg.twosls._slx: W^j X through the WeightsOperator on the device"
+    ),
+}
+
 
 @dataclass
 class TSLSFit:

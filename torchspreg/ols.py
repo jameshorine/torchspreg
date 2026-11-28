@@ -60,6 +60,34 @@ from .robust import as_kernel, check_robust
 
 __all__ = ["OLSFit", "fit_ols", "BaseOLS", "BaseWLS", "OLS"]
 
+#: spreg helpers this module reimplements: spreg name -> how torchspreg does
+#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.
+_REIMPLEMENTED: dict[str, str] = {
+    "spreg.output._nonspat_top (ml=False)": (
+        "OLS._nonspat_top: the F test from the Gram of [X, y] of the fit "
+        "(diagnostics.f_stat), without another pass over the data"
+    ),
+    "spreg.output._nonspat_mid": (
+        "OLS._nonspat_mid: condition number, Jarque-Bera, Breusch-Pagan, "
+        "Koenker-Bassett and White from torchspreg.diagnostics on the device "
+        "(spreg forms the n x k(k+1)/2 White products on the host)"
+    ),
+    "spreg.output._summary_vif": (
+        "OLS._summary_vif: diagnostics.vif, one inverse instead of k regressions"
+    ),
+    "spreg.output._spat_diag_out (OLS)": (
+        "OLS._spat_diag_out: LM tests and Moran's I from diagnostics_sp, "
+        "matrix-free on any WeightsOperator (spreg's spDcache needs a libpysal W)"
+    ),
+    "spreg.user_output.flex_wx (OLS)": (
+        "OLS._slx: spatial lags of X through the WeightsOperator on the device"
+    ),
+    "spreg.robust.robust_vm (OLS)": (
+        "ols._fit: the same sandwich from shifted columns [X - 1c', 1] summed "
+        "over row blocks (float32-safe); HAC through KernelWeights.matmat"
+    ),
+}
+
 # elements per streamed row block (32 MB in float64), as in diagnostics
 _CHUNK = 1 << 22
 # rows per partial sum in reduced precision

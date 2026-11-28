@@ -46,6 +46,18 @@ __all__ = [
     "A2Operator",
 ]
 
+#: spreg helpers this module reimplements: spreg name -> how torchspreg does
+#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.
+_REIMPLEMENTED: dict[str, str] = {
+    "spreg.user_output.check_weights": (
+        "torchspreg.operators.as_operator: any weights (Graph, W, sparse, "
+        "WeightsOperator) without building a libpysal W or densifying"
+    ),
+    "spreg.utils.get_A1_hom, get_A2_hom": (
+        "operators.A1Operator, A2Operator: applied matrix-free, exact traces"
+    ),
+}
+
 _ROWSUM_ATOL = 1e-10
 
 # Hadamard forms e'(P o Q)e, and the trace each one gives at e = 1.

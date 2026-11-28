@@ -1,0 +1,5 @@
+# Two PRs that add exports next to each other in a sorted list keep both
+# lines (one name per line, so both sides are whole lines). A union also keeps
+# lines one side deleted, so check the file after such a merge; a bad merge
+# usually fails loudly (import error, ruff, test_facade.py::test_public_exports).
+torchspreg/__init__.py merge=union

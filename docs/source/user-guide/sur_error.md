@@ -6,6 +6,10 @@ kernelspec:
   display_name: Python 3
   language: python
   name: python3
+guide:
+  group: Regimes, systems and panels
+  order: 90
+  summary: Spatial error SUR by GM and ML
 ---
 
 # Spatial error SUR

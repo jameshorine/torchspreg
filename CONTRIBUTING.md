@@ -67,7 +67,28 @@ A new spreg helper the facade calls goes in `REUSED` in
 `test_facade.py::test_spreg_helper_drift` catches a change in spreg. CI runs it
 against the latest spreg release and spreg `main`. A helper reimplemented
 instead (because spreg's version needs a libpysal `W` or densifies) goes in
-`REIMPLEMENTED` with the reason.
+your module's own `_REIMPLEMENTED` dict with the reason;
+`_spreg_compat.REIMPLEMENTED` merges them and fails on a duplicate key.
+
+### Files a new estimator adds
+
+Parallel PRs into `dev` should touch only their own files. Do not edit shared
+lists: `_spreg_compat.py`, `test_facade.py`, `docs/source/api.rst` and
+`docs/source/user-guide/index.md` are filled automatically.
+
+| Add | Where |
+|---|---|
+| module with `_REIMPLEMENTED` | `torchspreg/<module>.py` |
+| exports | `torchspreg/__init__.py`, one name per line (`ruff check --fix` sorts) |
+| tests | `torchspreg/tests/test_<module>.py` |
+| API page, starting with `:order: <n>` | `docs/source/api/<family>.rst` |
+| guide page with `guide:` front matter (`group`, `order`, `summary`) | `docs/source/user-guide/<page>.md` |
+| one file per citation | `docs/source/_static/bib/<key>.bib` |
+
+`order` sets the position in the generated index; pick a free number between
+the neighbours. A guide page joins an existing `group` or starts a new one.
+`__init__.py` merges with `merge=union` (`.gitattributes`), so exports added
+next to each other by two PRs both survive a local merge.
 
 ## Dependency policy
 

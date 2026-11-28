@@ -59,6 +59,29 @@ from .ols import _blocks, _colsum, _cross, _device_of, _tensor
 
 __all__ = ["ProbitFit", "fit_probit", "newton", "BaseProbit", "Probit"]
 
+#: spreg helpers this module reimplements: spreg name -> how torchspreg does
+#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.
+_REIMPLEMENTED: dict[str, str] = {
+    "spreg.probit.BaseProbit": (
+        "torchspreg.probit.fit_probit: log-likelihood, score and Hessian from "
+        "one pass over row blocks on the device (erfc/erfcx, finite in the tails)"
+    ),
+    "spreg.probit.newton": (
+        "torchspreg.probit.newton: the same iteration and stopping rule"
+    ),
+    "spreg.diagnostics_probit.sp_tests, moran_KP (Probit spat_diag)": (
+        "torchspreg.diagnostics_probit.sp_tests, moran_KP: one W product and "
+        "exact traces/weighted forms of the WeightsOperator (no W W, W W' or "
+        "n x n diagonal); chi2.sf for spreg's chisqprob"
+    ),
+    "spreg.output._probit_out (sptests_only, Probit sp_tests)": (
+        "torchspreg.diagnostics_probit._sp_tests_out: the same table text"
+    ),
+    "spreg.diagnostics.se_betas, t_stat (Probit)": (
+        "torchspreg.diagnostics.se_betas, t_stat (z_stat=True) on betas and vm"
+    ),
+}
+
 OPTIMIZERS = ("newton", "bfgs", "ncg")
 _SQRT1_2 = math.sqrt(0.5)
 _SQRT_2_PI = math.sqrt(2.0 / math.pi)

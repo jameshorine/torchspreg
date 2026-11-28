@@ -79,7 +79,7 @@ line-length = 88
 extend-include = ["*.ipynb"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "UP", "N", "B", "A", "C4", "SIM", "ARG"]
+select = ["E", "F", "W", "I", "UP", "N", "B", "A", "C4", "SIM", "ARG", "RUF022"]
 ignore = [
     "N802", # function name should be lowercase (spreg-style ML_Lag API)
     "N801", # class name should use CapWords (ML_Lag, ML_Error mirror spreg)
@@ -90,6 +90,8 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "torchspreg/tests/*" = ["ARG"]
+# sorted __all__ only in the package's shared list; module lists are grouped
+"!torchspreg/__init__.py" = ["RUF022"]
 
 [tool.coverage.run]
 source = ["./torchspreg"]

@@ -6,6 +6,10 @@ kernelspec:
   display_name: Python 3
   language: python
   name: python3
+guide:
+  group: Regimes, systems and panels
+  order: 80
+  summary: Seemingly unrelated regressions and 3SLS
 ---
 
 # SUR

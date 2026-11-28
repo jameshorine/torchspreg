@@ -45,6 +45,15 @@ __all__ = [
     "moran_res",
 ]
 
+#: spreg helpers this module reimplements: spreg name -> how torchspreg does
+#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.
+_REIMPLEMENTED: dict[str, str] = {
+    "spreg.diagnostics_sp.akTest": (
+        "torchspreg.diagnostics_sp.akTest / AKtest: from one product W [u, Z] "
+        "and the exact traces S0, S1"
+    ),
+}
+
 #: Names of the LM tests, as the attributes of ``spreg.LMtests``.
 LM_TESTS = (
     "lme",

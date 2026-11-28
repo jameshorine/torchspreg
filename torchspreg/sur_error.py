@@ -71,6 +71,36 @@ from .sur_utils import _as_2d, _sur_est, _to_tensor, check_k, sur_corr
 
 __all__ = ["BaseSURerrorGM", "BaseSURerrorML", "SURerrorGM", "SURerrorML", "surerrvm"]
 
+#: spreg helpers this module reimplements: spreg name -> how torchspreg does
+#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.
+_REIMPLEMENTED: dict[str, str] = {
+    "spreg.sur_error.BaseSURerrorGM, _momentsGM_sur_Error (SURerrorGM)": (
+        "sur_error: one Gram of [X_r, y_r, W X_r, W y_r]; KP98 moments of the "
+        "n x G OLS residuals from two products with W; filtered cross "
+        "products and the FGLS step are p x p algebra"
+    ),
+    "spreg.sur_error.BaseSURerrorML, clik, jacob (SURerrorML)": (
+        "sur_error: Sigma(lambda) from the same Gram, one LogDet for every "
+        "lambda (LU as spreg, or matrix-free); spreg's L-BFGS-B steps"
+    ),
+    "spreg.ml_error.err_c_loglik_sp (SURerrorML)": (
+        "sur_error._err_start: Gram algebra and the LogDet; with regimes "
+        "spreg's returns inf on its sparse design (spreg_compat=True keeps "
+        "spreg's start values and errllik = -inf)"
+    ),
+    "spreg.sur_error.surerrvm (SURerrorML)": (
+        "sur_error.surerrvm: dense D_i once per equation for small n, else "
+        "log-determinant derivatives and shared-probe Hutchinson traces; "
+        "spreg inverts a dense n x n matrix G (G + 1) / 2 times"
+    ),
+    "spreg.summary_output.SUR (SURerrorGM, SURerrorML)": (
+        "sur_error._summary: the legacy report with lambda, same text"
+    ),
+    "spreg.regimes.buildR, wald_test (SURerrorML)": (
+        "torchspreg.regimes.buildR, wald_test"
+    ),
+}
+
 _LN2PI = math.log(2.0 * math.pi)
 #: lambda bounds of the gradient-based search (log|I - lambda W| is -inf at 1)
 _ML_BOUND = 1.0 - 1e-6

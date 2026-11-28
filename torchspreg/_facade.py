@@ -62,6 +62,14 @@ from .operators import WeightsOperator, as_operator
 
 __all__ = ["RegimeResult", "SpregFacade"]
 
+#: spreg helpers this module reimplements: spreg name -> how torchspreg does
+#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.
+_REIMPLEMENTED: dict[str, str] = {
+    "spreg.utils.RegressionProps_basic": (
+        "SpregFacade._set_fit: arrays come back from the torch fit"
+    ),
+}
+
 
 class SpregFacade(C.RegressionPropsY, C.RegressionPropsVM):
     """Base class of the spreg-compatible estimators.

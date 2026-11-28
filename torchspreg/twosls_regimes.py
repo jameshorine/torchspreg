@@ -56,6 +56,30 @@ from .twosls import BaseTSLS, _ak_summary, _slx
 
 __all__ = ["RegimeTSLSFit", "TSLS_Regimes", "regime_tsls"]
 
+#: spreg helpers this module reimplements: spreg name -> how torchspreg does
+#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.
+_REIMPLEMENTED: dict[str, str] = {
+    "spreg.twosls_regimes.TSLS_Regimes": (
+        "torchspreg.twosls_regimes.regime_tsls: H'H, Z'H and H'y assembled from "
+        "segment Grams of [1, x, yend, q], no n x (k R) design in the fit"
+    ),
+    "spreg.twosls_regimes._optimal_weight": (
+        "twosls_regimes._ogmm: S = (H u)'(H u) as one segment Gram"
+    ),
+    "spreg.robust.robust_vm (TSLS_Regimes)": (
+        "twosls_regimes.regime_tsls: White from a segment Gram of A u; HAC from "
+        "kernel-weighted Grams per regime pair over the non-zeros of K"
+    ),
+    "spreg.regimes.Chow (TSLS_Regimes)": (
+        "twosls_regimes._chow: restrictions located by the design columns "
+        "(spreg's buildR1var is wrong with kryd > 0 and a global exogenous "
+        "variable; spreg_compat=True keeps spreg's)"
+    ),
+    "spreg.diagnostics_sp.akTest (TSLS_Regimes)": (
+        "RegimeTSLSFit.ak_test: u'WZ from one product W'u and segment sums"
+    ),
+}
+
 _CHUNK = 1 << 22  # elements per streamed block (32 MB in float64)
 _OGMM_WARN = "Residuals treated as homoskedastic for the purpose of diagnostics."
 

@@ -115,6 +115,31 @@ __all__ = [
     "Panel_RE_Lag",
 ]
 
+#: spreg helpers this module reimplements: spreg name -> how torchspreg does
+#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.
+_REIMPLEMENTED: dict[str, str] = {
+    "spreg.panel.BaseML_LagRE, panel_re.BasePanel_RE_Lag (ML_LagRE)": (
+        "panel_re_ml._fit_lag: phi and rho searches on within and between "
+        "Grams ((k + 2) x (k + 2)), traces from info_traces (spreg: w.full(), "
+        "spinv); spreg PR 215's phi information entries, spreg_compat=True "
+        "keeps spreg's"
+    ),
+    "spreg.panel.BaseML_ErrorRE, panel_utils._error_re_filter (ML_ErrorRE)": (
+        "panel_re_ml._ErrorRE: sparse LU of I + T phi BB', or Lanczos "
+        "quadrature on BB' (spreg: w.full(), dense Cholesky and inverses)"
+    ),
+    "spreg.panel_re.BasePanel_RE_Error, err_c_loglik_ord (Panel_RE_Error)": (
+        "panel_re_ml._ErrorRE on the symmetric similar matrix of W, without "
+        "its eigendecomposition; betas of the likelihood (spreg's depend on "
+        "eigenvector signs)"
+    ),
+    "spreg.summary_output.Panel_FE_Lag, Panel_FE_Error (Panel_RE_Lag, "
+    "Panel_RE_Error)": "panel_ml._PanelMLFacade._legacy_summary",
+    "spreg.output._summary_impacts (ML_LagRE)": (
+        "summary_impacts: matrix-free multipliers on the N-level W"
+    ),
+}
+
 _LN2PI = math.log(2.0 * math.pi)
 _DEPRECATED = "This function is deprecated and was superseded by spreg.{} in panel.py"
 _MATRIX_FREE = ("cheb", "mc")

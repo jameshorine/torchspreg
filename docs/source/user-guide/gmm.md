@@ -6,6 +6,10 @@ kernelspec:
   display_name: Python 3
   language: python
   name: python3
+guide:
+  group: Cross-sectional models
+  order: 20
+  summary: GMM lag, error and SARAR models, endogenous regressors
 ---
 
 # GMM spatial models

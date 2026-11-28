@@ -112,6 +112,36 @@ __all__ = [
     "buildR1var",
 ]
 
+#: spreg helpers this module reimplements: spreg name -> how torchspreg does
+#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.
+_REIMPLEMENTED: dict[str, str] = {
+    "spreg.regimes.w_regimes": (
+        "torchspreg.regimes.w_regimes (also w_regime, w_regimes_union): "
+        "operators from a masked CSR or a label-aware raster stencil, no "
+        "libpysal w_subset"
+    ),
+    "spreg.regimes.Regimes_Frame": (
+        "torchspreg.regimes.RegimeDesign: an integer regime index and "
+        "per-regime Grams instead of the n x (k R) sparse design (regimeX_setup, "
+        "x2xsp)"
+    ),
+    "spreg.regimes.Wald": (
+        "torchspreg.regimes.Wald: accepts an array q (spreg's `if not q` raises)"
+    ),
+    "spreg.regimes._get_weighted_var": (
+        "torchspreg.regimes.regime_ols: group-wise FGLS from regime-weighted "
+        "segment Grams, without rescaling y and X"
+    ),
+    "spreg.regimes.check_const_regi": (
+        "torchspreg.regimes.check_const_regi: per-regime ranges from one "
+        "scatter_reduce on the device"
+    ),
+    "spreg.ml_lag_regimes._work, spreg.ml_error_regimes._work_error": (
+        "torchspreg.regimes.separate_ml: one SpatialLag or SpatialError per "
+        "regime operator, on the device"
+    ),
+}
+
 # elements per streamed row block (32 MB in float64)
 _CHUNK = 1 << 22
 _TRANSFORMS = ("r", "b", "o")
