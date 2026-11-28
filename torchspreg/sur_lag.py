@@ -254,16 +254,22 @@ class SURlagIV:
                 + [f"var_{i + 1}_{r + 1}" for i in range(kx[r] - 1)]
                 for r in range(n_eq)
             }
-        if name_bigyend is None or spreg_compat:
+        if name_bigyend is None or bigyend is None or spreg_compat:
             name_bigyend = {
                 r: [f"end_{i + 1}_{r + 1}" for i in range(ke[r])] for r in range(n_eq)
             }
-        if name_bigq is None or spreg_compat:
+        if name_bigq is None or bigq is None or spreg_compat:
             name_bigq = {
                 r: [f"inst_{i + 1}_{r + 1}" for i in range(kq[r])] for r in range(n_eq)
             }
         name_bigyend = {r: list(name_bigyend.get(r, [])) for r in range(n_eq)}
         name_bigq = {r: list(name_bigq.get(r, [])) for r in range(n_eq)}
+        for what, names, k in (
+            ("name_bigyend", name_bigyend, ke),
+            ("name_bigq", name_bigq, kq),
+        ):
+            if any(len(names[r]) != k[r] for r in range(n_eq)):
+                raise ValueError(f"{what} must name every column of each equation")
         wy = {r: f"W_{self.name_bigy[r]}" for r in range(n_eq)}
         sep = bool(regime_lag_sep) and regimes is not None
 

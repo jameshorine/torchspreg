@@ -334,6 +334,12 @@ def test_input_errors():
         SURlagIV(["CRIME", "HOVAL"], [["INC"]], w=g, df=df)
     with pytest.raises(ValueError, match="observations"):
         SURlagIV(bigy, bigX, w=sp.eye(10, format="csr"))
+    q = {r: v[:, 1:] for r, v in bigX.items()}
+    with pytest.raises(ValueError, match="name_bigq must name every column"):
+        SURlagIV(bigy, bigX, q, q, w=g, name_bigq={0: ["a"], 1: ["b"]})
+    # names given without the variables are ignored, as spreg
+    reg = SURlagIV(bigy, bigX, w=g, name_bigyend={0: ["a"], 1: ["b"]})
+    assert reg.name_bigyend == {0: ["W_dep_var_1"], 1: ["W_dep_var_2"]}
 
 
 # ---------------------------------------------------------------------------
