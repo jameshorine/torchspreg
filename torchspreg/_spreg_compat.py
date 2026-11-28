@@ -442,6 +442,14 @@ REIMPLEMENTED: dict[str, str] = {
         "be tensors, chi2.sf without spreg's scipy.stats.chisqprob patch, and "
         "an LR df option"
     ),
+    "spreg.diagnostics_probit.sp_tests, moran_KP (Probit spat_diag)": (
+        "torchspreg.diagnostics_probit.sp_tests, moran_KP: one W product and "
+        "exact traces/weighted forms of the WeightsOperator (no W W, W W' or "
+        "n x n diagonal); chi2.sf for spreg's chisqprob"
+    ),
+    "spreg.output._probit_out (sptests_only, Probit sp_tests)": (
+        "torchspreg.diagnostics_probit._sp_tests_out: the same table text"
+    ),
     "spreg.diagnostics.se_betas, t_stat (Probit)": (
         "torchspreg.diagnostics.se_betas, t_stat (z_stat=True) on betas and vm"
     ),
