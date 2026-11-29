@@ -275,6 +275,13 @@ def _report(r):
     )
 
 
+def _loadavg():
+    try:
+        return [round(v, 2) for v in os.getloadavg()]
+    except OSError:
+        return None
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0], allow_abbrev=False)
     ap.add_argument("--config", choices=sorted(CONFIGS), default="small")
@@ -299,6 +306,7 @@ def main():
             cfg[key] = getattr(args, key)
     sizes = tuple(args.sizes or cfg["sizes"])
     threads = pin_threads(args.threads)  # before any fit process starts
+    load_start = _loadavg()
 
     rasters, results = [], []
     for k in sizes:
@@ -390,6 +398,8 @@ def main():
                 "spreg_small_max": SPREG_SMALL_MAX,
                 **{k: cfg[k] for k in ("warmup", "repeat", "repeat_spreg")},
                 "threads": threads,
+                # other work on the machine distorts times: 1, 5, 15 min means
+                "load_average": {"start": load_start, "end": _loadavg()},
                 "optimizer": OPTIMIZER,
                 "timed": (
                     "torchspreg: building the raster weights operator and the "
