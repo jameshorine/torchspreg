@@ -65,7 +65,7 @@ import torch
 from scipy import ndimage
 from scipy.stats import chi2
 
-from ._config import as_cpu64, resolve_device_dtype, to_device
+from ._config import as_cpu64, moved_dtype, resolve_device_dtype, to_device
 from .operators import (
     _TRACE_FORM,
     RasterWeights,
@@ -841,7 +841,7 @@ class RegimeRasterWeights(RasterWeights):
 
     def to(self, device=None, dtype=None):
         device = self.device if device is None else device
-        dtype = self.dtype if dtype is None else dtype
+        dtype = moved_dtype(self.dtype, device, dtype)
         op = RegimeRasterWeights(self.mask, self.labels, self.contiguity, device, dtype)
         if hasattr(self, "dims"):
             op.dims = self.dims
