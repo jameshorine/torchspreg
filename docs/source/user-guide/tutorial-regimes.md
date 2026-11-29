@@ -25,7 +25,8 @@ regressions whose coefficients differ between groups of counties.
 | Heteroskedasticity-robust error model | {class}`~torchspreg.GM_Error_Het_Regimes` |
 | Regimes found by the data | {class}`~torchspreg.Skater_reg`, {class}`~torchspreg.OLS_Endog_Regimes` |
 
-Every result is checked against spreg at the end.
+Estimates and tests are checked against spreg at the end, with one
+documented difference.
 
 ## Data
 
@@ -44,6 +45,7 @@ import numpy as np
 import pandas as pd
 import spreg
 from libpysal.graph import Graph
+from scipy.sparse.csgraph import connected_components
 
 import torchspreg
 
@@ -63,8 +65,8 @@ order, which every model and the spreg reference share.
 | Variable | Meaning | Unit |
 |---|---|---|
 | `HR90` | homicides per 100,000 people, three-year average centred on 1990 | rate |
-| `RD90` | resource deprivation (principal component of poverty, income, family structure) | standardized index |
-| `PS90` | population structure (principal component of population size and density) | standardized index |
+| `RD90` | resource deprivation: principal component of % black, log median family income, Gini of family income, % female-headed families, % families in poverty {cite:p}`land1990` | standardized index |
+| `PS90` | population structure: principal component of log population and log population density {cite:p}`land1990` | standardized index |
 | `UE90` | unemployment rate | % |
 | `DV90` | males over 14 who are divorced | % |
 | `MA90` | median age | years |
@@ -74,8 +76,8 @@ The regimes are `SOUTH`:
 
 ```{code-cell} ipython3
 regime = nat["SOUTH"].map({0: "rest", 1: "South"})
-print(f"{nat.loc[nat.SOUTH == 1, 'STATE_NAME'].nunique()} states (with DC) "
-      "in the South")
+states = set(nat.loc[nat.SOUTH == 1, "STATE_NAME"]) - {"District of Columbia"}
+print(f"the South: {len(states)} states and DC")
 nat.groupby(regime)[[yname, *xnames]].mean().assign(
     counties=regime.value_counts()).round(2)
 ```
@@ -92,25 +94,28 @@ links = w.adjacency.reset_index()
 links = links[links.focal != links.neighbor]
 south = nat["SOUTH"].to_numpy()
 cross = south[links.focal] != south[links.neighbor]
+within = [w.sparse[south == r][:, south == r] for r in (0, 1)]  # rest, South
 pd.Series({
     "counties": w.n,
     "nonzero weights": w.nonzero,
-    "neighbours, mean": round(w.cardinalities.mean(), 2),
+    "neighbours, mean": f"{w.cardinalities.mean():.2f}",
     "islands": len(w.isolates),
     "connected components": w.n_components,
     "links across the South border (pairs)": cross.sum() // 2,
     "counties with a neighbour across it": links.focal[cross].nunique(),
-}, name="value").to_frame()
+    "islands within a regime (rest, South)":
+        ", ".join(str((a.sum(axis=1) == 0).sum()) for a in within),
+    "components within a regime (rest, South)":
+        ", ".join(str(connected_components(a)[0]) for a in within),
+}, name="value", dtype=object).to_frame()
 ```
 
-There are no islands, so no island policy is needed. The neighbour counts:
+No county is an island, in the full weights or within a regime, so no island
+policy is needed. The neighbour counts:
 
 ```{code-cell} ipython3
 w.cardinalities.value_counts().sort_index().rename("counties").to_frame().T
 ```
-
-The border links matter for the separate spatial parameters below: those
-fits keep only the links within a regime.
 
 ## OLS by regime
 
@@ -161,7 +166,8 @@ of Moran's I differs from spreg's; see {ref}`regimes-spreg`.)
 
 Both ML models take one spatial parameter for all counties (pooled, the
 default) or one per regime (`regime_lag_sep=True`, `regime_err_sep=True`).
-The separate fits use each regime's own weights, without the border links:
+The separate fits use each regime's own weights, without the border links,
+row-standardized again:
 
 ```{code-cell} ipython3
 fits = {
@@ -197,28 +203,36 @@ spatially clustered in the South, beyond what the regressors explain.
 
 ## Heteroskedasticity
 
-ML assumes a constant error variance within each regime. The
-Koenker-Bassett test (Breusch-Pagan, robust to non-normal errors) rejects it
-in both:
+The ML fits assume a constant error variance: one for all counties in the
+pooled fits, one per regime in the separate ones. The Koenker-Bassett test
+(Breusch-Pagan, robust to non-normal errors) rejects it even within each
+regime:
 
 ```{code-cell} ipython3
-pd.DataFrame({r: m.koenker_bassett for r, m in ols.multi.items()}).T.rename(
-    index={0: "rest", 1: "South"})
+kb = pd.DataFrame({r: m.koenker_bassett for r, m in ols.multi.items()}).T
+kb.rename(index={0: "rest", 1: "South"}).astype(
+    {"kb": float, "df": int, "pvalue": float}).round(4)
 ```
 
 `GM_Error_Het_Regimes` estimates the error model by GMM with standard errors
-robust to heteroskedasticity {cite:p}`arraiz2010`. The Chow p-values across
-models:
+robust to heteroskedasticity {cite:p}`arraiz2010`, here with one $\lambda$
+per regime:
 
 ```{code-cell} ipython3
-het = torchspreg.GM_Error_Het_Regimes(y, x, sth, w, **names)
-models = {"OLS": ols, **{k: fits[k] for k in fits if k.startswith("error")},
-          "GM het": het}
-pd.DataFrame({k: by_regime(m)["p"] for k, m in models.items()}).round(3)
+het = torchspreg.GM_Error_Het_Regimes(y, x, sth, w, regime_err_sep=True,
+                                      **names)
+lam, lam_test = spatial(het)[:2], het.chow.regi[6]
+print(f"lambda: rest {lam[0]:.3f}, South {lam[1]:.3f}; "
+      f"Chow {lam_test[0]:.3f}, p = {lam_test[1]:.3f}")
+by_regime(het).round(3)
 ```
 
+The larger spatial parameter in the South holds without the constant
+variance. The Chow p-values of the coefficients in every model:
+
 ```{code-cell} ipython3
-by_regime(het).round(3)
+models = {"OLS": ols, **fits, "GM het": het}
+pd.DataFrame({k: by_regime(m)["p"] for k, m in models.items()}).round(3)
 ```
 
 The answer holds in every model: `RD90`, `PS90` and `UE90` differ between the
@@ -258,7 +272,9 @@ same = (endog.clusters == sk._trace[k - 1][0]).all()
 print(f"same labels as Skater_reg: {same}; joint Chow test: "
       f"{endog.chow.joint[0]:.1f}, p = {endog.chow.joint[1]:.1e}")
 pd.crosstab(endog.clusters, regime, rownames=["data-driven"],
-            colnames=["SOUTH"], margins=True)
+            colnames=["SOUTH"], margins=True).assign(
+    **{"largest states": nat.groupby(endog.clusters).STATE_NAME.agg(
+        lambda s: ", ".join(s.value_counts().index[:4]))}).fillna("")
 ```
 
 ```{code-cell} ipython3
@@ -274,38 +290,70 @@ for ax, column, cmap, title in [
     ax.set_axis_off()
 ```
 
-Three data-driven regimes lie on one side of the line: 0 (West, Midwest)
-outside the South, 3 and 4 (Southeast) inside it. Regimes 1 (Northeast and
-interior South) and 2 (Texas and its neighbours) straddle it. The fit of each
-set of regimes:
+Three data-driven regimes lie on one side of the line: 0 (Plains, upper
+Midwest, West) outside the South, 3 and 4 (Southeast) inside it. Regimes 1
+(Ohio Valley, led by Kentucky and Missouri) and 2 (Texas and its neighbours)
+straddle it.
+
+The fit of each set of regimes. SSR always falls as regimes are added, so
+the table also gives Schwarz's criterion (lower is better), from the
+log-likelihood with one error variance per regime, as `OLS_Regimes` fits:
 
 ```{code-cell} ipython3
 pooled = torchspreg.OLS(y, x)
 two = torchspreg.OLS_Regimes(y, x, sk._trace[1][0], **names)  # SKATER's first cut
+
+
+def schwarz(m):
+    parts = list(m.multi.values()) if hasattr(m, "multi") else [m]
+    params = len(np.ravel(m.betas)) + len(parts)  # coefficients + variances
+    return -2 * sum(float(p.logll) for p in parts) + params * np.log(len(nat))
+
+
+fit = {"none (OLS)": pooled, "SOUTH": ols, "SKATER, 2": two,
+       f"SKATER, {k} (optim_k)": endog}
 pd.DataFrame({
     "regimes": [1, 2, 2, k],
-    "coefficients": [6, 12, 12, 6 * k],
-    "SSR": [pooled.utu, ols.utu, two.utu, endog.utu],
-}, index=["none (OLS)", "SOUTH", "SKATER, 2", f"SKATER, {k} (optim_k)"]).round(0)
+    "coefficients": [len(np.ravel(m.betas)) for m in fit.values()],
+    "SSR": [float(m.utu) for m in fit.values()],
+    "Schwarz": [schwarz(m) for m in fit.values()],
+}, index=list(fit)).round(0)
 ```
 
-With two regimes, the South line fits better than SKATER's first cut: SKATER
-cuts one tree edge at a time and cannot find that border. Its five regimes
-fit best, with 30 coefficients.
+SKATER's tree crosses the South border many times, so one cut cannot follow
+it:
+
+```{code-cell} ipython3
+tree = sk.minimum_spanning_forest_.tocoo()  # the tree after the cuts
+cut = np.array([step[1][:2] for step in sk._trace[1:]], dtype=int)
+ends = np.r_[tree.row, cut[:, 0]], np.r_[tree.col, cut[:, 1]]
+print(f"tree edges: {len(ends[0])}, crossing the South border: "
+      f"{(south[ends[0]] != south[ends[1]]).sum()}")
+```
+
+With two regimes, the South line fits better than SKATER's first cut. With
+five, SKATER fits best on Schwarz's criterion too, at 30 coefficients.
 
 (regimes-spreg)=
 ## Agreement with spreg
 
 spreg fits the same specifications. A libpysal `Graph` converted with
 `to_W()` reports transform `"O"`; spreg reads that transform to weight each
-regime's own links, so we set it to `"r"`, as the `Graph` says:
+regime's own links, so we set it to `"r"`, as the `Graph` says. spreg 1.9.2
+also prints class names while building its summaries; the cell discards them:
+
+| defect in spreg 1.9.2 | here |
+|---|---|
+| models with z-statistics print their class name: a leftover `print` in `spreg.output.out_part_top` ([#117](https://github.com/jameshorine/torchspreg/issues/117)) | the output is discarded |
 
 ```{code-cell} ipython3
 wW = w.to_W()
 wW.transform = "r"
 Y, X, R = y.to_numpy(), x.to_numpy(), sth.tolist()
 with contextlib.redirect_stdout(io.StringIO()), warnings.catch_warnings():
-    warnings.simplefilter("ignore")  # spreg's progress lines and SciPy notices
+    # spreg 1.9.2 prints class names (#117); its pandas/NumPy/SciPy warnings
+    # are cosmetic
+    warnings.simplefilter("ignore")
     ref = {
         "OLS": spreg.OLS_Regimes(Y, X, R, w=wW, spat_diag=True, moran=True),
         "lag, pooled": spreg.ML_Lag_Regimes(Y, X, R, wW),
@@ -313,7 +361,7 @@ with contextlib.redirect_stdout(io.StringIO()), warnings.catch_warnings():
         "error, pooled": spreg.ML_Error_Regimes(Y, X, R, wW),
         "error, separate": spreg.ML_Error_Regimes(Y, X, R, wW,
                                                   regime_err_sep=True),
-        "GM het": spreg.GM_Error_Het_Regimes(Y, X, R, wW),
+        "GM het": spreg.GM_Error_Het_Regimes(Y, X, R, wW, regime_err_sep=True),
         "endogenous": spreg.OLS_Endog_Regimes(Y, X, wW, quorum=quorum),
     }
 ours = {**fits, "OLS": ols, "GM het": het, "endogenous": endog}
@@ -339,6 +387,9 @@ for m in rtol:
                    np.r_[ref[m].chow.joint[0], ref[m].chow.regi[:, 0]])]
 rows += [check("OLS", "LM tests", [getattr(ols, a)[0] for a in lm],
                [getattr(ref["OLS"], a)[0] for a in lm]),
+         check("OLS", "Koenker-Bassett",
+               [ols.multi[r].koenker_bassett["kb"] for r in (0, 1)],
+               [ref["OLS"].multi[r].koenker_bassett["kb"] for r in (0, 1)]),
          check("endogenous", "SSR trace", endog.SSR, ref["endogenous"].SSR)]
 same = (pd.factorize(endog.clusters)[0]
         == pd.factorize(ref["endogenous"].clusters)[0]).all()
@@ -373,7 +424,8 @@ pd.DataFrame({"torchspreg": ols.moran_res, "spreg_compat=True": compat.moran_res
   age and the intercept do not.
 - **Spatial dependence differs too**: the lag and error parameters are larger
   in the South.
-- **Robust to heteroskedasticity**: the GMM estimates give the same answer.
+- **Robust to heteroskedasticity**: GMM with one $\lambda$ per regime gives
+  the same coefficient answer and the same larger $\lambda$ in the South.
 - **The data only partly follow the South line**: two of SKATER's five
   regimes straddle it.
 
