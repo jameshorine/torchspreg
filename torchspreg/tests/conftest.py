@@ -45,7 +45,7 @@ def pytest_addoption(parser):
         "--runslow",
         action="store_true",
         default=False,
-        help="also run tests marked slow (scale tests; CI runs them)",
+        help="run the scale benchmarks left in the suite (moving out, #126)",
     )
 
 

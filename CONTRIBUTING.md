@@ -35,10 +35,12 @@ pre-commit install
 - Tests run with `-W error`. A warning from torchspreg is a failure; a known
   upstream warning goes in the `_FILTERS` list in `torchspreg/tests/conftest.py`
   with a comment.
-- Scale tests (for example n = 10^6) are marked `slow` and skipped by default,
-  so `pytest torchspreg` stays fast. Run them with `pytest --runslow` (or
-  `-m slow`). CI runs them; run a new estimator's own slow tests locally
-  before opening its PR.
+- CI runs the test suite: correctness across operating systems and
+  dependency sets. Scale and performance claims are proved by the benchmarks
+  (`benchmarks/`, protocol in #2) on dedicated hardware, never by CI.
+- Scale checks (for example n = 10^6) are benchmarks, not tests: put them in
+  `benchmarks/`. Some still sit in the test suite, marked `slow` and skipped;
+  #126 moves them out.
 - Accelerator tests are marked `mps` or `cuda` and skip without the hardware.
   GitHub-hosted runners have no usable MPS or CUDA device, so run
   `pytest -m "mps or cuda"` locally before submitting device-specific changes.
