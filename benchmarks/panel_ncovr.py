@@ -50,8 +50,27 @@ MODELS = (
     "GM_ErrorPooled",
     "GM_ErrorRE",
 )
-#: relative tolerances of the parity tests (iterative fits: 1e-5)
-RTOL = {"PooledOLS": 1e-8, "GM_ErrorRE": 1e-8, "BSK": 1e-5, "Hausman": 1e-5}
+#: (rtol, atol) of the parity issues, as in the tutorial: #33 FE and pooled ML
+#: (s.e. at vm's rtol), #41 RE ML, #42 GM (s.e. as test_panel_gm); PooledOLS
+#: is closed form
+_OLS = {"betas": (1e-8, 0), "std_err": (1e-8, 0), "logll": (1e-8, 0)}
+_FE = {"betas": (1e-6, 0), "std_err": (2e-6, 0), "logll": (1e-9, 0)}
+_RE = {"betas": (1e-6, 1e-8), "std_err": (1e-5, 1e-10), "logll": (1e-8, 0)}
+_GM = {"betas": (1e-6, 0), "std_err": (1e-5, 1e-10)}
+TOL = {
+    "PooledOLS": _OLS,
+    "ML_LagFE": _FE,
+    "ML_ErrorFE": _FE,
+    "ML_ErrorPooled": _FE,
+    "ML_LagRE": _RE,
+    "ML_ErrorRE": _RE,
+    "GM_ErrorPooled": _GM,
+    "GM_ErrorRE": _GM,
+}
+#: BSK (#34): closed-form statistics 1e-8, LMC_RE after two ML fits 1e-5
+#: (test_bsk); panel_Hausman (#41) 1e-6
+BSK_RTOL = np.array([1e-8, 1e-8, 1e-8, 1e-8, 1e-5])
+HAUSMAN_RTOL = 1e-6
 #: ML_LagRE: spreg's asymmetric phi information (spreg PR 215) moves the s.e.
 #: of phi and rho; its standard errors are compared with spreg_compat=True
 SE_COMPAT = {"ML_LagRE"}
@@ -76,6 +95,13 @@ def _rel(a, b) -> float:
     a = np.ravel(np.asarray(a, dtype=float))
     b = np.ravel(np.asarray(b, dtype=float))
     return float(np.max(np.abs(a - b) / np.abs(b)))
+
+
+def _close(a, b, rtol, atol=0.0) -> bool:
+    """``numpy.testing.assert_allclose``'s test, element by element."""
+    a = np.ravel(np.asarray(a, dtype=float))
+    b = np.ravel(np.asarray(b, dtype=float))
+    return bool(np.all(np.abs(a - b) <= atol + rtol * np.abs(b)))
 
 
 def _quiet(fn):
@@ -119,10 +145,12 @@ def main():
             se = _quiet(lambda cls=cls: cls(y, x, g, spreg_compat=True, **kw)).std_err
         diff = {"betas": _rel(a.betas, b.betas), "std_err": _rel(se, b.std_err)}
         logll = float(np.ravel(b.logll)[0]) if hasattr(b, "logll") else None
+        pairs = {"betas": (a.betas, b.betas), "std_err": (se, b.std_err)}
         if logll is not None:
             diff["logll"] = _rel(a.logll, logll)
-        tol = RTOL.get(name, 1e-5)
-        if max(diff.values()) > tol:
+            pairs["logll"] = (a.logll, logll)
+        tol = TOL[name]
+        if not all(_close(*pairs[k], *tol[k]) for k in pairs):
             failures.append(name)
         results.append(
             {
@@ -136,7 +164,7 @@ def main():
                     "logll": logll,
                 },
                 "max_rel_diff": diff,
-                "rtol": tol,
+                "tol": tol,
             }
         )
         print(
@@ -150,7 +178,7 @@ def main():
     ours = timed(lambda: torchspreg.BSK_tests(pooled, g))
     ref = timed(lambda: spreg_bsk(ref_pooled, w))
     diff = _rel(ours["result"]["Statistic"], ref["result"]["Statistic"])
-    if diff > RTOL["BSK"]:
+    if not _close(ours["result"]["Statistic"], ref["result"]["Statistic"], BSK_RTOL):
         failures.append("BSK_tests")
     results.append(
         {
@@ -162,7 +190,7 @@ def main():
                 "statistic": ref["result"]["Statistic"].to_numpy(),
             },
             "max_rel_diff": {"statistic": diff},
-            "rtol": RTOL["BSK"],
+            "rtol": BSK_RTOL,
         }
     )
     print(
@@ -176,12 +204,12 @@ def main():
         a = torchspreg.panel_Hausman(fe[0], re[0])
         b = _quiet(lambda fe=fe, re=re: spreg.panel_Hausman(fe[1], re[1]))
         d = _rel(a[0], b[0])
-        if d > RTOL["Hausman"]:
+        if not _close(a[0], b[0], HAUSMAN_RTOL):
             failures.append(f"panel_Hausman {kind}")
         hausman[kind.lower()] = {
             "spreg": [float(b[0]), float(b[1])],
             "max_rel_diff": d,
-            "rtol": RTOL["Hausman"],
+            "rtol": HAUSMAN_RTOL,
         }
         print(f"panel_Hausman {kind.lower():5s} statistic {d:.1e}")
 

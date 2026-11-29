@@ -74,7 +74,7 @@ every decade, and every model and the spreg reference share it.
 | `RD` | resource deprivation: principal component of % black, log median family income, Gini of family income, % female-headed families, % families in poverty {cite:p}`land1990` | index, standardized within each decade |
 | `PS` | population structure: principal component of log population and log population density {cite:p}`land1990` | index, standardized within each decade |
 | `UE` | unemployment rate | % |
-| `DV` | males over 14 who are divorced | % |
+| `DV` | males aged 14 and over (15 and over in 1980-90) who are divorced | % |
 | `MA` | median age | years |
 
 The panel classes take the data **wide**: `y` has one column per decade, and
@@ -153,8 +153,9 @@ print(f"I_T kron W: {P.n:,} x {P.n:,}, applied as T = {P.T} products with W")
 
 ## Pooled OLS and the Baltagi-Song-Koh tests
 
-Pooled OLS ignores the panel: one intercept for every county. A small helper
-fits each model with the shared settings and records its time:
+Pooled OLS ignores the panel: all counties share one intercept (plus decade
+effects). A small helper fits each model with the shared settings and records
+its time:
 
 ```{code-cell} ipython3
 kw = dict(time_effects=True, name_ds="NCOVR 1960-90", name_w="queen")
@@ -184,6 +185,10 @@ bsk = torchspreg.BSK_tests(pooled, w)  # refits RE and the pooled SEM as needed
 seconds["BSK_tests"] = time.perf_counter() - t0
 bsk
 ```
+
+LM1, LM2 and the two conditional tests are standard normal with one-sided
+p-values (the `df` column is spreg's layout); LMJ's p-value is a mixture of
+$\chi^2_1$ and $\chi^2_2$.
 
 All five reject ($p < 10^{-50}$): the panel has county effects and spatial
 error correlation, and each remains given the other. Pooled OLS is
@@ -235,6 +240,9 @@ order = [*names[1:], "rho", "lambda", "log L"]
 pd.DataFrame({k: column(m) for k, m in models.items()}).reindex(order).fillna("").T
 ```
 
+log L compares only models fitted to the same data: the FE models' is
+computed on county-demeaned data.
+
 In the lag models $\beta$ is not the effect of a regressor (the feedback
 through $\rho W y$ adds to it), so compare the error models. The fixed-effects
 estimates relative to the random-effects ones:
@@ -250,15 +258,17 @@ pd.DataFrame({f"{what}, FE / RE": est(fe, what) / est(re, what)
               for what in ("betas", "std_err")}).T.round(2)
 ```
 
-- **Within vs between.** Pooled and RE estimates are close; FE estimates
-  differ. Resource deprivation's and divorce's are about a third of RE's,
-  unemployment's and median age's about half. Population structure's changes
+- **Within vs between.** Pooled-error and RE-error estimates are close; FE
+  estimates differ. Resource deprivation's and divorce's are about a third of
+  RE's, unemployment's and median age's about half. Population structure's changes
   sign, with a standard error 5.5 times RE's (1% of its variance is within
   counties). Most of the pooled association comes from stable differences
   between counties.
 - **Spatial dependence shrinks with fixed effects**: $\lambda$ falls from
-  0.380 (pooled) to 0.165. Much of the spatial correlation of the pooled
-  residuals is persistent county effects that cluster in space.
+  0.380 (pooled) to 0.165. RE's (0.364) barely moves: RE assumes its county
+  effects are spatially uncorrelated, so their clustering stays in
+  $\lambda$. Much of the spatial correlation of the pooled residuals is
+  persistent county effects that cluster in space.
 - **GM and ML give similar coefficients.** GM's $\lambda$ is higher in the
   pooled model and slightly lower in the RE model.
 
@@ -266,14 +276,33 @@ The spatial Hausman test {cite:p}`hausman1978,elhorst2014` asks whether the
 county effects are uncorrelated with the regressors, as RE assumes:
 
 ```{code-cell} ipython3
-haus = {kind: torchspreg.panel_Hausman(models[f"FE {kind}"], models[f"RE {kind}"])
-        for kind in ("lag", "error")}
-pd.DataFrame(haus, index=["H", "p-value"]).T.assign(
-    df=[len(models["FE lag"].betas), len(models["FE error"].betas) - 1])
+from scipy import stats
+
+haus, rows = {}, {}
+for kind in ("lag", "error"):
+    fe_m, re_m = models[f"FE {kind}"], models[f"RE {kind}"]
+    haus[kind] = torchspreg.panel_Hausman(fe_m, re_m)
+    # the coefficients panel_Hausman compares (spreg's layout)
+    b_fe, b_re = np.ravel(fe_m.betas), np.ravel(re_m.betas)
+    d = b_fe - b_re[1:-1] if kind == "lag" else b_fe[:-1] - b_re[1:-2]
+    V = np.asarray(fe_m.varb) - np.asarray(re_m.varb)[1:, 1:]   # V_FE - V_RE
+    rows[f"{kind}, all"] = (*haus[kind], len(d), np.linalg.eigvalsh(V).min())
+    d5, V5 = d[:5], V[:5, :5]                                    # the regressors
+    H5 = float(d5 @ np.linalg.solve(V5, d5))
+    rows[f"{kind}, 5 regressors"] = (H5, stats.chi2.sf(H5, 5), 5,
+                                     np.linalg.eigvalsh(V5).min())
+pd.DataFrame(rows, index=["H", "p-value", "df", "min. eigenvalue of V_FE - V_RE"]
+             ).T.style.format("{:.3g}")
 ```
 
-Both reject: RE is inconsistent, so fixed effects it is. Between the two FE
-models, which have the same number of parameters:
+- `all`: what `panel_Hausman` compares, as spreg: the regressors, decade
+  effects and $\rho$ (lag), or the same without $\lambda$ (error).
+- With all of them, $V_{FE} - V_{RE}$ has a negative eigenvalue, so $H$ is
+  not a valid $\chi^2$ statistic. On the five regressors it is positive
+  definite, and $H$ still rejects.
+
+RE is inconsistent, so fixed effects it is. Between the two FE models, which
+have the same number of parameters:
 
 ```{code-cell} ipython3
 pd.DataFrame({k: {"log L": models[k].logll, "AIC": models[k].aic}
@@ -312,7 +341,7 @@ Where spreg is slow:
 | spreg step | what it does | torchspreg |
 |---|---|---|
 | `ML_ErrorPooled` | sparse LU of the $NT \times NT$ matrix $I - \lambda (I_T \otimes W)$ at every trial $\lambda$ | $T \log\lvert I_N - \lambda W\rvert$ from one $N \times N$ LU per trial |
-| `ML_ErrorRE` | dense $N \times N$ $W$, inverse of $B'B$ and Cholesky factors | sparse LU of $M = I_N + T\phi BB'$ |
+| `ML_ErrorRE` | dense $N \times N$ $W$, inverse of $B'B$ and Cholesky factors | sparse LU of $M = I_N + T\phi BB'$ ($B = I_N - \lambda W$, $\phi = \sigma^2_\mu / \sigma^2_\varepsilon$, the county-effect to idiosyncratic variance ratio) |
 | `BSK_tests` | refits `ML_ErrorPooled` for the conditional RE test | the same refit, as above |
 
 ## Agreement with spreg
@@ -340,10 +369,9 @@ with contextlib.redirect_stdout(io.StringIO()), warnings.catch_warnings():
 print(f"spreg, {len(live)} models: {time.perf_counter() - t0:.1f} s")
 ```
 
-One spreg defect changes standard errors: spreg's information matrix of
-`ML_LagRE` is asymmetric in its $\phi$ entries (spreg PR 215). torchspreg
-fixes it; `spreg_compat=True` keeps spreg's, and the check below uses that
-fit for the standard errors of `ML_LagRE`. The two that move:
+`ML_LagRE`'s standard errors are checked against its `spreg_compat=True` fit
+(spreg PR 215, table below); only that of `phi` (`ML_LagRE`'s quasi-demeaning
+parameter) moves materially:
 
 ```{code-cell} ipython3
 compat = torchspreg.ML_LagRE(y, x, w, spreg_compat=True, **kw)
@@ -355,16 +383,28 @@ pd.DataFrame({"torchspreg": models["RE lag"].std_err,
 ```{code-cell} ipython3
 ours = {type(m).__name__: m for m in models.values()}
 recorded = {r["model"]: r["spreg_estimates"] for r in rec["results"]}
-# relative tolerances of the parity tests (iterative fits: 1e-5)
-rtol = {"PooledOLS": 1e-8, "GM_ErrorRE": 1e-8}
+# (rtol, atol) of the parity issues: #33 FE and pooled ML (s.e. at vm's rtol),
+# #41 RE ML, #42 GM (s.e. as test_panel_gm); PooledOLS is closed form
+issue = {"PooledOLS": "OLS", "ML_LagFE": "#33", "ML_ErrorFE": "#33",
+         "ML_ErrorPooled": "#33", "ML_LagRE": "#41", "ML_ErrorRE": "#41",
+         "GM_ErrorPooled": "#42", "GM_ErrorRE": "#42"}
+TOL = {"OLS": {"betas": (1e-8, 0), "std. errors": (1e-8, 0), "log L": (1e-8, 0)},
+       "#33": {"betas": (1e-6, 0), "std. errors": (2e-6, 0), "log L": (1e-9, 0)},
+       "#41": {"betas": (1e-6, 1e-8), "std. errors": (1e-5, 1e-10),
+               "log L": (1e-8, 0)},
+       "#42": {"betas": (1e-6, 0), "std. errors": (1e-5, 1e-10)}}
 
 
-def check(model, what, a, b, source):
+def check(model, what, a, b, source, tol, names=None):
     a, b = np.ravel(np.asarray(a, float)), np.ravel(np.asarray(b, float))
-    rel = np.max(np.abs(a - b) / np.abs(b))
-    tol = rtol.get(model, 1e-5)
+    rtol, atol = tol
+    diff = np.abs(a - b)
+    rel = diff / np.abs(b)
     return {"model": model, "quantity": what, "spreg": source,
-            "max rel. diff.": rel, "rtol": tol, "ok": rel <= tol}
+            "max abs. diff.": diff.max(), "max rel. diff.": rel.max(),
+            "at": "" if names is None else names[int(rel.argmax())],
+            "rtol": rtol, "atol": atol,
+            "ok": bool(np.all(diff <= atol + rtol * np.abs(b)))}
 
 
 rows = []
@@ -376,26 +416,37 @@ for c, m in ours.items():
     else:
         b, se, logll = (recorded[c][k] for k in ("betas", "std_err", "logll"))
         source = "recorded"
+    tol = TOL[issue[c]]
     m_se, what = (compat.std_err, "std. errors (compat)") if c == "ML_LagRE" \
         else (m.std_err, "std. errors")
-    rows += [check(c, "betas", m.betas, b, source), check(c, what, m_se, se, source)]
+    rows += [check(c, "betas", m.betas, b, source, tol["betas"], m.name_x),
+             check(c, what, m_se, se, source, tol["std. errors"], m.name_x)]
     if logll is not None:
-        rows.append(check(c, "log L", m.logll, logll, source))
-rows += [
-    check("BSK_tests", "statistics", bsk["Statistic"],
-          recorded["BSK_tests"]["statistic"], "recorded"),
-    check("panel_Hausman", "lag H", haus["lag"][0], ref_haus[0], "refit here"),
+        rows.append(check(c, "log L", m.logll, logll, source, tol["log L"]))
+stat, ref_stat = bsk["Statistic"].to_numpy(), recorded["BSK_tests"]["statistic"]
+rows += [  # BSK: #34 (closed form), LMC RE after two ML fits as test_bsk; Hausman: #41
+    check("BSK_tests", "LM1, LM2, LMJ, LMC spatial", stat[:4], ref_stat[:4],
+          "recorded", (1e-8, 0)),
+    check("BSK_tests", "LMC RE", stat[4], ref_stat[4], "recorded", (1e-5, 0)),
+    check("panel_Hausman", "lag H", haus["lag"][0], ref_haus[0], "refit here",
+          (1e-6, 0)),
     check("panel_Hausman", "error H", haus["error"][0],
-          rec["hausman"]["error"]["spreg"][0], "recorded"),
+          rec["hausman"]["error"]["spreg"][0], "recorded", (1e-6, 0)),
 ]
 checks = pd.DataFrame(rows)
 print(f"all {len(checks)} checks pass: {checks.ok.all()}")
-checks
+checks.style.format({"max abs. diff.": "{:.1e}", "max rel. diff.": "{:.1e}",
+                     "rtol": "{:.0e}", "atol": "{:.0e}"})
 ```
+
+A check passes when every element meets $|a - b| \le \mathrm{atol} +
+\mathrm{rtol}\,|b|$, as in `numpy.testing.assert_allclose`. `ML_LagRE`'s
+betas pass only with #41's atol: their largest relative difference, at
+`time_3`, exceeds the rtol.
 
 | defect in spreg (fixed by default) | `spreg_compat=True` |
 |---|---|
-| `ML_LagRE`: asymmetric $\phi$ entries of the information matrix (spreg PR 215) | keeps spreg's |
+| `ML_LagRE`: asymmetric `phi` entries of the information matrix (spreg PR 215) | keeps spreg's |
 
 Writing this page found one torchspreg defect, fixed in the same change:
 `BSK_tests` refitted the pooled spatial error model with an approximate
@@ -407,13 +458,14 @@ spreg's by more than the tolerance
 
 - **Within counties, the links are weaker.** Fixed effects cut resource
   deprivation's and divorce's coefficients to about a third and reverse
-  population structure's (imprecisely); most of the pooled association is
-  stable differences between counties.
+  population structure's (from the 1% of its variance within counties); most
+  of the pooled association is stable differences between counties.
 - **Fixed effects, spatial error.** The BSK tests find county effects and
-  spatial error correlation; the Hausman test rejects random effects; the FE
+  spatial error correlation; the Hausman test rejects random effects (also on
+  the five regressors alone); the FE
   error model has the higher log-likelihood of the two FE models.
-- **Spatial correlation is mostly persistent.** $\lambda$ falls from 0.380 to
-  0.165 once county effects are in.
+- **Much spatial correlation is persistent.** $\lambda$ falls from 0.380
+  (pooled) to 0.165 with fixed county effects.
 - **Same results as spreg**, in a fraction of spreg's time for the pooled and
   RE error models and the BSK tests.
 
