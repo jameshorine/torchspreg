@@ -1,0 +1,2737 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../api/robust-covariance.html">
+      
+      
+        <link rel="next" href="torchspreg.robust.as_kernel.html">
+      
+      
+      <link rel="icon" href="">
+    
+    
+      
+        <title>torchspreg.robust.KernelWeights - torchspreg 0.1.1.dev235</title>
+      
+    
+    
+      
+        
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+        <link rel="stylesheet" type="text/css" href="../_static/sphinx_immaterial_theme.6efbe22605a23fcd6.min.css?v=b2ceb110" />
+        <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+        <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#torchspreg.robust.KernelWeights" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../index.html" title="torchspreg 0.1.1.dev235" class="md-header__button md-logo" aria-label="torchspreg 0.1.1.dev235" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            torchspreg 0.1.1.dev235
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              torchspreg.robust.KernelWeights
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/jameshorine/torchspreg" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    torchspreg
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../installation.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Get started</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../user-guide/index.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>User guide</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../benchmarks.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Benchmarks</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+    
+  
+  
+    <li class="md-tabs__item md-tabs__item--active">
+      <a href="../api.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Reference</span>
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="torchspreg 0.1.1.dev235" class="md-nav__button md-logo" aria-label="torchspreg 0.1.1.dev235" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+    </a>
+    torchspreg 0.1.1.dev235
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/jameshorine/torchspreg" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    torchspreg
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Get started</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Get started</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Installation</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Tutorials</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/quickstart.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Quick start:<wbr> a drop-<wbr>in for spreg</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>User guide</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            <span>User guide</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>User guide</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Benchmarks</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Benchmarks</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../benchmarks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Benchmark design</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Reference</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Reference</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../api.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    <span>API reference</span>
+    
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_1">
+            <span class="md-nav__icon md-icon"></span>
+            <span>API reference</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/spreg-compatible-models.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>spreg-<wbr>compatible models</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/panels.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Panels</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/sur-and-3sls.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>SUR and 3SLS</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/spatial-lag-sur.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial lag SUR</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/spatial-error-sur.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial error SUR</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/base-estimators.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Base estimators</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/torch-native-models.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Torch-<wbr>native models</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/spatial-weights.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial weights</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/log-determinants.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Log-<wbr>determinants</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/solves-and-traces.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Solves and traces</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/slx-and-spatial-durbin-terms.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>SLX and spatial Durbin terms</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/diagnostics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Diagnostics</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/spatial-diagnostics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial diagnostics</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/probit-diagnostics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Probit diagnostics</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/specification-search.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Specification search</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1_16" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../api/robust-covariance.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    <span>Robust covariance</span>
+    
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_1_16" id="__nav_4_1_16_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_1_16_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_1_16">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Robust covariance</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>robust.<wbr>Kernel<wbr>Weights</span>
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="#" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>robust.<wbr>Kernel<wbr>Weights</span>
+    
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary">
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights" class="md-nav__link">
+    
+      <span aria-label="Python class" class="objinfo-icon objinfo-icon__data" title="Python class">C</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights (Python class) — Bases: object"><span>torchspreg.<wbr>robust.<wbr>Kernel<wbr>Weights</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="torchspreg.robust.KernelWeights">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights-parameters" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Parameters</span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Parameters">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.__init__.K" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.__init__.K (Python parameter) — Square n x n kernel weights."><span>K</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.__init__.device" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.__init__.device (Python parameter) — Device for products with K."><span>device</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.__init__.dtype" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.__init__.dtype (Python parameter) — Floating dtype."><span>dtype</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.n" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.n (Python attribute) — Number of observations."><span>n</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="n">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.n-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.device" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.device (Python attribute) — Device of products with K."><span>device</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="device">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.device-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.dtype" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.dtype (Python attribute) — Floating dtype of those products."><span>dtype</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="dtype">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.dtype-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.unit_diagonal" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.unit_diagonal (Python attribute) — Every diagonal entry equals one."><span>unit_<wbr>diagonal</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="unit_diagonal">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.unit_diagonal-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.function" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.function (Python attribute) — Kernel function, when built by from_coordinates()."><span>function</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="function">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.function-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.bandwidth" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.bandwidth (Python attribute) — Bandwidth of each row, shape (n,), when built by from_coordinates()."><span>bandwidth</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="bandwidth">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.bandwidth-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights-raises" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Raises</span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.from_coordinates" class="md-nav__link">
+    
+      <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.from_coordinates (Python method) — Kernel weights from point coordinates, as libpysal.weights.Kernel."><span>from_<wbr>coordinates</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="from_coordinates">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.from_coordinates-parameters" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Parameters</span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Parameters">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.from_coordinates.coords" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.from_coordinates.coords (Python parameter) — Coordinates."><span>coords</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.from_coordinates.k" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.from_coordinates.k (Python parameter) — Nearest neighbours (excluding the point itself) that set the bandwidth when bandwidth is None."><span>k</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.from_coordinates.function" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.from_coordinates.function (Python parameter) — Kernel function (libpysal&#39;s definitions)."><span>function</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.from_coordinates.fixed" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.from_coordinates.fixed (Python parameter) — True: one bandwidth, the largest k-th neighbour distance, and all points within it are neighbours."><span>fixed</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.from_coordinates.bandwidth" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.from_coordinates.bandwidth (Python parameter) — Explicit bandwidth(s); neighbours are the points within them."><span>bandwidth</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.from_coordinates.diagonal" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.from_coordinates.diagonal (Python parameter) — Set the diagonal to one (needed for HAC with kernels whose value at zero is not one)."><span>diagonal</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.from_coordinates.normalize" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.from_coordinates.normalize (Python parameter) — Scale the Gaussian kernel by (2\pi)^{-1/2}."><span>normalize</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.from_coordinates.eps" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.from_coordinates.eps (Python parameter) — Factor that widens the k-nearest-neighbour bandwidth so the k-th neighbour is inside it."><span>eps</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.from_coordinates.device" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.from_coordinates.device (Python parameter) — As for KernelWeights."><span>device</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.from_coordinates.dtype" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.from_coordinates.dtype (Python parameter) — As for KernelWeights."><span>dtype</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.from_coordinates-returns" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Returns</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.matmat" class="md-nav__link">
+    
+      <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.matmat (Python method) — Return K @ X for X of shape (n,) or (n, p)."><span>matmat</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.sparse" class="md-nav__link">
+    
+      <span aria-label="Python property" class="objinfo-icon objinfo-icon__alias" title="Python property">P</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.sparse (Python property) — K as a SciPy CSR array (libpysal&#39;s W.sparse)."><span>sparse</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.to" class="md-nav__link">
+    
+      <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.to (Python method) — Copy to another device and/or dtype (None keeps the current)."><span>to</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.to_scipy" class="md-nav__link">
+    
+      <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.to_scipy (Python method) — A copy of K as a SciPy CSR array."><span>to_<wbr>scipy</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.robust.as_kernel.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>robust.<wbr>as_<wbr>kernel</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.robust.check_robust.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>robust.<wbr>check_<wbr>robust</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.robust.robust_psi0.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>robust.<wbr>robust_<wbr>psi0</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.robust.robust_vm.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>robust.<wbr>robust_<wbr>vm</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.robust.hac_multi.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>robust.<wbr>hac_<wbr>multi</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/impacts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Impacts</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/spatial-regimes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial regimes</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/differentiable-losses.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Differentiable losses</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/example-data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Example data</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/simulation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Simulation</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/warnings.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Warnings</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../references.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>References</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary">
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights" class="md-nav__link">
+    
+      <span aria-label="Python class" class="objinfo-icon objinfo-icon__data" title="Python class">C</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights (Python class) — Bases: object"><span>torchspreg.<wbr>robust.<wbr>Kernel<wbr>Weights</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="torchspreg.robust.KernelWeights">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights-parameters" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Parameters</span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Parameters">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.__init__.K" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.__init__.K (Python parameter) — Square n x n kernel weights."><span>K</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.__init__.device" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.__init__.device (Python parameter) — Device for products with K."><span>device</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.__init__.dtype" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.__init__.dtype (Python parameter) — Floating dtype."><span>dtype</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.n" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.n (Python attribute) — Number of observations."><span>n</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="n">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.n-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.device" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.device (Python attribute) — Device of products with K."><span>device</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="device">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.device-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.dtype" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.dtype (Python attribute) — Floating dtype of those products."><span>dtype</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="dtype">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.dtype-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.unit_diagonal" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.unit_diagonal (Python attribute) — Every diagonal entry equals one."><span>unit_<wbr>diagonal</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="unit_diagonal">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.unit_diagonal-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.function" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.function (Python attribute) — Kernel function, when built by from_coordinates()."><span>function</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="function">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.function-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.bandwidth" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.bandwidth (Python attribute) — Bandwidth of each row, shape (n,), when built by from_coordinates()."><span>bandwidth</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="bandwidth">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.bandwidth-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights-raises" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Raises</span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.from_coordinates" class="md-nav__link">
+    
+      <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.from_coordinates (Python method) — Kernel weights from point coordinates, as libpysal.weights.Kernel."><span>from_<wbr>coordinates</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="from_coordinates">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.from_coordinates-parameters" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Parameters</span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Parameters">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.from_coordinates.coords" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.from_coordinates.coords (Python parameter) — Coordinates."><span>coords</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.from_coordinates.k" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.from_coordinates.k (Python parameter) — Nearest neighbours (excluding the point itself) that set the bandwidth when bandwidth is None."><span>k</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.from_coordinates.function" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.from_coordinates.function (Python parameter) — Kernel function (libpysal&#39;s definitions)."><span>function</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.from_coordinates.fixed" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.from_coordinates.fixed (Python parameter) — True: one bandwidth, the largest k-th neighbour distance, and all points within it are neighbours."><span>fixed</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.from_coordinates.bandwidth" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.from_coordinates.bandwidth (Python parameter) — Explicit bandwidth(s); neighbours are the points within them."><span>bandwidth</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.from_coordinates.diagonal" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.from_coordinates.diagonal (Python parameter) — Set the diagonal to one (needed for HAC with kernels whose value at zero is not one)."><span>diagonal</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.from_coordinates.normalize" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.from_coordinates.normalize (Python parameter) — Scale the Gaussian kernel by (2\pi)^{-1/2}."><span>normalize</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.from_coordinates.eps" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.from_coordinates.eps (Python parameter) — Factor that widens the k-nearest-neighbour bandwidth so the k-th neighbour is inside it."><span>eps</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.from_coordinates.device" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.from_coordinates.device (Python parameter) — As for KernelWeights."><span>device</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.from_coordinates.dtype" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.from_coordinates.dtype (Python parameter) — As for KernelWeights."><span>dtype</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.from_coordinates-returns" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Returns</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.matmat" class="md-nav__link">
+    
+      <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.matmat (Python method) — Return K @ X for X of shape (n,) or (n, p)."><span>matmat</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.sparse" class="md-nav__link">
+    
+      <span aria-label="Python property" class="objinfo-icon objinfo-icon__alias" title="Python property">P</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.sparse (Python property) — K as a SciPy CSR array (libpysal&#39;s W.sparse)."><span>sparse</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.to" class="md-nav__link">
+    
+      <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.to (Python method) — Copy to another device and/or dtype (None keeps the current)."><span>to</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.robust.KernelWeights.to_scipy" class="md-nav__link">
+    
+      <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.robust.KernelWeights.to_scipy (Python method) — A copy of K as a SciPy CSR array."><span>to_<wbr>scipy</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset" role="main">
+                
+                
+                  
+
+
+  
+  
+
+<h1 id="torchspreg-robust-kernelweights">torchspreg.robust.KernelWeights<a class="headerlink" href="#torchspreg-robust-kernelweights" title="Link to this heading">¶</a></h1>
+<dl class="py class objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.robust.KernelWeights">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">torchspreg.robust.</span></span><span class="sig-name descname"><span class="pre">KernelWeights</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.robust.KernelWeights.__init__.K" title="torchspreg.robust.KernelWeights.__init__.K (Python parameter) — Square n x n kernel weights."><span class="n"><span class="pre">K</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.robust.KernelWeights.__init__.device" title="torchspreg.robust.KernelWeights.__init__.device (Python parameter) — Device for products with K."><span class="n"><span class="pre">device</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.robust.KernelWeights.__init__.dtype" title="torchspreg.robust.KernelWeights.__init__.dtype (Python parameter) — Floating dtype."><span class="n"><span class="pre">dtype</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em></span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/torchspreg/robust.html#KernelWeights"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torchspreg.robust.KernelWeights" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Kernel weights <code class="docutils literal notranslate"><span class="pre">K</span></code> for HAC covariance, as a sparse operator.</p>
+<p>The diagonal may be non-zero and all values must lie in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1]</span></code>
+(spreg’s rule for <code class="docutils literal notranslate"><span class="pre">gwk</span></code>; <a class="reference internal" href="torchspreg.robust.check_robust.html#torchspreg.robust.check_robust" title="torchspreg.robust.check_robust (Python function) — Validate robust and gwk as spreg.user_output.check_robust."><code class="xref py py-func docutils literal notranslate"><span class="pre">check_robust()</span></code></a> also requires a unit
+diagonal). <code class="docutils literal notranslate"><span class="pre">K</span> <span class="pre">&#64;</span> <span class="pre">X</span></code> is <code class="docutils literal notranslate"><span class="pre">libpysal.weights.lag_spatial(K,</span> <span class="pre">X)</span></code>.</p>
+<p>This is deliberately not a <a class="reference internal" href="torchspreg.WeightsOperator.html#torchspreg.WeightsOperator" title="torchspreg.operators.WeightsOperator (Python class)"><code class="xref py py-class docutils literal notranslate"><span class="pre">WeightsOperator</span></code></a>:
+kernel weights are not spatial weights <code class="docutils literal notranslate"><span class="pre">W</span></code> (spreg rejects a <code class="docutils literal notranslate"><span class="pre">Kernel</span></code>
+as <code class="docutils literal notranslate"><span class="pre">w</span></code>), and <code class="docutils literal notranslate"><span class="pre">as_operator</span></code> rejects them through <a class="reference internal" href="#torchspreg.robust.KernelWeights.sparse" title="torchspreg.robust.KernelWeights.sparse (Python property) — K as a SciPy CSR array (libpysal's W.sparse)."><code class="xref py py-attr docutils literal notranslate"><span class="pre">sparse</span></code></a> because
+of their non-zero diagonal.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.robust.KernelWeights-parameters">Parameters<span class="colon">:</span><a class="headerlink" href="#torchspreg.robust.KernelWeights-parameters" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><dl class="simple api-field highlight">
+<dt id="torchspreg.robust.KernelWeights.__init__.K"><span class="sig-name descname">K</span><span class="p"> : </span><span class="desctype"><span class="desctype">libpysal Kernel, W or Graph, sparse matrix, or array</span></span><a class="headerlink" href="#torchspreg.robust.KernelWeights.__init__.K" title="Permalink to this definition">¶</a></dt><dd><p>Square <code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">x</span> <span class="pre">n</span></code> kernel weights. A libpysal <code class="docutils literal notranslate"><span class="pre">Graph</span></code> kernel needs its
+self-weights assigned, e.g.
+<code class="docutils literal notranslate"><span class="pre">Graph.build_kernel(pts,</span> <span class="pre">kernel=&quot;triangular&quot;,</span> <span class="pre">k=5,</span>
+<span class="pre">bandwidth=&quot;adaptive&quot;).assign_self_weight(1)</span></code>. The input is copied.</p>
+</dd>
+<dt id="torchspreg.robust.KernelWeights.__init__.device"><span class="sig-name descname">device</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a> or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device" title="(in PyTorch v2.15)">torch.device</a>, optional</span></span><a class="headerlink" href="#torchspreg.robust.KernelWeights.__init__.device" title="Permalink to this definition">¶</a></dt><dd><p>Device for products with <code class="docutils literal notranslate"><span class="pre">K</span></code>. Defaults to CPU.</p>
+</dd>
+<dt id="torchspreg.robust.KernelWeights.__init__.dtype"><span class="sig-name descname">dtype</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.dtype" title="(in PyTorch v2.15)">torch.dtype</a>, optional</span></span><a class="headerlink" href="#torchspreg.robust.KernelWeights.__init__.dtype" title="Permalink to this definition">¶</a></dt><dd><p>Floating dtype. Defaults to float64 (float32 on MPS).</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.robust.KernelWeights.n">
+<span class="sig-name descname"><span class="pre">n</span></span><a class="headerlink" href="#torchspreg.robust.KernelWeights.n" title="Link to this definition">¶</a></dt>
+<dd><p>Number of observations.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.robust.KernelWeights.n-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.robust.KernelWeights.n-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.robust.KernelWeights.device">
+<span class="sig-name descname"><span class="pre">device</span></span><a class="headerlink" href="#torchspreg.robust.KernelWeights.device" title="Link to this definition">¶</a></dt>
+<dd><p>Device of products with <code class="docutils literal notranslate"><span class="pre">K</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.robust.KernelWeights.device-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.robust.KernelWeights.device-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device" title="(in PyTorch v2.15)">torch.device</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.robust.KernelWeights.dtype">
+<span class="sig-name descname"><span class="pre">dtype</span></span><a class="headerlink" href="#torchspreg.robust.KernelWeights.dtype" title="Link to this definition">¶</a></dt>
+<dd><p>Floating dtype of those products.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.robust.KernelWeights.dtype-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.robust.KernelWeights.dtype-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.dtype" title="(in PyTorch v2.15)">torch.dtype</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.robust.KernelWeights.unit_diagonal">
+<span class="sig-name descname"><span class="pre">unit_diagonal</span></span><a class="headerlink" href="#torchspreg.robust.KernelWeights.unit_diagonal" title="Link to this definition">¶</a></dt>
+<dd><p>Every diagonal entry equals one.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.robust.KernelWeights.unit_diagonal-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.robust.KernelWeights.unit_diagonal-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.robust.KernelWeights.function">
+<span class="sig-name descname"><span class="pre">function</span></span><a class="headerlink" href="#torchspreg.robust.KernelWeights.function" title="Link to this definition">¶</a></dt>
+<dd><p>Kernel function, when built by <a class="reference internal" href="#torchspreg.robust.KernelWeights.from_coordinates" title="torchspreg.robust.KernelWeights.from_coordinates (Python method) — Kernel weights from point coordinates, as libpysal.weights.Kernel."><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_coordinates()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.robust.KernelWeights.function-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.robust.KernelWeights.function-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a> or None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.robust.KernelWeights.bandwidth">
+<span class="sig-name descname"><span class="pre">bandwidth</span></span><a class="headerlink" href="#torchspreg.robust.KernelWeights.bandwidth" title="Link to this definition">¶</a></dt>
+<dd><p>Bandwidth of each row, shape <code class="docutils literal notranslate"><span class="pre">(n,)</span></code>, when built by
+<a class="reference internal" href="#torchspreg.robust.KernelWeights.from_coordinates" title="torchspreg.robust.KernelWeights.from_coordinates (Python method) — Kernel weights from point coordinates, as libpysal.weights.Kernel."><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_coordinates()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.robust.KernelWeights.bandwidth-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.robust.KernelWeights.bandwidth-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)">numpy.ndarray</a> or None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.robust.KernelWeights-raises">Raises<span class="colon">:</span><a class="headerlink" href="#torchspreg.robust.KernelWeights-raises" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">K</span></code> is not square, or has values that are not finite or outside
+    <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1]</span></code>.</p>
+</dd>
+</dl>
+<p class="example rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="o">,</span><span class="w"> </span><span class="nn">torch</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">pts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">K</span> <span class="o">=</span> <span class="n">KernelWeights</span><span class="o">.</span><span class="n">from_coordinates</span><span class="p">(</span><span class="n">pts</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">fixed</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">K</span><span class="o">.</span><span class="n">unit_diagonal</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">K</span><span class="o">.</span><span class="n">matmat</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float64</span><span class="p">))</span>
+<span class="go">tensor([1.0000, 1.0000, 1.0000, 1.0000], dtype=torch.float64)</span>
+</code></pre></div>
+</div>
+<dl class="py method objdesc">
+<dt class="sig sig-object highlight sig-wrap py" id="torchspreg.robust.KernelWeights.from_coordinates">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_coordinates</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.robust.KernelWeights.from_coordinates.coords" title="torchspreg.robust.KernelWeights.from_coordinates.coords (Python parameter) — Coordinates."><span class="n"><span class="pre">coords</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.robust.KernelWeights.from_coordinates.k" title="torchspreg.robust.KernelWeights.from_coordinates.k (Python parameter) — Nearest neighbours (excluding the point itself) that set the bandwidth when bandwidth is None."><span class="n"><span class="pre">k</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mi">2</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.robust.KernelWeights.from_coordinates.function" title="torchspreg.robust.KernelWeights.from_coordinates.function (Python parameter) — Kernel function (libpysal's definitions)."><span class="n"><span class="pre">function</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">'triangular'</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.robust.KernelWeights.from_coordinates.fixed" title="torchspreg.robust.KernelWeights.from_coordinates.fixed (Python parameter) — True: one bandwidth, the largest k-th neighbour distance, and all points within it are neighbours."><span class="n"><span class="pre">fixed</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">True</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.robust.KernelWeights.from_coordinates.bandwidth" title="torchspreg.robust.KernelWeights.from_coordinates.bandwidth (Python parameter) — Explicit bandwidth(s); neighbours are the points within them."><span class="n"><span class="pre">bandwidth</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.robust.KernelWeights.from_coordinates.diagonal" title="torchspreg.robust.KernelWeights.from_coordinates.diagonal (Python parameter) — Set the diagonal to one (needed for HAC with kernels whose value at zero is not one)."><span class="n"><span class="pre">diagonal</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">False</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.robust.KernelWeights.from_coordinates.normalize" title="torchspreg.robust.KernelWeights.from_coordinates.normalize (Python parameter) — Scale the Gaussian kernel by (2\pi)^{-1/2}."><span class="n"><span class="pre">normalize</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">True</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.robust.KernelWeights.from_coordinates.eps" title="torchspreg.robust.KernelWeights.from_coordinates.eps (Python parameter) — Factor that widens the k-nearest-neighbour bandwidth so the k-th neighbour is inside it."><span class="n"><span class="pre">eps</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mf">1.0000001</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.robust.KernelWeights.from_coordinates.device" title="torchspreg.robust.KernelWeights.from_coordinates.device (Python parameter) — As for KernelWeights."><span class="n"><span class="pre">device</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.robust.KernelWeights.from_coordinates.dtype" title="torchspreg.robust.KernelWeights.from_coordinates.dtype (Python parameter) — As for KernelWeights."><span class="n"><span class="pre">dtype</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em></span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/torchspreg/robust.html#KernelWeights.from_coordinates"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torchspreg.robust.KernelWeights.from_coordinates" title="Link to this definition">¶</a></dt>
+<dd><p>Kernel weights from point coordinates, as <code class="docutils literal notranslate"><span class="pre">libpysal.weights.Kernel</span></code>.</p>
+<p>With <span class="math notranslate nohighlight">\(z_{ij} = d_{ij} / h_i\)</span> (Euclidean distance over the
+bandwidth of row <code class="docutils literal notranslate"><span class="pre">i</span></code>), <code class="docutils literal notranslate"><span class="pre">K[i,</span> <span class="pre">j]</span></code> is the kernel function of
+<span class="math notranslate nohighlight">\(z_{ij}\)</span> for every <code class="docutils literal notranslate"><span class="pre">j</span></code> within <span class="math notranslate nohighlight">\(h_i\)</span> of <code class="docutils literal notranslate"><span class="pre">i</span></code>, including
+<code class="docutils literal notranslate"><span class="pre">i</span></code> itself.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.robust.KernelWeights.from_coordinates-parameters">Parameters<span class="colon">:</span><a class="headerlink" href="#torchspreg.robust.KernelWeights.from_coordinates-parameters" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><dl class="simple api-field highlight">
+<dt id="torchspreg.robust.KernelWeights.from_coordinates.coords"><span class="sig-name descname">coords</span><span class="p"> : </span><span class="desctype"><span class="desctype">array-like, shape (<a class="reference internal" href="#torchspreg.robust.KernelWeights.n" title="torchspreg.robust.KernelWeights.n (Python attribute) — Number of observations.">n</a>, d), or GeoSeries/GeoDataFrame</span></span><a class="headerlink" href="#torchspreg.robust.KernelWeights.from_coordinates.coords" title="Permalink to this definition">¶</a></dt><dd><p>Coordinates. Geometries are reduced to their centroids, as in
+<code class="docutils literal notranslate"><span class="pre">Kernel.from_dataframe</span></code>.</p>
+</dd>
+<dt id="torchspreg.robust.KernelWeights.from_coordinates.k"><span class="sig-name descname">k</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></span></span><a class="headerlink" href="#torchspreg.robust.KernelWeights.from_coordinates.k" title="Permalink to this definition">¶</a></dt><dd><p>Nearest neighbours (excluding the point itself) that set the
+bandwidth when <code class="docutils literal notranslate"><span class="pre">bandwidth</span></code> is None.</p>
+</dd>
+<dt id="torchspreg.robust.KernelWeights.from_coordinates.function"><span class="sig-name descname">function</span><span class="p"> : </span><span class="desctype"><span class="desctype">{&quot;triangular&quot;, &quot;uniform&quot;, &quot;quadratic&quot;, &quot;quartic&quot;, &quot;gaussian&quot;}</span></span><a class="headerlink" href="#torchspreg.robust.KernelWeights.from_coordinates.function" title="Permalink to this definition">¶</a></dt><dd><p>Kernel function (libpysal’s definitions).</p>
+</dd>
+<dt id="torchspreg.robust.KernelWeights.from_coordinates.fixed"><span class="sig-name descname">fixed</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></span></span><a class="headerlink" href="#torchspreg.robust.KernelWeights.from_coordinates.fixed" title="Permalink to this definition">¶</a></dt><dd><p>True: one bandwidth, the largest k-th neighbour distance, and all
+points within it are neighbours. False (adaptive): each row’s
+bandwidth is its own k-th neighbour distance and its neighbours are
+its <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">+</span> <span class="pre">1</span></code> nearest points (itself included).</p>
+</dd>
+<dt id="torchspreg.robust.KernelWeights.from_coordinates.bandwidth"><span class="sig-name descname">bandwidth</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a> or array-like of shape (<a class="reference internal" href="#torchspreg.robust.KernelWeights.n" title="torchspreg.robust.KernelWeights.n (Python attribute) — Number of observations.">n</a>,), optional</span></span><a class="headerlink" href="#torchspreg.robust.KernelWeights.from_coordinates.bandwidth" title="Permalink to this definition">¶</a></dt><dd><p>Explicit bandwidth(s); neighbours are the points within them.</p>
+</dd>
+<dt id="torchspreg.robust.KernelWeights.from_coordinates.diagonal"><span class="sig-name descname">diagonal</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></span></span><a class="headerlink" href="#torchspreg.robust.KernelWeights.from_coordinates.diagonal" title="Permalink to this definition">¶</a></dt><dd><p>Set the diagonal to one (needed for HAC with kernels whose value at
+zero is not one).</p>
+</dd>
+<dt id="torchspreg.robust.KernelWeights.from_coordinates.normalize"><span class="sig-name descname">normalize</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></span></span><a class="headerlink" href="#torchspreg.robust.KernelWeights.from_coordinates.normalize" title="Permalink to this definition">¶</a></dt><dd><p>Scale the Gaussian kernel by <span class="math notranslate nohighlight">\((2\pi)^{-1/2}\)</span>.</p>
+</dd>
+<dt id="torchspreg.robust.KernelWeights.from_coordinates.eps"><span class="sig-name descname">eps</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></span></span><a class="headerlink" href="#torchspreg.robust.KernelWeights.from_coordinates.eps" title="Permalink to this definition">¶</a></dt><dd><p>Factor that widens the k-nearest-neighbour bandwidth so the k-th
+neighbour is inside it.</p>
+</dd>
+<dt id="torchspreg.robust.KernelWeights.from_coordinates.device"><span class="n sig-name">device</span><span class="o">=</span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code><a class="headerlink" href="#torchspreg.robust.KernelWeights.from_coordinates.device" title="Permalink to this definition">¶</a></dt><dd><p>As for <a class="reference internal" href="#torchspreg.robust.KernelWeights" title="torchspreg.robust.KernelWeights (Python class) — Bases: object"><code class="xref py py-class docutils literal notranslate"><span class="pre">KernelWeights</span></code></a>.</p>
+</dd>
+<dt id="torchspreg.robust.KernelWeights.from_coordinates.dtype"><span class="n sig-name">dtype</span><span class="o">=</span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code><a class="headerlink" href="#torchspreg.robust.KernelWeights.from_coordinates.dtype" title="Permalink to this definition">¶</a></dt><dd><p>As for <a class="reference internal" href="#torchspreg.robust.KernelWeights" title="torchspreg.robust.KernelWeights (Python class) — Bases: object"><code class="xref py py-class docutils literal notranslate"><span class="pre">KernelWeights</span></code></a>.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even" id="torchspreg.robust.KernelWeights.from_coordinates-returns">Returns<span class="colon">:</span><a class="headerlink" href="#torchspreg.robust.KernelWeights.from_coordinates-returns" title="Permalink to this headline">¶</a></dt>
+<dd class="field-even"><p><em>KernelWeights</em> – Equal to <code class="docutils literal notranslate"><span class="pre">libpysal.weights.Kernel(coords,</span> <span class="pre">...).sparse</span></code>.</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Neighbour searches use a <code class="docutils literal notranslate"><span class="pre">scipy.spatial.cKDTree</span></code> on all cores; no
+dense distance matrix is formed. The tree has libpysal’s leaf size, so
+points tied at the k-th distance are broken the same way.</p>
+</dd></dl>
+
+<dl class="py method objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.robust.KernelWeights.matmat">
+<span class="sig-name descname"><span class="pre">matmat</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.robust.KernelWeights.matmat" title="torchspreg.robust.KernelWeights.matmat.X (Python parameter)"><span class="n"><span class="pre">X</span></span></a></em></span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/torchspreg/robust.html#KernelWeights.matmat"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torchspreg.robust.KernelWeights.matmat" title="Link to this definition">¶</a></dt>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">K</span> <span class="pre">&#64;</span> <span class="pre">X</span></code> for <code class="docutils literal notranslate"><span class="pre">X</span></code> of shape <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> or <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">p)</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">X</span></code> must be on <a class="reference internal" href="#torchspreg.robust.KernelWeights.device" title="torchspreg.robust.KernelWeights.device (Python attribute) — Device of products with K."><code class="xref py py-attr docutils literal notranslate"><span class="pre">device</span></code></a> with <a class="reference internal" href="#torchspreg.robust.KernelWeights.dtype" title="torchspreg.robust.KernelWeights.dtype (Python attribute) — Floating dtype of those products."><code class="xref py py-attr docutils literal notranslate"><span class="pre">dtype</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py property objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.robust.KernelWeights.sparse">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">sparse</span></span><span class="p"> <span class="pre">:</span> </span><span class="desctype"><a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.csr_array.html#scipy.sparse.csr_array" title="(in SciPy v1.18.0)"><span class="pre">scipy.sparse._csr.csr_array</span></a></span><a class="headerlink" href="#torchspreg.robust.KernelWeights.sparse" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">K</span></code> as a SciPy CSR array (libpysal’s <code class="docutils literal notranslate"><span class="pre">W.sparse</span></code>).</p>
+</dd></dl>
+
+<dl class="py method objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.robust.KernelWeights.to">
+<span class="sig-name descname"><span class="pre">to</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.robust.KernelWeights.to" title="torchspreg.robust.KernelWeights.to.device (Python parameter)"><span class="n"><span class="pre">device</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.robust.KernelWeights.to" title="torchspreg.robust.KernelWeights.to.dtype (Python parameter)"><span class="n"><span class="pre">dtype</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em></span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/torchspreg/robust.html#KernelWeights.to"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torchspreg.robust.KernelWeights.to" title="Link to this definition">¶</a></dt>
+<dd><p>Copy to another device and/or dtype (<code class="docutils literal notranslate"><span class="pre">None</span></code> keeps the current).</p>
+</dd></dl>
+
+<dl class="py method objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.robust.KernelWeights.to_scipy">
+<span class="sig-name descname"><span class="pre">to_scipy</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/torchspreg/robust.html#KernelWeights.to_scipy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torchspreg.robust.KernelWeights.to_scipy" title="Link to this definition">¶</a></dt>
+<dd><p>A copy of <code class="docutils literal notranslate"><span class="pre">K</span></code> as a SciPy CSR array.</p>
+</dd></dl>
+
+</dd></dl>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../api/robust-covariance.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Robust covariance">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Robust covariance
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="torchspreg.robust.as_kernel.html" class="md-footer__link md-footer__link--next" aria-label="Next: torchspreg.robust.as_kernel">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                torchspreg.robust.as_kernel
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  
+  
+  <div class="md-footer-meta md-typeset">
+    
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-footer-copyright__highlight">
+        &#169; Copyright 2026, James Horine.
+        
+    </div>
+  
+    Created using
+    <a href="https://www.sphinx-doc.org/" target="_blank" rel="noopener">Sphinx</a>
+    9.2.0.
+     and
+    <a href="https://github.com/jbms/sphinx-immaterial/" target="_blank" rel="noopener">Sphinx-Immaterial</a>
+  
+</div>
+      
+    </div>
+    
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.footer", "toc.follow", "toc.sticky", "search.highlight"], "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+      
+        <script src="../_static/sphinx_immaterial_theme.ce3f826234c1e494c.min.js?v=6917d573"></script>
+        <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../_static/copybutton.js?v=f281be69"></script>
+        <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+        <script id="MathJax-script" src="../_static/mathjax/tex-mml-chtml.js"></script>
+    
+  </body>
+</html>

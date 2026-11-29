@@ -1,0 +1,6 @@
+﻿torchspreg.panel\_lm\_tests
+===========================
+
+.. currentmodule:: torchspreg
+
+.. autofunction:: panel_lm_tests

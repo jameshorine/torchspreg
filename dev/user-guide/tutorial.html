@@ -1,0 +1,2071 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../tutorials.html">
+      
+      
+        <link rel="next" href="tutorial-panels.html">
+      
+      
+      <link rel="icon" href="">
+    
+    
+      
+        <title>Tutorial: county homicide rates - torchspreg 0.1.1.dev235</title>
+      
+    
+    
+      
+        
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+        <link rel="stylesheet" type="text/css" href="../_static/sphinx_immaterial_theme.6efbe22605a23fcd6.min.css?v=b2ceb110" />
+        <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+        <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#data-and-weights" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../index.html" title="torchspreg 0.1.1.dev235" class="md-header__button md-logo" aria-label="torchspreg 0.1.1.dev235" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            torchspreg 0.1.1.dev235
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Tutorial: county homicide rates
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/jameshorine/torchspreg" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    torchspreg
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+    
+  
+  
+    <li class="md-tabs__item md-tabs__item--active">
+      <a href="../installation.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Get started</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="index.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>User guide</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../benchmarks.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Benchmarks</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../api.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Reference</span>
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="torchspreg 0.1.1.dev235" class="md-nav__button md-logo" aria-label="torchspreg 0.1.1.dev235" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+    </a>
+    torchspreg 0.1.1.dev235
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/jameshorine/torchspreg" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    torchspreg
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Get started</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Get started</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Installation</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1_2" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../tutorials.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    <span>Tutorials</span>
+    
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1_2" id="__nav_1_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_1_2">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Tutorials</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    <span>Tutorial:<wbr> county homicide rates</span>
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="#" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Tutorial:<wbr> county homicide rates</span>
+    
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary">
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#data-and-weights" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Data and weights</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ols-and-diagnostics" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>OLS and diagnostics</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#spatial-lag-model" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Spatial lag model</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#spatial-error-model" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Spatial error model</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#comparing-the-models" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Comparing the models</span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Comparing the models">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#spatial-durbin-model" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Spatial Durbin model</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tutorial-robust" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span title="tutorial-robust (reference label)"><span>Robustness:<wbr> heteroskedasticity</span></span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#at-scale-the-matrix-free-method" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>At scale:<wbr> the matrix-<wbr>free method</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-next" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Where next</span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorial-panels.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Tutorial:<wbr> spatial panels, county homicide 1960-<wbr>90</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorial-regimes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Tutorial:<wbr> spatial regimes, South vs rest of the US</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorial-raster.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Tutorial:<wbr> a raster from 10³ to 10⁷ cells</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorial-spatial-ml.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Tutorial:<wbr> the spatial likelihood as a Py<wbr>Torch loss</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="quickstart.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Quick start:<wbr> a drop-<wbr>in for spreg</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>User guide</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            <span>User guide</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>User guide</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Benchmarks</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Benchmarks</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../benchmarks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Benchmark design</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Reference</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Reference</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>API reference</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../references.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>References</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary">
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#data-and-weights" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Data and weights</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ols-and-diagnostics" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>OLS and diagnostics</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#spatial-lag-model" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Spatial lag model</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#spatial-error-model" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Spatial error model</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#comparing-the-models" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Comparing the models</span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Comparing the models">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#spatial-durbin-model" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Spatial Durbin model</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tutorial-robust" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span title="tutorial-robust (reference label)"><span>Robustness:<wbr> heteroskedasticity</span></span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#at-scale-the-matrix-free-method" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>At scale:<wbr> the matrix-<wbr>free method</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-next" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Where next</span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset" role="main">
+                
+                
+                  
+
+
+  
+  
+
+<h1 id="tutorial-county-homicide-rates">Tutorial: county homicide rates<a class="headerlink" href="#tutorial-county-homicide-rates" title="Link to this heading">¶</a></h1>
+<p>This tutorial runs a spatial regression analysis from start to finish:</p>
+<ol class="arabic simple">
+<li><p>fit OLS and test its residuals for spatial dependence;</p></li>
+<li><p>fit spatial lag and spatial error models;</p></li>
+<li><p>compare the models and read the impacts;</p></li>
+<li><p>check robustness;</p></li>
+<li><p>switch to the method that scales to millions of observations.</p></li>
+</ol>
+<p>The data are 1990 homicide rates in the 1,412 counties of the US South. This
+is the setting of <span class="bibtex-citation" id="id1">Baller <em>et al.</em> [<a class="reference internal" href="../references.html#id11" title="Robert D. Baller, Luc Anselin, Steven F. Messner, Glenn Deane, and Darnell F. Hawkins. Structural covariates of U.S. county homicide rates: incorporating spatial effects. Criminology, 39(3):561–588, 2001. doi:10.1111/j.1745-9125.2001.tb00933.x.">2001</a>]</span>.</p>
+<h2 id="data-and-weights">Data and weights<a class="headerlink" href="#data-and-weights" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">NAT.shp</span></code> (NCOVR, in <code class="docutils literal notranslate"><span class="pre">libpysal.examples</span></code>) holds every county in the
+contiguous US. We keep the South:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">libpysal</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">libpysal.graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">Graph</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">torchspreg</span>
+
+<span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="ne">FutureWarning</span><span class="p">)</span>
+
+<span class="n">nat</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">read_file</span><span class="p">(</span><span class="n">libpysal</span><span class="o">.</span><span class="n">examples</span><span class="o">.</span><span class="n">get_path</span><span class="p">(</span><span class="s2">"NAT.shp"</span><span class="p">))</span>
+<span class="n">south</span> <span class="o">=</span> <span class="n">nat</span><span class="p">[</span><span class="n">nat</span><span class="p">[</span><span class="s2">"SOUTH"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nb">len</span><span class="p">(</span><span class="n">south</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>1412
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>The outcome and regressors:</p>
+<table class="docutils data align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Variable</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">HR90</span></code></p></td>
+<td><p>homicides per 100,000 people</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">RD90</span></code></p></td>
+<td><p>resource deprivation (an index of poverty, income and family structure)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">PS90</span></code></p></td>
+<td><p>population structure (an index of population size and density)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">UE90</span></code></p></td>
+<td><p>unemployment rate</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DV90</span></code></p></td>
+<td><p>divorce rate</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MA90</span></code></p></td>
+<td><p>median age</p></td>
+</tr>
+</tbody>
+</table>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">yname</span><span class="p">,</span> <span class="n">xnames</span> <span class="o">=</span> <span class="s2">"HR90"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"RD90"</span><span class="p">,</span> <span class="s2">"PS90"</span><span class="p">,</span> <span class="s2">"UE90"</span><span class="p">,</span> <span class="s2">"DV90"</span><span class="p">,</span> <span class="s2">"MA90"</span><span class="p">]</span>
+<span class="n">y</span><span class="p">,</span> <span class="n">x</span> <span class="o">=</span> <span class="n">south</span><span class="p">[[</span><span class="n">yname</span><span class="p">]],</span> <span class="n">south</span><span class="p">[</span><span class="n">xnames</span><span class="p">]</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>Rates are high in the Mississippi Delta and across the Deep South, and low in
+Appalachia and west Texas. Neighbouring counties look alike:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">ax</span> <span class="o">=</span> <span class="n">south</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">column</span><span class="o">=</span><span class="s2">"HR90"</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"Reds"</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">legend</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                <span class="n">legend_kwds</span><span class="o">=</span><span class="p">{</span><span class="s2">"label"</span><span class="p">:</span> <span class="s2">"homicides per 100,000"</span><span class="p">,</span> <span class="s2">"shrink"</span><span class="p">:</span> <span class="mf">0.6</span><span class="p">},</span>
+                <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_axis_off</span><span class="p">()</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/53a0d7e714de3c78bf6e3565f67d89dfa38531b7ce418c0833c8ff1e0b50cd2d.png" src="../_images/53a0d7e714de3c78bf6e3565f67d89dfa38531b7ce418c0833c8ff1e0b50cd2d.png" />
+</div>
+</div>
+<p>The spatial weights say which counties are neighbours. Queen contiguity
+counts counties that share an edge or a corner. Row-standardizing makes
+<span class="math notranslate nohighlight">\(Wy\)</span> the average of the neighbours’ values:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">w</span> <span class="o">=</span> <span class="n">Graph</span><span class="o">.</span><span class="n">build_contiguity</span><span class="p">(</span><span class="n">south</span><span class="p">,</span> <span class="n">rook</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="s2">"r"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">w</span><span class="o">.</span><span class="n">n</span><span class="si">}</span><span class="s2"> counties, </span><span class="si">{</span><span class="n">w</span><span class="o">.</span><span class="n">cardinalities</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> neighbours on average, "</span>
+      <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">isolates</span><span class="p">)</span><span class="si">}</span><span class="s2"> without neighbours"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>1412 counties, 5.7 neighbours on average, 0 without neighbours
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>torchspreg takes <code class="docutils literal notranslate"><span class="pre">libpysal</span></code> weights as they are, as <code class="docutils literal notranslate"><span class="pre">Graph</span></code> or <code class="docutils literal notranslate"><span class="pre">W</span></code>. It also
+takes scipy sparse matrices and its own operators. Every model below takes
+the same <code class="docutils literal notranslate"><span class="pre">y</span></code>, <code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">w</span></code>.</p>
+<h2 id="ols-and-diagnostics">OLS and diagnostics<a class="headerlink" href="#ols-and-diagnostics" title="Link to this heading">¶</a></h2>
+<p>Start with OLS. <code class="docutils literal notranslate"><span class="pre">spat_diag=True</span></code> adds the Lagrange multiplier (LM) tests for
+spatial dependence <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../references.html#id5" title="Luc Anselin, Anil K. Bera, Raymond Florax, and Mann J. Yoon. Simple diagnostic tests for spatial dependence. Regional Science and Urban Economics, 26(1):77–104, 1996. doi:10.1016/0166-0462(95)02111-6.">Anselin <em>et al.</em>, 1996</a>]</span>; <code class="docutils literal notranslate"><span class="pre">moran=True</span></code> adds Moran’s I of the
+residuals:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">names</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">name_ds</span><span class="o">=</span><span class="s2">"NCOVR South"</span><span class="p">,</span> <span class="n">name_w</span><span class="o">=</span><span class="s2">"queen"</span><span class="p">)</span>
+<span class="n">ols</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">OLS</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">spat_diag</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">moran</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="o">**</span><span class="n">names</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ols</span><span class="o">.</span><span class="n">summary</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>REGRESSION RESULTS
+------------------
+
+SUMMARY OF OUTPUT: ORDINARY LEAST SQUARES
+------------------------------------------------------------------------------------
+Data set            : NCOVR South
+Weights matrix      :       queen
+Dependent Variable  :        HR90                Number of Observations:        1412
+Mean dependent var  :      9.5493                Number of Variables   :           6
+S.D. dependent var  :      7.0389                Degrees of Freedom    :        1406
+R-squared           :      0.3092
+Adjusted R-squared  :      0.3067
+Sum squared residual:     48295.8                F-statistic           :    125.8392
+Sigma-square        :      34.350                Prob(F-statistic)     :  2.943e-110
+S.E. of regression  :       5.861                Log likelihood        :   -4497.372
+Sigma-square ML     :      34.204                Akaike info criterion :    9006.744
+S.E of regression ML:      5.8484                Schwarz criterion     :    9038.260
+
+------------------------------------------------------------------------------------
+            Variable     Coefficient       Std.Error     t-Statistic     Probability
+------------------------------------------------------------------------------------
+            CONSTANT         8.96250         1.78133         5.03134         0.00000
+                RD90         4.58778         0.21457        21.38132         0.00000
+                PS90         1.95589         0.20540         9.52233         0.00000
+                UE90        -0.52440         0.07003        -7.48851         0.00000
+                DV90         0.46159         0.11517         4.00785         0.00006
+                MA90        -0.04948         0.04890        -1.01187         0.31178
+------------------------------------------------------------------------------------
+
+REGRESSION DIAGNOSTICS
+MULTICOLLINEARITY CONDITION NUMBER          30.863
+
+TEST ON NORMALITY OF ERRORS
+TEST                             DF        VALUE           PROB
+Jarque-Bera                       2       2833.409           0.0000
+
+DIAGNOSTICS FOR HETEROSKEDASTICITY
+RANDOM COEFFICIENTS
+TEST                             DF        VALUE           PROB
+Breusch-Pagan test                5        515.080           0.0000
+Koenker-Bassett test              5        124.275           0.0000
+
+DIAGNOSTICS FOR SPATIAL DEPENDENCE
+- SARERR -
+TEST                           MI/DF       VALUE           PROB
+Moran's I (error)              0.1188        7.505           0.0000
+Lagrange Multiplier (lag)         1         51.358           0.0000
+Robust LM (lag)                   1          2.975           0.0845
+Lagrange Multiplier (error)       1         53.454           0.0000
+Robust LM (error)                 1          5.071           0.0243
+Lagrange Multiplier (SARMA)       2         56.430           0.0000
+
+- Spatial Durbin -
+TEST                              DF       VALUE           PROB
+LM test for WX                    5         48.628           0.0000
+Robust LM WX test                 5         50.724           0.0000
+Lagrange Multiplier (lag)         1         51.358           0.0000
+Robust LM Lag - SDM               1         53.454           0.0000
+Joint test for SDM                6        102.083           0.0000
+================================ END OF REPORT =====================================
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>How to read the diagnostics:</p>
+<ul class="simple">
+<li><p><strong>Moran’s I</strong> (<span class="math notranslate nohighlight">\(z = 7.5\)</span>): the residuals are spatially correlated, so OLS
+is misspecified.</p></li>
+<li><p><strong>LM lag</strong> and <strong>LM error</strong> are both large. Each test also reacts to the
+other kind of dependence, so on their own they can’t choose between the
+two models.</p></li>
+<li><p><strong>The robust versions</strong> correct for that. Robust LM error is significant
+(<span class="math notranslate nohighlight">\(p = 0.02\)</span>); robust LM lag is not quite (<span class="math notranslate nohighlight">\(p = 0.08\)</span>). This points weakly
+to a spatial error model.</p></li>
+<li><p><strong>Breusch-Pagan</strong> rejects constant variance. The models below assume it,
+so we come back to this under <a class="reference internal" href="#tutorial-robust"><span class="std std-ref">Robustness: heteroskedasticity</span></a>.</p></li>
+</ul>
+<h2 id="spatial-lag-model">Spatial lag model<a class="headerlink" href="#spatial-lag-model" title="Link to this heading">¶</a></h2>
+<p>The spatial lag model adds the neighbours’ average outcome as a regressor:</p>
+<div class="math notranslate nohighlight">
+\[y = \rho W y + X\beta + \varepsilon .\]</div>
+<p>Homicide in one county then raises it in the next, which raises it in the
+next, and so on. <code class="docutils literal notranslate"><span class="pre">ML_Lag</span></code> fits it by maximum likelihood.
+<code class="docutils literal notranslate"><span class="pre">spat_impacts=&quot;full&quot;</span></code> reports what that feedback implies for each regressor:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">lag</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">ML_Lag</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">spat_impacts</span><span class="o">=</span><span class="s2">"full"</span><span class="p">,</span> <span class="o">**</span><span class="n">names</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">lag</span><span class="o">.</span><span class="n">summary</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>REGRESSION RESULTS
+------------------
+
+SUMMARY OF OUTPUT: MAXIMUM LIKELIHOOD SPATIAL LAG (METHOD = FULL)
+------------------------------------------------------------------------------------
+Data set            : NCOVR South
+Weights matrix      :       queen
+Dependent Variable  :        HR90                Number of Observations:        1412
+Mean dependent var  :      9.5493                Number of Variables   :           7
+S.D. dependent var  :      7.0389                Degrees of Freedom    :        1405
+Pseudo R-squared    :      0.3379
+Spatial Pseudo R-squared:  0.3092
+Log likelihood      :  -4474.6611
+Sigma-square ML     :     32.7894                Akaike info criterion :    8963.322
+S.E of regression   :      5.7262                Schwarz criterion     :    9000.092
+
+------------------------------------------------------------------------------------
+            Variable     Coefficient       Std.Error     z-Statistic     Probability
+------------------------------------------------------------------------------------
+            CONSTANT         4.99407         1.79426         2.78336         0.00538
+                RD90         4.01716         0.22588        17.78425         0.00000
+                PS90         1.78859         0.20175         8.86545         0.00000
+                UE90        -0.43655         0.06870        -6.35423         0.00000
+                DV90         0.47208         0.11255         4.19457         0.00003
+                MA90        -0.00905         0.04793        -0.18878         0.85026
+              W_HR90         0.23147         0.03400         6.80844         0.00000
+------------------------------------------------------------------------------------
+
+SPATIAL LAG MODEL IMPACTS
+Impacts computed using the 'full' method.
+            Variable         Direct        Indirect          Total
+                RD90         4.0591          1.1680          5.2271
+                PS90         1.8073          0.5200          2.3273
+                UE90        -0.4411         -0.1269         -0.5680
+                DV90         0.4770          0.1373          0.6143
+                MA90        -0.0091         -0.0026         -0.0118
+================================ END OF REPORT =====================================
+</code></pre></div>
+</div>
+</div>
+</div>
+<p><span class="math notranslate nohighlight">\(\hat\rho = 0.23\)</span>: a county’s rate rises by about a quarter of a point for
+each point in its neighbours’ average.</p>
+<p>In this model, <span class="math notranslate nohighlight">\(\beta\)</span> is <strong>not</strong> the effect of a regressor. A change in
+<code class="docutils literal notranslate"><span class="pre">RD90</span></code> in one county changes its own homicide rate (the <strong>direct</strong> impact)
+and, through <span class="math notranslate nohighlight">\(\rho W y\)</span>, every other county’s (the <strong>indirect</strong> impact, or
+spillover) <span class="bibtex-citation" id="id3">[<a class="reference internal" href="../references.html#id32" title="James LeSage and R. Kelley Pace. Introduction to Spatial Econometrics. Chapman &amp; Hall/CRC, 2009. doi:10.1201/9781420064254.">LeSage and Pace, 2009</a>]</span>. The impacts table reports the averages:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">lag</span><span class="o">.</span><span class="n">impacts</span><span class="p">[</span><span class="s2">"full"</span><span class="p">]</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Direct</th>
+      <th>Indirect</th>
+      <th>Total</th>
+    </tr>
+    <tr>
+      <th>Variable</th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>RD90</th>
+      <td>4.059</td>
+      <td>1.168</td>
+      <td>5.227</td>
+    </tr>
+    <tr>
+      <th>PS90</th>
+      <td>1.807</td>
+      <td>0.520</td>
+      <td>2.327</td>
+    </tr>
+    <tr>
+      <th>UE90</th>
+      <td>-0.441</td>
+      <td>-0.127</td>
+      <td>-0.568</td>
+    </tr>
+    <tr>
+      <th>DV90</th>
+      <td>0.477</td>
+      <td>0.137</td>
+      <td>0.614</td>
+    </tr>
+    <tr>
+      <th>MA90</th>
+      <td>-0.009</td>
+      <td>-0.003</td>
+      <td>-0.012</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>A one-unit rise in resource deprivation everywhere raises homicide by 5.2
+per 100,000. Of that, 4.1 is direct and 1.2 comes from neighbouring
+counties.</p>
+<h2 id="spatial-error-model">Spatial error model<a class="headerlink" href="#spatial-error-model" title="Link to this heading">¶</a></h2>
+<p>The spatial error model keeps the regression as it is, and makes the errors
+spatially correlated:</p>
+<div class="math notranslate nohighlight">
+\[y = X\beta + u, \qquad u = \lambda W u + \varepsilon .\]</div>
+<p>Unmeasured factors that cluster in space (regional culture, policing,
+reporting practices) produce this pattern. No feedback goes through <span class="math notranslate nohighlight">\(y\)</span>, so
+<span class="math notranslate nohighlight">\(\beta\)</span> is the effect itself and there are no impacts to compute:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">err</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">ML_Error</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="o">**</span><span class="n">names</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">err</span><span class="o">.</span><span class="n">summary</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>REGRESSION RESULTS
+------------------
+
+SUMMARY OF OUTPUT: ML SPATIAL ERROR (METHOD = full)
+------------------------------------------------------------------------------------
+Data set            : NCOVR South
+Weights matrix      :       queen
+Dependent Variable  :        HR90                Number of Observations:        1412
+Mean dependent var  :      9.5493                Number of Variables   :           6
+S.D. dependent var  :      7.0389                Degrees of Freedom    :        1406
+Pseudo R-squared    :      0.3060
+Log likelihood      :  -4471.3836
+Sigma-square ML     :     32.4094                Akaike info criterion :    8954.767
+S.E of regression   :      5.6929                Schwarz criterion     :    8986.284
+
+------------------------------------------------------------------------------------
+            Variable     Coefficient       Std.Error     z-Statistic     Probability
+------------------------------------------------------------------------------------
+            CONSTANT         6.51827         1.96385         3.31913         0.00090
+                RD90         4.39512         0.23831        18.44273         0.00000
+                PS90         1.76305         0.22564         7.81349         0.00000
+                UE90        -0.38011         0.07867        -4.83151         0.00000
+                DV90         0.49201         0.12519         3.93015         0.00008
+                MA90        -0.01157         0.05305        -0.21806         0.82738
+              lambda         0.29815         0.03784         7.87944         0.00000
+------------------------------------------------------------------------------------
+================================ END OF REPORT =====================================
+</code></pre></div>
+</div>
+</div>
+</div>
+<h2 id="comparing-the-models">Comparing the models<a class="headerlink" href="#comparing-the-models" title="Link to this heading">¶</a></h2>
+<p>Both spatial models fit much better than OLS. The likelihood ratio (LR) test
+against OLS has one degree of freedom:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">chi2</span>
+
+<span class="n">rows</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="n">param</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"OLS"</span><span class="p">,</span> <span class="n">ols</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="p">(</span><span class="s2">"lag"</span><span class="p">,</span> <span class="n">lag</span><span class="p">,</span> <span class="n">lag</span><span class="o">.</span><span class="n">rho</span><span class="p">),</span>
+                        <span class="p">(</span><span class="s2">"error"</span><span class="p">,</span> <span class="n">err</span><span class="p">,</span> <span class="n">err</span><span class="o">.</span><span class="n">lam</span><span class="p">)]:</span>
+    <span class="n">lr</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">logll</span> <span class="o">-</span> <span class="n">ols</span><span class="o">.</span><span class="n">logll</span><span class="p">)</span>
+    <span class="n">rows</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"spatial parameter"</span><span class="p">:</span> <span class="n">param</span><span class="p">,</span> <span class="s2">"log L"</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">logll</span><span class="p">,</span> <span class="s2">"AIC"</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">aic</span><span class="p">,</span>
+                   <span class="s2">"LR vs OLS"</span><span class="p">:</span> <span class="n">lr</span> <span class="k">if</span> <span class="n">param</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+                   <span class="s2">"p"</span><span class="p">:</span> <span class="n">chi2</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="n">lr</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="n">param</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">}</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>spatial parameter</th>
+      <th>log L</th>
+      <th>AIC</th>
+      <th>LR vs OLS</th>
+      <th>p</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>OLS</th>
+      <td>NaN</td>
+      <td>-4497.372</td>
+      <td>9006.744</td>
+      <td>NaN</td>
+      <td>NaN</td>
+    </tr>
+    <tr>
+      <th>lag</th>
+      <td>0.231</td>
+      <td>-4474.661</td>
+      <td>8963.322</td>
+      <td>45.421</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>error</th>
+      <td>0.298</td>
+      <td>-4471.384</td>
+      <td>8954.767</td>
+      <td>51.977</td>
+      <td>0.0</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>The error model has the lower Akaike information criterion (AIC). That
+agrees with the robust LM tests.</p>
+<h3 id="spatial-durbin-model">Spatial Durbin model<a class="headerlink" href="#spatial-durbin-model" title="Link to this heading">¶</a></h3>
+<p>The spatial Durbin model nests both models. It adds the neighbours’ average
+regressors, <span class="math notranslate nohighlight">\(WX\)</span>, to the lag model <span class="bibtex-citation" id="id4">[<a class="reference internal" href="../references.html#id32" title="James LeSage and R. Kelley Pace. Introduction to Spatial Econometrics. Chapman &amp; Hall/CRC, 2009. doi:10.1201/9781420064254.">LeSage and Pace, 2009</a>]</span>:</p>
+<div class="math notranslate nohighlight">
+\[y = \rho W y + X\beta + W X\theta + \varepsilon .\]</div>
+<p><code class="docutils literal notranslate"><span class="pre">slx_lags=1</span></code> adds <span class="math notranslate nohighlight">\(WX\)</span> to <code class="docutils literal notranslate"><span class="pre">ML_Lag</span></code>:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">sdm</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">ML_Lag</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">slx_lags</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">spat_impacts</span><span class="o">=</span><span class="s2">"full"</span><span class="p">,</span> <span class="o">**</span><span class="n">names</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sdm</span><span class="o">.</span><span class="n">summary</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>REGRESSION RESULTS
+------------------
+
+SUMMARY OF OUTPUT: MAXIMUM LIKELIHOOD SPATIAL LAG WITH SLX - SPATIAL DURBIN MODEL (METHOD = FULL)
+------------------------------------------------------------------------------------
+Data set            : NCOVR South
+Weights matrix      :       queen
+Dependent Variable  :        HR90                Number of Observations:        1412
+Mean dependent var  :      9.5493                Number of Variables   :          12
+S.D. dependent var  :      7.0389                Degrees of Freedom    :        1400
+Pseudo R-squared    :      0.3607
+Spatial Pseudo R-squared:  0.3350
+Log likelihood      :  -4451.8108
+Sigma-square ML     :     31.6626                Akaike info criterion :    8927.622
+S.E of regression   :      5.6270                Schwarz criterion     :    8990.655
+
+------------------------------------------------------------------------------------
+            Variable     Coefficient       Std.Error     z-Statistic     Probability
+------------------------------------------------------------------------------------
+            CONSTANT        11.44797         2.61047         4.38541         0.00001
+                RD90         4.15733         0.28415        14.63103         0.00000
+                PS90         1.38087         0.25654         5.38271         0.00000
+                UE90        -0.11772         0.09319        -1.26321         0.20651
+                DV90         0.54171         0.13960         3.88039         0.00010
+                MA90         0.05305         0.05971         0.88847         0.37429
+              W_RD90        -0.43724         0.43486        -1.00547         0.31467
+              W_PS90         0.53907         0.37350         1.44328         0.14894
+              W_UE90        -0.51552         0.12827        -4.01912         0.00006
+              W_DV90        -0.17902         0.20429        -0.87631         0.38086
+              W_MA90        -0.19071         0.09238        -2.06438         0.03898
+              W_HR90         0.25853         0.03860         6.69778         0.00000
+------------------------------------------------------------------------------------
+
+DIAGNOSTICS FOR SPATIAL DEPENDENCE
+TEST                              DF         VALUE           PROB
+Common Factor Hypothesis Test     5         38.459           0.0000
+
+SPATIAL DURBIN MODEL IMPACTS
+Impacts computed using the 'full' method.
+            Variable         Direct        Indirect          Total
+                RD90         4.2123          0.8049          5.0172
+                PS90         1.3991          1.1903          2.5894
+                UE90        -0.1193         -0.7348         -0.8540
+                DV90         0.5489         -0.0597          0.4892
+                MA90         0.0537         -0.2394         -0.1857
+================================ END OF REPORT =====================================
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>The error model is the special case <span class="math notranslate nohighlight">\(\theta = -\rho\beta\)</span>. The common factor
+test rejects that restriction:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">stat</span><span class="p">,</span> <span class="n">p</span> <span class="o">=</span> <span class="n">sdm</span><span class="o">.</span><span class="n">cfh_test</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"common factor test: </span><span class="si">{</span><span class="n">stat</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">, p = </span><span class="si">{</span><span class="n">p</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2">;  AIC: SDM </span><span class="si">{</span><span class="n">sdm</span><span class="o">.</span><span class="n">aic</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">, "</span>
+      <span class="sa">f</span><span class="s2">"error </span><span class="si">{</span><span class="n">err</span><span class="o">.</span><span class="n">aic</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>common factor test: 38.5, p = 3.1e-07;  AIC: SDM 8927.6, error 8954.8
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>The Durbin model also has the lowest AIC. Its impacts show the spillovers:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">sdm</span><span class="o">.</span><span class="n">impacts</span><span class="p">[</span><span class="s2">"full"</span><span class="p">]</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Direct</th>
+      <th>Indirect</th>
+      <th>Total</th>
+    </tr>
+    <tr>
+      <th>Variable</th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>RD90</th>
+      <td>4.212</td>
+      <td>0.805</td>
+      <td>5.017</td>
+    </tr>
+    <tr>
+      <th>PS90</th>
+      <td>1.399</td>
+      <td>1.190</td>
+      <td>2.589</td>
+    </tr>
+    <tr>
+      <th>UE90</th>
+      <td>-0.119</td>
+      <td>-0.735</td>
+      <td>-0.854</td>
+    </tr>
+    <tr>
+      <th>DV90</th>
+      <td>0.549</td>
+      <td>-0.060</td>
+      <td>0.489</td>
+    </tr>
+    <tr>
+      <th>MA90</th>
+      <td>0.054</td>
+      <td>-0.239</td>
+      <td>-0.186</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>Unemployment has little direct effect. Its effect runs through the
+neighbours: counties near high unemployment have lower homicide rates.
+<span class="bibtex-citation" id="id5">Baller <em>et al.</em> [<a class="reference internal" href="../references.html#id11" title="Robert D. Baller, Luc Anselin, Steven F. Messner, Glenn Deane, and Darnell F. Hawkins. Structural covariates of U.S. county homicide rates: incorporating spatial effects. Criminology, 39(3):561–588, 2001. doi:10.1111/j.1745-9125.2001.tb00933.x.">2001</a>]</span> found the same, negative, sign for unemployment.</p>
+<h2 id="tutorial-robust"><span id="robustness-heteroskedasticity"></span>Robustness: heteroskedasticity<a class="headerlink" href="#tutorial-robust" title="Link to this heading">¶</a></h2>
+<p>The ML estimators assume constant error variance, and Breusch-Pagan rejected
+that. <code class="docutils literal notranslate"><span class="pre">GM_Error_Het</span></code> estimates the error model by GMM, with standard errors
+that allow the variance to differ across counties <span class="bibtex-citation" id="id6">[<a class="reference internal" href="../references.html#id9" title="Irani Arraiz, David M. Drukker, Harry H. Kelejian, and Ingmar R. Prucha. A spatial Cliff-Ord-type model with heteroskedastic innovations: small and large sample results. Journal of Regional Science, 50(2):592–614, 2010. doi:10.1111/j.1467-9787.2009.00618.x.">Arraiz <em>et al.</em>, 2010</a>]</span>:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">het</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">GM_Error_Het</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="o">**</span><span class="n">names</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"ML"</span><span class="p">:</span> <span class="n">err</span><span class="o">.</span><span class="n">betas</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="s2">"GMM het"</span><span class="p">:</span> <span class="n">het</span><span class="o">.</span><span class="n">betas</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span>
+              <span class="s2">"ML s.e."</span><span class="p">:</span> <span class="n">err</span><span class="o">.</span><span class="n">std_err</span><span class="p">,</span> <span class="s2">"GMM het s.e."</span><span class="p">:</span> <span class="n">het</span><span class="o">.</span><span class="n">std_err</span><span class="p">},</span>
+             <span class="n">index</span><span class="o">=</span><span class="n">err</span><span class="o">.</span><span class="n">name_x</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ML</th>
+      <th>GMM het</th>
+      <th>ML s.e.</th>
+      <th>GMM het s.e.</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>CONSTANT</th>
+      <td>6.518</td>
+      <td>6.745</td>
+      <td>1.964</td>
+      <td>1.923</td>
+    </tr>
+    <tr>
+      <th>RD90</th>
+      <td>4.395</td>
+      <td>4.411</td>
+      <td>0.238</td>
+      <td>0.356</td>
+    </tr>
+    <tr>
+      <th>PS90</th>
+      <td>1.763</td>
+      <td>1.780</td>
+      <td>0.226</td>
+      <td>0.355</td>
+    </tr>
+    <tr>
+      <th>UE90</th>
+      <td>-0.380</td>
+      <td>-0.393</td>
+      <td>0.079</td>
+      <td>0.097</td>
+    </tr>
+    <tr>
+      <th>DV90</th>
+      <td>0.492</td>
+      <td>0.489</td>
+      <td>0.125</td>
+      <td>0.125</td>
+    </tr>
+    <tr>
+      <th>MA90</th>
+      <td>-0.012</td>
+      <td>-0.015</td>
+      <td>0.053</td>
+      <td>0.056</td>
+    </tr>
+    <tr>
+      <th>lambda</th>
+      <td>0.298</td>
+      <td>0.313</td>
+      <td>0.038</td>
+      <td>0.038</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>The estimates barely move. The standard errors of <code class="docutils literal notranslate"><span class="pre">RD90</span></code> and <code class="docutils literal notranslate"><span class="pre">PS90</span></code> grow by
+about half, and all but <code class="docutils literal notranslate"><span class="pre">MA90</span></code> stay significant.</p>
+<h2 id="at-scale-the-matrix-free-method">At scale: the matrix-free method<a class="headerlink" href="#at-scale-the-matrix-free-method" title="Link to this heading">¶</a></h2>
+<p>Every model so far computed the log-determinant <span class="math notranslate nohighlight">\(\log|I - \lambda W|\)</span>
+exactly (<code class="docutils literal notranslate"><span class="pre">method=&quot;full&quot;</span></code>). That needs an <span class="math notranslate nohighlight">\(n \times n\)</span> matrix and stops
+working at tens of thousands of observations. <code class="docutils literal notranslate"><span class="pre">method=&quot;cheb&quot;</span></code> estimates it
+from products with <span class="math notranslate nohighlight">\(W\)</span> alone <span class="bibtex-citation" id="id7">[<a class="reference internal" href="../references.html#id39" title="R. Kelley Pace and James P. LeSage. Chebyshev approximation of log-determinants of spatial weight matrices. Computational Statistics &amp; Data Analysis, 45:179–196, 2004. doi:10.1016/S0167-9473(02)00321-3.">Pace and LeSage, 2004</a>]</span>, so memory grows linearly in
+<span class="math notranslate nohighlight">\(n\)</span>:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">cheb</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">ML_Error</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"cheb"</span><span class="p">,</span> <span class="o">**</span><span class="n">names</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"full"</span><span class="p">:</span> <span class="n">err</span><span class="o">.</span><span class="n">betas</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="s2">"cheb"</span><span class="p">:</span> <span class="n">cheb</span><span class="o">.</span><span class="n">betas</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span>
+              <span class="s2">"difference / s.e."</span><span class="p">:</span> <span class="p">(</span><span class="n">cheb</span><span class="o">.</span><span class="n">betas</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span> <span class="o">-</span> <span class="n">err</span><span class="o">.</span><span class="n">betas</span><span class="o">.</span><span class="n">ravel</span><span class="p">())</span>
+              <span class="o">/</span> <span class="n">err</span><span class="o">.</span><span class="n">std_err</span><span class="p">},</span>
+             <span class="n">index</span><span class="o">=</span><span class="n">err</span><span class="o">.</span><span class="n">name_x</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>full</th>
+      <th>cheb</th>
+      <th>difference / s.e.</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>CONSTANT</th>
+      <td>6.5183</td>
+      <td>6.5139</td>
+      <td>-0.0022</td>
+    </tr>
+    <tr>
+      <th>RD90</th>
+      <td>4.3951</td>
+      <td>4.3948</td>
+      <td>-0.0013</td>
+    </tr>
+    <tr>
+      <th>PS90</th>
+      <td>1.7631</td>
+      <td>1.7627</td>
+      <td>-0.0014</td>
+    </tr>
+    <tr>
+      <th>UE90</th>
+      <td>-0.3801</td>
+      <td>-0.3799</td>
+      <td>0.0032</td>
+    </tr>
+    <tr>
+      <th>DV90</th>
+      <td>0.4920</td>
+      <td>0.4921</td>
+      <td>0.0005</td>
+    </tr>
+    <tr>
+      <th>MA90</th>
+      <td>-0.0116</td>
+      <td>-0.0115</td>
+      <td>0.0012</td>
+    </tr>
+    <tr>
+      <th>lambda</th>
+      <td>0.2981</td>
+      <td>0.2986</td>
+      <td>0.0121</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>The two methods differ by less than 2% of a standard error. The same call
+fits a raster with millions of cells. <code class="docutils literal notranslate"><span class="pre">device=&quot;cuda&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">device=&quot;mps&quot;</span></code>
+runs it on a GPU (<a class="reference internal" href="raster.html"><span class="doc">Raster scale</span></a>).</p>
+<h2 id="where-next">Where next<a class="headerlink" href="#where-next" title="Link to this heading">¶</a></h2>
+<table class="docutils data align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Topic</p></th>
+<th class="head"><p>Page</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Same results as spreg, side by side</p></td>
+<td><p><a class="reference internal" href="quickstart.html"><span class="doc">Quick start: a drop-in for spreg</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>OLS diagnostics and robust standard errors</p></td>
+<td><p><a class="reference internal" href="ols.html"><span class="doc">OLS with spatial diagnostics</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>GMM and endogenous regressors</p></td>
+<td><p><a class="reference internal" href="gmm.html"><span class="doc">GMM spatial models</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Durbin models and impact methods</p></td>
+<td><p><a class="reference internal" href="durbin.html"><span class="doc">Spatial Durbin and impacts</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Different coefficients by region</p></td>
+<td><p><a class="reference internal" href="regimes.html"><span class="doc">Spatial regimes</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Choosing the model by a test sequence</p></td>
+<td><p><a class="reference internal" href="spsearch.html"><span class="doc">Specification search</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Panels</p></td>
+<td><p><a class="reference internal" href="panels.html"><span class="doc">Spatial panels</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Millions of cells, GPUs</p></td>
+<td><p><a class="reference internal" href="raster.html"><span class="doc">Raster scale</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>The likelihood as a PyTorch loss</p></td>
+<td><p><a class="reference internal" href="differentiable.html"><span class="doc">Differentiable spatial likelihoods</span></a></p></td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../tutorials.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Tutorials">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Tutorials
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="tutorial-panels.html" class="md-footer__link md-footer__link--next" aria-label="Next: Tutorial: spatial panels, county homicide 1960-90">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Tutorial: spatial panels, county homicide 1960-90
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  
+  
+  <div class="md-footer-meta md-typeset">
+    
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-footer-copyright__highlight">
+        &#169; Copyright 2026, James Horine.
+        
+    </div>
+  
+    Created using
+    <a href="https://www.sphinx-doc.org/" target="_blank" rel="noopener">Sphinx</a>
+    9.2.0.
+     and
+    <a href="https://github.com/jbms/sphinx-immaterial/" target="_blank" rel="noopener">Sphinx-Immaterial</a>
+  
+</div>
+      
+    </div>
+    
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.footer", "toc.follow", "toc.sticky", "search.highlight"], "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+      
+        <script src="../_static/sphinx_immaterial_theme.ce3f826234c1e494c.min.js?v=6917d573"></script>
+        <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../_static/copybutton.js?v=f281be69"></script>
+        <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+        <script id="MathJax-script" src="../_static/mathjax/tex-mml-chtml.js"></script>
+    
+  </body>
+</html>

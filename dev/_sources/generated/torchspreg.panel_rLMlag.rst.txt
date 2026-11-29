@@ -1,0 +1,6 @@
+﻿torchspreg.panel\_rLMlag
+========================
+
+.. currentmodule:: torchspreg
+
+.. autofunction:: panel_rLMlag

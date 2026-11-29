@@ -1,0 +1,6 @@
+﻿torchspreg.regimes.restrict
+===========================
+
+.. currentmodule:: torchspreg.regimes
+
+.. autofunction:: restrict

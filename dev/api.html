@@ -11,17 +11,17 @@
       
       
       
-        <link rel="prev" href="user-guide/differentiable.html">
+        <link rel="prev" href="benchmarks.html">
       
       
-        <link rel="next" href="generated/torchspreg.ML_Lag.html">
+        <link rel="next" href="api/spreg-compatible-models.html">
       
       
       <link rel="icon" href="">
     
     
       
-        <title>API reference - torchspreg 0.1.dev29</title>
+        <title>API reference - torchspreg 0.1.1.dev235</title>
       
     
     
@@ -70,11 +70,6 @@
     <label class="md-overlay" for="__drawer"></label>
     <div data-md-component="skip">
       
-        
-        <a href="#spreg-compatible-models" class="md-skip">
-          Skip to content
-        </a>
-      
     </div>
     <div data-md-component="announce">
       
@@ -85,7 +80,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="index.html" title="torchspreg 0.1.dev29" class="md-header__button md-logo" aria-label="torchspreg 0.1.dev29" data-md-component="logo">
+    <a href="index.html" title="torchspreg 0.1.1.dev235" class="md-header__button md-logo" aria-label="torchspreg 0.1.1.dev235" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -98,7 +93,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.dev29
+            torchspreg 0.1.1.dev235
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -218,7 +213,7 @@
   
     
   
-  <span>Installation</span>
+  <span>Get started</span>
 
       </a>
     </li>
@@ -230,12 +225,12 @@
   
   
     <li class="md-tabs__item">
-      <a href="user-guide/quickstart.html" class="md-tabs__link">
+      <a href="user-guide/index.html" class="md-tabs__link">
         
   
     
   
-  <span>Quick start:<wbr> a drop-<wbr>in for spreg</span>
+  <span>User guide</span>
 
       </a>
     </li>
@@ -247,46 +242,12 @@
   
   
     <li class="md-tabs__item">
-      <a href="user-guide/california.html" class="md-tabs__link">
+      <a href="benchmarks.html" class="md-tabs__link">
         
   
     
   
-  <span>Spatial error model:<wbr> California housing</span>
-
-      </a>
-    </li>
-  
-
-      
-        
-  
-  
-  
-    <li class="md-tabs__item">
-      <a href="user-guide/raster.html" class="md-tabs__link">
-        
-  
-    
-  
-  <span>Raster scale</span>
-
-      </a>
-    </li>
-  
-
-      
-        
-  
-  
-  
-    <li class="md-tabs__item">
-      <a href="user-guide/differentiable.html" class="md-tabs__link">
-        
-  
-    
-  
-  <span>Differentiable spatial likelihoods</span>
+  <span>Benchmarks</span>
 
       </a>
     </li>
@@ -305,24 +266,7 @@
   
     
   
-  <span>API reference</span>
-
-      </a>
-    </li>
-  
-
-      
-        
-  
-  
-  
-    <li class="md-tabs__item">
-      <a href="references.html" class="md-tabs__link">
-        
-  
-    
-  
-  <span>References</span>
+  <span>Reference</span>
 
       </a>
     </li>
@@ -351,12 +295,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="index.html" title="torchspreg 0.1.dev29" class="md-nav__button md-logo" aria-label="torchspreg 0.1.dev29" data-md-component="logo">
+    <a href="index.html" title="torchspreg 0.1.1.dev235" class="md-nav__button md-logo" aria-label="torchspreg 0.1.1.dev235" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.dev29
+    torchspreg 0.1.1.dev235
   </label>
   
     <div class="md-nav__source">
@@ -379,6 +323,47 @@
   
   
   
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Get started</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Get started</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
   
     <li class="md-nav__item">
       <a href="installation.html" class="md-nav__link">
@@ -395,9 +380,34 @@
     </li>
   
 
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Tutorials</span>
     
-      
-      
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
   
   
   
@@ -418,6 +428,15 @@
     </li>
   
 
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
     
       
       
@@ -425,14 +444,55 @@
   
   
   
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>User guide</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            <span>User guide</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
   
     <li class="md-nav__item">
-      <a href="user-guide/california.html" class="md-nav__link">
+      <a href="user-guide/index.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    <span>Spatial error model:<wbr> California housing</span>
+    <span>User guide</span>
     
   </span>
   
@@ -441,6 +501,15 @@
     </li>
   
 
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
     
       
       
@@ -448,14 +517,55 @@
   
   
   
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Benchmarks</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Benchmarks</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
   
     <li class="md-nav__item">
-      <a href="user-guide/raster.html" class="md-nav__link">
+      <a href="benchmarks.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    <span>Raster scale</span>
+    <span>Benchmark design</span>
     
   </span>
   
@@ -464,53 +574,84 @@
     </li>
   
 
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
     
       
       
   
   
+    
   
   
   
-    <li class="md-nav__item">
-      <a href="user-guide/differentiable.html" class="md-nav__link">
+    
+    
+      
         
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
   
   
   <span class="md-ellipsis">
-    <span>Differentiable spatial likelihoods</span>
+    <span>Reference</span>
     
   </span>
   
 
-      </a>
-    </li>
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Reference</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
   
-
+  
+    
+  
+    
+  
+  
+    
     
       
       
-  
-  
-    
-  
-    
-  
-  
+        
+      
     
     
+    <li class="md-nav__item md-nav__item--active md-nav__current-nested md-nav__item--nested">
       
         
         
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--active md-nav__current-nested md-nav__item--section md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" checked>
         
           
           <div class="md-nav__link md-nav__container">
@@ -527,14 +668,14 @@
             </a>
             
               
-              <label class="md-nav__link md-nav__link--active" for="__nav_6" id="__nav_6_label" tabindex="">
+              <label class="md-nav__link md-nav__link--active" for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_6">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_1">
             <span class="md-nav__icon md-icon"></span>
             <span>API reference</span>
           </label>
@@ -546,22 +687,10 @@
   
   
   
-    
-    
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
+  
+    <li class="md-nav__item">
+      <a href="api/spreg-compatible-models.html" class="md-nav__link">
         
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_1" >
-        
-          
-          <div class="md-nav__link md-nav__container">
-            <a href="#spreg-compatible-models" class="md-nav__link ">
-              
   
   
   <span class="md-ellipsis">
@@ -570,21 +699,11 @@
   </span>
   
 
-            </a>
-            
+      </a>
+    </li>
+  
+
               
-              <label class="md-nav__link " for="__nav_6_1" id="__nav_6_1_label" tabindex="0">
-                <span class="md-nav__icon md-icon"></span>
-              </label>
-            
-          </div>
-        
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_1_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_1">
-            <span class="md-nav__icon md-icon"></span>
-            <span>spreg-<wbr>compatible models</span>
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
             
               
                 
@@ -594,12 +713,12 @@
   
   
     <li class="md-nav__item">
-      <a href="generated/torchspreg.ML_Lag.html" class="md-nav__link">
+      <a href="api/panels.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    <span>torchspreg.<wbr>ML_<wbr>Lag</span>
+    <span>Panels</span>
     
   </span>
   
@@ -618,12 +737,12 @@
   
   
     <li class="md-nav__item">
-      <a href="generated/torchspreg.ML_Error.html" class="md-nav__link">
+      <a href="api/sur-and-3sls.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    <span>torchspreg.<wbr>ML_<wbr>Error</span>
+    <span>SUR and 3SLS</span>
     
   </span>
   
@@ -634,11 +753,26 @@
 
               
             
-          </ul>
-        </nav>
-      
-    </li>
+              
+                
   
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="api/spatial-lag-sur.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial lag SUR</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
   
 
               
@@ -649,22 +783,58 @@
   
   
   
-    
-    
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
+  
+    <li class="md-nav__item">
+      <a href="api/spatial-error-sur.html" class="md-nav__link">
         
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
-        
-          
-          <div class="md-nav__link md-nav__container">
-            <a href="#torch-native-models" class="md-nav__link ">
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial error SUR</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
               
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="api/base-estimators.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Base estimators</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="api/torch-native-models.html" class="md-nav__link">
+        
   
   
   <span class="md-ellipsis">
@@ -673,40 +843,6 @@
   </span>
   
 
-            </a>
-            
-              
-              <label class="md-nav__link " for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
-                <span class="md-nav__icon md-icon"></span>
-              </label>
-            
-          </div>
-        
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_2">
-            <span class="md-nav__icon md-icon"></span>
-            <span>Torch-<wbr>native models</span>
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="generated/torchspreg.SpatialLag.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    <span>torchspreg.<wbr>Spatial<wbr>Lag</span>
-    
-  </span>
-  
-
       </a>
     </li>
   
@@ -721,77 +857,8 @@
   
   
     <li class="md-nav__item">
-      <a href="generated/torchspreg.SpatialError.html" class="md-nav__link">
+      <a href="api/spatial-weights.html" class="md-nav__link">
         
-  
-  
-  <span class="md-ellipsis">
-    <span>torchspreg.<wbr>Spatial<wbr>Error</span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="generated/torchspreg.MLFit.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    <span>torchspreg.<wbr>MLFit</span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    
-    
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_3" >
-        
-          
-          <div class="md-nav__link md-nav__container">
-            <a href="#spatial-weights" class="md-nav__link ">
-              
   
   
   <span class="md-ellipsis">
@@ -800,40 +867,6 @@
   </span>
   
 
-            </a>
-            
-              
-              <label class="md-nav__link " for="__nav_6_3" id="__nav_6_3_label" tabindex="0">
-                <span class="md-nav__icon md-icon"></span>
-              </label>
-            
-          </div>
-        
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_3">
-            <span class="md-nav__icon md-icon"></span>
-            <span>Spatial weights</span>
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="generated/torchspreg.as_operator.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    <span>torchspreg.<wbr>as_<wbr>operator</span>
-    
-  </span>
-  
-
       </a>
     </li>
   
@@ -848,101 +881,8 @@
   
   
     <li class="md-nav__item">
-      <a href="generated/torchspreg.WeightsOperator.html" class="md-nav__link">
+      <a href="api/log-determinants.html" class="md-nav__link">
         
-  
-  
-  <span class="md-ellipsis">
-    <span>torchspreg.<wbr>Weights<wbr>Operator</span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="generated/torchspreg.SparseWeights.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    <span>torchspreg.<wbr>Sparse<wbr>Weights</span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="generated/torchspreg.RasterWeights.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    <span>torchspreg.<wbr>Raster<wbr>Weights</span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    
-    
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_4" >
-        
-          
-          <div class="md-nav__link md-nav__container">
-            <a href="#log-determinants" class="md-nav__link ">
-              
   
   
   <span class="md-ellipsis">
@@ -951,40 +891,6 @@
   </span>
   
 
-            </a>
-            
-              
-              <label class="md-nav__link " for="__nav_6_4" id="__nav_6_4_label" tabindex="0">
-                <span class="md-nav__icon md-icon"></span>
-              </label>
-            
-          </div>
-        
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_4">
-            <span class="md-nav__icon md-icon"></span>
-            <span>Log-<wbr>determinants</span>
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="generated/torchspreg.make_logdet.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    <span>torchspreg.<wbr>make_<wbr>logdet</span>
-    
-  </span>
-  
-
       </a>
     </li>
   
@@ -999,173 +905,8 @@
   
   
     <li class="md-nav__item">
-      <a href="generated/torchspreg.LogDet.html" class="md-nav__link">
+      <a href="api/solves-and-traces.html" class="md-nav__link">
         
-  
-  
-  <span class="md-ellipsis">
-    <span>torchspreg.<wbr>Log<wbr>Det</span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="generated/torchspreg.DenseLogDet.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    <span>torchspreg.<wbr>Dense<wbr>Log<wbr>Det</span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="generated/torchspreg.EigLogDet.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    <span>torchspreg.<wbr>Eig<wbr>Log<wbr>Det</span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="generated/torchspreg.LULogDet.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    <span>torchspreg.<wbr>LULog<wbr>Det</span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="generated/torchspreg.ChebLogDet.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    <span>torchspreg.<wbr>Cheb<wbr>Log<wbr>Det</span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="generated/torchspreg.TaylorLogDet.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    <span>torchspreg.<wbr>Taylor<wbr>Log<wbr>Det</span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    
-    
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_5" >
-        
-          
-          <div class="md-nav__link md-nav__container">
-            <a href="#solves-and-traces" class="md-nav__link ">
-              
   
   
   <span class="md-ellipsis">
@@ -1174,21 +915,11 @@
   </span>
   
 
-            </a>
-            
+      </a>
+    </li>
+  
+
               
-              <label class="md-nav__link " for="__nav_6_5" id="__nav_6_5_label" tabindex="0">
-                <span class="md-nav__icon md-icon"></span>
-              </label>
-            
-          </div>
-        
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_5">
-            <span class="md-nav__icon md-icon"></span>
-            <span>Solves and traces</span>
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
             
               
                 
@@ -1198,12 +929,12 @@
   
   
     <li class="md-nav__item">
-      <a href="generated/torchspreg.resolvent.html" class="md-nav__link">
+      <a href="api/slx-and-spatial-durbin-terms.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    <span>torchspreg.<wbr>resolvent</span>
+    <span>SLX and spatial Durbin terms</span>
     
   </span>
   
@@ -1222,12 +953,12 @@
   
   
     <li class="md-nav__item">
-      <a href="generated/torchspreg.info_traces.html" class="md-nav__link">
+      <a href="api/diagnostics.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    <span>torchspreg.<wbr>info_<wbr>traces</span>
+    <span>Diagnostics</span>
     
   </span>
   
@@ -1246,12 +977,12 @@
   
   
     <li class="md-nav__item">
-      <a href="generated/torchspreg.Traces.html" class="md-nav__link">
+      <a href="api/spatial-diagnostics.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    <span>torchspreg.<wbr>Traces</span>
+    <span>Spatial diagnostics</span>
     
   </span>
   
@@ -1262,11 +993,26 @@
 
               
             
-          </ul>
-        </nav>
-      
-    </li>
+              
+                
   
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="api/probit-diagnostics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Probit diagnostics</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
   
 
               
@@ -1277,22 +1023,106 @@
   
   
   
-    
-    
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
+  
+    <li class="md-nav__item">
+      <a href="api/specification-search.html" class="md-nav__link">
         
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_6" >
-        
-          
-          <div class="md-nav__link md-nav__container">
-            <a href="#differentiable-losses" class="md-nav__link ">
+  
+  
+  <span class="md-ellipsis">
+    <span>Specification search</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
               
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="api/robust-covariance.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Robust covariance</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="api/impacts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Impacts</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="api/spatial-regimes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial regimes</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="api/differentiable-losses.html" class="md-nav__link">
+        
   
   
   <span class="md-ellipsis">
@@ -1301,40 +1131,6 @@
   </span>
   
 
-            </a>
-            
-              
-              <label class="md-nav__link " for="__nav_6_6" id="__nav_6_6_label" tabindex="0">
-                <span class="md-nav__icon md-icon"></span>
-              </label>
-            
-          </div>
-        
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_6">
-            <span class="md-nav__icon md-icon"></span>
-            <span>Differentiable losses</span>
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="generated/torchspreg.nn.SpatialLagNLL.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    <span>torchspreg.<wbr>nn.<wbr>Spatial<wbr>Lag<wbr>NLL</span>
-    
-  </span>
-  
-
       </a>
     </li>
   
@@ -1349,53 +1145,8 @@
   
   
     <li class="md-nav__item">
-      <a href="generated/torchspreg.nn.SpatialErrorNLL.html" class="md-nav__link">
+      <a href="api/example-data.html" class="md-nav__link">
         
-  
-  
-  <span class="md-ellipsis">
-    <span>torchspreg.<wbr>nn.<wbr>Spatial<wbr>Error<wbr>NLL</span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    
-    
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_7" >
-        
-          
-          <div class="md-nav__link md-nav__container">
-            <a href="#example-data" class="md-nav__link ">
-              
   
   
   <span class="md-ellipsis">
@@ -1404,21 +1155,11 @@
   </span>
   
 
-            </a>
-            
+      </a>
+    </li>
+  
+
               
-              <label class="md-nav__link " for="__nav_6_7" id="__nav_6_7_label" tabindex="0">
-                <span class="md-nav__icon md-icon"></span>
-              </label>
-            
-          </div>
-        
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_7_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_7">
-            <span class="md-nav__icon md-icon"></span>
-            <span>Example data</span>
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
             
               
                 
@@ -1428,12 +1169,12 @@
   
   
     <li class="md-nav__item">
-      <a href="generated/torchspreg.datasets.california_housing.html" class="md-nav__link">
+      <a href="api/simulation.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    <span>torchspreg.<wbr>datasets.<wbr>california_<wbr>housing</span>
+    <span>Simulation</span>
     
   </span>
   
@@ -1452,77 +1193,8 @@
   
   
     <li class="md-nav__item">
-      <a href="generated/torchspreg.datasets.pace_barry_weights.html" class="md-nav__link">
+      <a href="api/warnings.html" class="md-nav__link">
         
-  
-  
-  <span class="md-ellipsis">
-    <span>torchspreg.<wbr>datasets.<wbr>pace_<wbr>barry_<wbr>weights</span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="generated/torchspreg.datasets.CaliforniaHousing.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    <span>torchspreg.<wbr>datasets.<wbr>California<wbr>Housing</span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    
-    
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_8" >
-        
-          
-          <div class="md-nav__link md-nav__container">
-            <a href="#warnings" class="md-nav__link ">
-              
   
   
   <span class="md-ellipsis">
@@ -1531,51 +1203,8 @@
   </span>
   
 
-            </a>
-            
-              
-              <label class="md-nav__link " for="__nav_6_8" id="__nav_6_8_label" tabindex="0">
-                <span class="md-nav__icon md-icon"></span>
-              </label>
-            
-          </div>
-        
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_8_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_8">
-            <span class="md-nav__icon md-icon"></span>
-            <span>Warnings</span>
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="generated/torchspreg.PrecisionWarning.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    <span>torchspreg.<wbr>Precision<wbr>Warning</span>
-    
-  </span>
-  
-
       </a>
     </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
   
 
               
@@ -1632,380 +1261,222 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#spreg-compatible-models" class="md-nav__link">
+  <a href="api/spreg-compatible-models.html" class="md-nav__link">
     
     <span class="md-ellipsis">
       <span>spreg-<wbr>compatible models</span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="spreg-compatible models">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="generated/torchspreg.ML_Lag.html" class="md-nav__link">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="api/panels.html" class="md-nav__link">
     
     <span class="md-ellipsis">
-      <span>torchspreg.<wbr>ML_<wbr>Lag</span>
+      <span>Panels</span>
     </span>
   </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="generated/torchspreg.ML_Error.html" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>torchspreg.<wbr>ML_<wbr>Error</span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#torch-native-models" class="md-nav__link">
+  <a href="api/sur-and-3sls.html" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>SUR and 3SLS</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="api/spatial-lag-sur.html" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Spatial lag SUR</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="api/spatial-error-sur.html" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Spatial error SUR</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="api/base-estimators.html" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Base estimators</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="api/torch-native-models.html" class="md-nav__link">
     
     <span class="md-ellipsis">
       <span>Torch-<wbr>native models</span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Torch-native models">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="generated/torchspreg.SpatialLag.html" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>torchspreg.<wbr>Spatial<wbr>Lag</span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="generated/torchspreg.SpatialError.html" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>torchspreg.<wbr>Spatial<wbr>Error</span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="generated/torchspreg.MLFit.html" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>torchspreg.<wbr>MLFit</span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
-  <a href="#spatial-weights" class="md-nav__link">
+  <a href="api/spatial-weights.html" class="md-nav__link">
     
     <span class="md-ellipsis">
       <span>Spatial weights</span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Spatial weights">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="generated/torchspreg.as_operator.html" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>torchspreg.<wbr>as_<wbr>operator</span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="generated/torchspreg.WeightsOperator.html" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>torchspreg.<wbr>Weights<wbr>Operator</span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="generated/torchspreg.SparseWeights.html" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>torchspreg.<wbr>Sparse<wbr>Weights</span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="generated/torchspreg.RasterWeights.html" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>torchspreg.<wbr>Raster<wbr>Weights</span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
-  <a href="#log-determinants" class="md-nav__link">
+  <a href="api/log-determinants.html" class="md-nav__link">
     
     <span class="md-ellipsis">
       <span>Log-<wbr>determinants</span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Log-determinants">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="generated/torchspreg.make_logdet.html" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>torchspreg.<wbr>make_<wbr>logdet</span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="generated/torchspreg.LogDet.html" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>torchspreg.<wbr>Log<wbr>Det</span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="generated/torchspreg.DenseLogDet.html" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>torchspreg.<wbr>Dense<wbr>Log<wbr>Det</span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="generated/torchspreg.EigLogDet.html" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>torchspreg.<wbr>Eig<wbr>Log<wbr>Det</span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="generated/torchspreg.LULogDet.html" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>torchspreg.<wbr>LULog<wbr>Det</span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="generated/torchspreg.ChebLogDet.html" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>torchspreg.<wbr>Cheb<wbr>Log<wbr>Det</span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="generated/torchspreg.TaylorLogDet.html" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>torchspreg.<wbr>Taylor<wbr>Log<wbr>Det</span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
-  <a href="#solves-and-traces" class="md-nav__link">
+  <a href="api/solves-and-traces.html" class="md-nav__link">
     
     <span class="md-ellipsis">
       <span>Solves and traces</span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Solves and traces">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="generated/torchspreg.resolvent.html" class="md-nav__link">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="api/slx-and-spatial-durbin-terms.html" class="md-nav__link">
     
     <span class="md-ellipsis">
-      <span>torchspreg.<wbr>resolvent</span>
+      <span>SLX and spatial Durbin terms</span>
     </span>
   </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="generated/torchspreg.info_traces.html" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>torchspreg.<wbr>info_<wbr>traces</span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="generated/torchspreg.Traces.html" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>torchspreg.<wbr>Traces</span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#differentiable-losses" class="md-nav__link">
+  <a href="api/diagnostics.html" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Diagnostics</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="api/spatial-diagnostics.html" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Spatial diagnostics</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="api/probit-diagnostics.html" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Probit diagnostics</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="api/specification-search.html" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Specification search</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="api/robust-covariance.html" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Robust covariance</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="api/impacts.html" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Impacts</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="api/spatial-regimes.html" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Spatial regimes</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="api/differentiable-losses.html" class="md-nav__link">
     
     <span class="md-ellipsis">
       <span>Differentiable losses</span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Differentiable losses">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="generated/torchspreg.nn.SpatialLagNLL.html" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>torchspreg.<wbr>nn.<wbr>Spatial<wbr>Lag<wbr>NLL</span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="generated/torchspreg.nn.SpatialErrorNLL.html" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>torchspreg.<wbr>nn.<wbr>Spatial<wbr>Error<wbr>NLL</span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
-  <a href="#example-data" class="md-nav__link">
+  <a href="api/example-data.html" class="md-nav__link">
     
     <span class="md-ellipsis">
       <span>Example data</span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Example data">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="generated/torchspreg.datasets.california_housing.html" class="md-nav__link">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="api/simulation.html" class="md-nav__link">
     
     <span class="md-ellipsis">
-      <span>torchspreg.<wbr>datasets.<wbr>california_<wbr>housing</span>
+      <span>Simulation</span>
     </span>
   </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="generated/torchspreg.datasets.pace_barry_weights.html" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>torchspreg.<wbr>datasets.<wbr>pace_<wbr>barry_<wbr>weights</span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="generated/torchspreg.datasets.CaliforniaHousing.html" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>torchspreg.<wbr>datasets.<wbr>California<wbr>Housing</span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#warnings" class="md-nav__link">
+  <a href="api/warnings.html" class="md-nav__link">
     
     <span class="md-ellipsis">
       <span>Warnings</span>
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Warnings">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="generated/torchspreg.PrecisionWarning.html" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>torchspreg.<wbr>Precision<wbr>Warning</span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -2016,9 +1487,10 @@
     </li>
   
 
-    
-      
-      
+              
+            
+              
+                
   
   
   
@@ -2039,6 +1511,15 @@
     </li>
   
 
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
     
   </ul>
 </nav>
@@ -2056,94 +1537,6 @@
 <nav class="md-nav md-nav--secondary">
   
   
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#spreg-compatible-models" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>spreg-<wbr>compatible models</span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#torch-native-models" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>Torch-<wbr>native models</span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#spatial-weights" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>Spatial weights</span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#log-determinants" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>Log-<wbr>determinants</span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#solves-and-traces" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>Solves and traces</span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#differentiable-losses" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>Differentiable losses</span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#example-data" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>Example data</span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#warnings" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>Warnings</span>
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
   
 </nav>
                   </div>
@@ -2163,121 +1556,33 @@
   
 
 <h1 id="api-reference">API reference<a class="headerlink" href="#api-reference" title="Link to this heading">¶</a></h1>
-<h2 id="spreg-compatible-models">spreg-compatible models<a class="headerlink" href="#spreg-compatible-models" title="Link to this heading">¶</a></h2>
-<table class="autosummary longtable docutils data align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/torchspreg.ML_Lag.html#torchspreg.ML_Lag" title="torchspreg.ML_Lag (Python class) — Bases: object"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ML_Lag</span></code></a>(y, x, w[, slx_lags, slx_vars, ...])</p></td>
-<td><p>ML estimation of the spatial lag model, with spreg's interface.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/torchspreg.ML_Error.html#torchspreg.ML_Error" title="torchspreg.ML_Error (Python class) — Bases: object"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ML_Error</span></code></a>(y, x, w[, slx_lags, slx_vars, ...])</p></td>
-<td><p>ML estimation of the spatial error model, with spreg's interface.</p></td>
-</tr>
-</tbody>
-</table>
-<h2 id="torch-native-models">Torch-native models<a class="headerlink" href="#torch-native-models" title="Link to this heading">¶</a></h2>
-<table class="autosummary longtable docutils data align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/torchspreg.SpatialLag.html#torchspreg.SpatialLag" title="torchspreg.SpatialLag (Python class) — Bases: object"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SpatialLag</span></code></a>(w[, method, device, dtype, ...])</p></td>
-<td><p>Maximum-likelihood spatial lag model.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/torchspreg.SpatialError.html#torchspreg.SpatialError" title="torchspreg.SpatialError (Python class) — Bases: object"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SpatialError</span></code></a>(w[, method, device, dtype, ...])</p></td>
-<td><p>Maximum-likelihood spatial error model <span class="math notranslate nohighlight">\(y = X\beta + u,\; u = \lambda W u + \varepsilon\)</span>.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/torchspreg.MLFit.html#torchspreg.MLFit" title="torchspreg.MLFit (Python class) — Bases: object"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MLFit</span></code></a>(model, betas, spatial, sig2, logll, u, ...)</p></td>
-<td><p>Result of a maximum-likelihood spatial fit (NumPy, float64).</p></td>
-</tr>
-</tbody>
-</table>
-<h2 id="spatial-weights">Spatial weights<a class="headerlink" href="#spatial-weights" title="Link to this heading">¶</a></h2>
-<table class="autosummary longtable docutils data align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/torchspreg.as_operator.html#torchspreg.as_operator" title="torchspreg.as_operator (Python function) — Convert spatial weights to a WeightsOperator."><code class="xref py py-obj docutils literal notranslate"><span class="pre">as_operator</span></code></a>(w[, n, device, dtype])</p></td>
-<td><p>Convert spatial weights to a <a class="reference internal" href="generated/torchspreg.WeightsOperator.html#torchspreg.WeightsOperator" title="torchspreg.WeightsOperator (Python class) — Bases: object"><code class="xref py py-class docutils literal notranslate"><span class="pre">WeightsOperator</span></code></a>.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/torchspreg.WeightsOperator.html#torchspreg.WeightsOperator" title="torchspreg.WeightsOperator (Python class) — Bases: object"><code class="xref py py-obj docutils literal notranslate"><span class="pre">WeightsOperator</span></code></a>()</p></td>
-<td><p>Base class for a fixed <code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">x</span> <span class="pre">n</span></code> spatial weights operator.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/torchspreg.SparseWeights.html#torchspreg.SparseWeights" title="torchspreg.SparseWeights (Python class) — Bases: WeightsOperator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SparseWeights</span></code></a>(W[, device, dtype, _structure])</p></td>
-<td><p>Spatial weights stored as a torch sparse matrix.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/torchspreg.RasterWeights.html#torchspreg.RasterWeights" title="torchspreg.RasterWeights (Python class) — Bases: WeightsOperator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RasterWeights</span></code></a>(mask[, contiguity, device, dtype])</p></td>
-<td><p>Row-standardized rook or queen contiguity on a regular grid.</p></td>
-</tr>
-</tbody>
-</table>
-<h2 id="log-determinants">Log-determinants<a class="headerlink" href="#log-determinants" title="Link to this heading">¶</a></h2>
-<table class="autosummary longtable docutils data align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/torchspreg.make_logdet.html#torchspreg.make_logdet" title="torchspreg.make_logdet (Python function) — Create a log-determinant estimator for op."><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_logdet</span></code></a>(op[, method])</p></td>
-<td><p>Create a log-determinant estimator for <code class="docutils literal notranslate"><span class="pre">op</span></code>.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/torchspreg.LogDet.html#torchspreg.LogDet" title="torchspreg.LogDet (Python class) — Bases: object"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LogDet</span></code></a>(op)</p></td>
-<td><p>Base class: <code class="docutils literal notranslate"><span class="pre">log|I</span> <span class="pre">-</span> <span class="pre">rho</span> <span class="pre">W|</span></code> for a fixed <code class="docutils literal notranslate"><span class="pre">W</span></code>.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/torchspreg.DenseLogDet.html#torchspreg.DenseLogDet" title="torchspreg.DenseLogDet (Python class) — Bases: LogDet"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DenseLogDet</span></code></a>(op)</p></td>
-<td><p>Exact log-determinant from a dense <code class="docutils literal notranslate"><span class="pre">slogdet</span></code> (<code class="docutils literal notranslate"><span class="pre">method=&quot;full&quot;</span></code>).</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/torchspreg.EigLogDet.html#torchspreg.EigLogDet" title="torchspreg.EigLogDet (Python class) — Bases: LogDet"><code class="xref py py-obj docutils literal notranslate"><span class="pre">EigLogDet</span></code></a>(op)</p></td>
-<td><p>Exact log-determinant from the eigenvalues of <code class="docutils literal notranslate"><span class="pre">W</span></code> (<code class="docutils literal notranslate"><span class="pre">method=&quot;ord&quot;</span></code>).</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/torchspreg.LULogDet.html#torchspreg.LULogDet" title="torchspreg.LULogDet (Python class) — Bases: LogDet"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LULogDet</span></code></a>(op)</p></td>
-<td><p>Exact log-determinant from a sparse LU factorization (<code class="docutils literal notranslate"><span class="pre">method=&quot;lu&quot;</span></code>).</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/torchspreg.ChebLogDet.html#torchspreg.ChebLogDet" title="torchspreg.ChebLogDet (Python class) — Bases: LogDet"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ChebLogDet</span></code></a>(op[, order, probes, probe_batch, ...])</p></td>
-<td><p>Matrix-free log-determinant from a Chebyshev expansion.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/torchspreg.TaylorLogDet.html#torchspreg.TaylorLogDet" title="torchspreg.TaylorLogDet (Python class) — Bases: LogDet"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TaylorLogDet</span></code></a>(op[, order, probes, ...])</p></td>
-<td><p>Matrix-free log-determinant from a Taylor series (Barry and Pace, 1999).</p></td>
-</tr>
-</tbody>
-</table>
-<h2 id="solves-and-traces">Solves and traces<a class="headerlink" href="#solves-and-traces" title="Link to this heading">¶</a></h2>
-<table class="autosummary longtable docutils data align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/torchspreg.resolvent.html#torchspreg.resolvent" title="torchspreg.resolvent (Python function) — Return (I - \rho W)^{-1} B without forming the inverse."><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolvent</span></code></a>(op, rho, B[, method, tol, max_terms])</p></td>
-<td><p>Return <span class="math notranslate nohighlight">\((I - \rho W)^{-1} B\)</span> without forming the inverse.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/torchspreg.info_traces.html#torchspreg.info_traces" title="torchspreg.info_traces (Python function) — Compute \mathrm{tr}(M), \mathrm{tr}(M^2) and \mathrm{tr}(M'M) for M = W (I - \rho W)^{-1}."><code class="xref py py-obj docutils literal notranslate"><span class="pre">info_traces</span></code></a>(op, rho[, logdet, how, probes, ...])</p></td>
-<td><p>Compute <span class="math notranslate nohighlight">\(\mathrm{tr}(M)\)</span>, <span class="math notranslate nohighlight">\(\mathrm{tr}(M^2)\)</span> and <span class="math notranslate nohighlight">\(\mathrm{tr}(M'M)\)</span> for <span class="math notranslate nohighlight">\(M = W (I - \rho W)^{-1}\)</span>.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/torchspreg.Traces.html#torchspreg.Traces" title="torchspreg.Traces (Python class) — Bases: object"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Traces</span></code></a>(t1, t2, t3, t3_se, how)</p></td>
-<td><p>Traces of <span class="math notranslate nohighlight">\(M = W A^{-1}\)</span> used by the ML information matrix.</p></td>
-</tr>
-</tbody>
-</table>
-<h2 id="differentiable-losses">Differentiable losses<a class="headerlink" href="#differentiable-losses" title="Link to this heading">¶</a></h2>
-<table class="autosummary longtable docutils data align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/torchspreg.nn.SpatialLagNLL.html#torchspreg.nn.SpatialLagNLL" title="torchspreg.nn.SpatialLagNLL (Python class) — Bases: Module"><code class="xref py py-obj docutils literal notranslate"><span class="pre">nn.SpatialLagNLL</span></code></a>(w[, method, device, dtype])</p></td>
-<td><p>Negative log-likelihood of <span class="math notranslate nohighlight">\(y = \rho W y + \mu + \varepsilon\)</span>.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/torchspreg.nn.SpatialErrorNLL.html#torchspreg.nn.SpatialErrorNLL" title="torchspreg.nn.SpatialErrorNLL (Python class) — Bases: Module"><code class="xref py py-obj docutils literal notranslate"><span class="pre">nn.SpatialErrorNLL</span></code></a>(w[, method, device, dtype])</p></td>
-<td><p>Negative log-likelihood of <span class="math notranslate nohighlight">\(y = \mu + u,\; u = \lambda W u + \varepsilon\)</span>.</p></td>
-</tr>
-</tbody>
-</table>
-<h2 id="example-data">Example data<a class="headerlink" href="#example-data" title="Link to this heading">¶</a></h2>
-<table class="autosummary longtable docutils data align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/torchspreg.datasets.california_housing.html#torchspreg.datasets.california_housing" title="torchspreg.datasets.california_housing (Python function) — Load the California housing data of Pace &amp; Barry (1997)."><code class="xref py py-obj docutils literal notranslate"><span class="pre">datasets.california_housing</span></code></a>([data_home, m])</p></td>
-<td><p>Load the California housing data of Pace &amp; Barry (1997).</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/torchspreg.datasets.pace_barry_weights.html#torchspreg.datasets.pace_barry_weights" title="torchspreg.datasets.pace_barry_weights (Python function) — Nearest-neighbour weights of Pace &amp; Barry (1997), equations 6 and 7."><code class="xref py py-obj docutils literal notranslate"><span class="pre">datasets.pace_barry_weights</span></code></a>(longitude, latitude)</p></td>
-<td><p>Nearest-neighbour weights of Pace &amp; Barry (1997), equations 6 and 7.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/torchspreg.datasets.CaliforniaHousing.html#torchspreg.datasets.CaliforniaHousing" title="torchspreg.datasets.CaliforniaHousing (Python class) — Bases: object"><code class="xref py py-obj docutils literal notranslate"><span class="pre">datasets.CaliforniaHousing</span></code></a>(frame, y, X, ...)</p></td>
-<td><p>The California housing data of Pace &amp; Barry (1997), ready to fit.</p></td>
-</tr>
-</tbody>
-</table>
-<h2 id="warnings">Warnings<a class="headerlink" href="#warnings" title="Link to this heading">¶</a></h2>
-<table class="autosummary longtable docutils data align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/torchspreg.PrecisionWarning.html#torchspreg.PrecisionWarning" title="torchspreg.PrecisionWarning (Python exception) — Computation runs in reduced (float32) precision."><code class="xref py py-obj docutils literal notranslate"><span class="pre">PrecisionWarning</span></code></a></p></td>
-<td><p>Computation runs in reduced (float32) precision.</p></td>
-</tr>
-</tbody>
-</table>
+<p>One page per model family or topic.</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="api/spreg-compatible-models.html">spreg-compatible models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/panels.html">Panels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/sur-and-3sls.html">SUR and 3SLS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/spatial-lag-sur.html">Spatial lag SUR</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/spatial-error-sur.html">Spatial error SUR</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/base-estimators.html">Base estimators</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/torch-native-models.html">Torch-native models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/spatial-weights.html">Spatial weights</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/log-determinants.html">Log-determinants</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/solves-and-traces.html">Solves and traces</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/slx-and-spatial-durbin-terms.html">SLX and spatial Durbin terms</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/diagnostics.html">Diagnostics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/spatial-diagnostics.html">Spatial diagnostics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/probit-diagnostics.html">Probit diagnostics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/specification-search.html">Specification search</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/robust-covariance.html">Robust covariance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/impacts.html">Impacts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/spatial-regimes.html">Spatial regimes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/differentiable-losses.html">Differentiable losses</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/example-data.html">Example data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/simulation.html">Simulation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/warnings.html">Warnings</a></li>
+</ul>
+</div>
 
 
 
@@ -2310,6 +1615,46 @@
       
         <footer class="md-footer">
   
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="benchmarks.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Benchmark design">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Benchmark design
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="api/spreg-compatible-models.html" class="md-footer__link md-footer__link--next" aria-label="Next: spreg-compatible models">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                spreg-compatible models
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
   
   
   <div class="md-footer-meta md-typeset">
@@ -2341,14 +1686,12 @@
     </div>
     
     
-    <script id="__config" type="application/json">{"base": ".", "features": ["navigation.tabs", "navigation.top", "search.highlight"], "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    <script id="__config" type="application/json">{"base": ".", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.footer", "toc.follow", "toc.sticky", "search.highlight"], "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
     
       
         <script src="_static/sphinx_immaterial_theme.ce3f826234c1e494c.min.js?v=6917d573"></script>
         <script src="_static/clipboard.min.js?v=a7894cd8"></script>
         <script src="_static/copybutton.js?v=f281be69"></script>
-        <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
-        <script id="MathJax-script" src="_static/mathjax/tex-mml-chtml.js"></script>
     
   </body>
 </html>

@@ -1,0 +1,6 @@
+﻿torchspreg.sur\_utils.sur\_dictZ
+================================
+
+.. currentmodule:: torchspreg.sur_utils
+
+.. autofunction:: sur_dictZ

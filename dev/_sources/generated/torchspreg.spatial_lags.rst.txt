@@ -1,0 +1,6 @@
+﻿torchspreg.spatial\_lags
+========================
+
+.. currentmodule:: torchspreg
+
+.. autofunction:: spatial_lags

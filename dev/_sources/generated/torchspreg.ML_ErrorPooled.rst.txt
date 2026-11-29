@@ -1,0 +1,8 @@
+﻿torchspreg.ML\_ErrorPooled
+==========================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: ML_ErrorPooled
+   :members:
+   :show-inheritance:

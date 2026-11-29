@@ -1,0 +1,6 @@
+﻿torchspreg.regimes.set\_name\_x\_regimes
+========================================
+
+.. currentmodule:: torchspreg.regimes
+
+.. autofunction:: set_name_x_regimes

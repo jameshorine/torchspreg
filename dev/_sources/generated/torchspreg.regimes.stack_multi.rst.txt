@@ -1,0 +1,6 @@
+﻿torchspreg.regimes.stack\_multi
+===============================
+
+.. currentmodule:: torchspreg.regimes
+
+.. autofunction:: stack_multi

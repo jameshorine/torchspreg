@@ -1,0 +1,6 @@
+﻿torchspreg.fit\_probit
+======================
+
+.. currentmodule:: torchspreg
+
+.. autofunction:: fit_probit
