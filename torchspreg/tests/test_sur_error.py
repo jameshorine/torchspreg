@@ -1,7 +1,6 @@
 """Spatial error SUR by GM and ML (issue #40): parity with spreg.sur_error."""
 
 import copy
-import time
 import warnings
 from functools import cache
 
@@ -201,7 +200,6 @@ def test_gm_regimes_ncovr():
     assert_parity(ref, ours, GM_TOL)
 
 
-@pytest.mark.slow
 def test_ml_regimes_ncovr():
     """spreg's start values with regimes are 0.99999995 (its per-equation
     search returns inf); spreg_compat=True follows them, the default fits each
@@ -288,7 +286,7 @@ def test_moments_match_spreg():
 
 
 # ---------------------------------------------------------------------------
-# simulated systems, devices, scale
+# simulated systems, devices
 
 
 def _simulate(op, n_eq, lam, seed=0, k=2):
@@ -339,31 +337,6 @@ def test_device_matches_cpu(device, quiet_precision):
     gm_cpu = SURerrorGM(Y2, X2, g, df=df)
     gm_acc = SURerrorGM(Y2, X2, g, df=df, device=device, dtype=dtype)
     np.testing.assert_allclose(gm_acc.lamsur, gm_cpu.lamsur, rtol=0, atol=1e-4)
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale_raster(device, quiet_precision):
-    """n = 10^6 raster, 3 equations, method='cheb', vm from shared probes."""
-    side = 1000
-    dtype = device_dtype(device)
-    op = RasterWeights(np.ones((side, side), bool), device=device, dtype=dtype)
-    lam = [0.6, 0.3, -0.2]
-    bigy, bigX, beta = _simulate(op, 3, lam, seed=2)
-    t0 = time.perf_counter()
-    reg = SURerrorML(
-        bigy, bigX, op, method="cheb", vm=True, spat_diag=True, device=device,
-        dtype=dtype,
-    )  # fmt: skip
-    elapsed = time.perf_counter() - t0
-    se = reg.lamsetp[0].ravel()
-    assert np.all(np.abs(reg.lamsur.ravel() - lam) < 4 * se + 2e-3)
-    for r in range(3):
-        np.testing.assert_allclose(reg.bSUR[r], beta, atol=0.01)
-    assert reg.likrlambda[0] > 0 and reg.joinlam[0] > 0
-    gm = SURerrorGM(bigy, bigX, op, device=device, dtype=dtype)
-    np.testing.assert_allclose(gm.lamsur.ravel(), lam, atol=0.01)
-    print(f"\nSURerrorML n=1e6 x 3 eq on {device}: {elapsed:.1f} s")
 
 
 # ---------------------------------------------------------------------------

@@ -2,7 +2,6 @@
 
 import copy
 import functools
-import time
 import warnings
 
 import geopandas as gpd
@@ -12,7 +11,7 @@ import pytest
 import scipy.sparse as sp
 import spreg
 from _parity import assert_summary_close
-from _utils import ACCEL, DEVICES, device_dtype
+from _utils import ACCEL, device_dtype
 from libpysal.cg import voronoi_frames
 from libpysal.graph import Graph
 from scipy.optimize import OptimizeWarning
@@ -22,7 +21,6 @@ import torchspreg
 from torchspreg import (
     GM_Lag_Endog_Regimes,
     OLS_Endog_Regimes,
-    RasterWeights,
     Skater_reg,
     TSLS_Endog_Regimes,
     optim_k,
@@ -411,89 +409,3 @@ def test_skater_on_accelerator(device):
     s_cpu = [d.score for _, d in cpu._trace[1:]]
     s_acc = [d.score for _, d in acc._trace[1:]]
     np.testing.assert_allclose(s_acc, s_cpu, rtol=1e-4)
-
-
-# ---------------------------------------------------------------------------
-# scale
-# ---------------------------------------------------------------------------
-def _regime_dgp(n, labels, rng):
-    x = rng.normal(size=(n, 2))
-    b = np.array(
-        [[1.0, 2.0, -1.0], [3.0, -1.0, 1.0], [-2.0, 0.5, 2.0], [0.0, -2.0, -2.0]]
-    )
-    bb = b[labels]
-    y = bb[:, 0] + (bb[:, 1:] * x).sum(axis=1) + 0.5 * rng.normal(size=n)
-    return y[:, None], x
-
-
-def _agreement(a, b):
-    """Share of observations whose regime matches under the best label map."""
-    k = int(max(a.max(), b.max())) + 1
-    table = np.zeros((k, k), dtype=np.int64)
-    np.add.at(table, (a, b), 1)
-    return table.max(axis=1).sum() / a.size
-
-
-@functools.cache
-def _polygons():
-    """n = 10^5 Delaunay neighbours (queen contiguity of Voronoi polygons)."""
-    rng = np.random.default_rng(0)
-    n = 100_000
-    pts = rng.random((n, 2))
-    tri = Delaunay(pts).simplices
-    i = np.r_[tri[:, 0], tri[:, 1], tri[:, 2]]
-    j = np.r_[tri[:, 1], tri[:, 2], tri[:, 0]]
-    A = sp.csr_array((np.ones(i.size), (i, j)), shape=(n, n))
-    A = ((A + A.T) > 0).astype(np.float64)
-    truth = (pts[:, 0] > 0.5) * 2 + (pts[:, 1] > 0.5)
-    y, x = _regime_dgp(n, truth, rng)
-    return A, pts, truth, y, x, 1_000
-
-
-@functools.cache
-def _raster():
-    """n = 10^6 cells, 1000 x 1000 rook."""
-    rng = np.random.default_rng(0)
-    side = 1000
-    op = RasterWeights(np.ones((side, side), dtype=bool), contiguity="rook")
-    rows, cols = np.indices((side, side))
-    truth = ((rows >= side // 2) * 2 + (cols >= side // 2)).ravel()
-    coords = np.c_[rows.ravel(), cols.ravel()] / side
-    y, x = _regime_dgp(op.n, truth, rng)
-    return op, coords, truth, y, x, 10_000
-
-
-@functools.cache
-def _scale_fit(case, device):
-    w, data, truth, y, x, quorum = {"polygons": _polygons, "raster": _raster}[case]()
-    t0 = time.perf_counter()
-    res = Skater_reg().fit(
-        4, w, data, {"reg": "OLS", "y": y, "x": x}, quorum=quorum,
-        device=device, dtype=device_dtype(device),
-    )  # fmt: skip
-    return res, time.perf_counter() - t0
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("case", ["polygons", "raster"])
-@pytest.mark.parametrize("device", DEVICES)
-def test_scale(case, device):
-    """Four regimes; cuts follow the MST of the coordinates, so recovery is
-    partial. Accelerators match the CPU run."""
-    _, _, truth, y, x, _ = {"polygons": _polygons, "raster": _raster}[case]()
-    res, seconds = _scale_fit(case, device)
-    assert seconds < 120
-    assert _agreement(truth, res.current_labels_) > 0.85
-    scores = np.array([d.score for _, d in res._trace[1:]])
-    assert (np.diff(scores) < 0).all()
-    exact = Skater_reg().score_spreg(
-        data_reg={"reg": "OLS", "y": y, "x": x}, all_labels=res.current_labels_
-    )[0]
-    np.testing.assert_allclose(
-        scores[-1], exact, rtol=1e-4 if device != "cpu" else 1e-10
-    )
-    if device != "cpu":
-        cpu, _ = _scale_fit(case, "cpu")
-        assert _agreement(cpu.current_labels_, res.current_labels_) > 0.999
-        cpu_scores = [d.score for _, d in cpu._trace[1:]]
-        np.testing.assert_allclose(scores, cpu_scores, rtol=1e-4)

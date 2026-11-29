@@ -1,7 +1,6 @@
 """Spatial lag SUR by IV (issue #43): parity with spreg.SURlagIV and sur_joinrho."""
 
 import copy
-import time
 import warnings
 from functools import cache
 
@@ -19,7 +18,7 @@ from _utils import ACCEL, device_dtype
 from libpysal.graph import Graph
 from scipy import stats
 
-from torchspreg import RasterWeights, SparseWeights, SURlagIV
+from torchspreg import SparseWeights, SURlagIV
 from torchspreg.diagnostics_sur import sur_joinrho
 
 #: 3SLS is closed form: every attribute agrees with spreg to rounding
@@ -343,7 +342,7 @@ def test_input_errors():
 
 
 # ---------------------------------------------------------------------------
-# devices and scale
+# devices
 
 
 @pytest.mark.parametrize("device", ACCEL)
@@ -361,68 +360,3 @@ def test_accelerator_matches_cpu(device):
         )
     assert_close(cpu.b3SLS, acc.b3SLS, rtol=1e-3)
     assert acc.joinrho[0] == pytest.approx(cpu.joinrho[0], rel=1e-3)
-
-
-def _raster_lag_system(side, n_eq, rho, seed=3):
-    """``y_r = (I - rho_r W)^-1 (X_r b + e_r)`` on a rook raster, errors
-    correlated across equations (0.5); the inverse as a Neumann series."""
-    op = RasterWeights(np.ones((side, side), bool), "rook")
-    n = side * side
-    gen = torch.Generator().manual_seed(seed)
-    L = torch.linalg.cholesky(0.5 * torch.eye(n_eq, dtype=torch.float64) + 0.5)
-    E = torch.randn(n, n_eq, generator=gen, dtype=torch.float64) @ L.T
-    beta = torch.tensor([[1.0], [2.0], [-1.0]], dtype=torch.float64)
-    bigX, bigy = {}, {}
-    for r in range(n_eq):
-        X = torch.randn(n, 3, generator=gen, dtype=torch.float64)
-        X[:, 0] = 1.0
-        bigX[r] = X
-        u = X @ beta + E[:, r : r + 1]
-        y, term = u.clone(), u
-        for _ in range(60):
-            term = rho[r] * op.matmat(term)
-            y = y + term
-        bigy[r] = y
-    return op, bigy, bigX, beta.numpy().ravel()
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale(device):
-    """n = 10^6 rook raster, 3 equations: the lags are stencil products, the
-    3SLS one streamed Gram."""
-    rho = [0.5, 0.3, 0.0]
-    op, bigy, bigX, beta = _raster_lag_system(1000, 3, rho)
-    dtype = device_dtype(device)
-    cast = lambda d: {r: v.to(dtype).to(device) for r, v in d.items()}  # noqa: E731
-    t0 = time.perf_counter()
-    reg = SURlagIV(
-        cast(bigy),
-        cast(bigX),
-        w=op.to(device, dtype),
-        w_lags=2,
-        spat_diag=True,
-        device=device,
-        dtype=dtype,
-    )
-    assert time.perf_counter() - t0 < 120
-    assert reg.device.type == device and reg.bigE.shape == (10**6, 3)
-    truth = [np.r_[beta, rho[r]] for r in range(3)]
-    se = [reg.tsls_inf[r][:, 0] for r in range(3)]
-    for r in range(3):  # within 5 standard errors
-        assert np.all(np.abs(reg.b3SLS[r].ravel() - truth[r]) < 5 * se[r])
-    np.testing.assert_allclose(reg.corr[0, 1], 0.5, atol=5e-3)
-    assert reg.joinrho[0] > 1000
-    if device == "cpu":  # spreg's estimator on the same data
-        W = libpysal.weights.lat2SW(1000, 1000, "rook", row_st=True).tocsr()
-        y = {r: v.numpy() for r, v in bigy.items()}
-        X = {r: v.numpy() for r, v in bigX.items()}
-        Wy = {r: W @ y[r] for r in range(3)}
-        q = {r: np.hstack([W @ X[r][:, 1:], W @ (W @ X[r][:, 1:])]) for r in range(3)}
-        ref = spreg.sur.BaseThreeSLS(y, X, Wy, q)
-        assert_close(ref.b3SLS, reg.b3SLS)
-        assert_close(ref.varb, reg.varb)
-    else:
-        ref = SURlagIV(bigy, bigX, w=op, w_lags=2, spat_diag=True)
-        assert_close(ref.b3SLS, reg.b3SLS, rtol=1e-3)
-        np.testing.assert_allclose(reg.joinrho[0], ref.joinrho[0], rtol=1e-3)

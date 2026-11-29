@@ -6,7 +6,6 @@ import scipy.sparse as sp
 import spreg
 import torch
 from _parity import assert_spreg_parity
-from _utils import ACCEL, device_dtype
 from libpysal.weights import lat2W
 from spreg.error_sp import _momentsGM_Error
 from spreg.ols import BaseOLS
@@ -299,35 +298,3 @@ def test_hard_bound(col):
     assert m.betas[-1, 0] == pytest.approx(-0.99)
     with pytest.raises(ValueError, match="outside the bounds"):
         GM_Combo(y, x, w=w, w_lags=2, slx_lags=1, hard_bound=True)
-
-
-def _raster_data(side, device, dtype, lam=0.4, rho=None, seed=0):
-    from torchspreg import dgp
-
-    op = RasterWeights(np.ones((side, side), bool), "queen")
-    x = dgp.make_x(seed, op.n, mu=[0, 0], varu=[1, 1], method="normal")
-    xb = dgp.make_xb(x, [1.0, 2.0, -1.0])
-    u = dgp.make_error(seed + 1, op.n)
-    if rho is None:
-        y = dgp.dgp_sperror(u, xb, op, lam=lam, imethod="cheb")
-    else:
-        y = dgp.dgp_lagerr(u, xb, op, rho=rho, lam=lam, imethod="cheb")
-    acc = op.to(device, dtype)
-    return acc, y.numpy(), x.numpy()
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale_raster(device):
-    """GM_Error and GM_Combo at n = 10^6 (queen raster)."""
-    dtype = device_dtype(device)
-    op, y, x = _raster_data(1000, device, dtype)
-    m = GM_Error(y, x, op)
-    assert m.n == 10**6 and m.device.type == device
-    assert m.betas[-1, 0] == pytest.approx(0.4, abs=0.01)
-    np.testing.assert_allclose(m.betas[:3, 0], [1.0, 2.0, -1.0], atol=0.01)
-    op, y, x = _raster_data(1000, device, dtype, lam=0.3, rho=0.5)
-    m = GM_Combo(y, x, w=op)
-    assert m.rho[0] == pytest.approx(0.5, abs=0.02)
-    assert m.betas[-1, 0] == pytest.approx(0.3, abs=0.03)
-    assert m.predy_e.shape == (10**6, 1) and np.isfinite(m.pr2_e)

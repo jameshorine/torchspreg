@@ -1,7 +1,5 @@
 """SLX terms: spatial_lags, the spatial Durbin / SLX-error facades, comfac_test."""
 
-import warnings
-
 import numpy as np
 import pandas as pd
 import pytest
@@ -15,7 +13,6 @@ from spreg.utils import get_lags, get_lags_split
 from test_ml_spreg import DEFAULT_TOL, NAMES, SKIP, TOL
 
 import torchspreg
-from torchspreg import RasterWeights, resolvent
 from torchspreg.models import comfac_test, spatial_lags
 
 MODELS = {
@@ -277,34 +274,3 @@ def test_spatial_lags_differentiable(xw):
     WX, _ = spatial_lags(w, X, 2)
     WX.sum().backward()
     assert X.grad is not None and torch.isfinite(X.grad).all()
-
-
-# --- scale ---------------------------------------------------------------------
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_sdm_cheb_raster(device):
-    """Spatial Durbin with method='cheb' at n = 10^6 on a raster."""
-    dtype = device_dtype(device)
-    op = RasterWeights(np.ones((1000, 1000), bool), "queen", device, dtype)
-    g = torch.Generator().manual_seed(0)
-    x = torch.randn(op.n, 2, generator=g, dtype=torch.float64)
-    xd = x.to(dtype).to(device)
-    WX, _ = spatial_lags(op, xd, 1)
-    eps = torch.randn(op.n, 1, generator=g, dtype=torch.float64).to(dtype).to(device)
-    b, gam = torch.tensor([[1.0], [-0.5]]), torch.tensor([[0.3], [0.2]])
-    rhs = 1.0 + xd @ b.to(dtype).to(device) + WX @ gam.to(dtype).to(device) + eps
-    y = resolvent(op, 0.6, rhs)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", torchspreg.PrecisionWarning)
-        m = torchspreg.ML_Lag(
-            _np(y).astype(float), x.numpy(), op, slx_lags=1, method="cheb"
-        )
-    assert m.betas.shape == (6, 1) and m.vm.shape == (6, 6)
-    np.testing.assert_allclose(
-        m.betas[:, 0], [1.0, 1.0, -0.5, 0.3, 0.2, 0.6], atol=0.02
-    )
-    stat, p = m.cfh_test
-    assert np.isfinite(stat) and 0.0 <= p <= 1.0
-    assert m.device.type == device

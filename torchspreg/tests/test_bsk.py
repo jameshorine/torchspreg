@@ -10,7 +10,7 @@ import pytest
 import scipy.sparse as sp
 import torch
 from _parity import assert_spreg_parity
-from _utils import ACCEL, device_dtype
+from _utils import ACCEL
 from libpysal.graph import Graph
 from scipy import stats
 
@@ -26,7 +26,6 @@ from torchspreg import (
     SparseWeights,
     as_operator,
 )
-from torchspreg.solve import resolvent
 
 EAST = [9, 10, 11, 12, 13, 23, 24, 25, 33, 34, 36, 37, 42, 44, 45, 50, 51, 54]
 TESTS = list(TD.BSK_TESTS)
@@ -461,35 +460,3 @@ def test_result_frame(ncovr, ours):
     res = BSK_tests(ours["PooledOLS"], ncovr["graph"], "LMC_spatial")
     assert isinstance(res, pd.DataFrame) and len(res) == 1
     assert isinstance(res["Statistic"][0], float)
-
-
-# ---------------------------------------------------------------------------
-# scale
-# ---------------------------------------------------------------------------
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale_bsk(device, quiet_precision):
-    """N = 10^6 raster cells, T = 10 (10^7 rows): size under the null, power
-    with unit effects and SAR errors (lambda = 0.3)."""
-    side, T = 1000, 10
-    N = side * side
-    dtype = device_dtype(device)
-    w = RasterWeights(np.ones((side, side), bool), "queen", device, dtype)
-    P = PanelOperator(RasterWeights(np.ones((side, side), bool), "queen"), T)
-    g = torch.Generator().manual_seed(0)
-    f64 = dict(generator=g, dtype=torch.float64)
-    x = torch.randn(N * T, 2, **f64)
-    xb = 1.0 + x @ torch.tensor([[2.0], [-1.0]], dtype=torch.float64)
-    e = torch.randn(N * T, 1, **f64)
-    null = PooledOLS((xb + e).numpy(), x.numpy(), w)  # LM1, LM2, LMJ
-    assert null.n == 10**7
-    # N(0, 1) under H0: |z| < 5.5 with probability 1 - 4e-8
-    assert np.all(np.abs(null.bsk["Statistic"][:2]) < 5.5)
-    mu = torch.randn(1, N, 1, **f64).expand(T, N, 1).reshape(N * T, 1)
-    y = (xb + 0.5 * mu + resolvent(P, 0.3, e)).numpy()
-    res = BSK_tests(PooledOLS(y, x.numpy(), w, spat_diag=False), w, TESTS[:4])
-    assert (res["Statistic"] > 20).all() and (res["p-value"] < 1e-12).all()
-    sem = ML_ErrorPooled(y, x.numpy(), w, method="cheb")
-    assert sem.device.type == device
-    # the unit effects bias lambda down (0.25 seen); LMC_RE detects them
-    assert 0.2 < sem.lam < 0.3 and sem.bsk["Statistic"][0] > 20

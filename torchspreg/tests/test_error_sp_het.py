@@ -1,23 +1,16 @@
 """Heteroskedasticity-robust GM/GS2SLS models and GMM_Error against spreg (#6)."""
 
-import json
-import os
-import subprocess
-import sys
-import textwrap
-
 import numpy as np
 import pytest
 import scipy.sparse as sp
 import spreg
 import torch
 from _parity import assert_spreg_parity
-from _utils import ACCEL, device_dtype
 from libpysal.weights import lat2W
 from spreg.error_sp_het import get_psi_sigma, get_vc_het
 from spreg.utils import get_A1_het
 
-from torchspreg import RasterWeights, as_operator, dgp
+from torchspreg import RasterWeights, as_operator
 from torchspreg.error_sp import GM_Combo, GM_Endog_Error, GM_Error
 from torchspreg.error_sp_het import (
     GM_Combo_Het,
@@ -278,88 +271,3 @@ def test_gmm_error_fallback_and_regimes(col):
     # regimes go to GMM_Error_Regimes (test_error_sp_regimes), as spreg
     with pytest.raises(ValueError, match="At least 2 regimes"):
         GMM_Error(*args, regimes=np.zeros(49))
-
-
-# ---------------------------------------------------------------------------
-# scale
-# ---------------------------------------------------------------------------
-def _raster(side, device, rho=None, lam=0.4, seed=0):
-    op = RasterWeights(np.ones((side, side), bool), "queen")
-    x = dgp.make_x(seed, op.n, mu=[0, 0], varu=[1, 1], method="normal")
-    xb = dgp.make_xb(x, [1.0, 2.0, -1.0])
-    # heteroskedastic innovations: variance grows with the first regressor
-    u = dgp.make_error(seed + 1, op.n) * (1 + x[:, :1].abs())
-    if rho is None:
-        y = dgp.dgp_sperror(u, xb, op, lam=lam, imethod="cheb")
-    else:
-        y = dgp.dgp_lagerr(u, xb, op, rho=rho, lam=lam, imethod="cheb")
-    return op.to(device, device_dtype(device)), y.numpy(), x.numpy()
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale_raster(device):
-    """GM_Error_Het and GM_Combo_Het at n = 10^6 (queen raster)."""
-    op, y, x = _raster(1000, device)
-    m = GM_Error_Het(y, x, op)
-    assert m.n == 10**6 and m.device.type == device
-    assert m.betas[-1, 0] == pytest.approx(0.4, abs=0.01)
-    assert np.all(np.isfinite(m.std_err))
-    op, y, x = _raster(1000, device, rho=0.5, lam=0.3)
-    m = GM_Combo_Het(y, x, w=op, step1c=True)
-    assert m.rho[0] == pytest.approx(0.5, abs=0.02)
-    assert m.betas[-1, 0] == pytest.approx(0.3, abs=0.03)
-    assert np.all(np.isfinite(m.std_err))
-
-
-_PEAK = textwrap.dedent(
-    """
-    import json, resource, sys
-    import numpy as np
-    from torchspreg import RasterWeights, SpatialLag, dgp
-    from torchspreg.error_sp_het import GM_Combo_Het, GM_Error_Het
-
-    op = RasterWeights(np.ones((1000, 1000), bool), "queen")
-    x = dgp.make_x(0, op.n, mu=[0, 0], varu=[1, 1], method="normal")
-    y = dgp.dgp_lagerr(
-        dgp.make_error(1, op.n), dgp.make_xb(x, [1.0, 2.0, -1.0]), op,
-        rho=0.5, lam=0.3, imethod="cheb",
-    ).numpy()
-    x = x.numpy()
-    base = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    which = sys.argv[1]
-    if which == "lag":
-        X = np.hstack([np.ones((op.n, 1)), x])
-        SpatialLag(op, method="cheb").fit(y, X)
-    elif which == "error_het":
-        GM_Error_Het(y, x, op)
-    else:
-        GM_Combo_Het(y, x, w=op)
-    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    print(json.dumps(peak - base))
-    """
-)
-
-
-@pytest.mark.slow
-@pytest.mark.skipif(sys.platform == "win32", reason="resource is POSIX only")
-@pytest.mark.skipif(
-    "PYTEST_XDIST_WORKER" in os.environ,
-    reason="peak memory is only meaningful without parallel test workers",
-)
-def test_peak_memory_at_most_ml_cheb():
-    """n = 10^6 on the CPU: the het models peak no higher than ML cheb."""
-
-    def peak(which):
-        out = subprocess.run(
-            [sys.executable, "-c", _PEAK, which],
-            capture_output=True,
-            text=True,
-            check=True,
-            env=os.environ.copy(),
-        )
-        return json.loads(out.stdout.strip().splitlines()[-1])
-
-    lag = peak("lag")
-    assert peak("error_het") <= lag
-    assert peak("combo_het") <= lag

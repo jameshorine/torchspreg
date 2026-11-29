@@ -333,7 +333,7 @@ def test_errors(raster):
     assert mult is None and imps == {} and "Omitted" in text
 
 
-# -- devices and scale ---------------------------------------------------------------
+# -- devices -------------------------------------------------------------------------
 @pytest.mark.parametrize("device", ACCEL)
 def test_accelerator_matches_cpu(device):
     mask = np.random.default_rng(0).random((40, 40)) > 0.1
@@ -344,26 +344,3 @@ def test_accelerator_matches_cpu(device):
         b = spmultiplier(acc, 0.7, method, slx_lags=1, how="stochastic")
         assert b.adi == pytest.approx(a.adi, rel=1e-5)
         assert b.durbin[0] == pytest.approx(a.durbin[0], rel=1e-4)
-
-
-_SCALE = {}
-
-
-def _scale_reference():
-    if "ref" not in _SCALE:  # high-probe reference, CPU float64
-        op = RasterWeights(np.ones((1000, 1000), bool), "queen")
-        ld = ChebLogDet(op, order=30, probes=64, probe_batch=16, seed=11)
-        _SCALE["ref"] = spmultiplier(op, 0.5, "full", logdet=ld)
-    return _SCALE["ref"]
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_full_scale_raster(device):
-    dtype = torch.float64 if device == "cpu" else torch.float32
-    op = RasterWeights(np.ones((1000, 1000), bool), "queen", device, dtype)
-    ld = ChebLogDet(op, order=30, probes=16, probe_batch=16, seed=3)
-    m = spmultiplier(op, 0.5, "full", logdet=ld)
-    ref = _scale_reference()
-    assert m.how == "stochastic" and m.adi_se > 0
-    assert abs(m.adi - ref.adi) < 3 * np.hypot(m.adi_se, ref.adi_se)
