@@ -72,6 +72,29 @@ def resolve_device_dtype(
     return device, dtype
 
 
+def moved_dtype(
+    current: torch.dtype,
+    device: str | torch.device | None,
+    dtype: torch.dtype | None,
+) -> torch.dtype | None:
+    """The dtype for ``op.to(device, dtype)``.
+
+    An explicit ``dtype`` wins. Otherwise the operator keeps its ``current``
+    dtype, unless the target device cannot hold it (float64 on MPS): then
+    ``None``, so :func:`resolve_device_dtype` picks the device default
+    (float32, with a :class:`PrecisionWarning`).
+    """
+    if dtype is not None:
+        return dtype
+    if (
+        device is not None
+        and torch.device(device).type == "mps"
+        and current == torch.float64
+    ):
+        return None
+    return current
+
+
 def to_cpu64(t: torch.Tensor) -> torch.Tensor:
     """Move to the CPU, then cast to float64 (differentiable).
 

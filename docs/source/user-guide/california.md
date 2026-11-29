@@ -6,6 +6,10 @@ kernelspec:
   display_name: Python 3
   language: python
   name: python3
+guide:
+  group: Cross-sectional models
+  order: 60
+  summary: "A worked example: California housing"
 ---
 
 # Spatial error model: California housing

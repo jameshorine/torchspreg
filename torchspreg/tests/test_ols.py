@@ -203,8 +203,7 @@ def test_pinv_on_collinear_x(columbus):
 
 def test_errors(columbus):
     y, x, g = columbus["y"], columbus["x"], columbus["graph"]
-    with pytest.raises(NotImplementedError, match="OLS_Regimes"):
-        OLS(y, x, regimes=np.arange(49) % 2)
+    assert type(OLS(y, x, regimes=np.arange(49) % 2)).__name__ == "OLS_Regimes"
     with pytest.raises(ValueError, match="must be provided"):
         OLS(y, x, spat_diag=True)
     with pytest.raises(ValueError, match="must be provided"):

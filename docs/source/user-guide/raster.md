@@ -6,6 +6,10 @@ kernelspec:
   display_name: Python 3
   language: python
   name: python3
+guide:
+  group: Scale and simulation
+  order: 120
+  summary: Millions of raster cells, GPUs
 ---
 
 # Raster scale

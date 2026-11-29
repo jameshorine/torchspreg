@@ -33,8 +33,12 @@ pre-commit install
   that compares with spreg (or another reference implementation) on a
   `libpysal.examples` dataset.
 - Tests run with `-W error`. A warning from torchspreg is a failure; a known
-  upstream warning goes in the `filterwarnings` list in `pyproject.toml` with a
-  comment.
+  upstream warning goes in the `_FILTERS` list in `torchspreg/tests/conftest.py`
+  with a comment.
+- Scale tests (for example n = 10^6) are marked `slow` and skipped by default,
+  so `pytest torchspreg` stays fast. Run them with `pytest --runslow` (or
+  `-m slow`). CI runs them; run a new estimator's own slow tests locally
+  before opening its PR.
 - Accelerator tests are marked `mps` or `cuda` and skip without the hardware.
   GitHub-hosted runners have no usable MPS or CUDA device, so run
   `pytest -m "mps or cuda"` locally before submitting device-specific changes.
@@ -67,7 +71,29 @@ A new spreg helper the facade calls goes in `REUSED` in
 `test_facade.py::test_spreg_helper_drift` catches a change in spreg. CI runs it
 against the latest spreg release and spreg `main`. A helper reimplemented
 instead (because spreg's version needs a libpysal `W` or densifies) goes in
-`VENDORED` with the reason.
+your module's own `_REIMPLEMENTED` dict with the reason;
+`_spreg_compat.REIMPLEMENTED` merges them and fails on a duplicate key.
+
+### Files a new estimator adds
+
+Parallel PRs into `dev` should touch only their own files. Do not edit shared
+lists: `_spreg_compat.py`, `test_facade.py`, `docs/source/api.rst` and
+`docs/source/user-guide/index.md` and `docs/source/tutorials.md` are filled automatically.
+
+| Add | Where |
+|---|---|
+| module with `_REIMPLEMENTED` | `torchspreg/<module>.py` |
+| exports | `torchspreg/__init__.py`, one name per line (`ruff check --fix` sorts) |
+| tests | `torchspreg/tests/test_<module>.py` |
+| API page, starting with `:order: <n>` | `docs/source/api/<family>.rst` |
+| guide page with `guide:` front matter (`group`, `order`, `summary`) | `docs/source/user-guide/<page>.md` |
+| tutorial with `tutorial:` front matter (`order`, `summary`) | `docs/source/user-guide/tutorial-<topic>.md` |
+| one file per citation | `docs/source/_static/bib/<key>.bib` |
+
+`order` sets the position in the generated index; pick a free number between
+the neighbours. A guide page joins an existing `group` or starts a new one.
+`__init__.py` merges with `merge=union` (`.gitattributes`), so exports added
+next to each other by two PRs both survive a local merge.
 
 ## Dependency policy
 

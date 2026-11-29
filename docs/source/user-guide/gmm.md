@@ -6,6 +6,10 @@ kernelspec:
   display_name: Python 3
   language: python
   name: python3
+guide:
+  group: Cross-sectional models
+  order: 20
+  summary: GMM lag, error and SARAR models, endogenous regressors
 ---
 
 # GMM spatial models
@@ -22,6 +26,9 @@ at any $n$. Each class has spreg's name and interface.
 {class}`~torchspreg.GMM_Error` reaches all nine through `estimator` (`"kp98"`,
 `"hom"` or `"het"`), `yend` and `add_wy`, as in spreg. The `_Hom` models add
 efficient weighting and a joint variance matrix of the betas and $\lambda$.
+Each model has a `_Regimes` counterpart (e.g.
+{class}`~torchspreg.GM_Error_Hom_Regimes`), all nine reached through
+{class}`~torchspreg.GMM_Error_Regimes` or `GMM_Error(regimes=...)`.
 
 ```{code-cell} ipython3
 import contextlib

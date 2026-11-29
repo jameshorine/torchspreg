@@ -62,6 +62,29 @@ from .twosls import BaseTSLS, _ak_summary, _is_float_tensor
 
 __all__ = ["BaseGM_Lag", "GM_Lag", "set_endog", "sp_att"]
 
+#: spreg helpers this module reimplements: spreg name -> how torchspreg does
+#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.
+_REIMPLEMENTED: dict[str, str] = {
+    "spreg.utils.set_endog (GM_Lag)": (
+        "twosls_sp.set_endog: W y and W^j X by WeightsOperator products; with "
+        "yend and slx_lags the instruments start at W^(s+1) X unless "
+        "spreg_compat=True"
+    ),
+    "spreg.utils.sp_att (GM_Lag)": (
+        "twosls_sp.sp_att: (I - rho W)^-1 (predy - rho W y) by one resolvent "
+        "solve on the device, with hard_bound"
+    ),
+    "spreg.output._spat_diag_out (GM_Lag)": (
+        "GM_Lag._spat_diag: the AK test from W [u, Z] and S1, and the common "
+        "factor test on vm, without a libpysal W"
+    ),
+    "spreg.utils.set_endog_sparse": (
+        "twosls_sp.set_endog on the union of the regime W's: W_r y_r and "
+        "W_r X_r of every regime from one product (spreg's duplicates "
+        "instruments for w_lags >= 3)"
+    ),
+}
+
 _OUT_OF_BOUNDS = (
     "*** WARNING: Estimate for spatial lag coefficient is outside the "
     "boundary (-1, 1). ***"
@@ -402,8 +425,11 @@ class GM_Lag(BaseGM_Lag):
         Number of spatial lags of ``x`` in the model (spatial Durbin model).
     slx_vars : "All" or list of bool
         Columns of ``x`` with SLX lags.
-    regimes : None
-        Must be None (``GM_Lag_Regimes`` is not implemented).
+    regimes : list, array or pandas.Series, optional
+        Regime of each observation: the result is a
+        :class:`~torchspreg.GM_Lag_Regimes` (spreg's dispatch; ``robust``
+        keeps GM_Lag's default None and ``slx_vars`` is passed on, which spreg
+        drops).
     robust : {None, "white", "hac", "ogmm"}
         Robust covariance. As in spreg, ``gwk`` is used whenever ``robust``
         is set.
@@ -442,7 +468,7 @@ class GM_Lag(BaseGM_Lag):
         ``draws``, ``series``, ``how``, ``probes``, ...). The defaults
         reproduce spreg.
     **kwargs
-        Ignored (spreg passes them to ``GM_Lag_Regimes``).
+        Passed to ``GM_Lag_Regimes`` with ``regimes``; otherwise ignored.
 
     Attributes
     ----------
@@ -535,9 +561,45 @@ class GM_Lag(BaseGM_Lag):
         device=None,
         dtype=None,
         impacts_kw=None,
-        **kwargs,  # noqa: ARG002
+        **kwargs,
     ):
-        C.check_unsupported(regimes)
+        if regimes is not None:
+            from .twosls_sp_regimes import GM_Lag_Regimes
+
+            self.__class__ = GM_Lag_Regimes
+            self.__init__(
+                y=y,
+                x=x,
+                regimes=regimes,
+                yend=yend,
+                q=q,
+                w=w,
+                w_lags=w_lags,
+                slx_lags=slx_lags,
+                slx_vars=slx_vars,
+                lag_q=lag_q,
+                robust=robust,
+                gwk=gwk,
+                sig2n_k=sig2n_k,
+                spat_diag=spat_diag,
+                spat_impacts=spat_impacts,
+                vm=vm,
+                name_y=name_y,
+                name_x=name_x,
+                name_yend=name_yend,
+                name_q=name_q,
+                name_w=name_w,
+                name_gwk=name_gwk,
+                name_ds=name_ds,
+                latex=latex,
+                hard_bound=hard_bound,
+                spreg_compat=spreg_compat,
+                device=device,
+                dtype=dtype,
+                impacts_kw=impacts_kw,
+                **kwargs,
+            )
+            return
         spat_diag, warn = C.USER.check_spat_diag(
             spat_diag=spat_diag, w=w, robust=robust, slx_lags=slx_lags
         )

@@ -32,12 +32,12 @@ spreg helper                                torchspreg
 ``ols.BaseOLS``                             ``_ols`` (``k x k`` Gram on the
                                             device)
 ``output._nonspat_top``, ``output.output``  reused
-``output._nonspat_mid``                     vendored (:mod:`torchspreg.
+``output._nonspat_mid``                     reimplemented (:mod:`torchspreg.
                                             diagnostics`)
 ==========================================  ================================
 
-The Baltagi-Song-Koh LM tests (spreg's ``spat_diag`` on ``PooledOLS`` and
-``PanelRE``) are not implemented yet; ``spat_diag`` defaults to False here.
+``spat_diag`` runs the Baltagi-Song-Koh LM tests
+(:func:`~torchspreg.BSK_tests`), as spreg.
 """
 
 from __future__ import annotations
@@ -74,6 +74,29 @@ __all__ = [
     "prepare_panel",
     "time_inv_check",
 ]
+
+#: spreg helpers this module reimplements: spreg name -> how torchspreg does
+#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.
+_REIMPLEMENTED: dict[str, str] = {
+    "spreg.panel_utils.prepare_panel": (
+        "panel.prepare_panel: takes any weights; SLX lags by PanelOperator"
+    ),
+    "spreg.panel_utils.check_panel": (
+        "panel.check_panel: the number of units instead of a libpysal W"
+    ),
+    "spreg.panel_utils.demean_panel": (
+        "panel.demean_panel: means of a (T, N, k) view, no kron(J_T, I_N)"
+    ),
+    "spreg.panel_utils.time_inv_check": (
+        "panel.time_inv_check: also on tensors, with a float32 threshold"
+    ),
+    "spreg.utils.get_lags (panel)": (
+        "panel.PanelOperator: W per period on (N, T p) blocks, no kron(I_T, W)"
+    ),
+    "spreg.output._nonspat_mid (PooledOLS)": (
+        "PooledOLS._nonspat_mid: torchspreg.diagnostics on the device"
+    ),
+}
 
 _WIDE_WARN = (
     "Assuming panel is in wide format.\n"
@@ -733,12 +756,12 @@ def _f64(d: dict) -> dict:
     return {k: (v if isinstance(v, int) else np.float64(v)) for k, v in d.items()}
 
 
-def _check_spat_diag(spat_diag) -> None:
-    if spat_diag:
-        raise NotImplementedError(
-            "The Baltagi-Song-Koh panel LM tests (spat_diag=True) are not in "
-            "torchspreg yet (issue #34); pass spat_diag=False or use spreg.panel."
-        )
+def _bsk(reg, data: PanelData, which, spreg_compat=False):
+    """The BSK table on the fit's panel operator, and its summary rows."""
+    from .diagnostics_panel import _bsk, _bsk_text
+
+    reg.bsk = _bsk(reg, data.op, which, spreg_compat=spreg_compat)
+    return _bsk_text(reg.bsk)
 
 
 class _PanelFacade(SpregFacade):
@@ -804,10 +827,12 @@ class PooledOLS(_PanelFacade):
         Multicollinearity, normality and heteroskedasticity tests
         (:mod:`torchspreg.diagnostics`).
     spat_diag : bool
-        The Baltagi-Song-Koh LM tests; not implemented yet, so the default is
-        False (spreg's is True) and True raises ``NotImplementedError``.
-    BSK_list : list of str
-        Accepted for compatibility (used with ``spat_diag``).
+        Run the Baltagi-Song-Koh tests in ``BSK_list``
+        (:func:`~torchspreg.BSK_tests`); stored as ``bsk``.
+    BSK_list : "all", str or list of str
+        Tests for ``spat_diag``.
+    spreg_compat : bool
+        spreg main's LMJ p-value (see :func:`~torchspreg.BSK_tests`).
     name_y, name_x, name_w, name_ds : optional
         Names for the summary.
     latex : bool
@@ -828,6 +853,8 @@ class PooledOLS(_PanelFacade):
         Observations (``N T``), periods and coefficients.
     r2, ar2, f_stat, logll, aic, schwarz, std_err, t_stat
         Fit statistics, as spreg.
+    bsk : pandas.DataFrame
+        The BSK tests (with ``spat_diag``).
     summary : str
     torch_fit : PanelFit
 
@@ -855,7 +882,7 @@ class PooledOLS(_PanelFacade):
         robust=None,
         vm=False,
         nonspat_diag=False,
-        spat_diag=False,
+        spat_diag=True,
         BSK_list=("LMJ", "LM1", "LM2"),  # noqa: N803 (spreg's name)
         name_y=None,
         name_x=None,
@@ -864,9 +891,8 @@ class PooledOLS(_PanelFacade):
         latex=False,
         device=None,
         dtype=None,
+        spreg_compat=False,
     ):
-        del BSK_list
-        _check_spat_diag(spat_diag)
         if robust is not None and robust != "white":
             raise ValueError(
                 f"robust={robust!r} is not supported by PooledOLS: use None or "
@@ -915,7 +941,12 @@ class PooledOLS(_PanelFacade):
         self._set_output(self.name_x, self._var_types(data, constant=True))
         self.other_top = self._top()
         self.other_mid = self._nonspat_mid(U, data.X) if nonspat_diag else ""
-        self._summarize(vm=vm, robust=robust, other_end="", latex=latex)
+        other_end = ""
+        if spat_diag:
+            other_end = "\nSPATIAL DIAGNOSTIC TESTS\n" + f"{'-' * 84}\n" + _TEST_HEAD
+            which = BSK_list if isinstance(BSK_list, str) else list(BSK_list)
+            other_end += _bsk(self, data, which, spreg_compat)
+        self._summarize(vm=vm, robust=robust, other_end=other_end, latex=latex)
 
     def _nonspat_mid(self, U, X) -> str:
         """spreg's ``_nonspat_mid`` (without the White test) on the device."""
@@ -1079,9 +1110,8 @@ class PanelRE(_PanelFacade):
     name_y, name_x, name_w, name_ds, latex
         As :class:`PooledOLS`.
     spat_diag : bool
-        spreg's ``LMC_spatial`` Baltagi-Song-Koh test; not implemented yet,
-        so the default is False (spreg's is True) and True raises
-        ``NotImplementedError``.
+        Run the Baltagi-Song-Koh ``LMC_spatial`` test
+        (:func:`~torchspreg.BSK_tests`); stored as ``bsk``.
     device : str or torch.device, optional
         Device for the n-length work.
     dtype : torch.dtype, optional
@@ -1105,6 +1135,8 @@ class PanelRE(_PanelFacade):
         positive definite (often when RE is badly inconsistent).
     hausman_df : int
         Number of time-varying regressors compared.
+    bsk : pandas.DataFrame
+        The ``LMC_spatial`` test (with ``spat_diag``).
     summary : str
     torch_fit : PanelFit
 
@@ -1130,7 +1162,7 @@ class PanelRE(_PanelFacade):
         slx_lags=0,
         slx_vars="all",
         time_effects=False,
-        spat_diag=False,
+        spat_diag=True,
         vm=False,
         name_y=None,
         name_x=None,
@@ -1140,7 +1172,6 @@ class PanelRE(_PanelFacade):
         device=None,
         dtype=None,
     ):
-        _check_spat_diag(spat_diag)
         data = self._prepare(
             y,
             x,
@@ -1245,10 +1276,13 @@ class PanelRE(_PanelFacade):
         other_end += f"Sigma2_mu (Individual)            {self.sigma2_mu:12.4f}\n"
         other_end += f"Theta (Quasi-demeaning weight)    {self.theta:12.4f}\n"
         other_end += rule
-        if not np.isnan(self.hausman_stat):
+        if spat_diag or not np.isnan(self.hausman_stat):
             other_end += "\nDIAGNOSTIC TESTS\n" + rule + _TEST_HEAD
+        if not np.isnan(self.hausman_stat):
             other_end += (
                 f"Hausman Specification Test     {self.hausman_df:3d}   "
                 f"{self.hausman_stat:12.4f}       {self.hausman_p:8.5f}\n"
             )
+        if spat_diag:
+            other_end += _bsk(self, data, ["LMC_spatial"])
         self._summarize(vm=vm, other_end=other_end, latex=latex)

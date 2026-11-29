@@ -8,8 +8,11 @@ renames or removes breaks only the facades that use it (and the named test
 runs against the latest spreg release and spreg ``main``.
 
 Helpers whose spreg version would densify or require a libpysal ``W`` are
-vendored instead (:data:`VENDORED`); the impacts report, for example, comes
-from the matrix-free :mod:`torchspreg.impacts`.
+reimplemented instead and listed in :data:`REIMPLEMENTED` (spreg function:
+how torchspreg does it); the impacts report, for example, comes from the
+matrix-free :mod:`torchspreg.impacts`. No spreg code runs for these. Each
+module lists its own in a ``_REIMPLEMENTED`` dict; :data:`REIMPLEMENTED`
+merges them on first access.
 """
 
 from __future__ import annotations
@@ -17,6 +20,7 @@ from __future__ import annotations
 import contextlib
 import importlib
 import io
+import pkgutil
 
 import numpy as np
 import spreg.diagnostics as DIAG  # noqa: N812
@@ -30,18 +34,21 @@ from .models import comfac_test, spatial_lags
 
 __all__ = [
     "DIAG",
+    "REIMPLEMENTED",
     "REUSED",
     "SUPPORTED_METHODS",
     "USER",
-    "VENDORED",
     "RegressionPropsVM",
     "RegressionPropsY",
     "check_method",
     "check_unsupported",
+    "collect_reimplemented",
     "flex_wx",
     "iter_msg",
     "name_w",
     "quiet_output",
+    "regime_impact_selection",
+    "regime_spat_diag_out",
     "set_warn",
     "spat_diag_out",
     "summary_impacts",
@@ -55,6 +62,8 @@ REUSED: dict[str, tuple[str, tuple[str, ...]]] = {
     "_spat_pseudo_r2": ("spreg.output", ("reg",)),
     "_summary_dwh": ("spreg.output", ("reg",)),
     "_summary_iteration": ("spreg.output", ("reg",)),
+    "_probit_out": ("spreg.output", ("reg", "spat_diag")),
+    "_nslx_out": ("spreg.output", ("reg", "section")),
     "_summary_impacts": (
         "spreg.output",
         ("reg", "w", "spat_impacts", "slx_lags", "slx_vars"),
@@ -82,180 +91,43 @@ REUSED: dict[str, tuple[str, tuple[str, ...]]] = {
     "set_name_q": ("spreg.user_output", ("name_q", "q")),
     "set_name_h": ("spreg.user_output", ("name_x", "name_q")),
     "set_name_yend_sp": ("spreg.user_output", ("name_y",)),
-    "set_name_spatial_lags": ("spreg.user_output", ("names", "w_lags")),
-    "set_name_q_sp": ("spreg.user_output", ("name_x", "w_lags", "name_q", "lag_q")),
+    "set_name_spatial_lags": ("spreg.user_output", ("names", "w_lags", "slx_vars")),
+    "set_name_q_sp": (
+        "spreg.user_output",
+        ("name_x", "w_lags", "name_q", "lag_q", "force_all"),
+    ),
     "set_name_w": ("spreg.user_output", ("name_w", "w")),
+    "_sp_effects": (
+        "spreg.sputils",
+        ("reg", "variables", "spmult", "slx_lags", "slx_vars"),
+    ),
 }
 
-#: spreg helpers torchspreg replaces, and why.
-VENDORED: dict[str, str] = {
-    "spreg.user_output.check_weights": (
-        "torchspreg.operators.as_operator: any weights (Graph, W, sparse, "
-        "WeightsOperator) without building a libpysal W or densifying"
-    ),
-    "spreg.utils.RegressionProps_basic": (
-        "SpregFacade._set_fit: arrays come back from the torch fit"
-    ),
+#: spreg helpers this module reimplements: spreg name -> how torchspreg does
+#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.
+_REIMPLEMENTED: dict[str, str] = {
     "spreg.user_output.flex_wx": (
         "flex_wx: the spatial lags of x are built on the operator's device"
     ),
-    "spreg.utils.get_lags": (
-        "torchspreg.spatial_lags: one operator product per lag order, on the "
-        "device (also get_lags_split and the panel form)"
-    ),
-    "spreg.diagnostics_sp.comfac_test": (
-        "torchspreg.comfac_test: the same Wald test, k x k algebra on vm"
-    ),
     "spreg.output._spat_diag_out": (
         "spat_diag_out: the ML common factor block without touching w"
-    ),
-    "spreg.output._spat_diag_out (TSLS)": (
-        "torchspreg.twosls._ak_summary (type 'yend'): spreg's spDcache needs a "
-        "libpysal W and forms (W' + W) W"
-    ),
-    "spreg.diagnostics_sp.akTest": (
-        "torchspreg.diagnostics_sp.akTest / AKtest: from one product W [u, Z] "
-        "and the exact traces S0, S1"
-    ),
-    "spreg.diagnostics.dwh": (
-        "torchspreg.diagnostics.dwh: first stages and the augmented regression "
-        "from the Gram of [Z, H, y], without a pass over the data"
-    ),
-    "spreg.user_output.flex_wx (TSLS)": (
-        "torchspreg.twosls._slx: W^j X through the WeightsOperator on the device"
-    ),
-    "spreg.sputils.spmultiplier": (
-        "torchspreg.impacts.spmultiplier: 'full' and 'power' multipliers from "
-        "eigenvalues or trace moments, without the dense inverse or powers of W"
-    ),
-    "spreg.sputils.i_multipliers": (
-        "torchspreg.impacts.i_multipliers: row and column sums from two "
-        "resolvent solves, the diagonal by probing or Rademacher probes"
-    ),
-    "spreg.sputils._sp_effects": (
-        "torchspreg.impacts.spatial_impacts: direct, indirect and total "
-        "effects, spatial Durbin included (spreg or LeSage-Pace convention)"
     ),
     "spreg.output._summary_impacts": (
         "summary_impacts: spreg's impacts block from torchspreg.impacts "
         "(the weights stay an operator)"
     ),
-    "spreg.output._nonspat_top (ml=False)": (
-        "OLS._nonspat_top: the F test from the Gram of [X, y] of the fit "
-        "(diagnostics.f_stat), without another pass over the data"
+    "spreg.output._summary_impacts (ML regimes)": (
+        "regime_impact_selection + summary_impacts: spreg's selection of the "
+        "regime coefficients, multipliers from torchspreg.impacts"
     ),
-    "spreg.output._nonspat_mid": (
-        "OLS._nonspat_mid: condition number, Jarque-Bera, Breusch-Pagan, "
-        "Koenker-Bassett and White from torchspreg.diagnostics on the device "
-        "(spreg forms the n x k(k+1)/2 White products on the host)"
-    ),
-    "spreg.output._summary_vif": (
-        "OLS._summary_vif: diagnostics.vif, one inverse instead of k regressions"
-    ),
-    "spreg.output._spat_diag_out (OLS)": (
-        "OLS._spat_diag_out: LM tests and Moran's I from diagnostics_sp, "
-        "matrix-free on any WeightsOperator (spreg's spDcache needs a libpysal W)"
-    ),
-    "spreg.user_output.flex_wx (OLS)": (
-        "OLS._slx: spatial lags of X through the WeightsOperator on the device"
-    ),
-    "spreg.robust.robust_vm (OLS)": (
-        "ols._fit: the same sandwich from shifted columns [X - 1c', 1] summed "
-        "over row blocks (float32-safe); HAC through KernelWeights.matmat"
-    ),
-    "spreg.error_sp._momentsGM_Error": (
-        "error_sp.moments_kp98: two products with W and the exact tr(W'W), "
-        "without forming W'W"
-    ),
-    "spreg.utils._moments2eqs": (
-        "error_sp.moments_2eqs: A1 applied matrix-free (A1Operator)"
-    ),
-    "spreg.utils.optim_moments": (
-        "error_sp.optim_moments: same L-BFGS-B start, scaling and bounds, "
-        "on the k x k moments"
-    ),
-    "spreg.utils.get_spFilter": (
-        "error_sp.spatial_filter: on the device, panels without kron(I_T, W)"
-    ),
-    "spreg.utils.set_endog": (
-        "error_sp._set_endog: lags with WeightsOperator products (needs a W)"
-    ),
-    "spreg.user_output.flex_wx (GM)": (
-        "error_sp._flex_wx: lags with WeightsOperator products (needs a W)"
-    ),
-    "spreg.utils.sp_att": (
-        "error_sp._sp_att: (I - rho W)^-1 by the matrix-free resolvent"
-    ),
-    "spreg.utils.set_endog (GM_Lag)": (
-        "twosls_sp.set_endog: W y and W^j X by WeightsOperator products; with "
-        "yend and slx_lags the instruments start at W^(s+1) X unless "
-        "spreg_compat=True"
-    ),
-    "spreg.utils.sp_att (GM_Lag)": (
-        "twosls_sp.sp_att: (I - rho W)^-1 (predy - rho W y) by one resolvent "
-        "solve on the device, with hard_bound"
-    ),
-    "spreg.output._spat_diag_out (GM_Lag)": (
-        "GM_Lag._spat_diag: the AK test from W [u, Z] and S1, and the common "
-        "factor test on vm, without a libpysal W"
-    ),
-    "spreg.error_sp_het.get_vc_het": (
-        "error_sp_het.psi_het: Hadamard forms of W, no A1 E A1 product"
-    ),
-    "spreg.error_sp_het.get_vm_het": (
-        "error_sp_het._vm_het: Sigma as a vector, Grams on the device"
-    ),
-    "spreg.error_sp_het.get_a1a2": (
-        "error_sp_het._Het.a1a2: transposed resolvent instead of inverse_prod"
-    ),
-    "spreg.panel_utils.prepare_panel": (
-        "panel.prepare_panel: takes any weights; SLX lags by PanelOperator"
-    ),
-    "spreg.panel_utils.check_panel": (
-        "panel.check_panel: the number of units instead of a libpysal W"
-    ),
-    "spreg.panel_utils.demean_panel": (
-        "panel.demean_panel: means of a (T, N, k) view, no kron(J_T, I_N)"
-    ),
-    "spreg.panel_utils.time_inv_check": (
-        "panel.time_inv_check: also on tensors, with a float32 threshold"
-    ),
-    "spreg.utils.get_lags (panel)": (
-        "panel.PanelOperator: W per period on (N, T p) blocks, no kron(I_T, W)"
-    ),
-    "spreg.output._nonspat_mid (PooledOLS)": (
-        "PooledOLS._nonspat_mid: torchspreg.diagnostics on the device"
-    ),
-    "spreg.error_sp_het.get_Omega_GS2SLS": (
-        "error_sp_het._omega_gs2sls: H'Sigma H and H'Sigma [a1 a2] as Grams"
-    ),
-    "spreg.utils.get_A1_hom, get_A2_hom": (
-        "operators.A1Operator, A2Operator: applied matrix-free, exact traces"
-    ),
-    "spreg.error_sp_hom.moments_hom": (
-        "error_sp_hom.moments_hom: A1 and A2 applied to [u, W u]"
-    ),
-    "spreg.error_sp_hom.get_vc_hom": (
-        "error_sp_hom.psi_hom: traces from the trace kernels, no A1 A1 product; "
-        "no scipy.sparse.csr reference (removed in SciPy 2.0)"
-    ),
-    "spreg.error_sp_hom.get_omega_hom, get_omega_hom_ols": (
-        "error_sp_hom._vm_hom, _vm_hom_ols: k x k Grams on the device"
-    ),
-    "spreg.regimes.w_regimes": (
-        "torchspreg.regimes.w_regimes (also w_regime, w_regimes_union): "
-        "operators from a masked CSR or a label-aware raster stencil, no "
-        "libpysal w_subset"
-    ),
-    "spreg.regimes.Regimes_Frame": (
-        "torchspreg.regimes.RegimeDesign: an integer regime index and "
-        "per-regime Grams instead of the n x (k R) sparse design (regimeX_setup, "
-        "x2xsp)"
-    ),
-    "spreg.regimes.Wald": (
-        "torchspreg.regimes.Wald: accepts an array q (spreg's `if not q` raises)"
+    "spreg.output._spat_diag_out (ML regimes)": (
+        "regime_spat_diag_out: the common factor test on vm, without a W"
     ),
 }
+
+#: spreg helpers torchspreg replaces, and why: the ``_REIMPLEMENTED`` dicts of
+#: all modules, merged on first access (see :func:`collect_reimplemented`).
+REIMPLEMENTED: dict[str, str]
 
 SUPPORTED_METHODS = ("FULL", "LU", "ORD", "CHEB", "MC")
 
@@ -264,8 +136,37 @@ SUPPORTED_METHODS = ("FULL", "LU", "ORD", "CHEB", "MC")
 _HAS_W = object()
 
 
+def collect_reimplemented() -> dict[str, str]:
+    """Merge the ``_REIMPLEMENTED`` dict of every torchspreg module.
+
+    Each module lists the spreg helpers it replaces, so a new estimator edits
+    only its own file. Raises ``ValueError`` if two modules claim one key.
+    """
+    import torchspreg
+
+    merged: dict[str, str] = {}
+    owner: dict[str, str] = {}
+    for info in pkgutil.iter_modules(torchspreg.__path__):
+        if info.name == "tests":
+            continue
+        name = f"torchspreg.{info.name}"
+        entries = getattr(importlib.import_module(name), "_REIMPLEMENTED", {})
+        for key, how in entries.items():
+            if key in merged:
+                raise ValueError(f"{key!r} is in both {owner[key]} and {name}")
+            merged[key], owner[key] = how, name
+    return merged
+
+
 def __getattr__(name: str):
-    """Resolve a private spreg helper from :data:`REUSED` on first use."""
+    """Resolve :data:`REIMPLEMENTED` or a private spreg helper on first use.
+
+    :data:`REIMPLEMENTED` is built lazily because the modules it collects
+    import this one.
+    """
+    if name == "REIMPLEMENTED":
+        globals()[name] = collect_reimplemented()
+        return globals()[name]
     if name.startswith("_") and name in REUSED:
         return getattr(importlib.import_module(REUSED[name][0]), name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
@@ -302,14 +203,48 @@ def _impact_selection(reg, slx_lags: int, slx_vars) -> np.ndarray:
     return S
 
 
-def summary_impacts(reg, op, spat_impacts, slx_lags=0, slx_vars="All", **kw):
+def regime_impact_selection(reg, slx_lags: int):
+    """``S`` and names for the impacts of a pooled regimes model.
+
+    spreg's ``_summary_impacts(..., regimes=True)``: the ``x`` coefficients
+    other than the regime constants, and for lag ``j`` the coefficient
+    ``j * m`` places further on, ``m`` being the number of those variables in
+    the first regime (``_sp_effects``).
+    """
+    out = reg.output
+    var = out[out["var_type"] == "x"]
+    var = var[~var["var_names"].str.endswith("_CONSTANT")]
+    idx = var.index.to_numpy()
+    k = idx.size
+    S = np.zeros((k * (slx_lags + 1) + 1, len(out)))
+    S[np.arange(k), idx] = 1.0
+    if slx_lags:
+        chunk = int((var["regime"] == out["regime"].iloc[0]).sum())
+        for j in range(slx_lags):
+            S[k * (j + 1) + np.arange(k), idx + (j + 1) * chunk] = 1.0
+    S[-1, np.flatnonzero(out["var_type"].to_numpy() == "rho")] = 1.0
+    return S, list(var["var_names"])
+
+
+def summary_impacts(
+    reg,
+    op,
+    spat_impacts,
+    slx_lags=0,
+    slx_vars="All",
+    *,
+    selection=None,
+    names=None,
+    **kw,
+):
     """spreg's impacts report (``spreg.output._summary_impacts``), matrix-free.
 
     Returns ``(sp_multipliers, text, impacts)``: spreg's dictionary of
     ``(adi, aii, ati)`` by method, the summary text, and a dictionary of
-    :class:`torchspreg.impacts.Impacts` by method. ``kw`` is passed to
-    :func:`torchspreg.impacts.spatial_impacts` (``durbin``, ``draws``,
-    ``series``, ``how``, ``logdet``, ...).
+    :class:`torchspreg.impacts.Impacts` by method. ``selection`` and ``names``
+    (from :func:`regime_impact_selection`) replace the coefficient selection.
+    ``kw`` is passed to :func:`torchspreg.impacts.spatial_impacts`
+    (``durbin``, ``draws``, ``series``, ``how``, ``logdet``, ...).
     """
     methods = [spat_impacts] if isinstance(spat_impacts, str) else spat_impacts
     methods = [m.lower() for m in methods]
@@ -322,10 +257,11 @@ def summary_impacts(reg, op, spat_impacts, slx_lags=0, slx_vars="All", **kw):
         return None, text, {}
     if "all" in methods:
         methods = ["simple", "full", "power"]
-    S = _impact_selection(reg, slx_lags, slx_vars)
+    S = _impact_selection(reg, slx_lags, slx_vars) if selection is None else selection
     params = S @ np.asarray(reg.betas, dtype=np.float64).ravel()
     k = (S.shape[0] - 1) // (slx_lags + 1)
-    names = list(reg.output.loc[reg.output["var_type"] == "x", "var_names"])
+    if names is None:
+        names = list(reg.output.loc[reg.output["var_type"] == "x", "var_names"])
     kw.setdefault("_backend_cache", {})  # eigenvalues or moments shared by methods
     if kw.get("draws"):
         kw["cov"] = S @ np.asarray(reg.vm, dtype=np.float64) @ S.T
@@ -392,6 +328,32 @@ def spat_diag_out(reg) -> str:
         vt = reg.output["var_type"]
         ix, iw, ir = (reg.output.index[vt == t].tolist() for t in ("x", "wx", "rho"))
         idx = ix + iw + ir
+        reg.cfh_test = comfac_test(
+            reg.rho, reg.betas[ix], reg.betas[iw], reg.vm[np.ix_(idx, idx)]
+        )
+        stat, p = reg.cfh_test
+        name = "Common Factor Hypothesis Test"
+        out += f"{name:<27s}    {len(iw):2d}   {stat:12.3f}        {p:9.4f}\n"
+    return out
+
+
+def regime_spat_diag_out(reg, slx_vars="All") -> str:
+    """spreg's ML spatial-dependence block for a pooled regimes model.
+
+    The common factor test pairs the ``x`` coefficients of every regime (then
+    the global ones) with the regime ``wx`` coefficients, as spreg's
+    ``_spat_diag_out``. spreg runs it for any ``slx_vars`` (and fails when
+    some ``x`` are not lagged); here it is skipped then.
+    """
+    out = "\nDIAGNOSTICS FOR SPATIAL DEPENDENCE\n"
+    out += "TEST                              DF         VALUE           PROB\n"
+    if reg.slx_lags == 1 and not isinstance(slx_vars, list):
+        o = reg.output
+        iw = o.index[(o["var_type"] == "wx") & (o["regime"] != "_Global")].tolist()
+        ix = []
+        for m in o["regime"].unique():
+            ix.extend(o.index[(o["regime"] == m) & (o["var_type"] == "x")].tolist())
+        idx = ix + iw + o.index[o["var_type"] == "rho"].tolist()
         reg.cfh_test = comfac_test(
             reg.rho, reg.betas[ix], reg.betas[iw], reg.vm[np.ix_(idx, idx)]
         )

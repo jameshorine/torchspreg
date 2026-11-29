@@ -1,20 +1,27 @@
 # torchspreg
 
 [![Continuous Integration](https://github.com/jameshorine/torchspreg/actions/workflows/testing.yml/badge.svg)](https://github.com/jameshorine/torchspreg/actions/workflows/testing.yml)
+[![PyPI](https://img.shields.io/pypi/v/torchspreg)](https://pypi.org/project/torchspreg/)
+[![Docs](https://img.shields.io/badge/docs-online-blue)](https://jameshorine.github.io/torchspreg/)
 [![SPEC 0 — Minimum Supported Dependencies](https://img.shields.io/badge/SPEC-0-green?labelColor=%23004811&color=%235CA038)](https://scientific-python.org/specs/spec-0000/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
 **Matrix-free, differentiable spatial econometrics in PyTorch.**
 
-Maximum-likelihood spatial lag and spatial error models for millions of
-observations, on CPU, Apple silicon (MPS) and CUDA. Built for
-[PySAL](https://pysal.org):
+spreg-compatible spatial regression for millions of observations, on CPU,
+Apple silicon (MPS) and CUDA. Built for [PySAL](https://pysal.org):
 
-* takes `libpysal` `Graph` or `W` weights;
-* `ML_Lag` and `ML_Error` have [spreg](https://github.com/pysal/spreg)'s
-  interface, attributes and summary;
-* reproduces spreg's estimates exactly, 78 to 261 times faster on real
-  data ([benchmarks](#benchmarks)).
+* takes `libpysal` `Graph` or `W` weights, or a raster mask;
+* each model has [spreg](https://github.com/pysal/spreg)'s class name,
+  arguments, attributes and summary ([scope](#scope));
+* reproduces spreg's estimates, 78 to 261 times faster on real data
+  ([benchmarks](#benchmarks)), and runs where spreg runs out of memory;
+* matrix-free: never forms an n × n matrix, so memory grows with n;
+* differentiable: the likelihoods work as PyTorch losses.
+
+**Documentation:** <https://jameshorine.github.io/torchspreg/>. New to it? The
+[tutorial](https://jameshorine.github.io/torchspreg/stable/user-guide/tutorial.html)
+walks through an analysis from OLS diagnostics to spatial Durbin impacts.
 
 ## Installation
 
@@ -100,18 +107,31 @@ Apple M2, each configuration in a fresh process ([details](https://github.com/ja
 
 ## Validation
 
-The tests compare every attribute of `spreg.ML_Lag` and `spreg.ML_Error`
-(columbus and baltim; `"full"`, `"ord"`, `"lu"`; rtol 1e-6), check the
-matrix-free estimators against the exact ones within their error bounds, and
-check `RasterWeights` against libpysal.
+Every estimator is tested against spreg on libpysal example data (columbus,
+baltim, NCOVR): attributes, summaries and tests, at rtol 1e-6 to 1e-8. The
+matrix-free methods are checked against the exact ones within their error
+bounds, `RasterWeights` against libpysal, and each model at n = 10⁶ on CPU and
+MPS. Where spreg has a known defect, torchspreg corrects it by default and
+reproduces spreg with `spreg_compat=True`.
 
 ## Scope
 
-ML lag and error models, with SLX terms (`slx_lags`: spatial Durbin and
-SLX-error) and the common factor test; spreg's "simple", "full" and "power"
-impacts, matrix-free (`torchspreg.impacts`); matrix-free LM tests and Moran's I
-of OLS residuals; White and HAC covariance; and `torchspreg.nn` losses.
-Planned: GMM.
+| Family | Classes |
+|---|---|
+| OLS and diagnostics | `OLS` (LM tests, Moran's I, White and HAC), `LMtests`, `MoranRes` |
+| ML lag and error | `ML_Lag`, `ML_Error`; SLX and spatial Durbin via `slx_lags`; impacts |
+| GMM | `GM_Lag`, `GM_Error`, `GM_Endog_Error`, `GM_Combo` (KP98, `_Het`, `_Hom`), `GMM_Error`, `TSLS` |
+| Regimes | `OLS_Regimes`, `TSLS_Regimes`, `GM_Lag_Regimes`, `ML_Lag_Regimes`, `ML_Error_Regimes`, the GM error regimes (KP98, `_Het`, `_Hom`), `GMM_Error_Regimes` |
+| Endogenous regimes | `Skater_reg`, `OLS_Endog_Regimes`, `TSLS_Endog_Regimes`, `GM_Lag_Endog_Regimes` |
+| Panels | `PooledOLS`, `PanelFE`, `PanelRE`; ML: `ML_LagFE`, `ML_ErrorFE`, `ML_ErrorPooled`, `ML_LagRE`, `ML_ErrorRE`; GM: `GM_ErrorPooled`, `GM_ErrorRE`; `BSK_tests`, `panel_Hausman` |
+| Systems | `SUR`, `ThreeSLS`, with spatial LM tests; spatial SUR: `SURerrorGM`, `SURerrorML`, `SURlagIV` |
+| Limited dependent | `Probit`, with spatial tests on its residuals |
+| Nonlinear SLX | `NSLX` |
+| Specification search | `stge_classic`, `stge_kb`, `stge_pre`, `gets_gns`, `gets_sdm` |
+| PyTorch | `torchspreg.nn` losses; `SpatialLag`, `SpatialError` on any device |
+
+Every spreg estimator family has a counterpart
+([tracking issue](https://github.com/jameshorine/torchspreg/issues/45)).
 
 ## Contributing
 

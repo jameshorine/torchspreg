@@ -60,6 +60,34 @@ from .robust import as_kernel, check_robust
 
 __all__ = ["OLSFit", "fit_ols", "BaseOLS", "BaseWLS", "OLS"]
 
+#: spreg helpers this module reimplements: spreg name -> how torchspreg does
+#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.
+_REIMPLEMENTED: dict[str, str] = {
+    "spreg.output._nonspat_top (ml=False)": (
+        "OLS._nonspat_top: the F test from the Gram of [X, y] of the fit "
+        "(diagnostics.f_stat), without another pass over the data"
+    ),
+    "spreg.output._nonspat_mid": (
+        "OLS._nonspat_mid: condition number, Jarque-Bera, Breusch-Pagan, "
+        "Koenker-Bassett and White from torchspreg.diagnostics on the device "
+        "(spreg forms the n x k(k+1)/2 White products on the host)"
+    ),
+    "spreg.output._summary_vif": (
+        "OLS._summary_vif: diagnostics.vif, one inverse instead of k regressions"
+    ),
+    "spreg.output._spat_diag_out (OLS)": (
+        "OLS._spat_diag_out: LM tests and Moran's I from diagnostics_sp, "
+        "matrix-free on any WeightsOperator (spreg's spDcache needs a libpysal W)"
+    ),
+    "spreg.user_output.flex_wx (OLS)": (
+        "OLS._slx: spatial lags of X through the WeightsOperator on the device"
+    ),
+    "spreg.robust.robust_vm (OLS)": (
+        "ols._fit: the same sandwich from shifted columns [X - 1c', 1] summed "
+        "over row blocks (float32-safe); HAC through KernelWeights.matmat"
+    ),
+}
+
 # elements per streamed row block (32 MB in float64), as in diagnostics
 _CHUNK = 1 << 22
 # rows per partial sum in reduced precision
@@ -649,8 +677,9 @@ class OLS(BaseOLS):
         Number of spatial lags of ``x`` added as regressors (SLX).
     slx_vars : "All" or list of bool
         Columns of ``x`` (after constant removal) that are lagged.
-    regimes : None
-        Must be None: regimes (``spreg.OLS_Regimes``) are not supported yet.
+    regimes : list, array or pandas.Series, optional
+        Regime of each observation: the fit becomes
+        :class:`~torchspreg.OLS_Regimes` (as in spreg; ``vif`` is dropped).
     sig2n_k : bool
         ``sig2`` divides by ``n - k`` (else ``n``).
     nonspat_diag : bool
@@ -677,8 +706,8 @@ class OLS(BaseOLS):
     dtype : torch.dtype, optional
         Floating dtype (float64 by default; float32 on MPS).
     **kwargs
-        Options of ``spreg.OLS_Regimes``; ignored without ``regimes`` (as in
-        spreg).
+        Options of :class:`~torchspreg.OLS_Regimes`; ignored without
+        ``regimes`` (as in spreg).
 
     Attributes
     ----------
@@ -763,13 +792,37 @@ class OLS(BaseOLS):
         latex=False,
         device=None,
         dtype=None,
-        **kwargs,  # noqa: ARG002
+        **kwargs,
     ):
         if regimes is not None:
-            raise NotImplementedError(
-                "regimes are not supported by torchspreg.OLS yet; use "
-                "spreg.OLS_Regimes."
+            from .ols_regimes import OLS_Regimes
+
+            self.__class__ = OLS_Regimes
+            self.__init__(
+                y=y,
+                x=x,
+                regimes=regimes,
+                w=w,
+                robust=robust,
+                gwk=gwk,
+                slx_lags=slx_lags,
+                sig2n_k=sig2n_k,
+                nonspat_diag=nonspat_diag,
+                spat_diag=spat_diag,
+                moran=moran,
+                white_test=white_test,
+                vm=vm,
+                name_y=name_y,
+                name_x=name_x,
+                name_w=name_w,
+                name_gwk=name_gwk,
+                name_ds=name_ds,
+                latex=latex,
+                device=device,
+                dtype=dtype,
+                **kwargs,
             )
+            return
         n = C.USER.check_arrays(y, x)
         if isinstance(w, WeightsOperator) and device is None and dtype is None:
             dev, dt = w.device, w.dtype
@@ -849,11 +902,17 @@ class OLS(BaseOLS):
         return np.hstack([x, as_cpu64(WX)]), torch.cat([X, WX], dim=1)
 
     # -- report ------------------------------------------------------------------
-    def _nonspat_top(self) -> str:
-        """Fit statistics (spreg's ``_nonspat_top`` with ``ml=False``)."""
+    def _nonspat_top(self, f_stat=None) -> str:
+        """Fit statistics (spreg's ``_nonspat_top`` with ``ml=False``).
+
+        ``f_stat`` defaults to :func:`~torchspreg.diagnostics.f_stat` on the
+        Gram of the fit (constant first in ``X``).
+        """
         n, k = self.n, self.k
         self.sig2ML = self.sig2n
-        self.f_stat = _f64(D.f_stat(self.torch_fit.gram(0), n))
+        if f_stat is None:
+            f_stat = D.f_stat(self.torch_fit.gram(0), n)
+        self.f_stat = _f64(f_stat)
         self.logll = np.float64(D.log_likelihood(self.utu, n))
         self.aic = np.float64(D.akaike(self.logll, k))
         self.schwarz = np.float64(D.schwarz(self.logll, k, n))
@@ -875,14 +934,23 @@ class OLS(BaseOLS):
             out += line % (la, float(va), lb, float(vb))
         return out
 
-    def _nonspat_mid(self, U, X, white_test: bool) -> str:
-        """Collinearity, normality and heteroskedasticity (``_nonspat_mid``)."""
+    def _nonspat_mid(self, U, X, white_test: bool, het=None) -> str:
+        """Collinearity, normality and heteroskedasticity (``_nonspat_mid``).
+
+        ``het(white_test)`` may supply the Breusch-Pagan, Koenker-Bassett and
+        White results (``None`` without ``white_test``) instead of
+        :mod:`torchspreg.diagnostics` on ``U`` and ``X``.
+        """
         self.mulColli = D.condition_index(self.xtx)
         self.jarque_bera = _f64_dict(D.jarque_bera(U))
-        self.breusch_pagan = _f64_dict(D.breusch_pagan(U, X))
-        self.koenker_bassett = _f64_dict(D.koenker_bassett(U, X))
+        if het is None:
+            bp, kb = D.breusch_pagan(U, X), D.koenker_bassett(U, X)
+            wh = D.white(U, X) if white_test else None
+        else:
+            bp, kb, wh = het(white_test)
+        self.breusch_pagan = _f64_dict(bp)
+        self.koenker_bassett = _f64_dict(kb)
         if white_test:
-            wh = D.white(U, X)
             self.white = wh if isinstance(wh, str) else _f64_dict(wh)
         row = "%-27s      %2d   %12.3f        %9.4f\n"
         head = "TEST                             DF        VALUE           PROB\n"
@@ -932,31 +1000,37 @@ class OLS(BaseOLS):
                 pass
         for name, value in lm.items():
             setattr(self, _LM_ATTR[name], _f64(value))
-        row = "%-27s      %2d   %12.3f        %9.4f\n"
-        out = "\nDIAGNOSTICS FOR SPATIAL DEPENDENCE\n- SARERR -\n"
-        if not moran:
-            out += "TEST                              DF       VALUE           PROB\n"
-        else:
-            out += "TEST                           MI/DF       VALUE           PROB\n"
+        if moran:
             mi = cache.moran(z=True)
             self.moran_res = _f64((mi["I"], mi["zI"], mi["p_norm"]))
-            out += "%-27s  %8.4f    %9.3f        %9.4f\n" % (
-                "Moran's I (error)",
-                *self.moran_res,
-            )
-        out += row % ("Lagrange Multiplier (lag)", 1, *self.lm_lag)
-        out += row % ("Robust LM (lag)", 1, *self.rlm_lag)
-        out += row % ("Lagrange Multiplier (error)", 1, *self.lm_error)
-        out += row % ("Robust LM (error)", 1, *self.rlm_error)
-        out += row % ("Lagrange Multiplier (SARMA)", 2, *self.lm_sarma)
-        if koley_bera:
-            out += (
-                "\n- Spatial Durbin -\n"
-                "TEST                              DF       VALUE           PROB\n"
-            )
-            out += row % ("LM test for WX", self.k - 1, *self.lm_wx)
-            out += row % ("Robust LM WX test", self.k - 1, *self.rlm_wx)
-            out += row % ("Lagrange Multiplier (lag)", 1, *self.lm_lag)
-            out += row % ("Robust LM Lag - SDM", 1, *self.rlm_durlag)
-            out += row % ("Joint test for SDM", self.k, *self.lm_spdurbin)
-        return out
+        return _spat_diag_text(self, moran, koley_bera)
+
+
+def _spat_diag_text(reg, moran: bool, koley_bera: bool) -> str:
+    """spreg's OLS spatial-dependence block from the test attributes of ``reg``."""
+    row = "%-27s      %2d   %12.3f        %9.4f\n"
+    out = "\nDIAGNOSTICS FOR SPATIAL DEPENDENCE\n- SARERR -\n"
+    if not moran:
+        out += "TEST                              DF       VALUE           PROB\n"
+    else:
+        out += "TEST                           MI/DF       VALUE           PROB\n"
+        out += "%-27s  %8.4f    %9.3f        %9.4f\n" % (
+            "Moran's I (error)",
+            *reg.moran_res,
+        )
+    out += row % ("Lagrange Multiplier (lag)", 1, *reg.lm_lag)
+    out += row % ("Robust LM (lag)", 1, *reg.rlm_lag)
+    out += row % ("Lagrange Multiplier (error)", 1, *reg.lm_error)
+    out += row % ("Robust LM (error)", 1, *reg.rlm_error)
+    out += row % ("Lagrange Multiplier (SARMA)", 2, *reg.lm_sarma)
+    if koley_bera:
+        out += (
+            "\n- Spatial Durbin -\n"
+            "TEST                              DF       VALUE           PROB\n"
+        )
+        out += row % ("LM test for WX", reg.k - 1, *reg.lm_wx)
+        out += row % ("Robust LM WX test", reg.k - 1, *reg.rlm_wx)
+        out += row % ("Lagrange Multiplier (lag)", 1, *reg.lm_lag)
+        out += row % ("Robust LM Lag - SDM", 1, *reg.rlm_durlag)
+        out += row % ("Joint test for SDM", reg.k, *reg.lm_spdurbin)
+    return out

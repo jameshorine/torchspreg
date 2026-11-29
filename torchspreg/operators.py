@@ -34,7 +34,7 @@ import torch
 from scipy import ndimage
 from scipy.sparse import csgraph
 
-from ._config import resolve_device_dtype, to_cpu64, to_device
+from ._config import moved_dtype, resolve_device_dtype, to_cpu64, to_device
 from ._probes import probe_batches
 
 __all__ = [
@@ -45,6 +45,18 @@ __all__ = [
     "A1Operator",
     "A2Operator",
 ]
+
+#: spreg helpers this module reimplements: spreg name -> how torchspreg does
+#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.
+_REIMPLEMENTED: dict[str, str] = {
+    "spreg.user_output.check_weights": (
+        "torchspreg.operators.as_operator: any weights (Graph, W, sparse, "
+        "WeightsOperator) without building a libpysal W or densifying"
+    ),
+    "spreg.utils.get_A1_hom, get_A2_hom": (
+        "operators.A1Operator, A2Operator: applied matrix-free, exact traces"
+    ),
+}
 
 _ROWSUM_ATOL = 1e-10
 
@@ -588,7 +600,7 @@ class SparseWeights(WeightsOperator):
 
     def to(self, device=None, dtype=None):
         device = self.device if device is None else device
-        dtype = self.dtype if dtype is None else dtype
+        dtype = moved_dtype(self.dtype, device, dtype)
         return SparseWeights(self._csr, device, dtype, _structure=self._structure)
 
     def to_scipy(self):
@@ -901,7 +913,7 @@ class RasterWeights(WeightsOperator):
 
     def to(self, device=None, dtype=None):
         device = self.device if device is None else device
-        dtype = self.dtype if dtype is None else dtype
+        dtype = moved_dtype(self.dtype, device, dtype)
         op = RasterWeights(self.mask, self.contiguity, device, dtype)
         if hasattr(self, "dims"):
             op.dims = self.dims

@@ -25,7 +25,9 @@ classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
     "Operating System :: OS Independent",
+    "Environment :: GPU :: NVIDIA CUDA",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering :: GIS",
@@ -65,7 +67,9 @@ docs = [
 dev = ["pre-commit", "ruff", "torchspreg[tests]"]
 
 [project.urls]
+Documentation = "https://jameshorine.github.io/torchspreg/"
 Repository = "https://github.com/jameshorine/torchspreg"
+Changelog = "https://github.com/jameshorine/torchspreg/releases"
 Issues = "https://github.com/jameshorine/torchspreg/issues"
 
 [tool.setuptools.packages.find]
@@ -79,7 +83,7 @@ line-length = 88
 extend-include = ["*.ipynb"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "UP", "N", "B", "A", "C4", "SIM", "ARG"]
+select = ["E", "F", "W", "I", "UP", "N", "B", "A", "C4", "SIM", "ARG", "RUF022"]
 ignore = [
     "N802", # function name should be lowercase (spreg-style ML_Lag API)
     "N801", # class name should use CapWords (ML_Lag, ML_Error mirror spreg)
@@ -90,6 +94,8 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "torchspreg/tests/*" = ["ARG"]
+# sorted __all__ only in the package's shared list; module lists are grouped
+"!torchspreg/__init__.py" = ["RUF022"]
 
 [tool.coverage.run]
 source = ["./torchspreg"]

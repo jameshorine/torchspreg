@@ -6,6 +6,10 @@ kernelspec:
   display_name: Python 3
   language: python
   name: python3
+guide:
+  group: Cross-sectional models
+  order: 50
+  summary: Choosing a model by a sequence of tests
 ---
 
 # Specification search

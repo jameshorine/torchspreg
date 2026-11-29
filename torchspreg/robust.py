@@ -26,7 +26,7 @@ import scipy.sparse as sp
 import torch
 from scipy.spatial import cKDTree
 
-from ._config import as_cpu64, resolve_device_dtype, to_cpu64, to_device
+from ._config import as_cpu64, moved_dtype, resolve_device_dtype, to_cpu64, to_device
 from .operators import WeightsOperator, _to_csr, _to_torch_sparse
 
 __all__ = [
@@ -245,7 +245,7 @@ class KernelWeights:
     def to(self, device=None, dtype=None) -> KernelWeights:
         """Copy to another device and/or dtype (``None`` keeps the current)."""
         device = self.device if device is None else device
-        dtype = self.dtype if dtype is None else dtype
+        dtype = moved_dtype(self.dtype, device, dtype)
         op = KernelWeights(self._csr, device, dtype)
         op.function, op.bandwidth = self.function, self.bandwidth
         return op

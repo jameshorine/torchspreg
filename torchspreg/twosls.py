@@ -39,6 +39,18 @@ from .robust import as_kernel, check_robust, robust_vm
 
 __all__ = ["BaseTSLS", "TSLS", "TSLSFit", "tsls_fit"]
 
+#: spreg helpers this module reimplements: spreg name -> how torchspreg does
+#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.
+_REIMPLEMENTED: dict[str, str] = {
+    "spreg.output._spat_diag_out (TSLS)": (
+        "torchspreg.twosls._ak_summary (type 'yend'): spreg's spDcache needs a "
+        "libpysal W and forms (W' + W) W"
+    ),
+    "spreg.user_output.flex_wx (TSLS)": (
+        "torchspreg.twosls._slx: W^j X through the WeightsOperator on the device"
+    ),
+}
+
 
 @dataclass
 class TSLSFit:
@@ -464,8 +476,10 @@ class TSLS(BaseTSLS):
         warning for HAC).
     nonspat_diag : bool
         Compute the Durbin-Wu-Hausman test.
-    regimes : None
-        Must be None (``TSLS_Regimes`` is not implemented).
+    regimes : list, array or pandas.Series, optional
+        Regime of each observation: the result is a
+        :class:`~torchspreg.TSLS_Regimes` (spreg's dispatch; ``slx_vars`` is
+        passed on, which spreg drops).
     vm : bool
         Include the variance-covariance matrix in the summary.
     name_y, name_x, name_yend, name_q, name_w, name_gwk, name_ds : str or list
@@ -477,7 +491,7 @@ class TSLS(BaseTSLS):
     dtype : torch.dtype, optional
         Floating dtype (float64 by default; float32 on MPS).
     **kwargs
-        Ignored (spreg passes them to ``TSLS_Regimes``).
+        Passed to ``TSLS_Regimes`` with ``regimes``; otherwise ignored.
 
     Attributes
     ----------
@@ -553,9 +567,39 @@ class TSLS(BaseTSLS):
         latex=False,
         device=None,
         dtype=None,
-        **kwargs,  # noqa: ARG002
+        **kwargs,
     ):
-        C.check_unsupported(regimes)
+        if regimes is not None:
+            from .twosls_regimes import TSLS_Regimes
+
+            self.__class__ = TSLS_Regimes
+            self.__init__(
+                y=y,
+                x=x,
+                yend=yend,
+                q=q,
+                regimes=regimes,
+                w=w,
+                robust=robust,
+                gwk=gwk,
+                slx_lags=slx_lags,
+                slx_vars=slx_vars,
+                sig2n_k=sig2n_k,
+                spat_diag=spat_diag,
+                vm=vm,
+                name_y=name_y,
+                name_x=name_x,
+                name_yend=name_yend,
+                name_q=name_q,
+                name_w=name_w,
+                name_gwk=name_gwk,
+                name_ds=name_ds,
+                latex=latex,
+                device=device,
+                dtype=dtype,
+                **kwargs,
+            )
+            return
         spat_diag, warn = C.USER.check_spat_diag(
             spat_diag=spat_diag, w=w, robust=robust, slx_lags=slx_lags
         )
