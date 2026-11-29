@@ -41,8 +41,9 @@ $$
   the log-determinant is then exact and cheap at every step.
   `method="cheb"` is the matrix-free choice for large $n$ ({doc}`raster`).
 - $\rho$ must stay where $I - \rho W$ is invertible. For a row-standardized
-  $W$ the eigenvalues lie in $[-1, 1]$, so $\rho = \tanh(r)$ with an
-  unconstrained $r$ is always valid.
+  $W$ every eigenvalue has modulus at most 1 (real, in $[-1, 1]$, for
+  contiguity weights), so $\rho = \tanh(r) \in (-1, 1)$ with an
+  unconstrained $r$ always keeps $I - \rho W$ invertible.
 
 Every computation below runs on the CPU in float64 with fixed seeds:
 
@@ -159,19 +160,30 @@ print(tuple(X1.shape), tuple(y1.shape))
 
 ### Gradient descent against `ML_Lag`
 
-`ML_Lag` maximizes the same likelihood with a line search over $\rho$. The
-loss below starts at $\beta = 0$, $\rho = 0$:
+`ML_Lag` maximizes the same likelihood by a bounded one-dimensional search
+over $\rho$ ($\beta$ and $\sigma^2$ concentrated out). spreg runs the same
+specification as the reference. Every model on this page uses
+`method="ord"`. The loss below starts at $\beta = 0$, $\rho = 0$.
+
+| defect in spreg 1.9.2 | here |
+|---|---|
+| `ML_Lag`, `ML_Error` (and every model with z-statistics) print the class name while building the summary: a leftover `print` in `spreg.output.out_part_top` ([#117](https://github.com/jameshorine/torchspreg/issues/117)) | the output is discarded |
+| `ML_Error(method="ord")` passes `tol` to SciPy's bounded `minimize_scalar`, which warns that it treats it as an absolute tolerance ([#117](https://github.com/jameshorine/torchspreg/issues/117)) | the `RuntimeWarning` is silenced |
 
 ```{code-cell} ipython3
-ml1 = torchspreg.ML_Lag(y1.numpy(), x1.numpy(), op, name_x=["x1", "x2"])
+ml1 = torchspreg.ML_Lag(y1.numpy(), x1.numpy(), op, method="ord", name_x=["x1", "x2"])
+w1 = Graph.from_sparse(op.to_scipy()).to_W()
+with contextlib.redirect_stdout(io.StringIO()):  # spreg 1.9.2 prints "ML_Lag" (#117)
+    sp1 = spreg.ML_Lag(y1.numpy(), x1.numpy(), w1, method="ord")
 
 nll1 = SpatialLagNLL(op, method="ord")
 lin1 = linear(3)
 rho1, hist1 = train(nll1, y1, X1, lin1, epochs=600, name="1. linear, simulated")
 
 gd1 = np.r_[lin1.weight.detach().numpy().ravel(), rho1]
-cmp1 = pd.DataFrame({"true": [*BETA, RHO], "ML_Lag": ml1.betas.ravel(),
-                     "gradient descent": gd1}, index=ml1.name_x)
+cmp1 = pd.DataFrame({"true": [*BETA, RHO], "spreg ML_Lag": sp1.betas.ravel(),
+                     "ML_Lag": ml1.betas.ravel(), "gradient descent": gd1,
+                     "SE (ML_Lag)": np.sqrt(np.diag(ml1.vm))}, index=ml1.name_x)
 print(f"log-likelihood: ML_Lag {ml1.logll:.4f}, gradient descent {-hist1['loss'][-1]:.4f}")
 cmp1.round(6)
 ```
@@ -179,12 +191,18 @@ cmp1.round(6)
 ```{code-cell} ipython3
 TOL = 1e-5
 d1 = (cmp1["gradient descent"] - cmp1["ML_Lag"]).abs().max()
-print(f"check: max |gradient descent - ML_Lag| = {d1:.1e} < {TOL:g}: {d1 < TOL}")
-assert d1 < TOL
+d1s = (cmp1["ML_Lag"] - cmp1["spreg ML_Lag"]).abs().max()
+z1 = ((cmp1["ML_Lag"] - cmp1["true"]) / cmp1["SE (ML_Lag)"]).abs().max()
+ok1 = d1 < TOL and d1s < TOL and z1 < 3
+print(f"check: max |gradient descent - ML_Lag| = {d1:.1e}, max |ML_Lag - spreg| = "
+      f"{d1s:.1e}, both < {TOL:g}; max |estimate - true| / SE = {z1:.2f} < 3: {ok1}")
+assert ok1
 ```
 
-The two agree to well within the tolerance. The fixed seeds make the run
-reproducible: training again gives the same numbers bit for bit:
+Gradient descent, torchspreg and spreg agree to well within the tolerance,
+and every estimate is within 3 standard errors of its true value. The fixed
+seeds make the run reproducible: training again gives the same numbers bit
+for bit:
 
 ```{code-cell} ipython3
 lin_again = linear(3)
@@ -247,7 +265,10 @@ describe_weights(op2.to_scipy())
 | MLP, no $\rho$ | same MLP | none ($\rho = 0$) |
 
 Both networks start from the same weights (seed 0) and take 1500 Adam steps
-at learning rate 0.01:
+at learning rate 0.01. Training stops after this fixed budget. The loss is
+still falling (change over the last 100 steps printed), so each network's
+log-likelihood is a lower bound on its maximum. A fourth fit, `ML_Lag` on the
+true basis $[\sin(2x_1), x_2^2]$, serves as a yardstick:
 
 ```{code-cell} ipython3
 def mlp():
@@ -263,7 +284,16 @@ rho_sp, hist_sp = train(nll2, y2, x2, net_sp, epochs=1500, lr=0.01,
                         name="2. MLP + rho, simulated")
 _, hist_ns = train(nll2, y2, x2, net_ns, spatial=False, epochs=1500, lr=0.01,
                    name="2. MLP, no rho, simulated")
-ml2 = torchspreg.ML_Lag(y2.numpy(), x2.numpy(), op2, name_x=["x1", "x2"])
+ml2 = torchspreg.ML_Lag(y2.numpy(), x2.numpy(), op2, method="ord", name_x=["x1", "x2"])
+
+
+def basis(x):
+    return torch.column_stack([torch.sin(2 * x[:, 0]), x[:, 1] ** 2])
+
+
+ml2o = torchspreg.ML_Lag(y2.numpy(), basis(x2).numpy(), op2, method="ord")
+for m, h in {"MLP + rho": hist_sp, "MLP, no rho": hist_ns}.items():
+    print(f"{m}: loss change over the last 100 steps {h['loss'][-1] - h['loss'][-101]:.1f}")
 ```
 
 On the held-out map, each model gives $\hat f(x)$, and its prediction of $y$
@@ -271,34 +301,58 @@ from $x$ and $W$ is $(I - \hat\rho W)^{-1} \hat f(x)$:
 
 ```{code-cell} ipython3
 X2h = torch.column_stack([torch.ones(n2, dtype=DTYPE), x2h])
+f_h = f_true(x2h)
 with torch.no_grad():
     f_hat = {"MLP + rho": net_sp(x2h).ravel(),
              "ML_Lag (linear)": X2h @ torch.from_numpy(ml2.betas[:3].ravel()),
              "MLP, no rho": net_ns(x2h).ravel()}
-rho_hat = {"MLP + rho": rho_sp, "ML_Lag (linear)": ml2.rho, "MLP, no rho": 0.0}
+ref_f = {"true f, rho": f_h,
+         "ML_Lag, true basis": torch.column_stack([torch.ones(n2, dtype=DTYPE), basis(x2h)])
+         @ torch.from_numpy(ml2o.betas[:3].ravel())}
+rho_hat = {"MLP + rho": rho_sp, "ML_Lag (linear)": ml2.rho, "MLP, no rho": 0.0,
+           "true f, rho": RHO2, "ML_Lag, true basis": ml2o.rho}
+se_rho = {"ML_Lag (linear)": np.sqrt(ml2.vm[-1, -1]),
+          "ML_Lag, true basis": np.sqrt(ml2o.vm[-1, -1])}
 
 
 def rmse(a, b):
     return (a - b).pow(2).mean().sqrt().item()
 
 
-f_h = f_true(x2h)
 res2 = pd.DataFrame({
-    m: {"rho": rho_hat[m],
-        "RMSE of f (held out)": rmse(f_hat[m], f_h),
-        "RMSE of y (held out)": rmse(resolvent(op2, rho_hat[m], f_hat[m][:, None]), y2h)}
-    for m in f_hat}).T
-print(f"true rho = {RHO2}; noise s.d. = {SIGMA2 ** 0.5}")
+    m: {"rho": rho_hat[m], "SE of rho": se_rho.get(m, np.nan),
+        "RMSE of f (held out)": rmse(fh, f_h),
+        "RMSE of y (held out)": rmse(resolvent(op2, rho_hat[m], fh[:, None]), y2h)}
+    for m, fh in {**f_hat, **ref_f}.items()}).T
+print(f"true rho = {RHO2}; s.d. of true f (held out) = {f_h.std():.3f}")
 res2.round(3)
 ```
 
-- **MLP + $\rho$** recovers $\rho$ and $f$.
+The last two rows are yardsticks: the true model shows the error in $y$ left
+when $f$ and $\rho$ are known; `ML_Lag` on the true basis shows how well $f$
+can be estimated from this sample. The check for MLP + $\rho$ (tolerances:
+2 SE of the true-basis $\hat\rho$; a quarter of the s.d. of $f$):
+
+```{code-cell} ipython3
+tol_rho = 2 * se_rho["ML_Lag, true basis"]
+e_rho = abs(rho_sp - RHO2)
+e_f = res2.loc["MLP + rho", "RMSE of f (held out)"]
+ok2 = e_rho < tol_rho and e_f < f_h.std().item() / 4
+print(f"check: |rho - {RHO2}| = {e_rho:.3f} < {tol_rho:.3f}; "
+      f"RMSE of f = {e_f:.3f} < {f_h.std().item() / 4:.3f}: {ok2}")
+z_lin = (ml2.rho - RHO2) / se_rho["ML_Lag (linear)"]
+print(f"ML_Lag (linear): rho is {z_lin:.1f} SE from the true value")
+assert ok2
+```
+
+- **MLP + $\rho$** recovers $\rho$; its error in $f$ is within a quarter of
+  the s.d. of $f$, but well above the true-basis yardstick.
 - **`ML_Lag`** cannot represent $f$. The part of $f$ it misses is spatially
-  smooth, like the covariates, and $\hat\rho$ absorbs it: $\hat\rho$ is too
-  large.
-- **MLP, no $\rho$** fits $E[y \mid x]$, which includes the spatial
-  multiplier $(I - \rho W)^{-1}$. Its $\hat f$ is not $f$. It predicts $y$
-  better than the linear model, but worse than MLP + $\rho$.
+  smooth, like the covariates, and $\hat\rho$ absorbs it: $\hat\rho$ is many
+  SE too large.
+- **MLP, no $\rho$** fits $E[y_i \mid x_i]$, which includes the neighbours'
+  share of the mean. Its $\hat f$ is not $f$. It predicts $y$ better than the
+  linear model, but worse than MLP + $\rho$.
 
 ### Training curves and the learned $f$
 
@@ -323,11 +377,16 @@ for a, (m, fh) in zip(ax, f_hat.items(), strict=True):
     a.scatter(f_h, fh, s=3, alpha=0.4)
     a.plot(lims, lims, "k--", lw=1)
     a.set(title=m, xlabel="true f (held out)", xlim=lims, ylim=lims)
-ax[0].set_ylabel("learned f");
+ax[0].set_ylabel("learned f")
+plt.show()
+fit = {m: np.polyfit(f_h.numpy(), fh.numpy(), 1) for m, fh in f_hat.items()}
+pd.DataFrame({m: {"slope": s, "intercept": c, "mean(learned f - true f)":
+                  (f_hat[m] - f_h).mean().item()} for m, (s, c) in fit.items()}).T.round(2)
 ```
 
-The network without $\rho$ lies above the diagonal and is too steep: it has
-learned the multiplied mean, not $f$.
+The network without $\rho$ lies above the diagonal, shifted up by about the
+printed mean difference: it has absorbed the neighbours' share of the mean,
+$\rho W (I - \rho W)^{-1} f$, into its own $f$.
 
 ## 3. Real data: NCOVR counties, 1990
 
@@ -382,11 +441,8 @@ component, so no island policy is needed.
 ### Linear $f$: gradient descent against `ML_Lag` and spreg
 
 The predictors are on different scales, so gradient descent works on
-standardized predictors, and the coefficients are converted back.
-
-| defect in spreg 1.9.2 | here |
-|---|---|
-| `ML_Lag` (and every model with z-statistics) prints its class name while building its summary: a leftover `print` in `spreg.output.out_part_top` ([#117](https://github.com/jameshorine/torchspreg/issues/117)) | the output is discarded |
+standardized predictors, and the coefficients are converted back. spreg's
+stray output (#117, part 1) is discarded again.
 
 ```{code-cell} ipython3
 y3 = nat[[yname]].to_numpy(dtype=float)
@@ -403,7 +459,7 @@ def unstandardize(b):
     return np.r_[b[0] - (slopes * mu3).sum(), slopes]
 
 
-ml3 = torchspreg.ML_Lag(y3, x3, w3, name_y=yname, name_x=xnames)
+ml3 = torchspreg.ML_Lag(y3, x3, w3, method="ord", name_y=yname, name_x=xnames)
 with contextlib.redirect_stdout(io.StringIO()):  # spreg 1.9.2 prints "ML_Lag" (#117)
     sp3 = spreg.ML_Lag(y3, x3, w3.to_W(), method="ord", name_y=yname, name_x=xnames)
 
@@ -431,22 +487,33 @@ The spatial error counterpart, $y = X\beta + u$ with $u = \lambda W u +
 \varepsilon$, uses `SpatialErrorNLL` and reproduces `ML_Error` the same way:
 
 ```{code-cell} ipython3
-me3 = torchspreg.ML_Error(y3, x3, w3, name_y=yname, name_x=xnames)
+me3 = torchspreg.ML_Error(y3, x3, w3, method="ord", name_y=yname, name_x=xnames)
+with contextlib.redirect_stdout(io.StringIO()), warnings.catch_warnings():
+    warnings.simplefilter("ignore", RuntimeWarning)  # spreg 1.9.2 defects (#117)
+    spe3 = spreg.ML_Error(y3, x3, w3.to_W(), method="ord", name_y=yname, name_x=xnames)
 enll3 = SpatialErrorNLL(w3, method="ord")
 lin3e = linear(6)
 lam3, hist3e = train(enll3, Y3, Z3c, lin3e, epochs=1000, name="3. linear error, NCOVR")
 gd3e = np.r_[unstandardize(lin3e.weight.detach().numpy().ravel()), lam3]
 d_e = np.abs(gd3e - me3.betas.ravel()).max()
-print(f"check: lambda {lam3:.6f} vs ML_Error {me3.lam:.6f}; "
-      f"max |GD - ML_Error| = {d_e:.1e} < {TOL:g}: {d_e < TOL}")
-assert d_e < TOL
+d_es = np.abs(me3.betas - spe3.betas).max()
+ok3e = d_e < TOL and d_es < TOL
+print(f"lambda: gradient descent {lam3:.9f}, ML_Error {me3.lam:.9f}, spreg {spe3.lam:.9f}")
+print(f"check: max |GD - ML_Error| = {d_e:.1e}, max |ML_Error - spreg| = {d_es:.1e}, "
+      f"both < {TOL:g}: {ok3e}")
+assert ok3e
 ```
+
+torchspreg and spreg differ more for `ML_Error` than for `ML_Lag`: their
+scalar searches over $\lambda$ stop at slightly different points (printed).
 
 ### Nonlinear $f$
 
 A small network replaces $X\beta$: 5 → 8 → 1 with tanh, 800 Adam steps at
-learning rate 0.01, on the standardized predictors. AIC counts the
-parameters of $f$ and $\rho$, as spreg's AIC does for `ML_Lag`:
+learning rate 0.01, on the standardized predictors. As in part 2, training
+stops after a fixed budget, so the network's log L is a lower bound on its
+maximum. AIC counts the parameters of $f$ and $\rho$, as spreg's AIC does for
+`ML_Lag`:
 
 ```{code-cell} ipython3
 torch.manual_seed(0)
@@ -461,16 +528,17 @@ res3 = pd.DataFrame({
                         "parameters": len(ml3.betas), "AIC": ml3.aic},
     "MLP + rho": {"rho": rho3n, "log L": ll_net, "parameters": k_net,
                   "AIC": 2 * k_net - 2 * ll_net}}).T
-res3.round(3)
+print(f"MLP + rho: loss change over the last 100 steps "
+      f"{hist3n['loss'][-1] - hist3n['loss'][-101]:.1f}")
+res3.astype({"parameters": int}).round(3)
 ```
 
-- The network raises the log-likelihood by more than its extra parameters
-  cost in AIC: the relation between the covariates and homicide is not
-  linear.
+- In-sample, the network gains more log-likelihood than its extra parameters
+  cost in AIC. This suggests a nonlinear relation, no more: the Gaussian
+  likelihood ignores the skew of `HR90`, and a held-out check needs a spatial
+  cross-validation design (not covered here).
 - $\hat\rho$ moves far less than in part 2: here the linear model's misfit
   is not what drives the spatial dependence.
-- Both numbers are in-sample. A held-out check on one map needs a spatial
-  cross-validation design, which this tutorial does not cover.
 
 ## Training time and devices
 
@@ -497,11 +565,10 @@ dev["ms / epoch"] = 1e3 * dev["epoch_median_s"]
 dev[["n", "device", "dtype", "setup_s", "ms / epoch", "peak_memory_gib"]].round(2)
 ```
 
-- Below a million cells, the CPU is faster than MPS.
+- At 1,600 cells the CPU is faster than MPS in both dtypes.
+- At 40,000 cells MPS beats the CPU in float64, but not in float32.
 - At a million cells, MPS and the CPU in float32 take about the same time
-  per epoch.
-- On the CPU, float32 takes less than half the time of float64 at a million
-  cells.
+  per epoch; the CPU in float64 takes more than twice as long.
 
 ## Where next
 
