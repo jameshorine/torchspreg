@@ -8,6 +8,7 @@ computation and [spreg](https://github.com/pysal/spreg).
 | [`california.py`](california.py) | California housing (Pace & Barry, 1997), n = 20,640 | `results/california-4nn[-sym]-<machine>.json` |
 | [`raster_scale.py`](raster_scale.py) | simulated rook raster, n up to 10⁶ | `results/raster-<side>x<side>-<machine>.json` |
 | [`scaling.py`](scaling.py) | simulated rook raster, n from 10³ to 10⁷, k from 2 to 128 | `results/scaling[-<t>thread]-<machine>.json` |
+| [`tutorial_raster.py`](tutorial_raster.py) | the raster tutorial's masked raster (nodata, islets), n ≈ 10³ to 10⁷; `--config small` (laptop) or `full` (#2) | `results/tutorial-raster-<config>[-<t>thread]-<machine>.json` |
 
 ## Measurement
 

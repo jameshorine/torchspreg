@@ -1,0 +1,4427 @@
+{
+  "created_utc": "2026-11-29T05:42:26+00:00",
+  "benchmark": "tutorial_raster",
+  "command": "python benchmarks/tutorial_raster.py --config small --devices cpu mps",
+  "environment": {
+    "cpu": "Apple M2",
+    "cpu_count": 8,
+    "gpu": "Apple GPU (MPS)",
+    "memory_gib": 24.0,
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "macos": "26.6.2",
+    "python": "3.14.7",
+    "python_compiler": "Clang 22.1.3 ",
+    "threads": {
+      "OMP_NUM_THREADS": "8",
+      "MKL_NUM_THREADS": "8",
+      "OPENBLAS_NUM_THREADS": "8",
+      "VECLIB_MAXIMUM_THREADS": "8",
+      "NUMEXPR_NUM_THREADS": "8",
+      "torch_threads": 8,
+      "torch_interop_threads": 8
+    },
+    "torch_threads": 8,
+    "packages": {
+      "torch": "2.15.0",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "pandas": "3.1.1",
+      "libpysal": "4.15.1",
+      "spreg": "1.9.2"
+    },
+    "blas": {
+      "numpy": {
+        "Build Dependencies": {
+          "blas": {
+            "name": "accelerate",
+            "found": true,
+            "version": "unknown",
+            "detection method": "system",
+            "openblas configuration": "unknown"
+          },
+          "lapack": {
+            "name": "accelerate",
+            "found": true,
+            "version": "unknown",
+            "detection method": "system",
+            "openblas configuration": "unknown"
+          }
+        },
+        "Compilers": {
+          "c": {
+            "name": "clang",
+            "linker": "ld64",
+            "version": "17.0.0",
+            "commands": "cc"
+          },
+          "cython": {
+            "name": "cython",
+            "linker": "cython",
+            "version": "3.3.1",
+            "commands": "cython"
+          },
+          "c++": {
+            "name": "clang",
+            "linker": "ld64",
+            "version": "17.0.0",
+            "commands": "c++"
+          }
+        },
+        "SIMD Extensions": {
+          "baseline": [
+            "NEON",
+            "NEON_FP16",
+            "NEON_VFPV4",
+            "ASIMD"
+          ],
+          "found": [
+            "ASIMDHP",
+            "ASIMDDP"
+          ],
+          "not found": [
+            "ASIMDFHM",
+            "SVE"
+          ]
+        }
+      },
+      "scipy": {
+        "Build Dependencies": {
+          "blas": {
+            "name": "Accelerate",
+            "found": true,
+            "version": "unknown",
+            "detection method": "extraframeworks",
+            "openblas configuration": "unknown",
+            "has ilp64": false,
+            "cython blas ilp64": false
+          },
+          "lapack": {
+            "name": "Accelerate",
+            "found": true,
+            "version": "unknown",
+            "detection method": "extraframeworks",
+            "openblas configuration": "unknown",
+            "has ilp64": false
+          },
+          "pybind11": {
+            "name": "pybind11",
+            "version": "3.0.4",
+            "detection method": "config-tool"
+          }
+        },
+        "Compilers": {
+          "c": {
+            "name": "clang",
+            "linker": "ld64",
+            "version": "15.0.0",
+            "commands": "cc"
+          },
+          "cython": {
+            "name": "cython",
+            "linker": "cython",
+            "version": "3.2.9",
+            "commands": "cython"
+          },
+          "c++": {
+            "name": "clang",
+            "linker": "ld64",
+            "version": "15.0.0",
+            "commands": "c++"
+          },
+          "fortran": {
+            "name": "gcc",
+            "linker": "ld64",
+            "version": "13.4.0",
+            "commands": "gfortran"
+          },
+          "pythran": {
+            "version": "0.19.0"
+          }
+        }
+      }
+    },
+    "torch_build": {
+      "cuda": null,
+      "cudnn": null,
+      "mps_available": true,
+      "parallel_info": "ATen/Parallel:\n\tat::get_num_threads() : 8\n\tat::get_num_interop_threads() : 8\nOpenMP 202011\n\tomp_get_max_threads() : 8\nMKLDNN not found\nstd::thread::hardware_concurrency() : 8\nEnvironment variables:\n\tOMP_NUM_THREADS : 8\nATen parallel backend: OpenMP\n",
+      "config": "PyTorch built with:\n  - GCC 4.2\n  - C++ Version: 202002\n  - clang 21.0.0\n  - OpenMP 202011\n  - LAPACK is enabled (usually provided by MKL)\n  - NNPACK is enabled\n  - CPU capability usage: DEFAULT\n  - Build settings: BLAS_INFO=accelerate, BUILD_TYPE=Release, COMMIT_SHA=d0f2af8b66b20da4baa50644c0cd3f887a2eae2e, CUDA_FLAGS= -DLIBCUDACXX_ENABLE_SIMPLIFIED_COMPLEX_OPERATIONS -Xfatbin -compress-all  -Wno-deprecated-gpu-targets --expt-extended-lambda -DCUB_WRAPPED_NAMESPACE=at_cuda_detail -DDISABLE_CUSPARSE_DEPRECATED -DCUDA_HAS_FP16=1 -D__CUDA_NO_HALF_OPERATORS__ -D__CUDA_NO_HALF_CONVERSIONS__ -D__CUDA_NO_HALF2_OPERATORS__ -D__CUDA_NO_BFLOAT16_CONVERSIONS__ -DC10_NODEPRECATED, CXX_COMPILER=/usr/bin/c++, CXX_FLAGS= -fvisibility-inlines-hidden -DUSE_PTHREADPOOL -DNDEBUG -DUSE_KINETO -DUSE_PYTORCH_QNNPACK -DAT_BUILD_ARM_VEC256_WITH_SLEEF -DUSE_PYTORCH_METAL_EXPORT -DSYMBOLICATE_MOBILE_DEBUG_HANDLE -DUSE_COREML_DELEGATE -O2 -fPIC -DC10_NODEPRECATED -Wall -Wextra -Werror=return-type -Werror=non-virtual-dtor -Werror=braced-scalar-init -Werror=range-loop-construct -Werror=bool-operation -Wnarrowing -Wno-missing-field-initializers -Wno-unknown-pragmas -Wno-unused-parameter -Wno-strict-overflow -Wno-strict-aliasing -Wvla-extension -Wsuggest-override -Wnewline-eof -Winconsistent-missing-override -Winconsistent-missing-destructor-override -Wno-pass-failed -Wno-error=old-style-cast -Wconstant-conversion -Qunused-arguments -faligned-new -fno-math-errno -fno-trapping-math -Werror=format -fclang-abi-compat=17 -DUSE_MPS -Wno-missing-braces, LAPACK_INFO=accelerate, TORCH_VERSION=2.15.0, USE_CUDA=OFF, USE_CUDNN=OFF, USE_CUSPARSELT=OFF, USE_EIGEN_FOR_BLAS=ON, USE_GFLAGS=OFF, USE_GLOG=OFF, USE_GLOO=ON, USE_HIPSPARSELT=OFF, USE_MKL=OFF, USE_MKLDNN=OFF, USE_MPI=OFF, USE_NCCL=OFF, USE_NNPACK=ON, USE_OPENMP=ON, USE_ROCM=OFF, USE_ROCM_KERNEL_ASSERT=OFF, USE_XCCL=OFF, USE_XPU=OFF, \n"
+    },
+    "git_commit": "59c3ddb7604a0f4651380020a5534310fb4120fe",
+    "torchspreg_from_checkout": true,
+    "code_modified": false
+  },
+  "design": {
+    "grid": "side x side cells on the unit square",
+    "mask": "land inside a wavy coastline plus 60 islets (seed 0), minus a lake and 2% scattered gaps (seed 1), minus cells without a rook neighbour",
+    "weights": "rook contiguity, row-standardized (RasterWeights)",
+    "x": "x1 = standardized (I - 0.9 W)^-1 z, x2 ~ N(0, 1), e ~ N(0, 1); numpy.random.default_rng(0)",
+    "beta": [
+      1.0,
+      2.0,
+      -1.0
+    ],
+    "rho": 0.7,
+    "rasters": [
+      {
+        "size": 3,
+        "side": 43,
+        "n": 979,
+        "steps": {
+          "grid": 1849,
+          "land and islets": 1043,
+          "minus lake": 1005,
+          "minus gaps": 989,
+          "minus isolated cells": 979
+        },
+        "rook": {
+          "nonzero": 3674,
+          "isolates": 0,
+          "components": 1
+        },
+        "queen": {
+          "nonzero": 7280,
+          "isolates": 0,
+          "components": 1
+        }
+      },
+      {
+        "size": 4,
+        "side": 135,
+        "n": 9730,
+        "steps": {
+          "grid": 18225,
+          "land and islets": 10292,
+          "minus lake": 9926,
+          "minus gaps": 9735,
+          "minus isolated cells": 9730
+        },
+        "rook": {
+          "nonzero": 37440,
+          "isolates": 0,
+          "components": 22
+        },
+        "queen": {
+          "nonzero": 74574,
+          "isolates": 0,
+          "components": 22
+        }
+      },
+      {
+        "size": 5,
+        "side": 427,
+        "n": 97337,
+        "steps": {
+          "grid": 182329,
+          "land and islets": 103006,
+          "minus lake": 99343,
+          "minus gaps": 97338,
+          "minus isolated cells": 97337
+        },
+        "rook": {
+          "nonzero": 378990,
+          "isolates": 0,
+          "components": 29
+        },
+        "queen": {
+          "nonzero": 756944,
+          "isolates": 0,
+          "components": 29
+        }
+      }
+    ]
+  },
+  "settings": {
+    "config": "small",
+    "sizes": [
+      3,
+      4,
+      5
+    ],
+    "devices": [
+      "cpu",
+      "mps"
+    ],
+    "limits": {
+      "full": 5000,
+      "ord": 5000,
+      "lu": 200000,
+      "spreg": 20000
+    },
+    "spreg_small_max": 2000,
+    "warmup": 1,
+    "repeat": 5,
+    "repeat_spreg": 3,
+    "threads": {
+      "threads": 8,
+      "OMP_NUM_THREADS": "8",
+      "MKL_NUM_THREADS": "8",
+      "OPENBLAS_NUM_THREADS": "8",
+      "VECLIB_MAXIMUM_THREADS": "8",
+      "NUMEXPR_NUM_THREADS": "8"
+    },
+    "load_average": {
+      "start": [
+        3.43,
+        5.28,
+        4.69
+      ],
+      "end": [
+        7.62,
+        6.76,
+        5.54
+      ]
+    },
+    "optimizer": {
+      "torchspreg": "scipy.optimize.minimize_scalar(method='bounded') (Brent), bounds (-1, 1), xatol = epsilon = 1e-7",
+      "spreg": "scipy.optimize.minimize_scalar(method='bounded') (Brent), bounds (-1, 1), xatol = epsilon = 1e-7 (method='LU')"
+    },
+    "timed": "torchspreg: building the raster weights operator and the estimator (setup), then the fit; spreg: the fit, from a libpysal W built untimed"
+  },
+  "equivalence": {
+    "rules": {
+      "exact": "spatial parameter within 1e-06 absolute; every beta and the log-likelihood within 1e-06 relative",
+      "approximate": "spatial parameter and every beta within 0.25 of the reference's standard errors"
+    },
+    "checks": {
+      "exact": "full, ord, spreg LU vs lu",
+      "approximate": "cheb, mc vs lu"
+    },
+    "passed": true,
+    "failed": []
+  },
+  "results": [
+    {
+      "dtype": "float64",
+      "torch_threads": 8,
+      "torch_interop_threads": 8,
+      "cold_s": 0.10737666599743534,
+      "cold_setup_s": 0.002264082999317907,
+      "cold_fit_s": 0.10511258299811743,
+      "warmup": 1,
+      "repeats": 5,
+      "samples_s": [
+        0.1194602500036126,
+        0.10431458399398252,
+        0.09911637498589698,
+        0.09270383400144055,
+        0.09290570899611339
+      ],
+      "fit_samples_s": [
+        0.11845458300376777,
+        0.10343229200225323,
+        0.09829895899747498,
+        0.0918648340011714,
+        0.0921049999888055
+      ],
+      "setup_samples_s": [
+        0.0010056669998448342,
+        0.0008822919917292893,
+        0.0008174159884219989,
+        0.0008390000002691522,
+        0.0008007090073078871
+      ],
+      "stats": {
+        "n": 5,
+        "median": 0.09911637498589698,
+        "q25": 0.09290570899611339,
+        "q75": 0.10431458399398252,
+        "iqr": 0.011408874997869134,
+        "mean": 0.10170015039620921,
+        "min": 0.09270383400144055,
+        "max": 0.1194602500036126,
+        "ci95_median": [
+          0.09270383400144055,
+          0.1194602500036126
+        ]
+      },
+      "fit_stats": {
+        "n": 5,
+        "median": 0.09829895899747498,
+        "q25": 0.0921049999888055,
+        "q75": 0.10343229200225323,
+        "iqr": 0.011327292013447732,
+        "mean": 0.10083113359869458,
+        "min": 0.0918648340011714,
+        "max": 0.11845458300376777,
+        "ci95_median": [
+          0.0918648340011714,
+          0.11845458300376777
+        ]
+      },
+      "setup_stats": {
+        "n": 5,
+        "median": 0.0008390000002691522,
+        "q25": 0.0008174159884219989,
+        "q75": 0.0008822919917292893,
+        "iqr": 6.487600330729038e-05,
+        "mean": 0.0008690167975146324,
+        "min": 0.0008007090073078871,
+        "max": 0.0010056669998448342,
+        "ci95_median": [
+          0.0008007090073078871,
+          0.0010056669998448342
+        ]
+      },
+      "spatial": 0.6863373390398358,
+      "se_spatial": 0.012352530120635998,
+      "betas": [
+        0.9842430657074961,
+        2.0652513298700104,
+        -1.0129832646398789
+      ],
+      "std_err": [
+        0.0503000214425389,
+        0.0606956476226961,
+        0.03100003008309869
+      ],
+      "logll": -1451.0195090531997,
+      "logdet_error_bound": 0.0,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.38685715198516846,
+      "thread_env": {
+        "OMP_NUM_THREADS": "8",
+        "MKL_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "VECLIB_MAXIMUM_THREADS": "8",
+        "NUMEXPR_NUM_THREADS": "8"
+      },
+      "threadpools": [
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        },
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        }
+      ],
+      "size": 3,
+      "side": 43,
+      "n": 979,
+      "model": "lag",
+      "method": "full",
+      "device": "cpu",
+      "label": "full cpu",
+      "d_truth_in_se": [
+        -0.31325899752357195,
+        1.0750578076970834,
+        -0.4188145819560795,
+        -1.1060617401239459
+      ],
+      "d_truth_max_se": 1.1060617401239459,
+      "equivalence": {
+        "kind": "exact",
+        "reference": "lu cpu",
+        "tolerance": {
+          "spatial_abs": 1e-06,
+          "betas_rel": 1e-06,
+          "logll_rel": 1e-06
+        },
+        "d_spatial": 1.6692203175239229e-12,
+        "max_rel_d_beta": 5.348058409329217e-12,
+        "rel_d_logll": 0.0,
+        "passed": true
+      }
+    },
+    {
+      "dtype": "float64",
+      "torch_threads": 8,
+      "torch_interop_threads": 8,
+      "cold_s": 0.09198179199302103,
+      "cold_setup_s": 0.06879720899451058,
+      "cold_fit_s": 0.02318458299851045,
+      "warmup": 1,
+      "repeats": 5,
+      "samples_s": [
+        0.08818550000432879,
+        0.08810991700738668,
+        0.08819416600454133,
+        0.08822558300744276,
+        0.08828729199012741
+      ],
+      "fit_samples_s": [
+        0.02198937500361353,
+        0.022012583998730406,
+        0.022038124996470287,
+        0.02207933300815057,
+        0.022032082997611724
+      ],
+      "setup_samples_s": [
+        0.06619612500071526,
+        0.06609733300865628,
+        0.06615604100807104,
+        0.0661462499992922,
+        0.06625520899251569
+      ],
+      "stats": {
+        "n": 5,
+        "median": 0.08819416600454133,
+        "q25": 0.08818550000432879,
+        "q75": 0.08822558300744276,
+        "iqr": 4.008300311397761e-05,
+        "mean": 0.0882004916027654,
+        "min": 0.08810991700738668,
+        "max": 0.08828729199012741,
+        "ci95_median": [
+          0.08810991700738668,
+          0.08828729199012741
+        ]
+      },
+      "fit_stats": {
+        "n": 5,
+        "median": 0.022032082997611724,
+        "q25": 0.022012583998730406,
+        "q75": 0.022038124996470287,
+        "iqr": 2.5540997739881277e-05,
+        "mean": 0.022030300000915305,
+        "min": 0.02198937500361353,
+        "max": 0.02207933300815057,
+        "ci95_median": [
+          0.02198937500361353,
+          0.02207933300815057
+        ]
+      },
+      "setup_stats": {
+        "n": 5,
+        "median": 0.06615604100807104,
+        "q25": 0.0661462499992922,
+        "q75": 0.06619612500071526,
+        "iqr": 4.9875001423060894e-05,
+        "mean": 0.06617019160185009,
+        "min": 0.06609733300865628,
+        "max": 0.06625520899251569,
+        "ci95_median": [
+          0.06609733300865628,
+          0.06625520899251569
+        ]
+      },
+      "spatial": 0.6863373390412071,
+      "se_spatial": 0.012352530120610865,
+      "betas": [
+        0.984243065703172,
+        2.0652513298642603,
+        -1.0129832646395038
+      ],
+      "std_err": [
+        0.05030002144247046,
+        0.0606956476226328,
+        0.031000030083087972
+      ],
+      "logll": -1451.0195090531997,
+      "logdet_error_bound": 0.0,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.37271223217248917,
+      "thread_env": {
+        "OMP_NUM_THREADS": "8",
+        "MKL_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "VECLIB_MAXIMUM_THREADS": "8",
+        "NUMEXPR_NUM_THREADS": "8"
+      },
+      "threadpools": [
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        },
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        }
+      ],
+      "size": 3,
+      "side": 43,
+      "n": 979,
+      "model": "lag",
+      "method": "ord",
+      "device": "cpu",
+      "label": "ord cpu",
+      "d_truth_in_se": [
+        -0.3132589976099643,
+        1.0750578076034687,
+        -0.41881458194412646,
+        -1.1060617400151878
+      ],
+      "d_truth_max_se": 1.1060617400151878,
+      "equivalence": {
+        "kind": "exact",
+        "reference": "lu cpu",
+        "tolerance": {
+          "spatial_abs": 1e-06,
+          "betas_rel": 1e-06,
+          "logll_rel": 1e-06
+        },
+        "d_spatial": 2.97983859809392e-13,
+        "max_rel_d_beta": 9.547364881583247e-13,
+        "rel_d_logll": 0.0,
+        "passed": true
+      }
+    },
+    {
+      "dtype": "float64",
+      "torch_threads": 8,
+      "torch_interop_threads": 8,
+      "cold_s": 0.039987707990803756,
+      "cold_setup_s": 0.0009784579888219014,
+      "cold_fit_s": 0.039009250001981854,
+      "warmup": 1,
+      "repeats": 5,
+      "samples_s": [
+        0.03657787499832921,
+        0.03662600000097882,
+        0.03659899999911431,
+        0.03656395799771417,
+        0.03665266701136716
+      ],
+      "fit_samples_s": [
+        0.035988208997878246,
+        0.0360509999882197,
+        0.036027416004799306,
+        0.036005750007461756,
+        0.03609787501045503
+      ],
+      "setup_samples_s": [
+        0.0005896660004509613,
+        0.0005750000127591193,
+        0.0005715839943150058,
+        0.0005582079902524129,
+        0.0005547920009121299
+      ],
+      "stats": {
+        "n": 5,
+        "median": 0.03659899999911431,
+        "q25": 0.03657787499832921,
+        "q75": 0.03662600000097882,
+        "iqr": 4.8125002649612725e-05,
+        "mean": 0.03660390000150073,
+        "min": 0.03656395799771417,
+        "max": 0.03665266701136716,
+        "ci95_median": [
+          0.03656395799771417,
+          0.03665266701136716
+        ]
+      },
+      "fit_stats": {
+        "n": 5,
+        "median": 0.036027416004799306,
+        "q25": 0.036005750007461756,
+        "q75": 0.0360509999882197,
+        "iqr": 4.5249980757944286e-05,
+        "mean": 0.03603405000176281,
+        "min": 0.035988208997878246,
+        "max": 0.03609787501045503,
+        "ci95_median": [
+          0.035988208997878246,
+          0.03609787501045503
+        ]
+      },
+      "setup_stats": {
+        "n": 5,
+        "median": 0.0005715839943150058,
+        "q25": 0.0005582079902524129,
+        "q75": 0.0005750000127591193,
+        "iqr": 1.6792022506706417e-05,
+        "mean": 0.0005698499997379258,
+        "min": 0.0005547920009121299,
+        "max": 0.0005896660004509613,
+        "ci95_median": [
+          0.0005547920009121299,
+          0.0005896660004509613
+        ]
+      },
+      "spatial": 0.6863373390415051,
+      "se_spatial": 0.012352530120605403,
+      "betas": [
+        0.9842430657022323,
+        2.0652513298630106,
+        -1.0129832646394226
+      ],
+      "std_err": [
+        0.0503000214424556,
+        0.06069564762261904,
+        0.031000030083085675
+      ],
+      "logll": -1451.0195090531997,
+      "logdet_error_bound": 0.0,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.3728037625551224,
+      "thread_env": {
+        "OMP_NUM_THREADS": "8",
+        "MKL_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "VECLIB_MAXIMUM_THREADS": "8",
+        "NUMEXPR_NUM_THREADS": "8"
+      },
+      "threadpools": [
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        },
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        }
+      ],
+      "size": 3,
+      "side": 43,
+      "n": 979,
+      "model": "lag",
+      "method": "lu",
+      "device": "cpu",
+      "label": "lu cpu",
+      "d_truth_in_se": [
+        -0.3132589976287386,
+        1.0750578075831232,
+        -0.4188145819415359,
+        -1.1060617399915535
+      ],
+      "d_truth_max_se": 1.1060617399915535,
+      "equivalence": null
+    },
+    {
+      "dtype": "float64",
+      "torch_threads": 8,
+      "torch_interop_threads": 8,
+      "cold_s": 0.06767404101265129,
+      "cold_setup_s": 0.04261791599856224,
+      "cold_fit_s": 0.025056125014089048,
+      "warmup": 1,
+      "repeats": 5,
+      "samples_s": [
+        0.0645087080047233,
+        0.06462370799272321,
+        0.06660166700021364,
+        0.06376858400471974,
+        0.06456349999643862
+      ],
+      "fit_samples_s": [
+        0.02238183301233221,
+        0.023098166988347657,
+        0.024392499995883554,
+        0.02259950000734534,
+        0.022427042000344954
+      ],
+      "setup_samples_s": [
+        0.042126874992391095,
+        0.041525541004375555,
+        0.042209167004330084,
+        0.0411690839973744,
+        0.04213645799609367
+      ],
+      "stats": {
+        "n": 5,
+        "median": 0.06456349999643862,
+        "q25": 0.0645087080047233,
+        "q75": 0.06462370799272321,
+        "iqr": 0.00011499998799990863,
+        "mean": 0.0648132333997637,
+        "min": 0.06376858400471974,
+        "max": 0.06660166700021364,
+        "ci95_median": [
+          0.06376858400471974,
+          0.06660166700021364
+        ]
+      },
+      "fit_stats": {
+        "n": 5,
+        "median": 0.02259950000734534,
+        "q25": 0.022427042000344954,
+        "q75": 0.023098166988347657,
+        "iqr": 0.0006711249880027026,
+        "mean": 0.022979808400850742,
+        "min": 0.02238183301233221,
+        "max": 0.024392499995883554,
+        "ci95_median": [
+          0.02238183301233221,
+          0.024392499995883554
+        ]
+      },
+      "setup_stats": {
+        "n": 5,
+        "median": 0.042126874992391095,
+        "q25": 0.041525541004375555,
+        "q75": 0.04213645799609367,
+        "iqr": 0.0006109169917181134,
+        "mean": 0.04183342499891296,
+        "min": 0.0411690839973744,
+        "max": 0.042209167004330084,
+        "ci95_median": [
+          0.0411690839973744,
+          0.042209167004330084
+        ]
+      },
+      "spatial": 0.6863716436819106,
+      "se_spatial": 0.012351901254830487,
+      "betas": [
+        0.9841348914298971,
+        2.0651074847237583,
+        -1.012973886017717
+      ],
+      "std_err": [
+        0.050298308920927313,
+        0.06069406338746118,
+        0.03099976200524592
+      ],
+      "logll": -1450.967045333831,
+      "logdet_error_bound": 8.546037894560039e-48,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.37254440784454346,
+      "thread_env": {
+        "OMP_NUM_THREADS": "8",
+        "MKL_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "VECLIB_MAXIMUM_THREADS": "8",
+        "NUMEXPR_NUM_THREADS": "8"
+      },
+      "threadpools": [
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        },
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        }
+      ],
+      "size": 3,
+      "side": 43,
+      "n": 979,
+      "model": "lag",
+      "method": "cheb",
+      "device": "cpu",
+      "label": "cheb cpu",
+      "d_truth_in_se": [
+        -0.3154203175109537,
+        1.072715865275365,
+        -0.41851566523386846,
+        -1.1033407762031506
+      ],
+      "d_truth_max_se": 1.1033407762031506,
+      "equivalence": {
+        "kind": "approximate",
+        "reference": "lu cpu",
+        "tolerance": {
+          "in_reference_se": 0.25
+        },
+        "d_spatial_in_se": 0.0027771347303434577,
+        "max_d_beta_in_se": 0.002369941583731572,
+        "passed": true
+      }
+    },
+    {
+      "dtype": "float32",
+      "torch_threads": 8,
+      "torch_interop_threads": 8,
+      "cold_s": 0.24861850000161212,
+      "cold_setup_s": 0.1749175420118263,
+      "cold_fit_s": 0.07370095798978582,
+      "warmup": 1,
+      "repeats": 5,
+      "samples_s": [
+        0.11036037500889506,
+        0.11611874999653082,
+        0.10948654200183228,
+        0.1252458749950165,
+        0.13134437499684282
+      ],
+      "fit_samples_s": [
+        0.026441417008754797,
+        0.0264332920050947,
+        0.026160666995565407,
+        0.028847834008047357,
+        0.02845258399611339
+      ],
+      "setup_samples_s": [
+        0.08391895800014026,
+        0.08968545799143612,
+        0.08332587500626687,
+        0.09639804098696914,
+        0.10289179100072943
+      ],
+      "stats": {
+        "n": 5,
+        "median": 0.11611874999653082,
+        "q25": 0.11036037500889506,
+        "q75": 0.1252458749950165,
+        "iqr": 0.014885499986121431,
+        "mean": 0.1185111833998235,
+        "min": 0.10948654200183228,
+        "max": 0.13134437499684282,
+        "ci95_median": [
+          0.10948654200183228,
+          0.13134437499684282
+        ]
+      },
+      "fit_stats": {
+        "n": 5,
+        "median": 0.026441417008754797,
+        "q25": 0.0264332920050947,
+        "q75": 0.02845258399611339,
+        "iqr": 0.00201929199101869,
+        "mean": 0.02726715880271513,
+        "min": 0.026160666995565407,
+        "max": 0.028847834008047357,
+        "ci95_median": [
+          0.026160666995565407,
+          0.028847834008047357
+        ]
+      },
+      "setup_stats": {
+        "n": 5,
+        "median": 0.08968545799143612,
+        "q25": 0.08391895800014026,
+        "q75": 0.09639804098696914,
+        "iqr": 0.012479082986828871,
+        "mean": 0.09124402459710837,
+        "min": 0.08332587500626687,
+        "max": 0.10289179100072943,
+        "ci95_median": [
+          0.08332587500626687,
+          0.10289179100072943
+        ]
+      },
+      "spatial": 0.6863716587343077,
+      "se_spatial": 0.012351896027187222,
+      "betas": [
+        0.984134836677161,
+        2.065107835256709,
+        -1.0129738103350927
+      ],
+      "std_err": [
+        0.05029829642397429,
+        0.06069405412991655,
+        0.03099976159725346
+      ],
+      "logll": -1450.9670149424571,
+      "logdet_error_bound": 8.54606924714582e-48,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.3905499577522278,
+      "thread_env": {
+        "OMP_NUM_THREADS": "8",
+        "MKL_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "VECLIB_MAXIMUM_THREADS": "8",
+        "NUMEXPR_NUM_THREADS": "8"
+      },
+      "threadpools": [
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        },
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        }
+      ],
+      "size": 3,
+      "side": 43,
+      "n": 979,
+      "model": "lag",
+      "method": "cheb",
+      "device": "mps",
+      "label": "cheb mps",
+      "d_truth_in_se": [
+        -0.31542148443972035,
+        1.072721804303015,
+        -0.4185132293482596,
+        -1.1033400245351388
+      ],
+      "d_truth_max_se": 1.1033400245351388,
+      "equivalence": {
+        "kind": "approximate",
+        "reference": "lu cpu",
+        "tolerance": {
+          "in_reference_se": 0.25
+        },
+        "d_spatial_in_se": 0.002778353298277279,
+        "max_d_beta_in_se": 0.002364166326947999,
+        "passed": true
+      }
+    },
+    {
+      "dtype": "float64",
+      "torch_threads": 8,
+      "torch_interop_threads": 8,
+      "cold_s": 0.058644000004278496,
+      "cold_setup_s": 0.033754417003365234,
+      "cold_fit_s": 0.024889583000913262,
+      "warmup": 1,
+      "repeats": 5,
+      "samples_s": [
+        0.05578945801244117,
+        0.05562800000188872,
+        0.05511320799996611,
+        0.05545116700523067,
+        0.05499291700834874
+      ],
+      "fit_samples_s": [
+        0.022433667007135227,
+        0.022374167005182244,
+        0.022380958005669527,
+        0.02229783400252927,
+        0.0223255420132773
+      ],
+      "setup_samples_s": [
+        0.033355791005305946,
+        0.03325383299670648,
+        0.03273224999429658,
+        0.0331533330027014,
+        0.03266737499507144
+      ],
+      "stats": {
+        "n": 5,
+        "median": 0.05545116700523067,
+        "q25": 0.05511320799996611,
+        "q75": 0.05562800000188872,
+        "iqr": 0.0005147920019226149,
+        "mean": 0.05539495000557508,
+        "min": 0.05499291700834874,
+        "max": 0.05578945801244117,
+        "ci95_median": [
+          0.05499291700834874,
+          0.05578945801244117
+        ]
+      },
+      "fit_stats": {
+        "n": 5,
+        "median": 0.022374167005182244,
+        "q25": 0.0223255420132773,
+        "q75": 0.022380958005669527,
+        "iqr": 5.5415992392227054e-05,
+        "mean": 0.022362433606758714,
+        "min": 0.02229783400252927,
+        "max": 0.022433667007135227,
+        "ci95_median": [
+          0.02229783400252927,
+          0.022433667007135227
+        ]
+      },
+      "setup_stats": {
+        "n": 5,
+        "median": 0.0331533330027014,
+        "q25": 0.03273224999429658,
+        "q75": 0.03325383299670648,
+        "iqr": 0.0005215830024098977,
+        "mean": 0.03303251639881637,
+        "min": 0.03266737499507144,
+        "max": 0.033355791005305946,
+        "ci95_median": [
+          0.03266737499507144,
+          0.033355791005305946
+        ]
+      },
+      "spatial": 0.685992933063303,
+      "se_spatial": 0.012358844214973113,
+      "betas": [
+        0.9853290956281997,
+        2.066695482179088,
+        -1.013077422553467
+      ],
+      "std_err": [
+        0.050317224769853675,
+        0.0607115665347486,
+        0.031002733506204992
+      ],
+      "logll": -1451.4483426396177,
+      "logdet_error_bound": 9.055607333178544e-16,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.37197983264923096,
+      "thread_env": {
+        "OMP_NUM_THREADS": "8",
+        "MKL_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "VECLIB_MAXIMUM_THREADS": "8",
+        "NUMEXPR_NUM_THREADS": "8"
+      },
+      "threadpools": [
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        },
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        }
+      ],
+      "size": 3,
+      "side": 43,
+      "n": 979,
+      "model": "lag",
+      "method": "mc",
+      "device": "cpu",
+      "label": "mc cpu",
+      "d_truth_in_se": [
+        -0.29156823411671956,
+        1.0985630249042315,
+        -0.4218151457789924,
+        -1.133363823756834
+      ],
+      "d_truth_max_se": 1.133363823756834,
+      "equivalence": {
+        "kind": "approximate",
+        "reference": "lu cpu",
+        "tolerance": {
+          "in_reference_se": 0.25
+        },
+        "d_spatial_in_se": 0.027881411730181434,
+        "max_d_beta_in_se": 0.023793342235286157,
+        "passed": true
+      }
+    },
+    {
+      "dtype": "float64",
+      "cold_s": 0.12127420899923891,
+      "cold_setup_s": 3.2919924706220627e-06,
+      "cold_fit_s": 0.12127091700676829,
+      "warmup": 1,
+      "repeats": 3,
+      "samples_s": [
+        0.11666704098752234,
+        0.11586579200229608,
+        0.11580004199640825
+      ],
+      "fit_samples_s": [
+        0.11666612498811446,
+        0.11586475001240615,
+        0.11579904198879376
+      ],
+      "setup_samples_s": [
+        9.159994078800082e-07,
+        1.0419898899272084e-06,
+        1.00000761449337e-06
+      ],
+      "stats": {
+        "n": 3,
+        "median": 0.11586579200229608,
+        "q25": 0.11583291699935216,
+        "q75": 0.11626641649490921,
+        "iqr": 0.0004334994955570437,
+        "mean": 0.11611095832874223,
+        "min": 0.11580004199640825,
+        "max": 0.11666704098752234,
+        "ci95_median": [
+          0.11580004199640825,
+          0.11666704098752234
+        ]
+      },
+      "fit_stats": {
+        "n": 3,
+        "median": 0.11586475001240615,
+        "q25": 0.11583189600059995,
+        "q75": 0.1162654375002603,
+        "iqr": 0.0004335414996603504,
+        "mean": 0.11610997232977145,
+        "min": 0.11579904198879376,
+        "max": 0.11666612498811446,
+        "ci95_median": [
+          0.11579904198879376,
+          0.11666612498811446
+        ]
+      },
+      "setup_stats": {
+        "n": 3,
+        "median": 1.00000761449337e-06,
+        "q25": 9.580035111866891e-07,
+        "q75": 1.0209987522102892e-06,
+        "iqr": 6.29952410236001e-08,
+        "mean": 9.859989707668622e-07,
+        "min": 9.159994078800082e-07,
+        "max": 1.0419898899272084e-06,
+        "ci95_median": [
+          9.159994078800082e-07,
+          1.0419898899272084e-06
+        ]
+      },
+      "spatial": 0.6863373390398225,
+      "se_spatial": 0.012352530126343724,
+      "betas": [
+        0.9842430657075387,
+        2.0652513298700748,
+        -1.012983264639883
+      ],
+      "std_err": [
+        0.05030002141094172,
+        0.060695647627734696,
+        0.03100003008324806
+      ],
+      "logll": -1451.0195090532,
+      "peak_memory_gib": 0.3887033984065056,
+      "thread_env": {
+        "OMP_NUM_THREADS": "8",
+        "MKL_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "VECLIB_MAXIMUM_THREADS": "8",
+        "NUMEXPR_NUM_THREADS": "8"
+      },
+      "threadpools": [
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        },
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        }
+      ],
+      "size": 3,
+      "side": 43,
+      "n": 979,
+      "model": "lag",
+      "method": "spreg LU",
+      "device": "cpu",
+      "label": "spreg LU",
+      "d_truth_in_se": [
+        -0.31325899771950566,
+        1.0750578076088995,
+        -0.4188145819541976,
+        -1.1060617396139472
+      ],
+      "d_truth_max_se": 1.1060617396139472,
+      "equivalence": {
+        "kind": "exact",
+        "reference": "lu cpu",
+        "tolerance": {
+          "spatial_abs": 1e-06,
+          "betas_rel": 1e-06,
+          "logll_rel": 1e-06
+        },
+        "d_spatial": 1.6825429938194247e-12,
+        "max_rel_d_beta": 5.391373486296702e-12,
+        "rel_d_logll": 1.5669925457556044e-16,
+        "passed": true
+      }
+    },
+    {
+      "dtype": "float64",
+      "torch_threads": 8,
+      "torch_interop_threads": 8,
+      "cold_s": 0.101853582993499,
+      "cold_setup_s": 0.002029916999163106,
+      "cold_fit_s": 0.0998236659943359,
+      "warmup": 1,
+      "repeats": 5,
+      "samples_s": [
+        0.09768141599488445,
+        0.09736445899761748,
+        0.09967799999867566,
+        0.09703045900096186,
+        0.09715412500372622
+      ],
+      "fit_samples_s": [
+        0.09689983299176674,
+        0.09656454199284781,
+        0.09883458299736958,
+        0.09624545900442172,
+        0.09635304199764505
+      ],
+      "setup_samples_s": [
+        0.0007815830031177029,
+        0.000799917004769668,
+        0.0008434170013060793,
+        0.0007849999965401366,
+        0.0008010830060811713
+      ],
+      "stats": {
+        "n": 5,
+        "median": 0.09736445899761748,
+        "q25": 0.09715412500372622,
+        "q75": 0.09768141599488445,
+        "iqr": 0.0005272909911582246,
+        "mean": 0.09778169179917313,
+        "min": 0.09703045900096186,
+        "max": 0.09967799999867566,
+        "ci95_median": [
+          0.09703045900096186,
+          0.09967799999867566
+        ]
+      },
+      "fit_stats": {
+        "n": 5,
+        "median": 0.09656454199284781,
+        "q25": 0.09635304199764505,
+        "q75": 0.09689983299176674,
+        "iqr": 0.0005467909941216931,
+        "mean": 0.09697949179681017,
+        "min": 0.09624545900442172,
+        "max": 0.09883458299736958,
+        "ci95_median": [
+          0.09624545900442172,
+          0.09883458299736958
+        ]
+      },
+      "setup_stats": {
+        "n": 5,
+        "median": 0.000799917004769668,
+        "q25": 0.0007849999965401366,
+        "q75": 0.0008010830060811713,
+        "iqr": 1.60830095410347e-05,
+        "mean": 0.0008022000023629516,
+        "min": 0.0007815830031177029,
+        "max": 0.0008434170013060793,
+        "ci95_median": [
+          0.0007815830031177029,
+          0.0008434170013060793
+        ]
+      },
+      "spatial": 0.6531927072065554,
+      "se_spatial": 0.02892480819741133,
+      "betas": [
+        0.8019128328131335,
+        2.0241620350434024,
+        -1.0097113524382715
+      ],
+      "std_err": [
+        0.09179951434466203,
+        0.056567589787465275,
+        0.029667137995181468
+      ],
+      "logll": -1450.2468734505733,
+      "logdet_error_bound": 0.0,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.38688764721155167,
+      "thread_env": {
+        "OMP_NUM_THREADS": "8",
+        "MKL_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "VECLIB_MAXIMUM_THREADS": "8",
+        "NUMEXPR_NUM_THREADS": "8"
+      },
+      "threadpools": [
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        },
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        }
+      ],
+      "size": 3,
+      "side": 43,
+      "n": 979,
+      "model": "error",
+      "method": "full",
+      "device": "cpu",
+      "label": "full cpu",
+      "d_truth_in_se": [
+        -2.1578236943950113,
+        0.42713566432976163,
+        -0.3273437579266594,
+        -1.618240386383396
+      ],
+      "d_truth_max_se": 2.1578236943950113,
+      "equivalence": {
+        "kind": "exact",
+        "reference": "lu cpu",
+        "tolerance": {
+          "spatial_abs": 1e-06,
+          "betas_rel": 1e-06,
+          "logll_rel": 1e-06
+        },
+        "d_spatial": 1.2821521622186083e-11,
+        "max_rel_d_beta": 6.195496358083882e-13,
+        "rel_d_logll": 3.1356547578998278e-16,
+        "passed": true
+      }
+    },
+    {
+      "dtype": "float64",
+      "torch_threads": 8,
+      "torch_interop_threads": 8,
+      "cold_s": 0.10730770899681374,
+      "cold_setup_s": 0.08320341700164136,
+      "cold_fit_s": 0.02410429199517239,
+      "warmup": 1,
+      "repeats": 5,
+      "samples_s": [
+        0.08795937499962747,
+        0.08702974999323487,
+        0.0871559579973109,
+        0.08718245799536817,
+        0.0871762500028126
+      ],
+      "fit_samples_s": [
+        0.021096334006870165,
+        0.020942584000295028,
+        0.020934000000124797,
+        0.020989208001992665,
+        0.02097054201294668
+      ],
+      "setup_samples_s": [
+        0.0668630409927573,
+        0.06608716599293984,
+        0.06622195799718611,
+        0.0661932499933755,
+        0.06620570798986591
+      ],
+      "stats": {
+        "n": 5,
+        "median": 0.0871762500028126,
+        "q25": 0.0871559579973109,
+        "q75": 0.08718245799536817,
+        "iqr": 2.649999805726111e-05,
+        "mean": 0.0873007581976708,
+        "min": 0.08702974999323487,
+        "max": 0.08795937499962747,
+        "ci95_median": [
+          0.08702974999323487,
+          0.08795937499962747
+        ]
+      },
+      "fit_stats": {
+        "n": 5,
+        "median": 0.02097054201294668,
+        "q25": 0.020942584000295028,
+        "q75": 0.020989208001992665,
+        "iqr": 4.662400169763714e-05,
+        "mean": 0.020986533604445867,
+        "min": 0.020934000000124797,
+        "max": 0.021096334006870165,
+        "ci95_median": [
+          0.020934000000124797,
+          0.021096334006870165
+        ]
+      },
+      "setup_stats": {
+        "n": 5,
+        "median": 0.06620570798986591,
+        "q25": 0.0661932499933755,
+        "q75": 0.06622195799718611,
+        "iqr": 2.8708003810606897e-05,
+        "mean": 0.06631422459322493,
+        "min": 0.06608716599293984,
+        "max": 0.0668630409927573,
+        "ci95_median": [
+          0.06608716599293984,
+          0.0668630409927573
+        ]
+      },
+      "spatial": 0.6531927072100792,
+      "se_spatial": 0.028924808197247413,
+      "betas": [
+        0.8019128328132699,
+        2.0241620350436698,
+        -1.009711352438254
+      ],
+      "std_err": [
+        0.09179951434551745,
+        0.056567589787602894,
+        0.02966713799514112
+      ],
+      "logll": -1450.2468734505737,
+      "logdet_error_bound": 0.0,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.3720865994691849,
+      "thread_env": {
+        "OMP_NUM_THREADS": "8",
+        "MKL_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "VECLIB_MAXIMUM_THREADS": "8",
+        "NUMEXPR_NUM_THREADS": "8"
+      },
+      "threadpools": [
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        },
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        }
+      ],
+      "size": 3,
+      "side": 43,
+      "n": 979,
+      "model": "error",
+      "method": "ord",
+      "device": "cpu",
+      "label": "ord cpu",
+      "d_truth_in_se": [
+        -2.1578236943734193,
+        0.4271356643334485,
+        -0.3273437579265133,
+        -1.6182403862707426
+      ],
+      "d_truth_max_se": 2.1578236943734193,
+      "equivalence": {
+        "kind": "exact",
+        "reference": "lu cpu",
+        "tolerance": {
+          "spatial_abs": 1e-06,
+          "betas_rel": 1e-06,
+          "logll_rel": 1e-06
+        },
+        "d_spatial": 9.297784764328298e-12,
+        "max_rel_d_beta": 4.49536908931807e-13,
+        "rel_d_logll": 0.0,
+        "passed": true
+      }
+    },
+    {
+      "dtype": "float64",
+      "torch_threads": 8,
+      "torch_interop_threads": 8,
+      "cold_s": 0.04001154199067969,
+      "cold_setup_s": 0.0009385419980389997,
+      "cold_fit_s": 0.03907299999264069,
+      "warmup": 1,
+      "repeats": 5,
+      "samples_s": [
+        0.036877459002425894,
+        0.037912459010840394,
+        0.03776570899935905,
+        0.037009750012657605,
+        0.03668008299428038
+      ],
+      "fit_samples_s": [
+        0.03630758399958722,
+        0.037366250006016344,
+        0.03705137499491684,
+        0.03642250000848435,
+        0.03611800000362564
+      ],
+      "setup_samples_s": [
+        0.0005698750028386712,
+        0.0005462090048240498,
+        0.0007143340044422075,
+        0.0005872500041732565,
+        0.0005620829906547442
+      ],
+      "stats": {
+        "n": 5,
+        "median": 0.037009750012657605,
+        "q25": 0.036877459002425894,
+        "q75": 0.03776570899935905,
+        "iqr": 0.0008882499969331548,
+        "mean": 0.037249092003912666,
+        "min": 0.03668008299428038,
+        "max": 0.037912459010840394,
+        "ci95_median": [
+          0.03668008299428038,
+          0.037912459010840394
+        ]
+      },
+      "fit_stats": {
+        "n": 5,
+        "median": 0.03642250000848435,
+        "q25": 0.03630758399958722,
+        "q75": 0.03705137499491684,
+        "iqr": 0.0007437909953296185,
+        "mean": 0.03665314180252608,
+        "min": 0.03611800000362564,
+        "max": 0.037366250006016344,
+        "ci95_median": [
+          0.03611800000362564,
+          0.037366250006016344
+        ]
+      },
+      "setup_stats": {
+        "n": 5,
+        "median": 0.0005698750028386712,
+        "q25": 0.0005620829906547442,
+        "q75": 0.0005872500041732565,
+        "iqr": 2.516701351851225e-05,
+        "mean": 0.0005959502013865858,
+        "min": 0.0005462090048240498,
+        "max": 0.0007143340044422075,
+        "ci95_median": [
+          0.0005462090048240498,
+          0.0007143340044422075
+        ]
+      },
+      "spatial": 0.653192707219377,
+      "se_spatial": 0.028924808196814904,
+      "betas": [
+        0.8019128328136303,
+        2.024162035044376,
+        -1.0097113524382073
+      ],
+      "std_err": [
+        0.09179951434777449,
+        0.05656758978796591,
+        0.02966713799503459
+      ],
+      "logll": -1450.2468734505737,
+      "logdet_error_bound": 0.0,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.3726664334535599,
+      "thread_env": {
+        "OMP_NUM_THREADS": "8",
+        "MKL_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "VECLIB_MAXIMUM_THREADS": "8",
+        "NUMEXPR_NUM_THREADS": "8"
+      },
+      "threadpools": [
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        },
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        }
+      ],
+      "size": 3,
+      "side": 43,
+      "n": 979,
+      "model": "error",
+      "method": "lu",
+      "device": "cpu",
+      "label": "lu cpu",
+      "d_truth_in_se": [
+        -2.1578236943164386,
+        0.4271356643431899,
+        -0.327343757926117,
+        -1.6182403859734933
+      ],
+      "d_truth_max_se": 2.1578236943164386,
+      "equivalence": null
+    },
+    {
+      "dtype": "float64",
+      "torch_threads": 8,
+      "torch_interop_threads": 8,
+      "cold_s": 0.06736950000049546,
+      "cold_setup_s": 0.04321062499366235,
+      "cold_fit_s": 0.024158875006833114,
+      "warmup": 1,
+      "repeats": 5,
+      "samples_s": [
+        0.06321816600393504,
+        0.06286854099016637,
+        0.0630643750046147,
+        0.06323924999742303,
+        0.0637997500016354
+      ],
+      "fit_samples_s": [
+        0.021360333004849963,
+        0.02130024999496527,
+        0.021872708006412722,
+        0.021323458990082145,
+        0.022739791005733423
+      ],
+      "setup_samples_s": [
+        0.041857832999085076,
+        0.041568290995201096,
+        0.04119166699820198,
+        0.041915791007340886,
+        0.04105995899590198
+      ],
+      "stats": {
+        "n": 5,
+        "median": 0.06321816600393504,
+        "q25": 0.0630643750046147,
+        "q75": 0.06323924999742303,
+        "iqr": 0.00017487499280832708,
+        "mean": 0.06323801639955491,
+        "min": 0.06286854099016637,
+        "max": 0.0637997500016354,
+        "ci95_median": [
+          0.06286854099016637,
+          0.0637997500016354
+        ]
+      },
+      "fit_stats": {
+        "n": 5,
+        "median": 0.021360333004849963,
+        "q25": 0.021323458990082145,
+        "q75": 0.021872708006412722,
+        "iqr": 0.0005492490163305774,
+        "mean": 0.021719308200408703,
+        "min": 0.02130024999496527,
+        "max": 0.022739791005733423,
+        "ci95_median": [
+          0.02130024999496527,
+          0.022739791005733423
+        ]
+      },
+      "setup_stats": {
+        "n": 5,
+        "median": 0.041568290995201096,
+        "q25": 0.04119166699820198,
+        "q75": 0.041857832999085076,
+        "iqr": 0.000666166000883095,
+        "mean": 0.0415187081991462,
+        "min": 0.04105995899590198,
+        "max": 0.041915791007340886,
+        "ci95_median": [
+          0.04105995899590198,
+          0.041915791007340886
+        ]
+      },
+      "spatial": 0.6533791696971488,
+      "se_spatial": 0.028916132841990825,
+      "betas": [
+        0.8019200611294454,
+        2.0241761968905227,
+        -1.00971042166653
+      ],
+      "std_err": [
+        0.09184480351192224,
+        0.056574870813917044,
+        0.02966500223707316
+      ],
+      "logll": -1450.201635389446,
+      "logdet_error_bound": 2.6716595370403127e-51,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.3721781522035599,
+      "thread_env": {
+        "OMP_NUM_THREADS": "8",
+        "MKL_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "VECLIB_MAXIMUM_THREADS": "8",
+        "NUMEXPR_NUM_THREADS": "8"
+      },
+      "threadpools": [
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        },
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        }
+      ],
+      "size": 3,
+      "side": 43,
+      "n": 979,
+      "model": "error",
+      "method": "cheb",
+      "device": "cpu",
+      "label": "cheb cpu",
+      "d_truth_in_se": [
+        -2.156680958491486,
+        0.4273310136233765,
+        -0.3273359492417177,
+        -1.6122774977416854
+      ],
+      "d_truth_max_se": 2.156680958491486,
+      "equivalence": {
+        "kind": "approximate",
+        "reference": "lu cpu",
+        "tolerance": {
+          "in_reference_se": 0.25
+        },
+        "d_spatial_in_se": 0.006446455115730328,
+        "max_d_beta_in_se": 0.00025035265246355044,
+        "passed": true
+      }
+    },
+    {
+      "dtype": "float32",
+      "torch_threads": 8,
+      "torch_interop_threads": 8,
+      "cold_s": 0.21459383399633225,
+      "cold_setup_s": 0.15423404199827928,
+      "cold_fit_s": 0.06035979199805297,
+      "warmup": 1,
+      "repeats": 5,
+      "samples_s": [
+        0.11229170799197163,
+        0.10959500000171829,
+        0.11133133299881592,
+        0.1102614999981597,
+        0.11168387500219978
+      ],
+      "fit_samples_s": [
+        0.0240007499960484,
+        0.024054957990301773,
+        0.023807666992070153,
+        0.02408849999483209,
+        0.02404066699091345
+      ],
+      "setup_samples_s": [
+        0.08829095799592324,
+        0.08554004201141652,
+        0.08752366600674577,
+        0.08617300000332762,
+        0.08764320801128633
+      ],
+      "stats": {
+        "n": 5,
+        "median": 0.11133133299881592,
+        "q25": 0.1102614999981597,
+        "q75": 0.11168387500219978,
+        "iqr": 0.0014223750040400773,
+        "mean": 0.11103268319857307,
+        "min": 0.10959500000171829,
+        "max": 0.11229170799197163,
+        "ci95_median": [
+          0.10959500000171829,
+          0.11229170799197163
+        ]
+      },
+      "fit_stats": {
+        "n": 5,
+        "median": 0.02404066699091345,
+        "q25": 0.0240007499960484,
+        "q75": 0.024054957990301773,
+        "iqr": 5.4207994253374636e-05,
+        "mean": 0.023998508392833174,
+        "min": 0.023807666992070153,
+        "max": 0.02408849999483209,
+        "ci95_median": [
+          0.023807666992070153,
+          0.02408849999483209
+        ]
+      },
+      "setup_stats": {
+        "n": 5,
+        "median": 0.08752366600674577,
+        "q25": 0.08617300000332762,
+        "q75": 0.08764320801128633,
+        "iqr": 0.0014702080079587176,
+        "mean": 0.0870341748057399,
+        "min": 0.08554004201141652,
+        "max": 0.08829095799592324,
+        "ci95_median": [
+          0.08554004201141652,
+          0.08829095799592324
+        ]
+      },
+      "spatial": 0.6533787867704046,
+      "se_spatial": 0.028916150661377236,
+      "betas": [
+        0.801919899499349,
+        2.024175628194213,
+        -1.0097103939458256
+      ],
+      "std_err": [
+        0.09184470814004575,
+        0.05657484849491485,
+        0.029665005343771977
+      ],
+      "logll": -1450.2022019215237,
+      "logdet_error_bound": 2.6714080575240148e-51,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.3885510563850403,
+      "thread_env": {
+        "OMP_NUM_THREADS": "8",
+        "MKL_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "VECLIB_MAXIMUM_THREADS": "8",
+        "NUMEXPR_NUM_THREADS": "8"
+      },
+      "threadpools": [
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        },
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        }
+      ],
+      "size": 3,
+      "side": 43,
+      "n": 979,
+      "model": "error",
+      "method": "cheb",
+      "device": "mps",
+      "label": "cheb mps",
+      "d_truth_in_se": [
+        -2.1566849578161476,
+        0.4273211301022952,
+        -0.32733498050302134,
+        -1.6122897468460913
+      ],
+      "d_truth_max_se": 2.1566849578161476,
+      "equivalence": {
+        "kind": "approximate",
+        "reference": "lu cpu",
+        "tolerance": {
+          "in_reference_se": 0.25
+        },
+        "d_spatial_in_se": 0.006433216419674099,
+        "max_d_beta_in_se": 0.00024029925772406583,
+        "passed": true
+      }
+    },
+    {
+      "dtype": "float64",
+      "torch_threads": 8,
+      "torch_interop_threads": 8,
+      "cold_s": 0.05826600000727922,
+      "cold_setup_s": 0.03448437500628643,
+      "cold_fit_s": 0.02378162500099279,
+      "warmup": 1,
+      "repeats": 5,
+      "samples_s": [
+        0.05444387499301229,
+        0.05438904100446962,
+        0.054612791995168664,
+        0.05420033300470095,
+        0.05392095800198149
+      ],
+      "fit_samples_s": [
+        0.021440666998387314,
+        0.02120999999169726,
+        0.021353292002459057,
+        0.021214374995906837,
+        0.02131154199014418
+      ],
+      "setup_samples_s": [
+        0.03300320799462497,
+        0.03317904101277236,
+        0.03325949999270961,
+        0.032985958008794114,
+        0.03260941601183731
+      ],
+      "stats": {
+        "n": 5,
+        "median": 0.05438904100446962,
+        "q25": 0.05420033300470095,
+        "q75": 0.05444387499301229,
+        "iqr": 0.00024354198831133544,
+        "mean": 0.0543133997998666,
+        "min": 0.05392095800198149,
+        "max": 0.054612791995168664,
+        "ci95_median": [
+          0.05392095800198149,
+          0.054612791995168664
+        ]
+      },
+      "fit_stats": {
+        "n": 5,
+        "median": 0.02131154199014418,
+        "q25": 0.021214374995906837,
+        "q75": 0.021353292002459057,
+        "iqr": 0.0001389170065522194,
+        "mean": 0.02130597519571893,
+        "min": 0.02120999999169726,
+        "max": 0.021440666998387314,
+        "ci95_median": [
+          0.02120999999169726,
+          0.021440666998387314
+        ]
+      },
+      "setup_stats": {
+        "n": 5,
+        "median": 0.03300320799462497,
+        "q25": 0.032985958008794114,
+        "q75": 0.03317904101277236,
+        "iqr": 0.00019308300397824496,
+        "mean": 0.03300742460414767,
+        "min": 0.03260941601183731,
+        "max": 0.03325949999270961,
+        "ci95_median": [
+          0.03260941601183731,
+          0.03325949999270961
+        ]
+      },
+      "spatial": 0.6515142991058922,
+      "se_spatial": 0.02900275157691377,
+      "betas": [
+        0.8018481164896012,
+        2.0240347281555433,
+        -1.0097197094175094
+      ],
+      "std_err": [
+        0.0913941140450139,
+        0.05650209642446228,
+        0.029686383640781532
+      ],
+      "logll": -1450.6055709998602,
+      "logdet_error_bound": 4.4638270729327645e-18,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.37213242053985596,
+      "thread_env": {
+        "OMP_NUM_THREADS": "8",
+        "MKL_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "VECLIB_MAXIMUM_THREADS": "8",
+        "NUMEXPR_NUM_THREADS": "8"
+      },
+      "threadpools": [
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        },
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        }
+      ],
+      "size": 3,
+      "side": 43,
+      "n": 979,
+      "model": "error",
+      "method": "mc",
+      "device": "cpu",
+      "label": "mc cpu",
+      "d_truth_in_se": [
+        -2.1681033355474515,
+        0.42537763510554627,
+        -0.32741305020922223,
+        -1.6717621004174803
+      ],
+      "d_truth_max_se": 2.1681033355474515,
+      "equivalence": {
+        "kind": "approximate",
+        "reference": "lu cpu",
+        "tolerance": {
+          "in_reference_se": 0.25
+        },
+        "d_spatial_in_se": 0.05802659440519858,
+        "max_d_beta_in_se": 0.0022505270121945314,
+        "passed": true
+      }
+    },
+    {
+      "dtype": "float64",
+      "cold_s": 0.1095314169942867,
+      "cold_setup_s": 3.3340038498863578e-06,
+      "cold_fit_s": 0.10952808299043681,
+      "warmup": 1,
+      "repeats": 3,
+      "samples_s": [
+        0.10357087501324713,
+        0.10494587499124464,
+        0.1033277919923421
+      ],
+      "fit_samples_s": [
+        0.1035699580097571,
+        0.10494491699500941,
+        0.10332695899705868
+      ],
+      "setup_samples_s": [
+        9.170034900307655e-07,
+        9.57996235229075e-07,
+        8.329952834174037e-07
+      ],
+      "stats": {
+        "n": 3,
+        "median": 0.10357087501324713,
+        "q25": 0.10344933350279462,
+        "q75": 0.10425837500224588,
+        "iqr": 0.0008090414994512685,
+        "mean": 0.10394818066561129,
+        "min": 0.1033277919923421,
+        "max": 0.10494587499124464,
+        "ci95_median": [
+          0.1033277919923421,
+          0.10494587499124464
+        ]
+      },
+      "fit_stats": {
+        "n": 3,
+        "median": 0.1035699580097571,
+        "q25": 0.10344845850340789,
+        "q75": 0.10425743750238325,
+        "iqr": 0.0008089789989753626,
+        "mean": 0.10394727800060839,
+        "min": 0.10332695899705868,
+        "max": 0.10494491699500941,
+        "ci95_median": [
+          0.10332695899705868,
+          0.10494491699500941
+        ]
+      },
+      "setup_stats": {
+        "n": 3,
+        "median": 9.170034900307655e-07,
+        "q25": 8.749993867240846e-07,
+        "q75": 9.374998626299202e-07,
+        "iqr": 6.250047590583563e-08,
+        "mean": 9.026650028924147e-07,
+        "min": 8.329952834174037e-07,
+        "max": 9.57996235229075e-07,
+        "ci95_median": [
+          8.329952834174037e-07,
+          9.57996235229075e-07
+        ]
+      },
+      "spatial": 0.6531927072153197,
+      "se_spatial": 0.02892480819700364,
+      "betas": [
+        0.8019128328134717,
+        2.0241620350440632,
+        -1.0097113524382273
+      ],
+      "std_err": [
+        0.09179951434678957,
+        0.0565675897878076,
+        0.02966713799508106
+      ],
+      "logll": -1450.2468734505742,
+      "peak_memory_gib": 0.3923197537660599,
+      "thread_env": {
+        "OMP_NUM_THREADS": "8",
+        "MKL_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "VECLIB_MAXIMUM_THREADS": "8",
+        "NUMEXPR_NUM_THREADS": "8"
+      },
+      "threadpools": [
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        },
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        }
+      ],
+      "size": 3,
+      "side": 43,
+      "n": 979,
+      "model": "error",
+      "method": "spreg LU",
+      "device": "cpu",
+      "label": "spreg LU",
+      "d_truth_in_se": [
+        -2.1578236943413183,
+        0.42713566433885847,
+        -0.32734375792627785,
+        -1.6182403861032013
+      ],
+      "d_truth_max_se": 2.1578236943413183,
+      "equivalence": {
+        "kind": "exact",
+        "reference": "lu cpu",
+        "tolerance": {
+          "spatial_abs": 1e-06,
+          "betas_rel": 1e-06,
+          "logll_rel": 1e-06
+        },
+        "d_spatial": 4.057199021190172e-12,
+        "max_rel_d_beta": 1.978405429207121e-13,
+        "rel_d_logll": 3.1356547578998278e-16,
+        "passed": true
+      }
+    },
+    {
+      "dtype": "float64",
+      "torch_threads": 8,
+      "torch_interop_threads": 8,
+      "cold_s": 0.27990054100519046,
+      "cold_setup_s": 0.001977874999283813,
+      "cold_fit_s": 0.27792266600590665,
+      "warmup": 1,
+      "repeats": 5,
+      "samples_s": [
+        0.2767986669932725,
+        0.27667350000410806,
+        0.3089867920061806,
+        0.2998302500054706,
+        0.27751999998872634
+      ],
+      "fit_samples_s": [
+        0.27525537500332575,
+        0.2751364590076264,
+        0.30738845899759326,
+        0.29652887501288205,
+        0.2759597499971278
+      ],
+      "setup_samples_s": [
+        0.0015432919899467379,
+        0.0015370409964816645,
+        0.0015983330085873604,
+        0.003301374992588535,
+        0.001560249991598539
+      ],
+      "stats": {
+        "n": 5,
+        "median": 0.27751999998872634,
+        "q25": 0.2767986669932725,
+        "q75": 0.2998302500054706,
+        "iqr": 0.023031583012198098,
+        "mean": 0.28796184179955164,
+        "min": 0.27667350000410806,
+        "max": 0.3089867920061806,
+        "ci95_median": [
+          0.27667350000410806,
+          0.3089867920061806
+        ]
+      },
+      "fit_stats": {
+        "n": 5,
+        "median": 0.2759597499971278,
+        "q25": 0.27525537500332575,
+        "q75": 0.29652887501288205,
+        "iqr": 0.0212735000095563,
+        "mean": 0.28605378360371103,
+        "min": 0.2751364590076264,
+        "max": 0.30738845899759326,
+        "ci95_median": [
+          0.2751364590076264,
+          0.30738845899759326
+        ]
+      },
+      "setup_stats": {
+        "n": 5,
+        "median": 0.001560249991598539,
+        "q25": 0.0015432919899467379,
+        "q75": 0.0015983330085873604,
+        "iqr": 5.5041018640622497e-05,
+        "mean": 0.0019080581958405673,
+        "min": 0.0015370409964816645,
+        "max": 0.003301374992588535,
+        "ci95_median": [
+          0.0015370409964816645,
+          0.003301374992588535
+        ]
+      },
+      "spatial": 0.7080710198325316,
+      "se_spatial": 0.0036943329843037477,
+      "betas": [
+        0.9743782943995223,
+        1.9593733113535254,
+        -1.007227010771284
+      ],
+      "std_err": [
+        0.0158605801139614,
+        0.01848111835964713,
+        0.010232854048568815
+      ],
+      "logll": -14530.940521381413,
+      "logdet_error_bound": 0.0,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.35478317737579346,
+      "thread_env": {
+        "OMP_NUM_THREADS": "8",
+        "MKL_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "VECLIB_MAXIMUM_THREADS": "8",
+        "NUMEXPR_NUM_THREADS": "8"
+      },
+      "threadpools": [
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        },
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        }
+      ],
+      "size": 4,
+      "side": 135,
+      "n": 9730,
+      "model": "lag",
+      "method": "lu",
+      "device": "cpu",
+      "label": "lu cpu",
+      "d_truth_in_se": [
+        -1.6154330684237719,
+        -2.198280853781095,
+        -0.7062556288775311,
+        2.1847028588985657
+      ],
+      "d_truth_max_se": 2.198280853781095,
+      "equivalence": null
+    },
+    {
+      "dtype": "float64",
+      "torch_threads": 8,
+      "torch_interop_threads": 8,
+      "cold_s": 0.2282305419939803,
+      "cold_setup_s": 0.16151145899493713,
+      "cold_fit_s": 0.06671908299904317,
+      "warmup": 1,
+      "repeats": 5,
+      "samples_s": [
+        0.21172083300189115,
+        0.21626224998908583,
+        0.21498408299521543,
+        0.21200904199213255,
+        0.21143487500376068
+      ],
+      "fit_samples_s": [
+        0.05179462500382215,
+        0.05141466700297315,
+        0.05482145799032878,
+        0.05115462499088608,
+        0.05218541699287016
+      ],
+      "setup_samples_s": [
+        0.159926207998069,
+        0.16484758298611268,
+        0.16016262500488665,
+        0.16085441700124647,
+        0.15924945801089052
+      ],
+      "stats": {
+        "n": 5,
+        "median": 0.21200904199213255,
+        "q25": 0.21172083300189115,
+        "q75": 0.21498408299521543,
+        "iqr": 0.00326324999332428,
+        "mean": 0.21328221659641713,
+        "min": 0.21143487500376068,
+        "max": 0.21626224998908583,
+        "ci95_median": [
+          0.21143487500376068,
+          0.21626224998908583
+        ]
+      },
+      "fit_stats": {
+        "n": 5,
+        "median": 0.05179462500382215,
+        "q25": 0.05141466700297315,
+        "q75": 0.05218541699287016,
+        "iqr": 0.0007707499898970127,
+        "mean": 0.052274158396176065,
+        "min": 0.05115462499088608,
+        "max": 0.05482145799032878,
+        "ci95_median": [
+          0.05115462499088608,
+          0.05482145799032878
+        ]
+      },
+      "setup_stats": {
+        "n": 5,
+        "median": 0.16016262500488665,
+        "q25": 0.159926207998069,
+        "q75": 0.16085441700124647,
+        "iqr": 0.0009282090031774715,
+        "mean": 0.16100805820024106,
+        "min": 0.15924945801089052,
+        "max": 0.16484758298611268,
+        "ci95_median": [
+          0.15924945801089052,
+          0.16484758298611268
+        ]
+      },
+      "spatial": 0.7079895244143807,
+      "se_spatial": 0.003694308152067775,
+      "betas": [
+        0.9746482861040415,
+        1.9597159289101271,
+        -1.0072485346990259
+      ],
+      "std_err": [
+        0.01586065984962839,
+        0.018480495028435292,
+        0.010233055754270519
+      ],
+      "logll": -14531.99011068921,
+      "logdet_error_bound": 1.6372334112763024e-44,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.34278976917266846,
+      "thread_env": {
+        "OMP_NUM_THREADS": "8",
+        "MKL_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "VECLIB_MAXIMUM_THREADS": "8",
+        "NUMEXPR_NUM_THREADS": "8"
+      },
+      "threadpools": [
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        },
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        }
+      ],
+      "size": 4,
+      "side": 135,
+      "n": 9730,
+      "model": "lag",
+      "method": "cheb",
+      "device": "cpu",
+      "label": "cheb cpu",
+      "d_truth_in_se": [
+        -1.5984022188428972,
+        -2.1798155854531585,
+        -0.7083450802074311,
+        2.1626578199517095
+      ],
+      "d_truth_max_se": 2.1798155854531585,
+      "equivalence": {
+        "kind": "approximate",
+        "reference": "lu cpu",
+        "tolerance": {
+          "in_reference_se": 0.25
+        },
+        "d_spatial_in_se": 0.022059575706141803,
+        "max_d_beta_in_se": 0.018538789154112667,
+        "passed": true
+      }
+    },
+    {
+      "dtype": "float32",
+      "torch_threads": 8,
+      "torch_interop_threads": 8,
+      "cold_s": 0.6349320419976721,
+      "cold_setup_s": 0.2971620000025723,
+      "cold_fit_s": 0.33777004199509975,
+      "warmup": 1,
+      "repeats": 5,
+      "samples_s": [
+        0.25566187500953674,
+        0.26101587498851586,
+        0.2605531669978518,
+        0.2691209170006914,
+        0.16387166600907221
+      ],
+      "fit_samples_s": [
+        0.037197249999735504,
+        0.037975499988533556,
+        0.03762908300268464,
+        0.040501625000615604,
+        0.02012095799727831
+      ],
+      "setup_samples_s": [
+        0.21846462500980124,
+        0.2230403749999823,
+        0.22292408399516717,
+        0.2286192920000758,
+        0.1437507080117939
+      ],
+      "stats": {
+        "n": 5,
+        "median": 0.2605531669978518,
+        "q25": 0.25566187500953674,
+        "q75": 0.26101587498851586,
+        "iqr": 0.005353999978979118,
+        "mean": 0.2420447000011336,
+        "min": 0.16387166600907221,
+        "max": 0.2691209170006914,
+        "ci95_median": [
+          0.16387166600907221,
+          0.2691209170006914
+        ]
+      },
+      "fit_stats": {
+        "n": 5,
+        "median": 0.03762908300268464,
+        "q25": 0.037197249999735504,
+        "q75": 0.037975499988533556,
+        "iqr": 0.0007782499887980521,
+        "mean": 0.03468488319776952,
+        "min": 0.02012095799727831,
+        "max": 0.040501625000615604,
+        "ci95_median": [
+          0.02012095799727831,
+          0.040501625000615604
+        ]
+      },
+      "setup_stats": {
+        "n": 5,
+        "median": 0.22292408399516717,
+        "q25": 0.21846462500980124,
+        "q75": 0.2230403749999823,
+        "iqr": 0.004575749990181066,
+        "mean": 0.20735981680336407,
+        "min": 0.1437507080117939,
+        "max": 0.2286192920000758,
+        "ci95_median": [
+          0.1437507080117939,
+          0.2286192920000758
+        ]
+      },
+      "spatial": 0.7079895941746,
+      "se_spatial": 0.0036943074612729547,
+      "betas": [
+        0.9746480424911002,
+        1.9597157765295923,
+        -1.0072484393934678
+      ],
+      "std_err": [
+        0.015860657618846925,
+        0.018480492671459847,
+        0.010233056210259543
+      ],
+      "logll": -14531.98870130451,
+      "logdet_error_bound": 1.637261213339989e-44,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.3840192183852196,
+      "thread_env": {
+        "OMP_NUM_THREADS": "8",
+        "MKL_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "VECLIB_MAXIMUM_THREADS": "8",
+        "NUMEXPR_NUM_THREADS": "8"
+      },
+      "threadpools": [
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        },
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        }
+      ],
+      "size": 4,
+      "side": 135,
+      "n": 9730,
+      "model": "lag",
+      "method": "cheb",
+      "device": "mps",
+      "label": "cheb mps",
+      "d_truth_in_se": [
+        -1.598417803229961,
+        -2.179824108943818,
+        -0.7083357351443602,
+        2.162677107510429
+      ],
+      "d_truth_max_se": 2.179824108943818,
+      "equivalence": {
+        "kind": "approximate",
+        "reference": "lu cpu",
+        "tolerance": {
+          "in_reference_se": 0.25
+        },
+        "d_spatial_in_se": 0.022040692671081278,
+        "max_d_beta_in_se": 0.018530543953151797,
+        "passed": true
+      }
+    },
+    {
+      "dtype": "float64",
+      "torch_threads": 8,
+      "torch_interop_threads": 8,
+      "cold_s": 0.1922932919987943,
+      "cold_setup_s": 0.12618637501145713,
+      "cold_fit_s": 0.06610691698733717,
+      "warmup": 1,
+      "repeats": 5,
+      "samples_s": [
+        0.17051508300937712,
+        0.1788379579957109,
+        0.1650660000013886,
+        0.17421579199435655,
+        0.1791869580047205
+      ],
+      "fit_samples_s": [
+        0.05107420800777618,
+        0.060388582991436124,
+        0.04967608299921267,
+        0.05121129199687857,
+        0.058690791003755294
+      ],
+      "setup_samples_s": [
+        0.11944087500160094,
+        0.11844937500427477,
+        0.11538991700217593,
+        0.12300449999747798,
+        0.12049616700096522
+      ],
+      "stats": {
+        "n": 5,
+        "median": 0.17421579199435655,
+        "q25": 0.17051508300937712,
+        "q75": 0.1788379579957109,
+        "iqr": 0.008322874986333773,
+        "mean": 0.17356435820111074,
+        "min": 0.1650660000013886,
+        "max": 0.1791869580047205,
+        "ci95_median": [
+          0.1650660000013886,
+          0.1791869580047205
+        ]
+      },
+      "fit_stats": {
+        "n": 5,
+        "median": 0.05121129199687857,
+        "q25": 0.05107420800777618,
+        "q75": 0.058690791003755294,
+        "iqr": 0.007616582995979115,
+        "mean": 0.05420819139981177,
+        "min": 0.04967608299921267,
+        "max": 0.060388582991436124,
+        "ci95_median": [
+          0.04967608299921267,
+          0.060388582991436124
+        ]
+      },
+      "setup_stats": {
+        "n": 5,
+        "median": 0.11944087500160094,
+        "q25": 0.11844937500427477,
+        "q75": 0.12049616700096522,
+        "iqr": 0.0020467919966904446,
+        "mean": 0.11935616680129897,
+        "min": 0.11538991700217593,
+        "max": 0.12300449999747798,
+        "ci95_median": [
+          0.11538991700217593,
+          0.12300449999747798
+        ]
+      },
+      "spatial": 0.7079242184160864,
+      "se_spatial": 0.0036942438688547423,
+      "betas": [
+        0.9748646427802181,
+        1.9599904839964704,
+        -1.0072657828047515
+      ],
+      "std_err": [
+        0.01586061065473554,
+        0.01847984029488936,
+        0.010233216557664106
+      ],
+      "logll": -14532.867390930267,
+      "logdet_error_bound": 2.317348298124799e-13,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.34367477893829346,
+      "thread_env": {
+        "OMP_NUM_THREADS": "8",
+        "MKL_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "VECLIB_MAXIMUM_THREADS": "8",
+        "NUMEXPR_NUM_THREADS": "8"
+      },
+      "threadpools": [
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        },
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        }
+      ],
+      "size": 4,
+      "side": 135,
+      "n": 9730,
+      "model": "lag",
+      "method": "mc",
+      "device": "cpu",
+      "label": "mc cpu",
+      "d_truth_in_se": [
+        -1.5847660450751409,
+        -2.1650358101089413,
+        -0.7100194512457452,
+        2.1450176808557795
+      ],
+      "d_truth_max_se": 2.1650358101089413,
+      "equivalence": {
+        "kind": "approximate",
+        "reference": "lu cpu",
+        "tolerance": {
+          "in_reference_se": 0.25
+        },
+        "d_spatial_in_se": 0.03973692059403053,
+        "max_d_beta_in_se": 0.03339476707711009,
+        "passed": true
+      }
+    },
+    {
+      "size": 4,
+      "side": 135,
+      "n": 9730,
+      "model": "lag",
+      "label": "full cpu",
+      "method": "full",
+      "skipped": "n > 5,000"
+    },
+    {
+      "size": 4,
+      "side": 135,
+      "n": 9730,
+      "model": "lag",
+      "label": "ord cpu",
+      "method": "ord",
+      "skipped": "n > 5,000"
+    },
+    {
+      "size": 4,
+      "side": 135,
+      "n": 9730,
+      "model": "lag",
+      "label": "spreg LU",
+      "method": "spreg",
+      "skipped": "n > 2,000 (dense n x n inverse)"
+    },
+    {
+      "dtype": "float64",
+      "torch_threads": 8,
+      "torch_interop_threads": 8,
+      "cold_s": 0.2905867079971358,
+      "cold_setup_s": 0.001992916004383005,
+      "cold_fit_s": 0.2885937919927528,
+      "warmup": 1,
+      "repeats": 5,
+      "samples_s": [
+        0.28890475000662263,
+        0.30074800000875257,
+        0.30141200000070967,
+        0.3005482909939019,
+        0.3144742500007851
+      ],
+      "fit_samples_s": [
+        0.28725054100505076,
+        0.2990812920033932,
+        0.2998612920055166,
+        0.2988922079966869,
+        0.3128408750053495
+      ],
+      "setup_samples_s": [
+        0.0016542090015718713,
+        0.0016667080053593963,
+        0.0015507079951930791,
+        0.0016560829972149804,
+        0.001633374995435588
+      ],
+      "stats": {
+        "n": 5,
+        "median": 0.30074800000875257,
+        "q25": 0.3005482909939019,
+        "q75": 0.30141200000070967,
+        "iqr": 0.0008637090068077669,
+        "mean": 0.3012174582021544,
+        "min": 0.28890475000662263,
+        "max": 0.3144742500007851,
+        "ci95_median": [
+          0.28890475000662263,
+          0.3144742500007851
+        ]
+      },
+      "fit_stats": {
+        "n": 5,
+        "median": 0.2990812920033932,
+        "q25": 0.2988922079966869,
+        "q75": 0.2998612920055166,
+        "iqr": 0.0009690840088296682,
+        "mean": 0.2995852416031994,
+        "min": 0.28725054100505076,
+        "max": 0.3128408750053495,
+        "ci95_median": [
+          0.28725054100505076,
+          0.3128408750053495
+        ]
+      },
+      "setup_stats": {
+        "n": 5,
+        "median": 0.0016542090015718713,
+        "q25": 0.001633374995435588,
+        "q75": 0.0016560829972149804,
+        "iqr": 2.270800177939236e-05,
+        "mean": 0.001632216598954983,
+        "min": 0.0015507079951930791,
+        "max": 0.0016667080053593963,
+        "ci95_median": [
+          0.0015507079951930791,
+          0.0016667080053593963
+        ]
+      },
+      "spatial": 0.6910221230067455,
+      "se_spatial": 0.008757263198705402,
+      "betas": [
+        1.003605445648736,
+        1.9640848737870387,
+        -1.0064713585227438
+      ],
+      "std_err": [
+        0.03283128067816589,
+        0.018418335060025704,
+        0.009661090910963531
+      ],
+      "logll": -14531.218009677244,
+      "logdet_error_bound": 0.0,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.34953415393829346,
+      "thread_env": {
+        "OMP_NUM_THREADS": "8",
+        "MKL_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "VECLIB_MAXIMUM_THREADS": "8",
+        "NUMEXPR_NUM_THREADS": "8"
+      },
+      "threadpools": [
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        },
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        }
+      ],
+      "size": 4,
+      "side": 135,
+      "n": 9730,
+      "model": "error",
+      "method": "lu",
+      "device": "cpu",
+      "label": "lu cpu",
+      "d_truth_in_se": [
+        0.10981739287233347,
+        -1.9499659494690076,
+        -0.669837245336347,
+        -1.0251920936419594
+      ],
+      "d_truth_max_se": 1.9499659494690076,
+      "equivalence": null
+    },
+    {
+      "dtype": "float64",
+      "torch_threads": 8,
+      "torch_interop_threads": 8,
+      "cold_s": 0.2944675839971751,
+      "cold_setup_s": 0.22451179201016203,
+      "cold_fit_s": 0.06995579198701307,
+      "warmup": 1,
+      "repeats": 5,
+      "samples_s": [
+        0.2501611660118215,
+        0.27175629200064577,
+        0.2914852090034401,
+        0.2776895830029389,
+        0.289241583988769
+      ],
+      "fit_samples_s": [
+        0.05274729100347031,
+        0.06215445800626185,
+        0.06408366699179169,
+        0.061313583006267436,
+        0.06968537499778904
+      ],
+      "setup_samples_s": [
+        0.19741387500835117,
+        0.20960183399438392,
+        0.22740154201164842,
+        0.21637599999667145,
+        0.21955620899097994
+      ],
+      "stats": {
+        "n": 5,
+        "median": 0.2776895830029389,
+        "q25": 0.27175629200064577,
+        "q75": 0.289241583988769,
+        "iqr": 0.01748529198812321,
+        "mean": 0.27606676680152303,
+        "min": 0.2501611660118215,
+        "max": 0.2914852090034401,
+        "ci95_median": [
+          0.2501611660118215,
+          0.2914852090034401
+        ]
+      },
+      "fit_stats": {
+        "n": 5,
+        "median": 0.06215445800626185,
+        "q25": 0.061313583006267436,
+        "q75": 0.06408366699179169,
+        "iqr": 0.002770083985524252,
+        "mean": 0.06199687480111606,
+        "min": 0.05274729100347031,
+        "max": 0.06968537499778904,
+        "ci95_median": [
+          0.05274729100347031,
+          0.06968537499778904
+        ]
+      },
+      "setup_stats": {
+        "n": 5,
+        "median": 0.21637599999667145,
+        "q25": 0.20960183399438392,
+        "q75": 0.21955620899097994,
+        "iqr": 0.009954374996596016,
+        "mean": 0.214069892000407,
+        "min": 0.19741387500835117,
+        "max": 0.22740154201164842,
+        "ci95_median": [
+          0.19741387500835117,
+          0.22740154201164842
+        ]
+      },
+      "spatial": 0.6906070401024844,
+      "se_spatial": 0.008757211724386154,
+      "betas": [
+        1.003608559496921,
+        1.9641280919905524,
+        -1.006474334625299
+      ],
+      "std_err": [
+        0.03279075343509724,
+        0.01841355451274358,
+        0.009662773052012654
+      ],
+      "logll": -14532.169993879326,
+      "logdet_error_bound": 2.3779507436570814e-46,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.35128893703222275,
+      "thread_env": {
+        "OMP_NUM_THREADS": "8",
+        "MKL_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "VECLIB_MAXIMUM_THREADS": "8",
+        "NUMEXPR_NUM_THREADS": "8"
+      },
+      "threadpools": [
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        },
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        }
+      ],
+      "size": 4,
+      "side": 135,
+      "n": 9730,
+      "model": "error",
+      "method": "cheb",
+      "device": "cpu",
+      "label": "cheb cpu",
+      "d_truth_in_se": [
+        0.11004808120873145,
+        -1.9481251153665922,
+        -0.6700286336488425,
+        -1.072597099754825
+      ],
+      "d_truth_max_se": 1.9481251153665922,
+      "equivalence": {
+        "kind": "approximate",
+        "reference": "lu cpu",
+        "tolerance": {
+          "in_reference_se": 0.25
+        },
+        "d_spatial_in_se": 0.04739870149414126,
+        "max_d_beta_in_se": 0.0023464772126725064,
+        "passed": true
+      }
+    },
+    {
+      "dtype": "float32",
+      "torch_threads": 8,
+      "torch_interop_threads": 8,
+      "cold_s": 0.5634077499998966,
+      "cold_setup_s": 0.3255415840103524,
+      "cold_fit_s": 0.23786616598954424,
+      "warmup": 1,
+      "repeats": 5,
+      "samples_s": [
+        0.269573459008825,
+        0.26573295799607877,
+        0.26496537499770056,
+        0.2695470829930855,
+        0.27553433399589267
+      ],
+      "fit_samples_s": [
+        0.03362658400146756,
+        0.03366512499633245,
+        0.03570700000273064,
+        0.03397262499493081,
+        0.03925070900004357
+      ],
+      "setup_samples_s": [
+        0.23594687500735745,
+        0.23206783299974632,
+        0.22925837499496993,
+        0.23557445799815468,
+        0.2362836249958491
+      ],
+      "stats": {
+        "n": 5,
+        "median": 0.2695470829930855,
+        "q25": 0.26573295799607877,
+        "q75": 0.269573459008825,
+        "iqr": 0.0038405010127462447,
+        "mean": 0.2690706417983165,
+        "min": 0.26496537499770056,
+        "max": 0.27553433399589267,
+        "ci95_median": [
+          0.26496537499770056,
+          0.27553433399589267
+        ]
+      },
+      "fit_stats": {
+        "n": 5,
+        "median": 0.03397262499493081,
+        "q25": 0.03366512499633245,
+        "q75": 0.03570700000273064,
+        "iqr": 0.002041875006398186,
+        "mean": 0.03524440859910101,
+        "min": 0.03362658400146756,
+        "max": 0.03925070900004357,
+        "ci95_median": [
+          0.03362658400146756,
+          0.03925070900004357
+        ]
+      },
+      "setup_stats": {
+        "n": 5,
+        "median": 0.23557445799815468,
+        "q25": 0.23206783299974632,
+        "q75": 0.23594687500735745,
+        "iqr": 0.003879042007611133,
+        "mean": 0.2338262331992155,
+        "min": 0.22925837499496993,
+        "max": 0.2362836249958491,
+        "ci95_median": [
+          0.22925837499496993,
+          0.2362836249958491
+        ]
+      },
+      "spatial": 0.6906067152155381,
+      "se_spatial": 0.008757216869530468,
+      "betas": [
+        1.0036085328740596,
+        1.964129384708887,
+        -1.0064742989675957
+      ],
+      "std_err": [
+        0.032790722689028856,
+        0.018413554371080172,
+        0.009662774827248104
+      ],
+      "logll": -14532.164724303499,
+      "logdet_error_bound": 2.377762556676948e-46,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.381272591650486,
+      "thread_env": {
+        "OMP_NUM_THREADS": "8",
+        "MKL_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "VECLIB_MAXIMUM_THREADS": "8",
+        "NUMEXPR_NUM_THREADS": "8"
+      },
+      "threadpools": [
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        },
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        }
+      ],
+      "size": 4,
+      "side": 135,
+      "n": 9730,
+      "model": "error",
+      "method": "cheb",
+      "device": "mps",
+      "label": "cheb mps",
+      "d_truth_in_se": [
+        0.11004737249255399,
+        -1.9480549256394752,
+        -0.6700248203382276,
+        -1.072633568907552
+      ],
+      "d_truth_max_se": 1.9480549256394752,
+      "equivalence": {
+        "kind": "approximate",
+        "reference": "lu cpu",
+        "tolerance": {
+          "in_reference_se": 0.25
+        },
+        "d_spatial_in_se": 0.04743580063561661,
+        "max_d_beta_in_se": 0.0024166637051207707,
+        "passed": true
+      }
+    },
+    {
+      "dtype": "float64",
+      "torch_threads": 8,
+      "torch_interop_threads": 8,
+      "cold_s": 0.288359208003385,
+      "cold_setup_s": 0.1958645830018213,
+      "cold_fit_s": 0.09249462500156369,
+      "warmup": 1,
+      "repeats": 5,
+      "samples_s": [
+        0.32809954100230243,
+        0.34798720899561886,
+        0.34790149999025743,
+        0.3595759580057347,
+        0.3495366249990184
+      ],
+      "fit_samples_s": [
+        0.09355304099153727,
+        0.09731024999928195,
+        0.09760749999259133,
+        0.09808920799696352,
+        0.10067779199744109
+      ],
+      "setup_samples_s": [
+        0.23454650001076516,
+        0.2506769589963369,
+        0.2502939999976661,
+        0.2614867500087712,
+        0.2488588330015773
+      ],
+      "stats": {
+        "n": 5,
+        "median": 0.34798720899561886,
+        "q25": 0.34790149999025743,
+        "q75": 0.3495366249990184,
+        "iqr": 0.0016351250087609515,
+        "mean": 0.34662016659858635,
+        "min": 0.32809954100230243,
+        "max": 0.3595759580057347,
+        "ci95_median": [
+          0.32809954100230243,
+          0.3595759580057347
+        ]
+      },
+      "fit_stats": {
+        "n": 5,
+        "median": 0.09760749999259133,
+        "q25": 0.09731024999928195,
+        "q75": 0.09808920799696352,
+        "iqr": 0.000778957997681573,
+        "mean": 0.09744755819556303,
+        "min": 0.09355304099153727,
+        "max": 0.10067779199744109,
+        "ci95_median": [
+          0.09355304099153727,
+          0.10067779199744109
+        ]
+      },
+      "setup_stats": {
+        "n": 5,
+        "median": 0.2502939999976661,
+        "q25": 0.2488588330015773,
+        "q75": 0.2506769589963369,
+        "iqr": 0.0018181259947596118,
+        "mean": 0.24917260840302333,
+        "min": 0.23454650001076516,
+        "max": 0.2614867500087712,
+        "ci95_median": [
+          0.23454650001076516,
+          0.2614867500087712
+        ]
+      },
+      "spatial": 0.6902737008521338,
+      "se_spatial": 0.008756836378141425,
+      "betas": [
+        1.003611054135288,
+        1.9641627916869469,
+        -1.00647672469237
+      ],
+      "std_err": [
+        0.03275828876444729,
+        0.018409716139433076,
+        0.009664124644408145
+      ],
+      "logll": -14532.967567346679,
+      "logdet_error_bound": 1.7060786999130968e-14,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.35118212550878525,
+      "thread_env": {
+        "OMP_NUM_THREADS": "8",
+        "MKL_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "VECLIB_MAXIMUM_THREADS": "8",
+        "NUMEXPR_NUM_THREADS": "8"
+      },
+      "threadpools": [
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        },
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        }
+      ],
+      "size": 4,
+      "side": 135,
+      "n": 9730,
+      "model": "error",
+      "method": "mc",
+      "device": "cpu",
+      "label": "mc cpu",
+      "d_truth_in_se": [
+        0.11023329580045566,
+        -1.9466464361333031,
+        -0.6701822390212653,
+        -1.1107092479362386
+      ],
+      "d_truth_max_se": 1.9466464361333031,
+      "equivalence": {
+        "kind": "approximate",
+        "reference": "lu cpu",
+        "tolerance": {
+          "in_reference_se": 0.25
+        },
+        "d_spatial_in_se": 0.08546301939655342,
+        "max_d_beta_in_se": 0.004230452951053964,
+        "passed": true
+      }
+    },
+    {
+      "size": 4,
+      "side": 135,
+      "n": 9730,
+      "model": "error",
+      "label": "full cpu",
+      "method": "full",
+      "skipped": "n > 5,000"
+    },
+    {
+      "size": 4,
+      "side": 135,
+      "n": 9730,
+      "model": "error",
+      "label": "ord cpu",
+      "method": "ord",
+      "skipped": "n > 5,000"
+    },
+    {
+      "size": 4,
+      "side": 135,
+      "n": 9730,
+      "model": "error",
+      "label": "spreg LU",
+      "method": "spreg",
+      "skipped": "n > 2,000 (dense n x n inverse)"
+    },
+    {
+      "dtype": "float64",
+      "torch_threads": 8,
+      "torch_interop_threads": 8,
+      "cold_s": 9.807992542002467,
+      "cold_setup_s": 0.025509416998829693,
+      "cold_fit_s": 9.782483125003637,
+      "warmup": 1,
+      "repeats": 5,
+      "samples_s": [
+        6.29454508300114,
+        6.812996874999953,
+        9.12691341599566,
+        10.774549791996833,
+        8.239082542000688
+      ],
+      "fit_samples_s": [
+        6.278297166005359,
+        6.797152917002677,
+        9.107372040991322,
+        10.74716716700641,
+        8.209121167004923
+      ],
+      "setup_samples_s": [
+        0.016247916995780542,
+        0.015843957997276448,
+        0.01954137500433717,
+        0.02738262499042321,
+        0.029961374995764345
+      ],
+      "stats": {
+        "n": 5,
+        "median": 8.239082542000688,
+        "q25": 6.812996874999953,
+        "q75": 9.12691341599566,
+        "iqr": 2.313916540995706,
+        "mean": 8.249617541598855,
+        "min": 6.29454508300114,
+        "max": 10.774549791996833,
+        "ci95_median": [
+          6.29454508300114,
+          10.774549791996833
+        ]
+      },
+      "fit_stats": {
+        "n": 5,
+        "median": 8.209121167004923,
+        "q25": 6.797152917002677,
+        "q75": 9.107372040991322,
+        "iqr": 2.310219123988645,
+        "mean": 8.227822091602139,
+        "min": 6.278297166005359,
+        "max": 10.74716716700641,
+        "ci95_median": [
+          6.278297166005359,
+          10.74716716700641
+        ]
+      },
+      "setup_stats": {
+        "n": 5,
+        "median": 0.01954137500433717,
+        "q25": 0.016247916995780542,
+        "q75": 0.02738262499042321,
+        "iqr": 0.011134707994642667,
+        "mean": 0.021795449996716343,
+        "min": 0.015843957997276448,
+        "max": 0.029961374995764345,
+        "ci95_median": [
+          0.015843957997276448,
+          0.029961374995764345
+        ]
+      },
+      "spatial": 0.7012387911929463,
+      "se_spatial": 0.001200797890436377,
+      "betas": [
+        0.9979202424105615,
+        1.9923395613464887,
+        -0.999440269737295
+      ],
+      "std_err": [
+        0.005129261374343817,
+        0.00573543721230739,
+        0.003210522659787668
+      ],
+      "logll": -145423.29525341844,
+      "logdet_error_bound": 0.0,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.6974349021911621,
+      "thread_env": {
+        "OMP_NUM_THREADS": "8",
+        "MKL_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "VECLIB_MAXIMUM_THREADS": "8",
+        "NUMEXPR_NUM_THREADS": "8"
+      },
+      "threadpools": [
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        },
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        }
+      ],
+      "size": 5,
+      "side": 427,
+      "n": 97337,
+      "model": "lag",
+      "method": "lu",
+      "device": "cpu",
+      "label": "lu cpu",
+      "d_truth_in_se": [
+        -0.4054692162581635,
+        -1.335632902941233,
+        0.17434241150690644,
+        1.0316400476820946
+      ],
+      "d_truth_max_se": 1.335632902941233,
+      "equivalence": null
+    },
+    {
+      "dtype": "float64",
+      "torch_threads": 8,
+      "torch_interop_threads": 8,
+      "cold_s": 5.135673040989786,
+      "cold_setup_s": 4.2018093329970725,
+      "cold_fit_s": 0.9338637079927139,
+      "warmup": 1,
+      "repeats": 5,
+      "samples_s": [
+        3.3941333330003545,
+        3.251117833002354,
+        3.202075541004888,
+        3.604841791006038,
+        4.794868791999761
+      ],
+      "fit_samples_s": [
+        0.7560898329975316,
+        0.8414529580040835,
+        0.7560092079947935,
+        0.9433328330051154,
+        1.127507749988581
+      ],
+      "setup_samples_s": [
+        2.638043500002823,
+        2.4096648749982705,
+        2.4460663330100942,
+        2.6615089580009226,
+        3.66736104201118
+      ],
+      "stats": {
+        "n": 5,
+        "median": 3.3941333330003545,
+        "q25": 3.251117833002354,
+        "q75": 3.604841791006038,
+        "iqr": 0.35372395800368395,
+        "mean": 3.649407458002679,
+        "min": 3.202075541004888,
+        "max": 4.794868791999761,
+        "ci95_median": [
+          3.202075541004888,
+          4.794868791999761
+        ]
+      },
+      "fit_stats": {
+        "n": 5,
+        "median": 0.8414529580040835,
+        "q25": 0.7560898329975316,
+        "q75": 0.9433328330051154,
+        "iqr": 0.18724300000758376,
+        "mean": 0.8848785163980211,
+        "min": 0.7560092079947935,
+        "max": 1.127507749988581,
+        "ci95_median": [
+          0.7560092079947935,
+          1.127507749988581
+        ]
+      },
+      "setup_stats": {
+        "n": 5,
+        "median": 2.638043500002823,
+        "q25": 2.4460663330100942,
+        "q75": 2.6615089580009226,
+        "iqr": 0.21544262499082834,
+        "mean": 2.764528941604658,
+        "min": 2.4096648749982705,
+        "max": 3.66736104201118,
+        "ci95_median": [
+          2.4096648749982705,
+          3.66736104201118
+        ]
+      },
+      "spatial": 0.7012355717961674,
+      "se_spatial": 0.00120089289683253,
+      "betas": [
+        0.9979309836445731,
+        1.9923523090244344,
+        -0.999441142575909
+      ],
+      "std_err": [
+        0.005129510386077503,
+        0.005735742580261401,
+        0.0032105275687016282
+      ],
+      "logll": -145423.62513720035,
+      "logdet_error_bound": 3.176933615857298e-44,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.5235150009393692,
+      "thread_env": {
+        "OMP_NUM_THREADS": "8",
+        "MKL_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "VECLIB_MAXIMUM_THREADS": "8",
+        "NUMEXPR_NUM_THREADS": "8"
+      },
+      "threadpools": [
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        },
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        }
+      ],
+      "size": 5,
+      "side": 427,
+      "n": 97337,
+      "model": "lag",
+      "method": "cheb",
+      "device": "cpu",
+      "label": "cheb cpu",
+      "d_truth_in_se": [
+        -0.4033555251282082,
+        -1.3333392962724413,
+        0.17407027727751803,
+        1.0288775955177516
+      ],
+      "d_truth_max_se": 1.3333392962724413,
+      "equivalence": {
+        "kind": "approximate",
+        "reference": "lu cpu",
+        "tolerance": {
+          "in_reference_se": 0.25
+        },
+        "d_spatial_in_se": 0.0026810479969879343,
+        "max_d_beta_in_se": 0.002222616598142615,
+        "passed": true
+      }
+    },
+    {
+      "dtype": "float32",
+      "torch_threads": 8,
+      "torch_interop_threads": 8,
+      "cold_s": 1.7869340420002118,
+      "cold_setup_s": 1.5037030000094092,
+      "cold_fit_s": 0.2832310419908026,
+      "warmup": 1,
+      "repeats": 5,
+      "samples_s": [
+        1.4101169999921694,
+        1.537454292003531,
+        1.669633541998337,
+        2.314361833006842,
+        2.1833738749992335
+      ],
+      "fit_samples_s": [
+        0.21603966699331068,
+        0.2314041250065202,
+        0.2531842919997871,
+        0.26090370799647644,
+        0.2514770420093555
+      ],
+      "setup_samples_s": [
+        1.1940773329988588,
+        1.3060501669970108,
+        1.41644924999855,
+        2.0534581250103656,
+        1.931896832989878
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1.669633541998337,
+        "q25": 1.537454292003531,
+        "q75": 2.1833738749992335,
+        "iqr": 0.6459195829957025,
+        "mean": 1.8229881084000226,
+        "min": 1.4101169999921694,
+        "max": 2.314361833006842,
+        "ci95_median": [
+          1.4101169999921694,
+          2.314361833006842
+        ]
+      },
+      "fit_stats": {
+        "n": 5,
+        "median": 0.2514770420093555,
+        "q25": 0.2314041250065202,
+        "q75": 0.2531842919997871,
+        "iqr": 0.021780166993266903,
+        "mean": 0.24260176680108997,
+        "min": 0.21603966699331068,
+        "max": 0.26090370799647644,
+        "ci95_median": [
+          0.21603966699331068,
+          0.26090370799647644
+        ]
+      },
+      "setup_stats": {
+        "n": 5,
+        "median": 1.41644924999855,
+        "q25": 1.3060501669970108,
+        "q75": 1.931896832989878,
+        "iqr": 0.6258466659928672,
+        "mean": 1.5803863415989325,
+        "min": 1.1940773329988588,
+        "max": 2.0534581250103656,
+        "ci95_median": [
+          1.1940773329988588,
+          2.0534581250103656
+        ]
+      },
+      "spatial": 0.7012356625496122,
+      "se_spatial": 0.001200892876859793,
+      "betas": [
+        0.9979309651074431,
+        1.99235192758937,
+        -0.9994410351641934
+      ],
+      "std_err": [
+        0.005129510739392257,
+        0.005735742705259119,
+        0.003210527320685481
+      ],
+      "logll": -145423.5922101863,
+      "logdet_error_bound": 3.1770037987892475e-44,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.47946296632289886,
+      "thread_env": {
+        "OMP_NUM_THREADS": "8",
+        "MKL_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "VECLIB_MAXIMUM_THREADS": "8",
+        "NUMEXPR_NUM_THREADS": "8"
+      },
+      "threadpools": [
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        },
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        }
+      ],
+      "size": 5,
+      "side": 427,
+      "n": 97337,
+      "model": "lag",
+      "method": "cheb",
+      "device": "mps",
+      "label": "cheb mps",
+      "d_truth_in_se": [
+        -0.40335911116584994,
+        -1.3334057686404754,
+        0.17410374682228102,
+        1.028953184270188
+      ],
+      "d_truth_max_se": 1.3334057686404754,
+      "equivalence": {
+        "kind": "approximate",
+        "reference": "lu cpu",
+        "tolerance": {
+          "in_reference_se": 0.25
+        },
+        "d_spatial_in_se": 0.0026054703784786156,
+        "max_d_beta_in_se": 0.0021561116308135035,
+        "passed": true
+      }
+    },
+    {
+      "dtype": "float64",
+      "torch_threads": 8,
+      "torch_interop_threads": 8,
+      "cold_s": 4.547234917001333,
+      "cold_setup_s": 3.041929416998755,
+      "cold_fit_s": 1.505305500002578,
+      "warmup": 1,
+      "repeats": 5,
+      "samples_s": [
+        4.6956033339956775,
+        3.970982583996374,
+        3.7391579160030233,
+        4.510423041996546,
+        4.1965931249869755
+      ],
+      "fit_samples_s": [
+        1.02707837500202,
+        1.1883956670062616,
+        1.000174207991222,
+        1.3117582080012653,
+        1.077704333991278
+      ],
+      "setup_samples_s": [
+        3.6685249589936575,
+        2.7825869169901125,
+        2.7389837080118014,
+        3.198664833995281,
+        3.1188887909956975
+      ],
+      "stats": {
+        "n": 5,
+        "median": 4.1965931249869755,
+        "q25": 3.970982583996374,
+        "q75": 4.510423041996546,
+        "iqr": 0.5394404580001719,
+        "mean": 4.222552000195719,
+        "min": 3.7391579160030233,
+        "max": 4.6956033339956775,
+        "ci95_median": [
+          3.7391579160030233,
+          4.6956033339956775
+        ]
+      },
+      "fit_stats": {
+        "n": 5,
+        "median": 1.077704333991278,
+        "q25": 1.02707837500202,
+        "q75": 1.1883956670062616,
+        "iqr": 0.1613172920042416,
+        "mean": 1.1210221583984095,
+        "min": 1.000174207991222,
+        "max": 1.3117582080012653,
+        "ci95_median": [
+          1.000174207991222,
+          1.3117582080012653
+        ]
+      },
+      "setup_stats": {
+        "n": 5,
+        "median": 3.1188887909956975,
+        "q25": 2.7825869169901125,
+        "q75": 3.198664833995281,
+        "iqr": 0.4160779170051683,
+        "mean": 3.10152984179731,
+        "min": 2.7389837080118014,
+        "max": 3.6685249589936575,
+        "ci95_median": [
+          2.7389837080118014,
+          3.6685249589936575
+        ]
+      },
+      "spatial": 0.7012778796973771,
+      "se_spatial": 0.0012009328971967774,
+      "betas": [
+        0.9977898270557328,
+        1.9921847846289609,
+        -0.9994296721134636
+      ],
+      "std_err": [
+        0.005129592452297008,
+        0.005735961697747385,
+        0.0032104971335898836
+      ],
+      "logll": -145418.89314583363,
+      "logdet_error_bound": 8.776765677803477e-13,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.5252850651741028,
+      "thread_env": {
+        "OMP_NUM_THREADS": "8",
+        "MKL_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "VECLIB_MAXIMUM_THREADS": "8",
+        "NUMEXPR_NUM_THREADS": "8"
+      },
+      "threadpools": [
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        },
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        }
+      ],
+      "size": 5,
+      "side": 427,
+      "n": 97337,
+      "model": "lag",
+      "method": "mc",
+      "device": "cpu",
+      "label": "mc cpu",
+      "d_truth_in_se": [
+        -0.43086716241510953,
+        -1.3624943440797914,
+        0.17764472690829444,
+        1.0640725225863743
+      ],
+      "d_truth_max_se": 1.3624943440797914,
+      "equivalence": {
+        "kind": "approximate",
+        "reference": "lu cpu",
+        "tolerance": {
+          "in_reference_se": 0.25
+        },
+        "d_spatial_in_se": 0.03255210951161013,
+        "max_d_beta_in_se": 0.026986036425559745,
+        "passed": true
+      }
+    },
+    {
+      "size": 5,
+      "side": 427,
+      "n": 97337,
+      "model": "lag",
+      "label": "full cpu",
+      "method": "full",
+      "skipped": "n > 5,000"
+    },
+    {
+      "size": 5,
+      "side": 427,
+      "n": 97337,
+      "model": "lag",
+      "label": "ord cpu",
+      "method": "ord",
+      "skipped": "n > 5,000"
+    },
+    {
+      "size": 5,
+      "side": 427,
+      "n": 97337,
+      "model": "lag",
+      "label": "spreg LU",
+      "method": "spreg",
+      "skipped": "n > 2,000 (dense n x n inverse)"
+    },
+    {
+      "dtype": "float64",
+      "torch_threads": 8,
+      "torch_interop_threads": 8,
+      "cold_s": 8.898717957999907,
+      "cold_setup_s": 0.030248082999605685,
+      "cold_fit_s": 8.8684698750003,
+      "warmup": 1,
+      "repeats": 5,
+      "samples_s": [
+        8.053054832998896,
+        7.70526412500476,
+        6.044579916997463,
+        6.286501875001704,
+        5.899092916995869
+      ],
+      "fit_samples_s": [
+        8.02830091699434,
+        7.682068499998422,
+        6.028135125001427,
+        6.258786708000116,
+        5.8839970829867525
+      ],
+      "setup_samples_s": [
+        0.02475391600455623,
+        0.02319562500633765,
+        0.016444791996036656,
+        0.02771516700158827,
+        0.015095834009116516
+      ],
+      "stats": {
+        "n": 5,
+        "median": 6.286501875001704,
+        "q25": 6.044579916997463,
+        "q75": 7.70526412500476,
+        "iqr": 1.6606842080072965,
+        "mean": 6.797698733399739,
+        "min": 5.899092916995869,
+        "max": 8.053054832998896,
+        "ci95_median": [
+          5.899092916995869,
+          8.053054832998896
+        ]
+      },
+      "fit_stats": {
+        "n": 5,
+        "median": 6.258786708000116,
+        "q25": 6.028135125001427,
+        "q75": 7.682068499998422,
+        "iqr": 1.6539333749969956,
+        "mean": 6.776257666596211,
+        "min": 5.8839970829867525,
+        "max": 8.02830091699434,
+        "ci95_median": [
+          5.8839970829867525,
+          8.02830091699434
+        ]
+      },
+      "setup_stats": {
+        "n": 5,
+        "median": 0.02319562500633765,
+        "q25": 0.016444791996036656,
+        "q75": 0.02475391600455623,
+        "iqr": 0.008309124008519575,
+        "mean": 0.021441066803527066,
+        "min": 0.015095834009116516,
+        "max": 0.02771516700158827,
+        "ci95_median": [
+          0.015095834009116516,
+          0.02771516700158827
+        ]
+      },
+      "spatial": 0.6985155682567776,
+      "se_spatial": 0.0027831405641234146,
+      "betas": [
+        1.0068503504148048,
+        1.9936912459375187,
+        -0.9970835989485377
+      ],
+      "std_err": [
+        0.010639818455119488,
+        0.005671700893366167,
+        0.0029984624568721975
+      ],
+      "logll": -145422.9641231859,
+      "logdet_error_bound": 0.0,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.7022109255194664,
+      "thread_env": {
+        "OMP_NUM_THREADS": "8",
+        "MKL_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "VECLIB_MAXIMUM_THREADS": "8",
+        "NUMEXPR_NUM_THREADS": "8"
+      },
+      "threadpools": [
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        },
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        }
+      ],
+      "size": 5,
+      "side": 427,
+      "n": 97337,
+      "model": "error",
+      "method": "lu",
+      "device": "cpu",
+      "label": "lu cpu",
+      "d_truth_in_se": [
+        0.6438409117317802,
+        -1.1123213619851287,
+        0.972632171791303,
+        -0.5333657100750374
+      ],
+      "d_truth_max_se": 1.1123213619851287,
+      "equivalence": null
+    },
+    {
+      "dtype": "float64",
+      "torch_threads": 8,
+      "torch_interop_threads": 8,
+      "cold_s": 2.4379072500014445,
+      "cold_setup_s": 1.8645791250019101,
+      "cold_fit_s": 0.5733281249995343,
+      "warmup": 1,
+      "repeats": 5,
+      "samples_s": [
+        2.5042585419869283,
+        2.442715999990469,
+        2.4161542920046486,
+        2.602151999992202,
+        2.5044139999954496
+      ],
+      "fit_samples_s": [
+        0.5545853749936214,
+        0.5468982079910347,
+        0.5417787920014234,
+        0.5865797079895856,
+        0.5462332089955453
+      ],
+      "setup_samples_s": [
+        1.949673166993307,
+        1.8958177919994341,
+        1.8743755000032252,
+        2.0155722920026165,
+        1.9581807909999043
+      ],
+      "stats": {
+        "n": 5,
+        "median": 2.5042585419869283,
+        "q25": 2.442715999990469,
+        "q75": 2.5044139999954496,
+        "iqr": 0.06169800000498071,
+        "mean": 2.4939389667939396,
+        "min": 2.4161542920046486,
+        "max": 2.602151999992202,
+        "ci95_median": [
+          2.4161542920046486,
+          2.602151999992202
+        ]
+      },
+      "fit_stats": {
+        "n": 5,
+        "median": 0.5468982079910347,
+        "q25": 0.5462332089955453,
+        "q75": 0.5545853749936214,
+        "iqr": 0.008352165998076089,
+        "mean": 0.5552150583942421,
+        "min": 0.5417787920014234,
+        "max": 0.5865797079895856,
+        "ci95_median": [
+          0.5417787920014234,
+          0.5865797079895856
+        ]
+      },
+      "setup_stats": {
+        "n": 5,
+        "median": 1.949673166993307,
+        "q25": 1.8958177919994341,
+        "q75": 1.9581807909999043,
+        "iqr": 0.062362999000470154,
+        "mean": 1.9387239083996974,
+        "min": 1.8743755000032252,
+        "max": 2.0155722920026165,
+        "ci95_median": [
+          1.8743755000032252,
+          2.0155722920026165
+        ]
+      },
+      "spatial": 0.6984985292920047,
+      "se_spatial": 0.0027843203526418106,
+      "betas": [
+        1.0068504477412172,
+        1.9936913130399159,
+        -0.9970837034406822
+      ],
+      "std_err": [
+        0.010639263852084071,
+        0.005671647710782707,
+        0.002998484121818686
+      ],
+      "logll": -145423.28799172695,
+      "logdet_error_bound": 1.6317214135710502e-44,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.5074932724237442,
+      "thread_env": {
+        "OMP_NUM_THREADS": "8",
+        "MKL_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "VECLIB_MAXIMUM_THREADS": "8",
+        "NUMEXPR_NUM_THREADS": "8"
+      },
+      "threadpools": [
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        },
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        }
+      ],
+      "size": 5,
+      "side": 427,
+      "n": 97337,
+      "model": "error",
+      "method": "cheb",
+      "device": "cpu",
+      "label": "cheb cpu",
+      "d_truth_in_se": [
+        0.6438836216920532,
+        -1.1123199609331007,
+        0.9725902959089084,
+        -0.5392593228615384
+      ],
+      "d_truth_max_se": 1.1123199609331007,
+      "equivalence": {
+        "kind": "approximate",
+        "reference": "lu cpu",
+        "tolerance": {
+          "in_reference_se": 0.25
+        },
+        "d_spatial_in_se": 0.006122207765048366,
+        "max_d_beta_in_se": 3.484857522664986e-05,
+        "passed": true
+      }
+    },
+    {
+      "dtype": "float32",
+      "torch_threads": 8,
+      "torch_interop_threads": 8,
+      "cold_s": 1.3170499999978347,
+      "cold_setup_s": 1.095190417006961,
+      "cold_fit_s": 0.2218595829908736,
+      "warmup": 1,
+      "repeats": 5,
+      "samples_s": [
+        1.2261448329954874,
+        1.268647000004421,
+        1.2899414999992587,
+        1.3275140000041574,
+        1.4830579169938574
+      ],
+      "fit_samples_s": [
+        0.17925295799796004,
+        0.19039866600360256,
+        0.20446208299836144,
+        0.20880437499727122,
+        0.24149887499515899
+      ],
+      "setup_samples_s": [
+        1.0468918749975273,
+        1.0782483340008184,
+        1.0854794170008972,
+        1.1187096250068862,
+        1.2415590419986984
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1.2899414999992587,
+        "q25": 1.268647000004421,
+        "q75": 1.3275140000041574,
+        "iqr": 0.058866999999736436,
+        "mean": 1.3190610499994364,
+        "min": 1.2261448329954874,
+        "max": 1.4830579169938574,
+        "ci95_median": [
+          1.2261448329954874,
+          1.4830579169938574
+        ]
+      },
+      "fit_stats": {
+        "n": 5,
+        "median": 0.20446208299836144,
+        "q25": 0.19039866600360256,
+        "q75": 0.20880437499727122,
+        "iqr": 0.018405708993668668,
+        "mean": 0.20488339139847084,
+        "min": 0.17925295799796004,
+        "max": 0.24149887499515899,
+        "ci95_median": [
+          0.17925295799796004,
+          0.24149887499515899
+        ]
+      },
+      "setup_stats": {
+        "n": 5,
+        "median": 1.0854794170008972,
+        "q25": 1.0782483340008184,
+        "q75": 1.1187096250068862,
+        "iqr": 0.04046129100606777,
+        "mean": 1.1141776586009655,
+        "min": 1.0468918749975273,
+        "max": 1.2415590419986984,
+        "ci95_median": [
+          1.0468918749975273,
+          1.2415590419986984
+        ]
+      },
+      "spatial": 0.698498572602762,
+      "se_spatial": 0.002784320147773841,
+      "betas": [
+        1.006850645240509,
+        1.9936915152378616,
+        -0.997083650352441
+      ],
+      "std_err": [
+        0.010639265590560337,
+        0.005671648046361075,
+        0.0029984841449351425
+      ],
+      "logll": -145423.29663898953,
+      "logdet_error_bound": 1.6317386181701462e-44,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.4674237370491028,
+      "thread_env": {
+        "OMP_NUM_THREADS": "8",
+        "MKL_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "VECLIB_MAXIMUM_THREADS": "8",
+        "NUMEXPR_NUM_THREADS": "8"
+      },
+      "threadpools": [
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        },
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        }
+      ],
+      "size": 5,
+      "side": 427,
+      "n": 97337,
+      "model": "error",
+      "method": "cheb",
+      "device": "mps",
+      "label": "cheb mps",
+      "d_truth_in_se": [
+        0.6439020797250578,
+        -1.1122842444685772,
+        0.9726079934373398,
+        -0.5392438073036793
+      ],
+      "d_truth_max_se": 1.1122842444685772,
+      "equivalence": {
+        "kind": "approximate",
+        "reference": "lu cpu",
+        "tolerance": {
+          "in_reference_se": 0.25
+        },
+        "d_spatial_in_se": 0.006106645936130271,
+        "max_d_beta_in_se": 4.748140777828661e-05,
+        "passed": true
+      }
+    },
+    {
+      "dtype": "float64",
+      "torch_threads": 8,
+      "torch_interop_threads": 8,
+      "cold_s": 2.557094790987321,
+      "cold_setup_s": 1.8201557909924304,
+      "cold_fit_s": 0.7369389999948908,
+      "warmup": 1,
+      "repeats": 5,
+      "samples_s": [
+        2.6013193749968195,
+        2.604153749998659,
+        2.6361134160106303,
+        3.0014169580099406,
+        2.962949042004766
+      ],
+      "fit_samples_s": [
+        0.7270484999899054,
+        0.7519916250021197,
+        0.7908082500071032,
+        0.838045875003445,
+        0.8602794579928741
+      ],
+      "setup_samples_s": [
+        1.8742708750069141,
+        1.8521621249965392,
+        1.8453051660035271,
+        2.1633710830064956,
+        2.102669584011892
+      ],
+      "stats": {
+        "n": 5,
+        "median": 2.6361134160106303,
+        "q25": 2.604153749998659,
+        "q75": 2.962949042004766,
+        "iqr": 0.35879529200610705,
+        "mean": 2.7611905082041632,
+        "min": 2.6013193749968195,
+        "max": 3.0014169580099406,
+        "ci95_median": [
+          2.6013193749968195,
+          3.0014169580099406
+        ]
+      },
+      "fit_stats": {
+        "n": 5,
+        "median": 0.7908082500071032,
+        "q25": 0.7519916250021197,
+        "q75": 0.838045875003445,
+        "iqr": 0.08605425000132527,
+        "mean": 0.7936347415990894,
+        "min": 0.7270484999899054,
+        "max": 0.8602794579928741,
+        "ci95_median": [
+          0.7270484999899054,
+          0.8602794579928741
+        ]
+      },
+      "setup_stats": {
+        "n": 5,
+        "median": 1.8742708750069141,
+        "q25": 1.8521621249965392,
+        "q75": 2.102669584011892,
+        "iqr": 0.25050745901535265,
+        "mean": 1.9675557666050736,
+        "min": 1.8453051660035271,
+        "max": 2.1633710830064956,
+        "ci95_median": [
+          1.8453051660035271,
+          2.1633710830064956
+        ]
+      },
+      "spatial": 0.6987236522166811,
+      "se_spatial": 0.0027846622417164978,
+      "betas": [
+        1.006849160955418,
+        1.9936904262631268,
+        -0.9970823231339386
+      ],
+      "std_err": [
+        0.01064659662619091,
+        0.005672350392293953,
+        0.0029981979210962784
+      ],
+      "logll": -145418.63279293606,
+      "logdet_error_bound": 6.019807361374814e-13,
+      "cuda_peak_gib": null,
+      "peak_memory_gib": 0.5082562565803528,
+      "thread_env": {
+        "OMP_NUM_THREADS": "8",
+        "MKL_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "VECLIB_MAXIMUM_THREADS": "8",
+        "NUMEXPR_NUM_THREADS": "8"
+      },
+      "threadpools": [
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        },
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 8,
+          "prefix": "libomp",
+          "version": null
+        }
+      ],
+      "size": 5,
+      "side": 427,
+      "n": 97337,
+      "model": "error",
+      "method": "mc",
+      "device": "cpu",
+      "label": "mc cpu",
+      "d_truth_in_se": [
+        0.6433192874583856,
+        -1.1123385017690328,
+        0.9731435158205076,
+        -0.45834922605626666
+      ],
+      "d_truth_max_se": 1.1123385017690328,
+      "equivalence": {
+        "kind": "approximate",
+        "reference": "lu cpu",
+        "tolerance": {
+          "in_reference_se": 0.25
+        },
+        "d_spatial_in_se": 0.07476588232222427,
+        "max_d_beta_in_se": 0.0004254896025640121,
+        "passed": true
+      }
+    },
+    {
+      "size": 5,
+      "side": 427,
+      "n": 97337,
+      "model": "error",
+      "label": "full cpu",
+      "method": "full",
+      "skipped": "n > 5,000"
+    },
+    {
+      "size": 5,
+      "side": 427,
+      "n": 97337,
+      "model": "error",
+      "label": "ord cpu",
+      "method": "ord",
+      "skipped": "n > 5,000"
+    },
+    {
+      "size": 5,
+      "side": 427,
+      "n": 97337,
+      "model": "error",
+      "label": "spreg LU",
+      "method": "spreg",
+      "skipped": "n > 2,000 (dense n x n inverse)"
+    }
+  ]
+}
