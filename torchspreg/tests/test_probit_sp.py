@@ -12,7 +12,7 @@ import spreg
 import spreg.diagnostics_probit as SPD  # noqa: N812
 import torch
 from _parity import assert_attribute_parity, assert_summary_close
-from _utils import ACCEL, device_dtype
+from _utils import ACCEL, PROBIT_OPTIMS, device_dtype
 from scipy import stats
 
 from torchspreg import RasterWeights, SparseWeights, WeightsOperator
@@ -68,7 +68,7 @@ class _ProductsOnly(WeightsOperator):
 # ---------------------------------------------------------------------------
 # spreg parity (acceptance: columbus CRIME > 40 ~ INC + HOVAL, rtol 1e-8)
 # ---------------------------------------------------------------------------
-@pytest.mark.parametrize("optim", ["newton", "bfgs", "ncg"])
+@pytest.mark.parametrize("optim", PROBIT_OPTIMS)
 def test_probit_spat_diag_parity(col, optim):
     kw = dict(optim=optim, spat_diag=True, name_w="queen", **NAMES)
     ref = _quiet(spreg.Probit, col["yb"], col["xp"], col["w"], **kw)
@@ -144,7 +144,11 @@ def test_unstandardized_weights_with_diagonal():
     """spreg's tests take any W; tr(WW) and tr(W'W) count the diagonal."""
     rng = np.random.default_rng(3)
     n = 40
-    W = sp.random(n, n, density=0.15, random_state=4, format="csr")
+    # a csr_matrix, as spreg takes; scipy 2.0 (dev) deprecates sparse.random and
+    # attributes the warning to scipy._lib, outside conftest's test_ filter
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", DeprecationWarning)
+        W = sp.random(n, n, density=0.15, random_state=4, format="csr")
     u, s2 = rng.standard_normal((n, 1)), rng.uniform(0.1, 0.25, (n, 1))
     np.testing.assert_allclose(PD.moran_KP(W, u, s2), SPD.moran_KP(W, u, s2), rtol=RTOL)
     xb = rng.standard_normal((n, 1))

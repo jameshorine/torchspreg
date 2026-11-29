@@ -9,6 +9,7 @@ import libpysal
 import numpy as np
 import pandas as pd
 import pytest
+import scipy.sparse
 import spreg
 import torch
 from _parity import assert_attribute_parity, assert_close, assert_summary_close
@@ -44,7 +45,14 @@ COMBO = ("GM_Combo_Regimes", "GM_Combo_Het_Regimes", "GM_Combo_Hom_Regimes")
 def _quiet(f, *args, **kw):
     with warnings.catch_warnings():  # spreg / libpysal / pandas deprecations
         warnings.simplefilter("ignore")
-        return f(*args, **kw)
+        try:
+            return f(*args, **kw)
+        except AttributeError as err:
+            # upstream: spreg.error_sp_hom.get_vc_hom tests scipy.sparse.csr.csr_matrix,
+            # a namespace scipy 2.0 (dev) removes (#137)
+            if "'csr'" in str(err) and not hasattr(scipy.sparse, "csr"):
+                pytest.xfail("spreg uses scipy.sparse.csr, removed in scipy 2.0")
+            raise
 
 
 @cache

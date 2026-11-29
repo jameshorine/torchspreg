@@ -73,12 +73,31 @@ def assert_close(a, b, rtol, atol, where):
         assert a.keys() == b.keys(), (where, a.keys(), b.keys())
         for key in a:
             assert_close(a[key], b[key], rtol, atol, f"{where}[{key!r}]")
+    elif isinstance(a, pd.DataFrame):
+        # e.g. output_chow, which spreg's summary sets only on numpy < 2.5
+        assert isinstance(b, pd.DataFrame), (where, type(b))
+        pd.testing.assert_frame_equal(b, a, rtol=max(rtol, 1e-12), atol=atol)
     else:
         assert a == b, (where, a, b)
 
 
+def _last_digit(token: str) -> float:
+    """One unit in the last printed decimal of ``token`` (0 if none)."""
+    mantissa = token.lower().split("e")[0]
+    if "." not in mantissa:
+        return 0.0
+    exp = token.lower().split("e")[1] if "e" in token.lower() else "0"
+    return 10.0 ** (int(exp) - len(mantissa.split(".")[1]))
+
+
 def assert_summary_close(a: str, b: str, rel=1e-5, abs=1e-6):  # noqa: A002
-    """Same text; numbers equal within the tolerance."""
+    """Same text; numbers equal within the tolerance.
+
+    Printed numbers are rounded, so two values a few ulp apart can straddle a
+    rounding boundary (0.58906 against 0.58907, a 1.7e-5 relative change);
+    one unit in the last printed digit is also accepted. The underlying
+    attributes are compared at full precision separately.
+    """
     la, lb = a.splitlines(), b.splitlines()
     assert len(la) == len(lb), (len(la), len(lb))
     for xa, xb in zip(la, lb, strict=True):
@@ -90,7 +109,8 @@ def assert_summary_close(a: str, b: str, rel=1e-5, abs=1e-6):  # noqa: A002
             except ValueError:
                 assert u == v, (xa, xb)
             else:
-                close = pytest.approx(fu, rel=rel, abs=abs, nan_ok=True)
+                unit = max(_last_digit(u), _last_digit(v)) * (1 + 1e-9)
+                close = pytest.approx(fu, rel=rel, abs=max(abs, unit), nan_ok=True)
                 assert fv == close, (xa, xb)
 
 

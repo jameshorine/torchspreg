@@ -12,7 +12,7 @@ import pytest
 import spreg
 import torch
 from _parity import assert_spreg_parity, assert_summary_close
-from _utils import ACCEL, device_dtype
+from _utils import ACCEL, device_dtype, needs_scipy_optim_float64
 from scipy.stats import norm
 from spreg.utils import make_wnslx
 
@@ -96,6 +96,7 @@ def test_betas_match_spreg_test_values():
     np.testing.assert_allclose(ours.betas, ref, rtol=1e-5)
 
 
+@needs_scipy_optim_float64
 @pytest.mark.parametrize("transform", ["exponential", "power"])
 def test_spreg_compat_parity(transform):
     """spreg_compat=True: every attribute, the summary and the table.

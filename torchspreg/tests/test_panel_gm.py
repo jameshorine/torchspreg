@@ -49,9 +49,11 @@ def _quiet(build, *args, **kw):
 @pytest.fixture
 def P():
     """spreg.panel with the GM panel models (spreg >= 1.9.2); else skip."""
+    utils = pytest.importorskip("spreg.panel_utils")
     mod = pytest.importorskip("spreg.panel")
-    if not hasattr(mod, "GM_ErrorRE"):
-        pytest.skip("this spreg's panel module predates GM_ErrorRE")
+    # spreg 1.9.0 has GM_ErrorRE but not time_effects or the current titles
+    if not (hasattr(utils, "time_inv_check") and hasattr(mod, "GM_ErrorRE")):
+        pytest.skip("this spreg's panel module predates GM_ErrorRE / time effects")
     return mod
 
 

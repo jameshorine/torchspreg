@@ -371,6 +371,9 @@ def test_gm_lag_endog_regimes(name, n_clusters):
     _assert_model(ref, ours, rtol=1e-6)
     # without spreg_compat: the weights as given (here W is not row-standardized)
     w = _w(name)
+    # build libpysal's CSR first: pytest.warns re-emits the other warnings it
+    # catches (scipy 2.0's csr_matrix deprecation) outside the module filters
+    _quiet(getattr, w, "sparse")
     with pytest.warns(UserWarning, match="row-standardized"):
         fixed = GM_Lag_Endog_Regimes(y, x, w, **kw)
     assert w.transform == "O"
@@ -397,6 +400,16 @@ def test_endog_accepts_graph_and_operator():
         other = OLS_Endog_Regimes(y, x, ww, n_clusters=3, quorum=10)
         np.testing.assert_array_equal(other.clusters, ref.clusters)
         np.testing.assert_allclose(other.betas, ref.betas, rtol=1e-12)
+
+
+def test_raster_operator_int64_indices():
+    """A raster's int64 CSR goes to scipy < 1.17's int32-only MST."""
+    side = 12
+    op = RasterWeights(np.ones((side, side), dtype=bool), contiguity="rook")
+    rows, cols = np.indices((side, side))
+    coords = np.c_[rows.ravel(), cols.ravel()] / side
+    res = Skater_reg().fit(2, op, coords, quorum=30)
+    assert np.bincount(res.current_labels_).min() >= 30
 
 
 @pytest.mark.parametrize("device", ACCEL)

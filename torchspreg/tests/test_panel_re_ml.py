@@ -12,7 +12,7 @@ import scipy.sparse as sp
 import test_panel_ml
 import torch
 from _parity import assert_attribute_parity, assert_spreg_parity
-from _utils import ACCEL, device_dtype
+from _utils import ACCEL, device_dtype, ncovr_path
 
 import torchspreg
 import torchspreg.panel_re_ml as RE  # noqa: N812
@@ -79,10 +79,7 @@ def PRE(P):
 @pytest.fixture(scope="module")
 def ksmo():
     """spreg's Panel_RE_Error test data: NCOVR in KS, MO, OK, AR (libpysal W)."""
-    try:
-        path = libpysal.examples.get_path("NAT.shp")
-    except Exception:
-        pytest.skip("NCOVR example not available")
+    path = ncovr_path()
     db = gpd.read_file(path)
     w_full = _quiet(lambda: libpysal.weights.Queen.from_shapefile(path))
     y = db[["HR70", "HR80", "HR90"]].to_numpy(float)
