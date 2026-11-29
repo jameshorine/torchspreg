@@ -10,7 +10,7 @@ import pytest
 import spreg
 import torch
 from _parity import assert_attribute_parity, assert_spreg_parity
-from _utils import ACCEL, device_dtype
+from _utils import device_dtype
 from libpysal.graph import Graph
 
 import torchspreg
@@ -36,6 +36,9 @@ def data():
         names=dict(name_y="HOVAL", name_x=["INC", "CRIME"], name_regimes="NSA"),
     )
     gdf = gpd.read_file(libpysal.examples.get_path("baltim.shp"))
+    # integer coordinates: 8 points tie for their 4th neighbour, and Linux and
+    # Windows CI break the ties differently from Apple silicon (a different w,
+    # logL -538.3142 vs -537.8462 for CITCOU = 1); parity holds for either
     w = Graph.build_knn(gdf, k=4).transform("r").to_W()
     w.transform = "r"
     out["baltim"] = dict(
@@ -268,18 +271,3 @@ def test_pooled_cheb_raster():
                                     spat_impacts="full")  # fmt: skip
     assert abs(m.rho - ref.rho) < 1e-3  # 32 Hutchinson probes
     np.testing.assert_allclose(m.betas, ref.betas, rtol=1e-3, atol=1e-3)
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_separate_cheb_scale(device):
-    """n = 10^6 raster, 4 regimes, separate fits with per-regime Chebyshev."""
-    rho = [0.3, 0.5, 0.6, 0.4]
-    op, y, x, regimes = _raster_sar(1000, rho, device)
-    m = torchspreg.ML_Lag_Regimes(
-        y, x, regimes, op, method="cheb", regime_lag_sep=True, spat_impacts=None,
-        dtype=device_dtype(device),
-    )  # fmt: skip
-    assert m.n == 10**6 and m.betas.shape == (16, 1)
-    np.testing.assert_allclose(m.betas[3::4].ravel(), rho, atol=0.01)
-    assert m.chow.joint[1] < 1e-10

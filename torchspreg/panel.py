@@ -661,19 +661,21 @@ def _sumsq(U: torch.Tensor) -> float:
 def _ols(Y: torch.Tensor, X: torch.Tensor, *, solve: bool = False) -> _OLS:
     """``spreg.ols.BaseOLS`` core: Gram on the device, ``k x k`` on the CPU.
 
-    ``solve`` uses ``np.linalg.solve`` (spreg's between regression) and falls
-    back to the pseudo-inverse for a singular ``X'X``; otherwise the inverse
-    is formed as spreg does.
+    ``solve`` uses ``np.linalg.solve`` (spreg's between regression) and the
+    pseudo-inverse, spreg's fallback, for a rank-deficient ``X'X``. The rank
+    is checked first: ``solve`` on a numerically singular ``X'X`` (the time
+    dummies of a two-way model, whose unit means are constant) returns a
+    rounding-dependent answer instead of raising.
     """
     k = X.shape[1]
     G = D.gram(X, Y)
     xtx, xty = G[:k, :k], G[:k, k:]
     if solve:
         xtxi = None
-        try:
+        if np.linalg.matrix_rank(xtx, hermitian=True) < k:
+            betas = np.linalg.pinv(xtx, hermitian=True) @ xty
+        else:
             betas = np.linalg.solve(xtx, xty)
-        except np.linalg.LinAlgError:
-            betas = np.linalg.pinv(xtx) @ xty
     else:
         xtxi = np.linalg.inv(xtx)
         betas = xtxi @ xty

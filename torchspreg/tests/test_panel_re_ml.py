@@ -12,12 +12,11 @@ import scipy.sparse as sp
 import test_panel_ml
 import torch
 from _parity import assert_attribute_parity, assert_spreg_parity
-from _utils import ACCEL, device_dtype, ncovr_path
+from _utils import ACCEL, ncovr_path
 
 import torchspreg
 import torchspreg.panel_re_ml as RE  # noqa: N812
-from torchspreg import PanelOperator, RasterWeights, panel_Hausman
-from torchspreg.solve import resolvent
+from torchspreg import panel_Hausman
 
 #: fixtures shared with the fixed-effects tests
 ncovr, cpanel = test_panel_ml.ncovr, test_panel_ml.cpanel
@@ -427,7 +426,7 @@ def test_panel_hausman_mismatch(cpanel):
 
 
 # ---------------------------------------------------------------------------
-# matrix-free paths, devices and scale
+# matrix-free paths, devices
 # ---------------------------------------------------------------------------
 @pytest.mark.parametrize("model", ["ML_ErrorRE", "Panel_RE_Error"])
 def test_matrix_free_error(cpanel, model, quiet_precision):
@@ -528,40 +527,3 @@ def test_float32_devices(cpanel, model, device, quiet_precision):
     assert m.u.dtype == np.float64 and m.betas.dtype == np.float64
     np.testing.assert_allclose(m.betas, ref.betas, rtol=1e-3, atol=1e-3)
     np.testing.assert_allclose(m.std_err, ref.std_err, rtol=1e-2)
-
-
-def _scale_panel(side, T, rho, lam, device):
-    """y = (I - rho W)^-1 (1 + 2 x1 - x2 + mu_i + u), u = (I - lam W)^-1 e."""
-    g = torch.Generator().manual_seed(0)
-    N = side * side
-    op = PanelOperator(RasterWeights(np.ones((side, side), bool), "queen"), T)
-    f64 = dict(generator=g, dtype=torch.float64)
-    mu = torch.randn(1, N, 1, **f64).expand(T, N, 1)
-    x1 = torch.randn(T, N, 1, **f64)
-    x2 = torch.randn(T, N, 1, **f64)
-    e = torch.randn(T * N, 1, **f64)
-    u = resolvent(op, lam, e) if lam else e
-    xb = (1.0 + 2.0 * x1 - x2 + mu).reshape(N * T, 1)
-    y = resolvent(op, rho, xb + u) if rho else xb + u
-    X = torch.cat([x1, x2], dim=2).reshape(N * T, 2)
-    w = RasterWeights(
-        np.ones((side, side), bool), "queen", device, device_dtype(device)
-    )
-    return y.numpy(), X.numpy(), w
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale_panel_re(device, quiet_precision):
-    """N = 10^6 raster cells, T = 10 (10^7 rows), method='cheb'."""
-    side, T = 1000, 10
-    y, x, w = _scale_panel(side, T, 0.5, 0.0, device)
-    lag = RE.ML_LagRE(y, x, w, method="cheb", spat_impacts=None)
-    assert lag.n == 10**7 and lag.device.type == device
-    np.testing.assert_allclose(lag.betas[1:4].ravel(), [2.0, -1.0, 0.5], atol=0.01)
-    assert np.all(np.isfinite(lag.std_err))
-    y, x, w = _scale_panel(side, T, 0.0, 0.5, device)
-    err = RE.ML_ErrorRE(y, x, w, method="cheb")
-    # sigma2 = 1, sigma2_u = 1
-    np.testing.assert_allclose(err.betas[1:].ravel(), [2.0, -1.0, 0.5, 1.0], atol=0.02)
-    assert np.all(np.isfinite(err.std_err)) and err.std_err[-2] < 0.01

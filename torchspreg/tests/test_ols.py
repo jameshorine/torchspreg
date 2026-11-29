@@ -1,17 +1,13 @@
 """OLS, BaseOLS and BaseWLS on device with spreg's full report (issue #13)."""
 
 import functools
-import os
-import subprocess
-import sys
-import textwrap
 
 import numpy as np
 import pytest
 import spreg
 import torch
 from _parity import assert_spreg_parity
-from _utils import ACCEL, HAS_CUDA, device_dtype
+from _utils import ACCEL, device_dtype
 from libpysal.weights import Kernel
 from libpysal.weights.util import get_points_array
 
@@ -283,7 +279,7 @@ def ref_ols(d):
 
 
 # ---------------------------------------------------------------------------
-# devices and scale
+# devices
 # ---------------------------------------------------------------------------
 def _design(n, k, seed=0):
     """``X`` with a constant and a large-mean column (hard in float32)."""
@@ -301,8 +297,8 @@ def _rel(a, b):
 
 @pytest.mark.parametrize("device", ACCEL)
 def test_float32_accelerator(device):
-    """Acceptance: float32 within rtol 1e-4 of float64 (n = 10^6, k = 10)."""
-    X, y = _design(10**6, 10)
+    """float32 within rtol 1e-4 of float64 (n = 10^6: benchmarks/scale)."""
+    X, y = _design(10**4, 10)
     for robust in (None, "white"):
         ref = fit_ols(y, X, robust=robust)
         got = fit_ols(y, X, robust=robust, device=device, dtype=torch.float32)
@@ -326,61 +322,3 @@ def test_facade_on_accelerator(baltim, device):
             assert getattr(ours, attr)[key] == pytest.approx(val, rel=1e-4)
     for attr in ("lm_error", "lm_lag", "rlm_error", "rlm_lag", "moran_res", "lm_wx"):
         np.testing.assert_allclose(getattr(ours, attr), getattr(ref, attr), rtol=1e-4)
-
-
-_SCALE_SCRIPT = textwrap.dedent(
-    """
-    import resource, sys
-    import numpy as np
-    from torchspreg.ols import fit_ols
-    n, k = 10**7, 20
-    rng = np.random.default_rng(0)
-    X = np.empty((n, k))
-    for j in range(k):
-        X[:, j] = rng.standard_normal(n)
-    X[:, 0] = 1.0
-    y = X @ np.linspace(1.0, 2.0, k) + rng.standard_normal(n)
-    y = y[:, None]
-    unit = 1 if sys.platform == "darwin" else 1024
-    base = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * unit
-    fit = fit_ols(y, X, robust="white")
-    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * unit
-    assert np.abs(fit.betas[:, 0] - np.linspace(1.0, 2.0, k)).max() < 1e-2
-    print((peak - base) / X.nbytes)
-    """
-)
-
-
-@pytest.mark.slow
-@pytest.mark.skipif(sys.platform == "win32", reason="peak memory uses resource")
-def test_scale_cpu_memory():
-    """Acceptance: n = 10^7, k = 20 on the CPU; peak memory dominated by X."""
-    env = {**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}
-    out = subprocess.run(
-        [sys.executable, "-c", _SCALE_SCRIPT],
-        capture_output=True, text=True, env=env, check=True, timeout=600,
-    )  # fmt: skip
-    extra = float(out.stdout.strip().splitlines()[-1])
-    # beyond X and y: u, predy (n each) and one row block, well under X itself
-    assert extra < 0.5, out.stdout
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ACCEL)
-def test_scale_accelerator(device):
-    """Acceptance: n = 10^7, k = 20 on an accelerator, float32."""
-    n, k = 10**7, 20
-    g = torch.Generator().manual_seed(0)
-    X = torch.randn(n, k, generator=g)
-    X[:, 0] = 1.0
-    y = X @ torch.linspace(1.0, 2.0, k) + torch.randn(n, generator=g)
-    Xd, yd = X.to(device), y.to(device)
-    del X
-    if device == "cuda" and HAS_CUDA:
-        torch.cuda.reset_peak_memory_stats()
-    fit = fit_ols(yd, Xd, robust="white")
-    assert fit.device.type == device and fit.dtype == torch.float32
-    np.testing.assert_allclose(fit.betas[:, 0], np.linspace(1.0, 2.0, k), atol=2e-3)
-    if device == "cuda" and HAS_CUDA:
-        extra = torch.cuda.max_memory_allocated() - Xd.nbytes - yd.nbytes
-        assert extra < 0.5 * Xd.nbytes

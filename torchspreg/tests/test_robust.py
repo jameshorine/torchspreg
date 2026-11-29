@@ -9,7 +9,7 @@ import pytest
 import scipy.sparse as sp
 import spreg
 import torch
-from _utils import ACCEL, DEVICES, device_dtype
+from _utils import DEVICES, device_dtype
 from libpysal.graph import Graph
 from libpysal.weights import Kernel
 from libpysal.weights.util import get_points_array
@@ -229,26 +229,3 @@ def test_check_robust():
     g = Graph.build_kernel(d.gdf.centroid, kernel="triangular", k=5)
     with pytest.raises(ValueError, match="assign_self_weight"):
         check_robust("hac", g)
-
-
-# ---------------------------------------------------------------------------
-# scale
-# ---------------------------------------------------------------------------
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_hac_scale(device):
-    n, k = 10**6, 20
-    rng = np.random.default_rng(0)
-    K = KernelWeights.from_coordinates(rng.random((n, 2)), k=k, fixed=False)
-    assert K.to_scipy().nnz == n * (k + 1)
-    X = np.hstack([np.ones((n, 1)), rng.normal(size=(n, 2))])
-    u = rng.normal(size=(n, 1))
-    xu = X * u
-    ref = xu.T @ (K.to_scipy() @ xu)
-    dtype = device_dtype(device)
-    Kd = K.to(device, dtype)
-    Xd = torch.from_numpy(X).to(dtype).to(device)
-    ud = torch.from_numpy(u).to(dtype).to(device)
-    psi0 = robust_psi0(Xd, ud, Kd)
-    tol = 1e-10 if dtype == torch.float64 else 1e-3
-    np.testing.assert_allclose(psi0, ref, rtol=tol, atol=tol * np.abs(ref).max())

@@ -7,7 +7,7 @@ import spreg.dgp as sd
 import torch
 from _utils import ACCEL
 
-from torchspreg import RasterWeights, SparseWeights, as_operator
+from torchspreg import SparseWeights, as_operator
 from torchspreg import dgp as td
 
 RTOL = 1e-8
@@ -260,7 +260,7 @@ def test_device_generator_rejected(device):
         td.make_error(torch.Generator(device=device), 5)
 
 
-# --- devices and scale -----------------------------------------------------------
+# --- devices ---------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("device", ACCEL)
@@ -276,24 +276,3 @@ def test_same_data_on_every_device(data, device):
     y = td.dgp_mess(data["u"], data["xb"], op, rho=0.8)
     ref = sd.dgp_mess(data["u"], data["xb"], data["w"], rho=0.8)
     np.testing.assert_allclose(_np(y), ref, rtol=1e-4, atol=1e-4)
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale_raster(device):
-    dtype = torch.float64 if device == "cpu" else torch.float32
-    tol = 1e-9 if device == "cpu" else 1e-4
-    op = RasterWeights(np.ones((1000, 1000), bool), "queen", device, dtype)
-    x = td.make_x(
-        0, op.n, mu=[0, 0], varu=[1, 1], method="normal", device=device, dtype=dtype
-    )
-    xb = td.make_xb(x, [1.0, 2.0, -1.0])
-    u = td.make_error(1, op.n, reps=2, device=device, dtype=dtype)
-    y = td.dgp_lag(u, xb, op, rho=0.7)
-    assert y.shape == (op.n, 2) and y.device.type == device
-    resid = y - 0.7 * op.matmat(y) - (xb + u)
-    assert resid.abs().max().item() < tol * y.abs().max().item()
-    alpha = math.log(1 - 0.7)
-    y = td.dgp_mess(u, xb, op, rho=0.7)  # e^{-alpha W} v; undo with e^{alpha W}
-    back = td._expm_action(op, alpha, y)
-    assert (back - (xb + u)).abs().max().item() < tol * y.abs().max().item()

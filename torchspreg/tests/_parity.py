@@ -18,6 +18,7 @@ the tolerances; the summary text must match token by token (numbers within
 import numpy as np
 import pandas as pd
 import pytest
+from scipy import stats
 
 #: attribute -> (rtol, atol); atol is scaled by max(1, |reference|) for arrays
 DEFAULT_TOL = {
@@ -77,26 +78,50 @@ def assert_close(a, b, rtol, atol, where):
         # e.g. output_chow, which spreg's summary sets only on numpy < 2.5
         assert isinstance(b, pd.DataFrame), (where, type(b))
         pd.testing.assert_frame_equal(b, a, rtol=max(rtol, 1e-12), atol=atol)
+    elif isinstance(a, str) and isinstance(b, str):
+        # formatted text (e.g. spreg's other_top): same words, numbers within
+        # the attribute's tolerance up to the printed precision
+        assert_summary_close(a, b, rel=rtol, abs=atol)
     else:
         assert a == b, (where, a, b)
 
 
-def _last_digit(token: str) -> float:
-    """One unit in the last printed decimal of ``token`` (0 if none)."""
-    mantissa = token.lower().split("e")[0]
-    if "." not in mantissa:
+def _printed_unit(token: str) -> float:
+    """One unit in the last printed decimal of ``token`` (0 for integers)."""
+    mant, _, exp = token.lower().partition("e")
+    if "." not in mant:
         return 0.0
-    exp = token.lower().split("e")[1] if "e" in token.lower() else "0"
-    return 10.0 ** (int(exp) - len(mantissa.split(".")[1]))
+    return 10.0 ** ((int(exp) if exp else 0) - len(mant.split(".")[1]))
+
+
+def assert_z_stat_close(a, b, rtol, atol, where="z_stat"):
+    """``z_stat`` pairs (z, p): z within the tolerance, p on the z scale.
+
+    A two-sided p = 2 Phi(-|z|) has d p / p ~ -|z| d z, so a tiny p-value
+    amplifies rounding in z: at z = 5.1 a 4e-6 relative move in z (the RE
+    moment solver's cross-platform spread, RE_TOL in test_panel_gm) moves
+    p = 3.3e-7 by 1e-4 relative. Mapping p back to |z| = isf(p / 2) checks it
+    at the statistic's own tolerance.
+    """
+    assert type(a) is type(b) and len(a) == len(b), (where, b)
+    for i, (u, v) in enumerate(zip(a, b, strict=True)):
+        assert len(u) == len(v) == 2, (where, u, v)
+        (za, pa), (zb, pb) = u, v
+        assert type(pa) is type(pb), (where, type(pa), type(pb))
+        assert_close(za, zb, rtol, atol, f"{where}[{i}][0]")
+        za_p, zb_p = (np.float64(stats.norm.isf(p / 2)) for p in (pa, pb))
+        assert_close(za_p, zb_p, rtol, atol, f"{where}[{i}][1] as |z|")
 
 
 def assert_summary_close(a: str, b: str, rel=1e-5, abs=1e-6):  # noqa: A002
     """Same text; numbers equal within the tolerance.
 
-    Printed numbers are rounded, so two values a few ulp apart can straddle a
-    rounding boundary (0.58906 against 0.58907, a 1.7e-5 relative change);
-    one unit in the last printed digit is also accepted. The underlying
-    attributes are compared at full precision separately.
+    Printed numbers are rounded: two values within ``rel`` can round to
+    adjacent printed values (233.40425 moved by 1e-7 relative prints
+    233.4042 or 233.4043; 0.58906 against 0.58907), so a decimal number may
+    also differ by one unit in its last printed digit (1.5 units absorbs the
+    binary representation of the difference). Integers get no such slack.
+    The underlying attributes are compared at full precision separately.
     """
     la, lb = a.splitlines(), b.splitlines()
     assert len(la) == len(lb), (len(la), len(lb))
@@ -109,7 +134,7 @@ def assert_summary_close(a: str, b: str, rel=1e-5, abs=1e-6):  # noqa: A002
             except ValueError:
                 assert u == v, (xa, xb)
             else:
-                unit = max(_last_digit(u), _last_digit(v)) * (1 + 1e-9)
+                unit = 1.5 * max(_printed_unit(u), _printed_unit(v))
                 close = pytest.approx(fu, rel=rel, abs=max(abs, unit), nan_ok=True)
                 assert fv == close, (xa, xb)
 
@@ -122,7 +147,11 @@ def assert_attribute_parity(ref, ours, tol=None, skip=()):
     assert not missing, f"missing spreg attributes: {sorted(missing)}"
     for attr in sorted((names | set(PROPERTIES)) - SPECIAL - set(skip)):
         rtol, atol = tol.get(attr, FALLBACK_TOL)
-        assert_close(getattr(ref, attr), getattr(ours, attr), rtol, atol, attr)
+        a, b = getattr(ref, attr), getattr(ours, attr)
+        if attr == "z_stat" and isinstance(a, list):
+            assert_z_stat_close(a, b, rtol, atol)
+        else:
+            assert_close(a, b, rtol, atol, attr)
 
 
 def assert_spreg_parity(

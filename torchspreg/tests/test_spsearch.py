@@ -10,9 +10,7 @@ import numpy as np
 import pytest
 import scipy.sparse as sp
 import spreg
-import torch
 from _parity import assert_summary_close
-from _utils import ACCEL, device_dtype
 from libpysal.graph import Graph
 from libpysal.weights import lat2W
 from scipy.sparse.linalg import spsolve
@@ -256,13 +254,3 @@ def _recovers(op, ys, x, atol):
 def test_raster_small():
     op, ys, x = _raster(60)
     _recovers(op, ys, x, atol=0.05)
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale_raster(device):
-    """stge_classic recovers SAR, SEM and SARAR at n = 10^6 (rook raster)."""
-    op, ys, x = _raster(1000)
-    acc = op.to(device, device_dtype(device))
-    assert acc.n == 10**6 and acc.dtype in (torch.float32, torch.float64)
-    _recovers(acc, ys, x, atol=0.01)

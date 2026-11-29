@@ -13,7 +13,6 @@ from torchspreg import PrecisionWarning
 _MARKERS = (
     "mps: requires an Apple MPS device",
     "cuda: requires a CUDA device",
-    "slow: long-running test",
 )
 _FILTERS = (
     "error",
@@ -43,33 +42,11 @@ _FILTERS = (
 )
 
 
-def pytest_addoption(parser):
-    parser.addoption(
-        "--runslow",
-        action="store_true",
-        default=False,
-        help="also run tests marked slow (scale tests; CI runs them)",
-    )
-
-
 def pytest_configure(config):
     for marker in _MARKERS:
         config.addinivalue_line("markers", marker)
     for f in _FILTERS:
         config.addinivalue_line("filterwarnings", f)
-
-
-def pytest_collection_modifyitems(config, items):
-    # slow tests are opt-in: --runslow, or selected explicitly with -m slow
-    markexpr = config.getoption("markexpr", "") or ""
-    if config.getoption("--runslow") or (
-        "slow" in markexpr and "not slow" not in markexpr
-    ):
-        return
-    skip = pytest.mark.skip(reason="slow test: pass --runslow to run it")
-    for item in items:
-        if "slow" in item.keywords:
-            item.add_marker(skip)
 
 
 @pytest.fixture

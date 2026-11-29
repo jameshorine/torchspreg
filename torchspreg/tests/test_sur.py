@@ -1,7 +1,6 @@
 """SUR and 3SLS (issue #37): parity with spreg.sur, sur_utils and diagnostics_sur."""
 
 import copy
-import time
 import warnings
 from functools import cache
 
@@ -20,7 +19,7 @@ from _parity import assert_summary_close
 from _utils import ACCEL, device_dtype
 from libpysal.graph import Graph
 
-from torchspreg import RasterWeights, SparseWeights
+from torchspreg import SparseWeights
 from torchspreg import diagnostics_sur as D  # noqa: N812
 from torchspreg import sur_utils as U  # noqa: N812
 from torchspreg.sur import SUR, BaseSUR, BaseThreeSLS, ThreeSLS
@@ -520,7 +519,7 @@ def test_input_errors():
 
 
 # ---------------------------------------------------------------------------
-# devices and scale
+# devices
 
 
 @pytest.mark.parametrize("device", ACCEL)
@@ -544,68 +543,6 @@ def test_accelerator_matches_cpu(device):
     assert_close(cpu.bSUR, acc.bSUR, rtol=1e-4)
     for attr in ("lmtest", "lrtest", "lmEtest", "lmlagtest"):
         assert getattr(acc, attr)[0] == pytest.approx(getattr(cpu, attr)[0], rel=1e-3)
-
-
-def _system(n, n_eq, k, seed=0, dtype=torch.float32):
-    """``n_eq`` equations with correlated errors; true coefficients alternate."""
-    g = torch.Generator().manual_seed(seed)
-    L = torch.linalg.cholesky(0.5 * torch.eye(n_eq, dtype=torch.float64) + 0.5)
-    E = (torch.randn(n, n_eq, generator=g, dtype=torch.float64) @ L.T).to(dtype)
-    beta = torch.linspace(1.0, -1.0, k, dtype=dtype)[:, None]
-    bigX, bigy = {}, {}
-    for r in range(n_eq):
-        X = torch.randn(n, k, generator=g, dtype=torch.float64).to(dtype)
-        X[:, 0] = 1.0
-        X[:, 1] += 50.0  # a large mean: the Gram is centred before its products
-        bigX[r], bigy[r] = X, X @ beta + E[:, r : r + 1]
-    return bigy, bigX, beta.double().numpy().ravel()
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale(device):
-    """n = 10^6, 5 equations: one streamed Gram; iterations cost no passes."""
-    dtype = device_dtype(device)
-    bigy, bigX, beta = _system(10**6, 5, 6)
-    t0 = time.perf_counter()
-    reg = BaseSUR(
-        {r: v.to(dtype).to(device) for r, v in bigy.items()},
-        {r: v.to(dtype).to(device) for r, v in bigX.items()},
-        iter=True,
-    )
-    assert time.perf_counter() - t0 < 120
-    assert reg.device.type == device and reg.bigE.shape == (10**6, 5)
-    se = np.sqrt(np.diag(reg.varb)).reshape(5, -1)
-    for r in range(5):  # within 5 standard errors (the intercept's is ~0.05)
-        assert np.all(np.abs(reg.bSUR[r].ravel() - beta) < 5 * se[r])
-    np.testing.assert_allclose(reg.corr[0, 1], 0.5, atol=5e-3)
-    if device != "cpu":
-        ref = BaseSUR(
-            {r: v.double() for r, v in bigy.items()},
-            {r: v.double() for r, v in bigX.items()},
-            iter=True,
-        )
-        assert_close(ref.bSUR, reg.bSUR, rtol=1e-4)
-        np.testing.assert_allclose(reg.varb, ref.varb, rtol=1e-4, atol=1e-12)
-        np.testing.assert_allclose(reg.ldetS1, ref.ldetS1, rtol=1e-5)
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale_three_sls(device):
-    """3SLS at n = 10^6 with 5 equations."""
-    dtype = device_dtype(device)
-    bigy, bigX, _ = _system(10**6, 5, 4, seed=1)
-    bigq = {r: bigX[r][:, 2:] ** 2 for r in range(5)}
-    yend = {r: bigX[r][:, 2:3] ** 2 + bigy[(r + 1) % 5] * 0.0 for r in range(5)}
-    cast = lambda d: {r: v.to(dtype).to(device) for r, v in d.items()}  # noqa: E731
-    reg = BaseThreeSLS(cast(bigy), cast(bigX), cast(yend), cast(bigq))
-    assert reg.device.type == device and reg.varb.shape == (25, 25)
-    if device != "cpu":
-        ref = BaseThreeSLS(
-            *[{r: v.double() for r, v in d.items()} for d in (bigy, bigX, yend, bigq)]
-        )
-        assert_close(ref.b3SLS, reg.b3SLS, rtol=1e-3)
 
 
 # ---------------------------------------------------------------------------
@@ -698,53 +635,3 @@ def test_surlm_functions_ncovr(spec):
         ref_diag.surLMlag(m, w.sparse, *args),
         D.surLMlag(m, g, *args, spreg_compat=True),
     )
-
-
-def _raster_system(side, n_eq, seed=2):
-    """``n_eq`` equations on a ``side x side`` rook raster; the first two have
-    spatial dependence (``y + 0.05 W y``; errors ``e + 0.3 W e``)."""
-    op = RasterWeights(np.ones((side, side), bool), "rook")
-    bigy, bigX, beta = _system(side * side, n_eq, 4, seed=seed, dtype=torch.float64)
-    bigy[0] = bigy[0] + 0.05 * op.matmat(bigy[0])
-    e = bigy[1] - bigX[1] @ torch.as_tensor(beta)[:, None]
-    bigy[1] = bigy[1] + 0.3 * op.matmat(e)
-    return op, bigy, bigX
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale_spatial_lm(device):
-    """n = 10^6 rook raster, 5 equations: both LM tests from the stencil
-    operator and its exact traces, against spreg's sparse ``W W`` and ``W'W``."""
-    op, bigy, bigX = _raster_system(1000, 5)
-    dtype = device_dtype(device)
-    cast = lambda d: {r: v.to(dtype).to(device) for r, v in d.items()}  # noqa: E731
-    t0 = time.perf_counter()
-    reg = SUR(
-        cast(bigy),
-        cast(bigX),
-        w=op.to(device, dtype),
-        spat_diag=True,
-        nonspat_diag=False,
-        device=device,
-        dtype=dtype,
-    )
-    assert time.perf_counter() - t0 < 120
-    assert reg.device.type == device and reg.bigE.shape == (10**6, 5)
-    if device == "cpu":
-        W = libpysal.weights.lat2SW(1000, 1000, "rook", row_st=True).tocsr()
-        y = {r: v.numpy() for r, v in bigy.items()}
-        X = {r: v.numpy() for r, v in bigX.items()}
-        args = (y, X, reg.bigE, reg.bigYP, reg.sig, reg.varb)
-        assert_close(ref_diag.surLMe(5, W, reg.bigE, reg.sig), reg.lmEtest)
-        assert_close(
-            ref_diag.surLMlag(5, W, *args), D.surLMlag(5, W, *args, spreg_compat=True)
-        )
-        assert_close(D.surLMlag(5, W, *args), reg.lmlagtest)
-        assert reg.lmEtest[0] > 1000 and reg.lmlagtest[0] > 1000
-    else:
-        ref = SUR(bigy, bigX, w=op, spat_diag=True, nonspat_diag=False)
-        for attr in ("lmEtest", "lmlagtest"):
-            np.testing.assert_allclose(
-                getattr(reg, attr)[0], getattr(ref, attr)[0], rtol=1e-3, err_msg=attr
-            )

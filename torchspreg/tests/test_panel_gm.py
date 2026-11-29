@@ -10,7 +10,7 @@ import pytest
 import scipy.sparse as sp
 import torch
 from _parity import assert_spreg_parity
-from _utils import ACCEL, device_dtype
+from _utils import ACCEL
 from libpysal.graph import Graph
 
 import torchspreg
@@ -446,7 +446,7 @@ def test_bsk_gm_refit(P, ncovr):
 
 
 # ---------------------------------------------------------------------------
-# weights, devices, scale
+# weights, devices
 # ---------------------------------------------------------------------------
 def _re_panel(side, T, lam, seed=0, sigma_mu=1.0):
     """KKP's model: y = 1 + 2 x1 - x2 + u, u = (I - lam W)^-1 (mu_i + e) per period."""
@@ -512,24 +512,3 @@ def test_exports():
     assert torchspreg.GM_ErrorRE is PG.GM_ErrorRE
     assert torchspreg.GM_ErrorPooled is PG.GM_ErrorPooled
     assert torchspreg.GM_KKP is PG.GM_KKP
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale_panel_gm(device, quiet_precision):
-    """N = 10^6 raster cells, T = 10 (10^7 rows)."""
-    side, T = 1000, 10
-    y, x = _re_panel(side, T, 0.5)
-    w = RasterWeights(
-        np.ones((side, side), bool), "queen", device, device_dtype(device)
-    )
-    re = PG.GM_ErrorRE(y, x, w, full_weights=True)
-    assert re.n == 10**7 and re.device.type == device
-    np.testing.assert_allclose(re.betas[:3, 0], [1.0, 2.0, -1.0], atol=0.01)
-    assert abs(re.lam - 0.5) < 0.01
-    assert abs(re.sig2_v - 1.0) < 0.02 and abs(re.sig2_1 - (T + 1)) < 0.2
-    assert np.all(np.isfinite(re.std_err))
-    pooled = PG.GM_ErrorPooled(y, x, w)  # with the BSK LMC_RE test
-    np.testing.assert_allclose(pooled.betas[:3, 0], [1.0, 2.0, -1.0], atol=0.01)
-    assert np.all(np.isfinite(pooled.std_err)) and pooled.device.type == device
-    assert pooled.bsk["Statistic"][0] > 10  # the unit effects

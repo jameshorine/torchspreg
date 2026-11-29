@@ -11,7 +11,7 @@ Moran's I. The other ``n``-length work is Gram matrices and the projection of
 or scalar algebra in float64 on the CPU, with the exact traces ``s0`` and ``s1``
 of the :class:`~torchspreg.WeightsOperator`. No ``n x n`` object is formed, so
 the tests run on a :class:`~torchspreg.RasterWeights` with millions of cells,
-on any device.
+on any device (``benchmarks/scale``).
 
 The annihilator :math:`M = I - X (X'X)^{-1} X'` enters only through
 :math:`MV = V - X (X'X)^{-1} X'V`, an ``n x (1 + k_x)`` residual computed on the

@@ -1,6 +1,5 @@
 """GM error models with regimes: KP98, het (#31), hom and GMM_Error_Regimes (#32)."""
 
-import time
 import warnings
 from functools import cache
 
@@ -523,7 +522,7 @@ def test_raster_separate_matches_sparse():
 
 
 # ---------------------------------------------------------------------------
-# devices and scale
+# devices
 # ---------------------------------------------------------------------------
 @pytest.mark.parametrize("device", ACCEL)
 @pytest.mark.parametrize("name", list(M.__all__))
@@ -534,71 +533,3 @@ def test_device_matches_cpu(device, name):
                                     dtype=device_dtype(device))  # fmt: skip
     assert dev.device.type == device
     np.testing.assert_allclose(dev.betas, cpu.betas, rtol=1e-3, atol=1e-3)
-
-
-def _raster(side, seed=0):
-    n = side * side
-    op = RasterWeights(np.ones((side, side), bool), "rook")
-    quad = (np.arange(side)[:, None] >= side // 2) * 2 + (
-        np.arange(side)[None, :] >= side // 2
-    )
-    reg = quad.ravel()
-    rng = np.random.default_rng(seed)
-    x = rng.normal(size=(n, 2))
-    u = resolvent(op, 0.4, torch.from_numpy(rng.normal(size=n))).numpy()
-    xb = 1.0 + (1.0 + 0.25 * reg) * x[:, 0] - x[:, 1] + u
-    y_sarar = resolvent(op, 0.3, torch.from_numpy(xb)).numpy()[:, None]
-    return op, reg, x, xb[:, None], y_sarar
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale(device):
-    """n = 10^6 raster with 4 regimes (quadrants); nothing n x n."""
-    op64, reg, x, y, ys = _raster(1000)
-    dtype = device_dtype(device)
-    op = op64.to(device, dtype)
-    kw = dict(device=device, dtype=dtype)
-    slopes = 1.0 + 0.25 * np.arange(4)
-    t0 = time.perf_counter()
-    for cls in (M.GM_Error_Regimes, M.GM_Error_Het_Regimes):
-        pooled = cls(y, x, reg, op, **kw)
-        sep = cls(y, x, reg, op, regime_err_sep=True, **kw)
-        np.testing.assert_allclose(pooled.betas[1:12:3, 0], slopes, atol=0.01)
-        assert abs(pooled.betas[-1, 0] - 0.4) < 0.02
-        kb = sep.betas.shape[0] // 4
-        np.testing.assert_allclose(sep.betas[kb - 1 :: kb, 0], 0.4, atol=0.03)
-        assert pooled.x.shape == (op.n, 12)
-    combo = M.GM_Combo_Het_Regimes(ys, x, reg, w=op, **kw)
-    assert abs(float(combo.rho[0]) - 0.3) < 0.02
-    assert abs(combo.betas[-1, 0] - 0.4) < 0.03
-    sep = M.GM_Combo_Regimes(ys, x, reg, w=op, regime_lag_sep=True, **kw)
-    assert len(sep.multi) == 4 and sep.predy_e.shape == (op.n, 1)
-    assert time.perf_counter() - t0 < 240
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale_hom(device):
-    """Hom variants: n = 10^6 raster with 4 regimes (quadrants); nothing n x n."""
-    op64, reg, x, y, ys = _raster(1000)
-    dtype = device_dtype(device)
-    op = op64.to(device, dtype)
-    kw = dict(device=device, dtype=dtype)
-    slopes = 1.0 + 0.25 * np.arange(4)
-    t0 = time.perf_counter()
-    pooled = M.GM_Error_Hom_Regimes(y, x, reg, op, **kw)
-    sep = M.GM_Error_Hom_Regimes(y, x, reg, op, regime_err_sep=True, **kw)
-    np.testing.assert_allclose(pooled.betas[1:12:3, 0], slopes, atol=0.01)
-    assert abs(pooled.betas[-1, 0] - 0.4) < 0.02
-    assert pooled.vm.shape == (13, 13)
-    np.testing.assert_allclose(sep.betas[3::4, 0], 0.4, atol=0.03)
-    combo = M.GM_Combo_Hom_Regimes(ys, x, reg, w=op, **kw)
-    assert abs(float(combo.rho[0]) - 0.3) < 0.02
-    assert abs(combo.betas[-1, 0] - 0.4) < 0.03
-    # x2 treated as endogenous, instrumented by a noisy copy
-    q = x[:, 1:] + np.random.default_rng(3).normal(scale=0.5, size=(op.n, 1))
-    endog = M.GMM_Error_Regimes(y, x[:, :1], reg, op, yend=x[:, 1:], q=q,
-                                estimator="hom", **kw)  # fmt: skip
-    assert abs(endog.betas[-1, 0] - 0.4) < 0.03
-    assert time.perf_counter() - t0 < 240

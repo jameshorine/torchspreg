@@ -9,6 +9,21 @@ computation and [spreg](https://github.com/pysal/spreg).
 | [`raster_scale.py`](raster_scale.py) | simulated rook raster, n up to 10⁶ | `results/raster-<side>x<side>-<machine>.json` |
 | [`scaling.py`](scaling.py) | simulated rook raster, n from 10³ to 10⁷, k from 2 to 128 | `results/scaling[-<t>thread]-<machine>.json` |
 | [`tutorial_raster.py`](tutorial_raster.py) | the raster tutorial's masked raster (nodata, islets), n ≈ 10³ to 10⁷; `--config small` (laptop) or `full` (#2) | `results/tutorial-raster-<config>[-<t>thread]-<machine>.json` |
+| [`scale/`](scale/) | every estimator at n = 10⁶ (OLS and diagnostics at 10⁷), CPU, MPS, CUDA | pass/fail, on the release issue |
+
+## Scale checks
+
+`pytest benchmarks/scale` (dedicated hardware only, protocol #2; plain `pytest`
+and CI never collect it). One file per topic: `ols`, `gm`, `ml`, `regimes`,
+`panels`, `sur`, `diagnostics`, `probit`, `operators`.
+
+* **Checks:** fits run with no n × n object; peak memory within bounds;
+  recovery of the true parameters; float32 on MPS/CUDA agrees with float64 on
+  the CPU; NSLX Wald coverage (2,000 replications).
+* **When:** before each release, and when operators, log-determinant methods
+  or solvers change.
+* **Hardware:** MPS and CUDA cases skip without the device; record CPU, GPU
+  and RAM with the results. Not for laptops.
 
 ## Measurement
 

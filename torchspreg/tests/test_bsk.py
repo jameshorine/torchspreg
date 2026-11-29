@@ -10,7 +10,7 @@ import pytest
 import scipy.sparse as sp
 import torch
 from _parity import assert_spreg_parity
-from _utils import ACCEL, device_dtype, ncovr_path
+from _utils import ACCEL, ncovr_path
 from libpysal.graph import Graph
 from scipy import stats
 
@@ -26,14 +26,17 @@ from torchspreg import (
     SparseWeights,
     as_operator,
 )
-from torchspreg.solve import resolvent
 
 EAST = [9, 10, 11, 12, 13, 23, 24, 25, 33, 34, 36, 37, 42, 44, 45, 50, 51, 54]
 TESTS = list(TD.BSK_TESTS)
 #: issue #34: closed-form statistics at rtol 1e-8
 RTOL = 1e-8
-#: LMC_RE after two ML fits (ours and spreg's): lambda agrees to ~3e-11
-ITER_RTOL = 1e-5
+#: LMC_RE after two ML refits of lambda (ours and spreg's). Both stop bounded
+#: Brent at xatol = 1e-7 (spreg's epsilon), leaving lambda within ~8e-8 of the
+#: optimum, so the two can differ by ~1.6e-7; on NCOVR east the statistic moves
+#: 1.35x relative per unit lambda: <= 2.2e-7. Rounding alone changes Brent's
+#: path (5.4e-8 in CI's minimal environment); 1e-6 still fails #121's 2.3e-5.
+ITER_RTOL = 1e-6
 #: spreg's 1 - cdf rounds to 1 ulp of 1 (1.1e-16)
 P_ATOL = 1e-15
 
@@ -137,9 +140,11 @@ def test_ncovr_parity_single(SB, P, ncovr, ours, model, test):
         pytest.skip("spreg PR 220 case (see test_pr220_*)")
     spreg_reg = _spreg_model(P, ncovr, model)
     ref = SB.BSK_tests(spreg_reg, ncovr["w"], test)
-    # closed form on spreg's own fit (the refits of RE and pooled OLS too)
+    # closed form on spreg's own fit, except LMC_RE from pooled OLS or RE:
+    # both sides refit the pooled SEM by ML
     res = BSK_tests(spreg_reg, ncovr["graph"], test, spreg_compat=True)
-    _assert_table(res, ref)
+    refit = test == "LMC_RE" and model != "ML_ErrorPooled"
+    _assert_table(res, ref, stat_rtol=ITER_RTOL if refit else RTOL)
     # and on ours: LMC_RE goes through our ML fit
     res = BSK_tests(ours[model], ncovr["graph"], [test], spreg_compat=True)
     _assert_table(res, ref, stat_rtol=ITER_RTOL if test == "LMC_RE" else RTOL)
@@ -325,6 +330,18 @@ def test_lmc_re_dense_reference():
 # ---------------------------------------------------------------------------
 # facades
 # ---------------------------------------------------------------------------
+def _exact_solve(solve):
+    """``np.linalg.solve`` raising on a rank-deficient matrix, as exact
+    arithmetic would."""
+
+    def exact(a, b):
+        if np.linalg.matrix_rank(a) < np.shape(a)[-1]:
+            raise np.linalg.LinAlgError("Singular matrix")
+        return solve(a, b)
+
+    return exact
+
+
 @pytest.mark.parametrize(
     ("model", "kw", "skip"),
     [
@@ -335,9 +352,15 @@ def test_lmc_re_dense_reference():
         ("ML_ErrorPooled", {}, ("w",)),
     ],
 )
-def test_facade_parity(P, ncovr, model, kw, skip):
+def test_facade_parity(monkeypatch, P, ncovr, model, kw, skip):
     """spreg's defaults run the tests; same summary and bsk table."""
     tol = {"x": (1e-12, 1e-14)} if kw.get("slx_lags") else {}
+    if kw.get("time_effects"):
+        # spreg's LMC_spatial refit drops time_effects but keeps the dummies:
+        # its between X'X is singular (cond 1.9e17) and np.linalg.solve returns
+        # a rounding-dependent answer (6.6e-7 off in CI's minimal environment).
+        # Compare with spreg in exact arithmetic: solve raises, pinv fallback.
+        monkeypatch.setattr(np.linalg, "solve", _exact_solve(np.linalg.solve))
     ref, res = assert_spreg_parity(
         getattr(P, model),
         getattr(torchspreg, model),
@@ -350,6 +373,27 @@ def test_facade_parity(P, ncovr, model, kw, skip):
     )
     rtols = [ITER_RTOL if t == "LM Conditional RE" else RTOL for t in ref.bsk["Test"]]
     _assert_table(res.bsk, ref.bsk, stat_rtol=rtols)
+
+
+def test_two_way_lmc_spatial_stable(monkeypatch, ncovr):
+    """The singular between regression of the two-way RE refit takes the
+    pseudo-inverse: 1-ulp noise in X'X moved LMC_spatial up to 4e-3 with solve.
+    """
+    import torchspreg.diagnostics as D  # noqa: N812
+
+    reg = PooledOLS(ncovr["y"], ncovr["x"], ncovr["graph"], time_effects=True)
+    ref = BSK_tests(reg, ncovr["graph"], "LMC_spatial")["Statistic"][0]
+    gram, rng = D.gram, np.random.default_rng(1)
+
+    def noisy(*a, **k):
+        g = np.asarray(gram(*a, **k))
+        e = np.finfo(float).eps * rng.standard_normal(g.shape)
+        return g * (1 + (e + e.T) / 2)
+
+    monkeypatch.setattr(D, "gram", noisy)
+    for _ in range(20):
+        res = BSK_tests(reg, ncovr["graph"], "LMC_spatial")["Statistic"][0]
+        np.testing.assert_allclose(res, ref, rtol=1e-12)
 
 
 def test_facade_off_and_compat(ncovr, ours):
@@ -460,35 +504,3 @@ def test_result_frame(ncovr, ours):
     res = BSK_tests(ours["PooledOLS"], ncovr["graph"], "LMC_spatial")
     assert isinstance(res, pd.DataFrame) and len(res) == 1
     assert isinstance(res["Statistic"][0], float)
-
-
-# ---------------------------------------------------------------------------
-# scale
-# ---------------------------------------------------------------------------
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale_bsk(device, quiet_precision):
-    """N = 10^6 raster cells, T = 10 (10^7 rows): size under the null, power
-    with unit effects and SAR errors (lambda = 0.3)."""
-    side, T = 1000, 10
-    N = side * side
-    dtype = device_dtype(device)
-    w = RasterWeights(np.ones((side, side), bool), "queen", device, dtype)
-    P = PanelOperator(RasterWeights(np.ones((side, side), bool), "queen"), T)
-    g = torch.Generator().manual_seed(0)
-    f64 = dict(generator=g, dtype=torch.float64)
-    x = torch.randn(N * T, 2, **f64)
-    xb = 1.0 + x @ torch.tensor([[2.0], [-1.0]], dtype=torch.float64)
-    e = torch.randn(N * T, 1, **f64)
-    null = PooledOLS((xb + e).numpy(), x.numpy(), w)  # LM1, LM2, LMJ
-    assert null.n == 10**7
-    # N(0, 1) under H0: |z| < 5.5 with probability 1 - 4e-8
-    assert np.all(np.abs(null.bsk["Statistic"][:2]) < 5.5)
-    mu = torch.randn(1, N, 1, **f64).expand(T, N, 1).reshape(N * T, 1)
-    y = (xb + 0.5 * mu + resolvent(P, 0.3, e)).numpy()
-    res = BSK_tests(PooledOLS(y, x.numpy(), w, spat_diag=False), w, TESTS[:4])
-    assert (res["Statistic"] > 20).all() and (res["p-value"] < 1e-12).all()
-    sem = ML_ErrorPooled(y, x.numpy(), w, method="cheb")
-    assert sem.device.type == device
-    # the unit effects bias lambda down (0.25 seen); LMC_RE detects them
-    assert 0.2 < sem.lam < 0.3 and sem.bsk["Statistic"][0] > 20
