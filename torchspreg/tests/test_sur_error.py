@@ -210,7 +210,9 @@ def test_ml_regimes_ncovr():
         spreg.SURerrorML, SURerrorML, (Y2, X2, w), {"spreg_compat": True}, **kw
     )
     assert ref.errllik == -np.inf and ours.errllik == -np.inf
-    assert_parity(ref, ours, ML_TOL, skip=("errllik", "lrtest", "clikerr"))
+    # bSUR: 1.6e-6 relative on Linux/Windows (MKL vs Accelerate, iterative fit)
+    tol = {**ML_TOL, "bSUR": (1e-5, 1e-10)}
+    assert_parity(ref, ours, tol, skip=("errllik", "lrtest", "clikerr"))
     assert ours.lrtest[0] == np.inf
     fixed = SURerrorML(copy.deepcopy(Y2), copy.deepcopy(X2), g, **kw)
     assert np.isfinite(fixed.errllik) and np.isfinite(fixed.lrtest[0])
