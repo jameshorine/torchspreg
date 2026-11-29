@@ -14,6 +14,7 @@ reproduce the interface and results of [spreg](https://pysal.org/spreg/).
 |---|---|
 | install torchspreg | {doc}`installation` |
 | run a spatial regression analysis from start to finish | {doc}`user-guide/tutorial` |
+| work through an applied analysis: panels, regimes, rasters, neural networks | {doc}`tutorials` |
 | switch from spreg | {doc}`user-guide/quickstart` |
 | find a model or topic | {doc}`user-guide/index` |
 | look up a class or function | {doc}`api` |
@@ -23,7 +24,7 @@ reproduce the interface and results of [spreg](https://pysal.org/spreg/).
 :hidden:
 
 installation
-user-guide/tutorial
+tutorials
 user-guide/quickstart
 ```
 

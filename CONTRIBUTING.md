@@ -78,7 +78,7 @@ your module's own `_REIMPLEMENTED` dict with the reason;
 
 Parallel PRs into `dev` should touch only their own files. Do not edit shared
 lists: `_spreg_compat.py`, `test_facade.py`, `docs/source/api.rst` and
-`docs/source/user-guide/index.md` are filled automatically.
+`docs/source/user-guide/index.md` and `docs/source/tutorials.md` are filled automatically.
 
 | Add | Where |
 |---|---|
@@ -87,6 +87,7 @@ lists: `_spreg_compat.py`, `test_facade.py`, `docs/source/api.rst` and
 | tests | `torchspreg/tests/test_<module>.py` |
 | API page, starting with `:order: <n>` | `docs/source/api/<family>.rst` |
 | guide page with `guide:` front matter (`group`, `order`, `summary`) | `docs/source/user-guide/<page>.md` |
+| tutorial with `tutorial:` front matter (`order`, `summary`) | `docs/source/user-guide/tutorial-<topic>.md` |
 | one file per citation | `docs/source/_static/bib/<key>.bib` |
 
 `order` sets the position in the generated index; pick a free number between

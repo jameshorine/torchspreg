@@ -6,6 +6,9 @@ kernelspec:
   display_name: Python 3
   language: python
   name: python3
+tutorial:
+  order: 10
+  summary: Spatial lag or spatial error? 1990 homicide in the US South
 ---
 
 # Tutorial: county homicide rates
