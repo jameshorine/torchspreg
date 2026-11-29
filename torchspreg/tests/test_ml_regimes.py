@@ -36,6 +36,9 @@ def data():
         names=dict(name_y="HOVAL", name_x=["INC", "CRIME"], name_regimes="NSA"),
     )
     gdf = gpd.read_file(libpysal.examples.get_path("baltim.shp"))
+    # integer coordinates: 8 points tie for their 4th neighbour, and Linux and
+    # Windows CI break the ties differently from Apple silicon (a different w,
+    # logL -538.3142 vs -537.8462 for CITCOU = 1); parity holds for either
     w = Graph.build_knn(gdf, k=4).transform("r").to_W()
     w.transform = "r"
     out["baltim"] = dict(
