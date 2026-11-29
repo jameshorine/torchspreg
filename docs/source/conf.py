@@ -140,9 +140,11 @@ bibtex_bibfiles = _bib_files()
 
 # The API index and the user-guide index are generated from the pages, so a
 # new page needs no edit to a shared file: each api/*.rst starts with an
-# ``:order:`` field, and each guide page has ``guide:`` front matter.
+# ``:order:`` field, each guide page has ``guide:`` front matter, and each
+# tutorial has ``tutorial:`` front matter (listed in tutorials.md).
 API_MARKER = re.compile(r"(?m)^\.\. api-pages:.*(\n   .*)*")
 GUIDE_MARKER = re.compile(r"(?m)^% guide-pages:.*(\n%.*)*")
+TUTORIAL_MARKER = re.compile(r"(?m)^% tutorial-pages:.*(\n%.*)*")
 
 
 def _api_index():
@@ -156,20 +158,27 @@ def _api_index():
     return f".. toctree::\n   :maxdepth: 1\n\n{entries}"
 
 
+def _front_matter(path, key, fields):
+    """Return the ``key:`` block of a page's front matter, or None."""
+    text = path.read_text()
+    if not text.startswith("---\n"):
+        return None
+    meta = yaml.safe_load(text.split("---\n", 2)[1]).get(key)
+    if meta is None:
+        return None
+    missing = [f for f in fields if f not in meta]
+    if missing:
+        msg = f"{path.relative_to(HERE)}: {key}.{missing[0]} missing"
+        raise ExtensionError(msg)
+    return meta
+
+
 def _guide_index():
     pages = []
     for path in (HERE / "user-guide").glob("*.md"):
-        text = path.read_text()
-        if not text.startswith("---\n"):
-            continue
-        meta = yaml.safe_load(text.split("---\n", 2)[1]).get("guide")
-        if meta is None:
-            continue  # tutorial and quickstart sit under "Get started"
-        try:
+        meta = _front_matter(path, "guide", ("order", "group", "summary"))
+        if meta is not None:  # tutorials and quickstart sit under "Get started"
             pages.append((meta["order"], path.stem, meta["group"], meta["summary"]))
-        except KeyError as err:
-            msg = f"user-guide/{path.name}: guide.{err} missing"
-            raise ExtensionError(msg) from None
     pages.sort()
     groups = {}
     for order, _, group, _ in pages:
@@ -184,15 +193,30 @@ def _guide_index():
     return "\n".join(out) + "\n"
 
 
+def _tutorial_index():
+    pages = []
+    for path in (HERE / "user-guide").glob("*.md"):
+        meta = _front_matter(path, "tutorial", ("order", "summary"))
+        if meta is not None:
+            pages.append((meta["order"], f"user-guide/{path.stem}", meta["summary"]))
+    pages.sort()
+    out = ["```{toctree}", ":hidden:", "", *(p[1] for p in pages), "```", ""]
+    out += ["| Tutorial | Question |", "|---|---|"]
+    out += [f"| {{doc}}`{p[1]}` | {p[2]} |" for p in pages]
+    return "\n".join(out) + "\n"
+
+
 def _fill_indexes(app, docname, source):  # noqa: ARG001
     if docname == "api":
         source[0] = API_MARKER.sub(lambda _: _api_index(), source[0])
     elif docname == "user-guide/index":
         source[0] = GUIDE_MARKER.sub(lambda _: _guide_index(), source[0])
+    elif docname == "tutorials":
+        source[0] = TUTORIAL_MARKER.sub(lambda _: _tutorial_index(), source[0])
 
 
 def _always_reread_indexes(app, env, added, changed, removed):  # noqa: ARG001
-    return ["api", "user-guide/index"]
+    return ["api", "user-guide/index", "tutorials"]
 
 
 def setup(app):

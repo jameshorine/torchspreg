@@ -1,7 +1,7 @@
 # User guide
 
 Each page covers one family of models or one topic, with runnable examples.
-New to torchspreg? Start with the {doc}`tutorial`.
+New to torchspreg? Start with the {doc}`tutorial`; more in the {doc}`../tutorials`.
 
 % guide-pages: conf.py inserts here the hidden toctree and the grouped tables,
 % built from the "guide:" front matter (group, order, summary) of each page.
