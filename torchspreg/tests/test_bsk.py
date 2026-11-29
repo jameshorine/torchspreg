@@ -142,6 +142,24 @@ def test_ncovr_parity_single(SB, P, ncovr, ours, model, test):
     _assert_table(res, ref, stat_rtol=ITER_RTOL if test == "LMC_RE" else RTOL)
 
 
+def test_lmc_re_refit_exact_above_3000():
+    """#121: the LMC_RE refit uses LU up to N = 5000, as ML_ErrorPooled.
+
+    All 3,085 NCOVR counties; it used the Chebyshev log-det above N = 3000
+    (relative difference 1.1e-4).
+    """
+    try:
+        path = libpysal.examples.get_path("NAT.shp")
+    except Exception:
+        pytest.skip("NCOVR example not available")
+    db = gpd.read_file(path)
+    g = _quiet(lambda: Graph.build_contiguity(db, rook=False).transform("r"))
+    y, x = db[["HR80", "HR90"]], db[["RD80", "RD90", "PS80", "PS90"]]
+    res = BSK_tests(PooledOLS(y, x, g, spat_diag=False), g, "LMC_RE")
+    ref = ML_ErrorPooled(y, x, g).bsk
+    np.testing.assert_allclose(res["Statistic"], ref["Statistic"], rtol=1e-8)
+
+
 def test_ncovr_spreg_values(ncovr, ours):
     """spreg main's values on NCOVR east (spreg 1.9.2), without spreg."""
     res = BSK_tests(ours["PooledOLS"], ncovr["graph"])

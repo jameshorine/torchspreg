@@ -407,8 +407,9 @@ def _sem_fit(reg, op: PanelOperator, gm: bool):
         return fit.lam, _tensor(fit.u, op), info_traces(op.op, fit.lam)
     from .panel_ml import PanelSpatialError
 
-    # spreg's BaseML_ErrorPooled uses LU; matrix-free log-det above N = 3000
-    method = "lu" if op.N <= 3000 else "auto"
+    # LU as spreg's BaseML_ErrorPooled and ML_ErrorPooled's default; matrix-free
+    # log-det above N = 5000, where the ML variance's traces turn stochastic (#121)
+    method = "lu" if op.N <= 5000 else "auto"
     fit = PanelSpatialError(op, method=method).fit(Y, X)
     U = Y - X @ to_device(torch.from_numpy(fit.betas[:-1]), op.device, op.dtype)
     return float(fit.spatial), U, _n_level(fit.traces, op.T)
@@ -531,7 +532,9 @@ def BSK_tests(  # noqa: N802 (spreg's name)
       whatever the signs (eq. 2.20).
     - ``LMC_RE`` takes its traces from :func:`lmc_re_terms` (exact for
       ``N <= 5000``, Hutchinson estimates above, as the ML variance) and
-      :math:`\bar u'(B'B)^2\bar u` from products with ``W`` and ``W'``.
+      :math:`\bar u'(B'B)^2\bar u` from products with ``W`` and ``W'``. Its
+      refit of the pooled spatial error model by ML uses LU, as spreg, for
+      ``N <= 5000`` and ``method="auto"`` above.
 
     Fixed spreg main defects (spreg PR 220): LM1, LM2 and LMJ work for a
     model other than ``PooledOLS`` (spreg refits without ``w``:
