@@ -205,13 +205,19 @@ def test_spreg_tails_at_bfgs_trial_point(col):
 @pytest.mark.parametrize("optim", ["newton", "bfgs", "ncg"])
 def test_blocks_do_not_change_the_fit(col, monkeypatch, optim):
     """Rounding (here the summation order) moves every optimizer's result by
-    about 1e-13: the rtol 1e-8 parity has margin on any BLAS build."""
+    about 1e-13: the rtol 1e-8 parity has margin on any BLAS build.
+
+    Entries that cancel (xb[34] = -0.0016 from terms up to 3.35) carry that
+    rounding as an absolute error, 2.5e-14 for ncg on x86 MKL (1.6e-11
+    relative): atol is 1e-12 of the attribute's largest entry, 200x that.
+    """
     x = np.hstack([np.ones((col["yb"].shape[0], 1)), col["xp"]])
     one = fit_probit(col["yb"], x, optim=optim)
     monkeypatch.setattr(tols, "_CHUNK", 30)  # 10 rows per block
     many = fit_probit(col["yb"], x, optim=optim)
     for attr in ("betas", "vm", "xb", "predy", "phiy", "u_gen", "xmean"):
-        np.testing.assert_allclose(getattr(many, attr), getattr(one, attr), rtol=1e-11)
+        a, b = getattr(many, attr), getattr(one, attr)
+        np.testing.assert_allclose(a, b, rtol=1e-11, atol=1e-12 * np.abs(b).max())
     assert many.logl == pytest.approx(one.logl, rel=1e-13)
     assert many.phimean == pytest.approx(one.phiy.mean(), rel=1e-13)
 
