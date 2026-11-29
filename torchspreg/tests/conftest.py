@@ -45,7 +45,7 @@ def pytest_addoption(parser):
         "--runslow",
         action="store_true",
         default=False,
-        help="run the scale benchmarks still in the suite (moving to benchmarks/, #126)",
+        help="run the scale benchmarks left in the suite (moving out, #126)",
     )
 
 
