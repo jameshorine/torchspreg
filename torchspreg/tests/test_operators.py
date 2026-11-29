@@ -275,3 +275,37 @@ def test_raster_on_accelerator(device):
     X = np.random.default_rng(0).standard_normal((op.n, 3))
     out = op.matmat(torch.from_numpy(X).float().to(device)).cpu().double().numpy()
     np.testing.assert_allclose(out, W @ X, atol=1e-5)
+
+
+def test_moved_dtype():
+    # #116: a float64 operator moved to MPS takes the device default (float32)
+    from torchspreg._config import moved_dtype
+
+    f32, f64 = torch.float32, torch.float64
+    assert moved_dtype(f64, "mps", None) is None
+    assert moved_dtype(f64, torch.device("mps"), f32) is f32
+    assert moved_dtype(f64, "mps", f64) is f64  # explicit: still rejected later
+    assert moved_dtype(f64, "cpu", None) is f64
+    assert moved_dtype(f32, "cuda", None) is f32
+    assert moved_dtype(f64, None, None) is f64
+
+
+@pytest.mark.parametrize("device", ACCEL)
+def test_float64_operator_to_accelerator(device):
+    from torchspreg import KernelWeights, SpatialLag
+
+    mask = _mask((12, 15), seed=3)
+    W = _rand_w()
+    ops = [RasterWeights(mask, "rook"), SparseWeights(W)]
+    ops.append(KernelWeights(sp.csr_array(W), dtype=torch.float64))
+    expected = device_dtype(device)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        for op in ops:
+            moved = op.to(device)
+            assert moved.device.type == device and moved.dtype == expected
+        fit = SpatialLag(ops[0], device=device, method="cheb")
+    assert fit.op.dtype == expected
+    if device == "mps":
+        with pytest.raises(TypeError, match="float64"):
+            ops[0].to(device, torch.float64)
