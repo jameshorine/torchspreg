@@ -32,6 +32,11 @@ with "lu" within 0.25 of its standard errors. Every fit also records its
 distance from the true parameters in its own standard errors. A failed check
 makes the script exit non-zero after writing the JSON.
 
+Rasters: cells left at each preparation step, nonzero weights, isolated cells
+and components (rook and queen) are recorded for every size in ``SIDES``,
+fitted or not; they are counted on the grid and checked against
+RasterWeights at the fitted sizes.
+
 Configurations
 --------------
 small  n ~ 10^3, 10^4, 10^5; warm-up 1, 5 timed fits (3 for spreg); a few
@@ -119,9 +124,12 @@ def layers(side, seed=SEED):
 
 
 def study_mask(side):
-    """Valid cells, and the cells left at each preparation step."""
-    from torchspreg import RasterWeights
+    """Valid cells, and the cells left at each preparation step.
 
+    The page drops isolated cells with RasterWeights; the grid count here
+    gives the same cells (the page checks the recorded steps) and also runs
+    at 10^7 cells in seconds.
+    """
     lay = layers(side)
     steps = {"grid": side * side}
     mask = lay["land"] | lay["islets"]
@@ -130,8 +138,9 @@ def study_mask(side):
     steps["minus lake"] = int(mask.sum())
     mask &= ~lay["gaps"]
     steps["minus gaps"] = int(mask.sum())
-    op = RasterWeights(mask, "rook")
-    mask &= op.unflatten(np.diff(op.to_scipy().indptr), 0) > 0  # neighbours
+    keep = np.zeros_like(mask)
+    keep[mask] = neighbour_counts(mask, "rook") > 0
+    mask &= keep
     steps["minus isolated cells"] = int(mask.sum())
     return mask, steps
 
@@ -157,18 +166,56 @@ def simulate(mask, model, seed=SEED):
     return y.numpy(), X
 
 
+STENCILS = {
+    "rook": ((-1, 0), (1, 0), (0, -1), (0, 1)),
+    "queen": tuple((i, j) for i in (-1, 0, 1) for j in (-1, 0, 1) if (i, j) != (0, 0)),
+}
+
+
+def neighbour_counts(mask, contiguity):
+    """Valid neighbours of each valid cell, by shifting the mask (no matrix)."""
+    m = np.pad(mask, 1)
+    side_y, side_x = mask.shape
+    card = np.zeros(mask.shape, dtype=np.int64)
+    for i, j in STENCILS[contiguity]:
+        card += m[1 + i : 1 + i + side_y, 1 + j : 1 + j + side_x]
+    return card[mask]
+
+
 def weights_summary(mask):
-    from torchspreg import RasterWeights
+    """Nonzero weights, isolated cells and components of rook and queen weights.
+
+    Counted on the grid (numpy shifts, scipy.ndimage.label), so it costs
+    seconds even at 10^7 cells; ``check_summary`` compares it with
+    RasterWeights at the sizes that are fitted.
+    """
+    from scipy import ndimage
 
     out = {}
     for cont in ("rook", "queen"):
-        op = RasterWeights(mask, cont)
+        card = neighbour_counts(mask, cont)
+        structure = ndimage.generate_binary_structure(2, 1 if cont == "rook" else 2)
         out[cont] = {
+            "nonzero": int(card.sum()),
+            "isolates": int((card == 0).sum()),
+            "components": int(ndimage.label(mask, structure)[1]),
+        }
+    return out
+
+
+def check_summary(mask, summary):
+    """The grid counts of ``weights_summary`` equal RasterWeights' own."""
+    from torchspreg import RasterWeights
+
+    for cont in ("rook", "queen"):
+        op = RasterWeights(mask, cont)
+        ours = {
             "nonzero": int(op.to_scipy().nnz),
             "isolates": int(op.n_isolates),
             "components": int(op.n_unit + op.n_isolates),
         }
-    return out
+        if ours != summary[cont]:
+            raise AssertionError(f"{cont}: grid counts {summary[cont]} != {ours}")
 
 
 # ---------------------------------------------------------------------------
@@ -308,14 +355,25 @@ def main():
     threads = pin_threads(args.threads)  # before any fit process starts
     load_start = _loadavg()
 
-    rasters, results = [], []
+    # cells and weights at every size, fitted or not (grid counts, seconds)
+    rasters, masks = [], {}
+    for k, side in SIDES.items():
+        mask, steps = study_mask(side)
+        summary = weights_summary(mask)
+        if k in sizes:
+            check_summary(mask, summary)
+            masks[k] = mask
+        rasters.append(
+            {"size": k, "side": side, "n": int(mask.sum()), "fitted": k in sizes,
+             "steps": steps, **summary}
+        )  # fmt: skip
+        print(f"{side}x{side}: {rasters[-1]}")
+
+    results = []
     for k in sizes:
         side = SIDES[k]
-        mask, steps = study_mask(side)
+        mask = masks[k]
         n = int(mask.sum())
-        rasters.append(
-            {"size": k, "side": side, "n": n, "steps": steps, **weights_summary(mask)}
-        )
         run, skipped = backends(n, args.devices, args.config)
         for model in args.models:
             y, X = simulate(mask, model)
