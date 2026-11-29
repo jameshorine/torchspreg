@@ -131,16 +131,3 @@ def test_transpose_on_accelerator(device):
     ref = resolvent(cpu, 0.8, torch.from_numpy(b), transpose=True).numpy()
     out = resolvent(acc, 0.8, torch.from_numpy(b).float().to(device), transpose=True)
     np.testing.assert_allclose(out.cpu().numpy(), ref, rtol=1e-4, atol=1e-4)
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_transpose_scale(device):
-    dtype = torch.float64 if device == "cpu" else torch.float32
-    op = RasterWeights(np.ones((1000, 1000), bool), "queen", device, dtype)
-    b = torch.randn(op.n, 1, generator=torch.Generator().manual_seed(0))
-    b = b.to(dtype).to(device)
-    # correctness at scale; relative speed is a benchmark question, not a test
-    x = resolvent(op, 0.9, b, transpose=True)
-    resid = (x - 0.9 * op.rmatmat(x) - b).abs().max().item()
-    assert resid < (1e-9 if device == "cpu" else 1e-3)

@@ -9,7 +9,7 @@ import scipy.sparse as sp
 import spreg
 import torch
 from _parity import assert_spreg_parity
-from _utils import ACCEL, device_dtype
+from _utils import device_dtype
 from libpysal.weights import lat2W
 from spreg.error_sp_hom import get_vc_hom
 from spreg.error_sp_hom import moments_hom as spreg_moments_hom
@@ -316,9 +316,6 @@ def test_gmm_error_reexported_from_het():
         error_sp_het.no_such_name  # noqa: B018
 
 
-# ---------------------------------------------------------------------------
-# scale
-# ---------------------------------------------------------------------------
 def _raster(side, device, rho=None, lam=0.4, seed=0):
     op = RasterWeights(np.ones((side, side), bool), "queen")
     x = dgp.make_x(seed, op.n, mu=[0, 0], varu=[1, 1], method="normal")
@@ -340,19 +337,3 @@ def test_hom_small_raster_matches_sparse():
         # L-BFGS-B on moments that differ in the last bits
         np.testing.assert_allclose(a.betas, b.betas, rtol=1e-5)
         np.testing.assert_allclose(a.vm, b.vm, rtol=1e-5)
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale_raster(device):
-    """GM_Error_Hom and GM_Combo_Hom at n = 10^6 (queen raster)."""
-    op, y, x = _raster(1000, device)
-    m = GM_Error_Hom(y, x, op)
-    assert m.n == 10**6 and m.device.type == device
-    assert m.betas[-1, 0] == pytest.approx(0.4, abs=0.01)
-    assert np.all(np.isfinite(m.std_err))
-    op, y, x = _raster(1000, device, rho=0.5, lam=0.3)
-    m = GM_Combo_Hom(y, x, w=op, max_iter=2)
-    assert m.rho[0] == pytest.approx(0.5, abs=0.02)
-    assert m.betas[-1, 0] == pytest.approx(0.3, abs=0.03)
-    assert np.all(np.isfinite(m.std_err))

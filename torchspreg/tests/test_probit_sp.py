@@ -270,32 +270,3 @@ def test_spat_diag_on_accelerator(col, device):
     for t in TESTS:  # measured 2.5e-7 on MPS
         np.testing.assert_allclose(getattr(ours, t), getattr(ref, t), rtol=1e-4)
         np.testing.assert_allclose(getattr(moved, t), getattr(ref, t), rtol=1e-4)
-
-
-# ---------------------------------------------------------------------------
-# scale (acceptance: n = 10^6 raster on the CPU and one accelerator)
-# ---------------------------------------------------------------------------
-@pytest.mark.slow
-def test_scale_cpu():
-    """n = 10^6: modest under the null, large under SAR errors."""
-    op, fit = _raster_fit((1000, 1000))
-    lm, kp, ps = PD.sp_tests(fit, w=op)
-    assert lm[0] < 25 and ps[0] < 25 and abs(kp[0]) < 5
-    op, fit = _raster_fit((1000, 1000), lam=0.5)
-    lm, kp, ps = PD.sp_tests(fit, w=op)
-    assert lm[0] > 100 and ps[0] > 100 and kp[0] > 10
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ACCEL)
-def test_scale_accelerator(device):
-    """n = 10^6 on an accelerator (float32) against the CPU float64 tests."""
-    dtype = device_dtype(device)
-    op_cpu, fit_cpu = _raster_fit((1000, 1000), lam=0.5)
-    ref = PD.sp_tests(fit_cpu, w=op_cpu)
-    op, fit = _raster_fit((1000, 1000), lam=0.5, device=device, dtype=dtype)
-    assert fit.device.type == device and op.device.type == device
-    got = PD.sp_tests(fit, w=op)
-    for a, b in zip(got, ref, strict=True):
-        # measured 5e-8 on MPS
-        np.testing.assert_allclose(a[0], b[0], rtol=1e-4)

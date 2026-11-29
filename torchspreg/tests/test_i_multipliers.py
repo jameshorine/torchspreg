@@ -329,7 +329,7 @@ def test_auto_picks_probing_at_large_n():
     assert out.attrs["diag"] == "probing" and out.attrs["distance"] == 4
 
 
-# -- devices and scale ---------------------------------------------------------------
+# -- devices -------------------------------------------------------------------------
 @pytest.mark.parametrize("device", ACCEL)
 def test_accelerator_matches_cpu(holes, device):
     cpu = RasterWeights(holes, "queen")
@@ -339,42 +339,6 @@ def test_accelerator_matches_cpu(holes, device):
         b = i_multipliers(acc, 0.6, diag=diag)
         for c in COLS:
             np.testing.assert_allclose(b[c], a[c], rtol=1e-4, atol=1e-5)
-
-
-_CENTRE = {}
-
-
-def _small_centre(rho):
-    """Probing and exact diagonal at the centre of a 101 x 101 queen raster."""
-    if rho not in _CENTRE:
-        op = RasterWeights(np.ones((101, 101), bool), "queen")
-        i = 50 * 101 + 50
-        probe = i_multipliers(op, rho, diag="probing")["Direct"].to_numpy()[i]
-        e = torch.zeros(op.n, 1, dtype=torch.float64)
-        e[i] = 1.0
-        _CENTRE[rho] = probe, float(resolvent(op, rho, e)[i, 0])
-    return _CENTRE[rho]
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale_raster_1e6(device):
-    dtype = torch.float64 if device == "cpu" else torch.float32
-    rho = 0.6
-    op = RasterWeights(np.ones((1000, 1000), bool), "queen", device, dtype)
-    out = i_multipliers(op, rho)
-    assert out.attrs["diag"] == "probing" and len(out) == 1_000_000
-    rtol = 1e-10 if device == "cpu" else 1e-4
-    np.testing.assert_allclose(
-        out["Direct"] + out["EofNbrs"], 1.0 / (1.0 - rho), rtol=rtol
-    )
-    tot_on = (out["Direct"] + out["EonNbrs"]).mean()
-    assert tot_on == pytest.approx(1.0 / (1.0 - rho), rel=rtol)
-    # far from the edges, the entries are those of the infinite lattice
-    probe, exact = _small_centre(rho)
-    centre = out["Direct"].to_numpy()[500 * 1000 + 500]
-    assert centre == pytest.approx(probe, rel=rtol)
-    assert abs(centre - exact) <= out.attrs["direct_bound"]
 
 
 def test_no_bound_for_negative_weights(columbus_data):

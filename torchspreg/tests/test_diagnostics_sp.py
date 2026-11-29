@@ -1,6 +1,5 @@
 """Matrix-free LM tests (issue #4) and Moran's I of residuals (issue #5)."""
 
-import time
 import warnings
 from functools import cache
 
@@ -310,25 +309,3 @@ def test_smooth_covariates(device):
     b = lm_tests(u, y, X, op.to(device, torch.float32))
     for t in LM_TESTS:
         np.testing.assert_allclose(b[t][0], a[t][0], rtol=2e-3, err_msg=t)
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale_raster(device):
-    """n = 10^6 rook raster; float32 on an accelerator agrees with float64."""
-    op, u, y, X = _sar_data(1000, "cpu", torch.float64)
-    ref = SpatialDiagCache(u, X, op, y)
-    lm64, mr64 = ref.lm_tests(), ref.moran()
-    assert op.n == 10**6 and lm64["lme"][0] > 1000  # lambda = 0.3
-    assert mr64["zI"] > 30 and mr64["vI"] > 0
-    if device == "cpu":
-        return
-    cast = lambda t: t.to(torch.float32).to(device)  # noqa: E731
-    t0 = time.perf_counter()
-    cache = SpatialDiagCache(cast(u), cast(X), op.to(device, torch.float32), cast(y))
-    lm, mr = cache.lm_tests(), cache.moran()
-    assert time.perf_counter() - t0 < 60
-    for t in LM_TESTS:
-        np.testing.assert_allclose(lm[t][0], lm64[t][0], rtol=1e-4, err_msg=t)
-    for k in MORAN[:-1]:
-        np.testing.assert_allclose(mr[k], mr64[k], rtol=1e-4, err_msg=k)

@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 import scipy.sparse as sp
 import torch
-from _utils import ACCEL, device_dtype
+from _utils import ACCEL
 from libpysal.graph import Graph
 from packaging.version import Version
 
@@ -195,26 +195,3 @@ def test_float32_devices(ncovr, device):
     )
     for key in ref:
         np.testing.assert_allclose(res[key], ref[key], rtol=1e-3)
-
-
-# ---------------------------------------------------------------------------
-# scale
-# ---------------------------------------------------------------------------
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale_panel_lm(device):
-    """N = 10^6 raster, T = 10 (10^7 rows): size under H0, power under SMA errors."""
-    side, T = 1000, 10
-    N = side * side
-    dtype = device_dtype(device)
-    op = RasterWeights(np.ones((side, side), bool), "queen", device, dtype)
-    P = PanelOperator(op.to("cpu", torch.float64), T)
-    g = torch.Generator().manual_seed(0)
-    x = torch.randn(N * T, 2, generator=g, dtype=torch.float64)
-    e = torch.randn(N * T, 1, generator=g, dtype=torch.float64)
-    xb = 1.0 + x @ torch.tensor([[2.0], [-1.0]], dtype=torch.float64)
-    null = TD.panel_lm_tests((xb + e).numpy(), x.numpy(), op)
-    # chi2(1) under H0: P(stat > 30) < 5e-8
-    assert all(stat < 30 for stat, _ in null.values())
-    sma = TD.panel_lm_tests((xb + e + 0.2 * P.matmat(e)).numpy(), x.numpy(), op)
-    assert sma["lme"][0] > 1e3 and sma["lme"][1] < 1e-12

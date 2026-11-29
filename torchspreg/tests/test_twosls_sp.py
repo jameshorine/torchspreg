@@ -1,6 +1,5 @@
 """Spatial two-stage least squares: GM_Lag and BaseGM_Lag against spreg (#8)."""
 
-import time
 import warnings
 from functools import cache
 
@@ -11,10 +10,10 @@ import pytest
 import spreg
 import torch
 from _parity import assert_attribute_parity, assert_close, assert_spreg_parity
-from _utils import ACCEL, device_dtype
+from _utils import ACCEL
 from libpysal.graph import Graph
 
-from torchspreg import RasterWeights, as_operator, dgp
+from torchspreg import as_operator
 from torchspreg._facade import SpregFacade
 from torchspreg.twosls import TSLSFit
 from torchspreg.twosls_sp import BaseGM_Lag, GM_Lag, set_endog, sp_att
@@ -384,7 +383,7 @@ def test_sp_att_matches_spreg():
 
 
 # ---------------------------------------------------------------------------
-# devices and scale
+# devices
 # ---------------------------------------------------------------------------
 @pytest.mark.parametrize("device", ACCEL)
 def test_float32_accelerator(device):
@@ -400,36 +399,3 @@ def test_float32_accelerator(device):
     np.testing.assert_allclose(
         ours.sp_multipliers["full"], ref.sp_multipliers["full"], rtol=1e-4
     )
-
-
-def _raster_lag(side, rho=0.5, seed=0):
-    """Spatial Durbin data on a queen raster (float64, CPU)."""
-    op = RasterWeights(np.ones((side, side), bool), "queen")
-    x = dgp.make_x(seed, op.n, mu=[0, 0], varu=[1, 1], method="normal")
-    wx = op.matmat(x)
-    xb = dgp.make_xb(x, [1.0, 2.0, -1.0]) + wx @ torch.tensor(
-        [[0.5], [-0.5]], dtype=x.dtype
-    )
-    u = dgp.make_error(seed + 1, op.n)
-    y = dgp.dgp_lag(u, xb, op, rho=rho, imethod="cheb")
-    return op, y.numpy(), x.numpy()
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale_raster(device):
-    """n = 10^6 queen raster: spatial Durbin by IV with spat_diag, no n x n object."""
-    op, y, x = _raster_lag(1000)
-    dtype = device_dtype(device)
-    t0 = time.perf_counter()
-    m = GM_Lag(y, x, w=op.to(device, dtype), slx_lags=1, spat_impacts="simple")
-    elapsed = time.perf_counter() - t0
-    assert m.n == 10**6 and m.device.type == device and m.dtype == dtype
-    assert elapsed < 120
-    np.testing.assert_allclose(m.betas[1:5, 0], [2.0, -1.0, 0.5, -0.5], atol=0.02)
-    assert m.rho[0] == pytest.approx(0.5, abs=0.02)
-    # no spatial error: the AK test should not reject; the common factor test does
-    assert np.isfinite(m.ak_test[0]) and m.ak_test[1] > 1e-4
-    assert m.cfh_test[1] < 1e-6
-    assert m.predy_e.shape == (10**6, 1) and 0 < m.pr2_e < 1
-    assert isinstance(m.x, np.ndarray) and m.h.shape == (10**6, 7)

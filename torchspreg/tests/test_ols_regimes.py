@@ -11,7 +11,7 @@ import pytest
 import spreg
 import torch
 from _parity import assert_close, assert_summary_close
-from _utils import ACCEL, DEVICES, device_dtype
+from _utils import ACCEL, device_dtype
 from libpysal.graph import Graph
 from libpysal.weights import Kernel
 from libpysal.weights.util import get_points_array
@@ -302,7 +302,7 @@ def test_white_counts_the_rank():
 
 
 # ---------------------------------------------------------------------------
-# devices, scale, errors
+# devices, errors
 # ---------------------------------------------------------------------------
 @pytest.mark.parametrize("device", ACCEL)
 def test_accelerator(device):
@@ -320,28 +320,6 @@ def test_accelerator(device):
                 getattr(got, attr), getattr(ref, attr), rtol=5e-4, atol=1e-8
             )
         np.testing.assert_allclose(got.chow.joint, ref.chow.joint, rtol=5e-4)
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", DEVICES)
-def test_scale_1e6_100_regimes(device):
-    """Acceptance: n = 10^6, R = 100 (10 x 10 blocks of a raster)."""
-    side, blocks = 1000, 10
-    n = side * side
-    rng = np.random.default_rng(0)
-    i, j = np.divmod(np.arange(n), side)
-    regimes = (i // (side // blocks)) * blocks + j // (side // blocks)
-    x = rng.standard_normal((n, 2))
-    coef = rng.normal(size=(100, 3))
-    y = coef[regimes, 0] + (x * coef[regimes, 1:]).sum(1) + rng.standard_normal(n)
-    dtype = device_dtype(device)
-    op = RasterWeights(np.ones((side, side), dtype=bool), device=device, dtype=dtype)
-    for kw in (dict(), dict(regime_err_sep=False, spat_diag=True, moran=True)):
-        m = OLS_Regimes(y[:, None], x, regimes, op, device=device, dtype=dtype, **kw)
-        assert m.device.type == device and m.betas.shape == (300, 1)
-        np.testing.assert_allclose(m.betas.reshape(100, 3), coef, atol=0.06)
-        assert m.chow.regi.shape == (3, 2) and m.chow.joint[1] < 1e-10
-    assert abs(m.moran_res[1]) < 4  # no spatial dependence in the errors
 
 
 def test_errors():

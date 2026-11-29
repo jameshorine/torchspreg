@@ -207,11 +207,12 @@ def test_raster_matches_sparse(contiguity):
 
 @pytest.mark.parametrize("holes", [False, True])
 @pytest.mark.parametrize("contiguity", ["rook", "queen"])
-def test_raster_million_cells_without_csr(monkeypatch, contiguity, holes):
-    shape = (1000, 1000)
+def test_raster_without_csr(monkeypatch, contiguity, holes):
+    # 10^6 cells: benchmarks/scale/test_operators.py
+    shape = (100, 100)
     mask = _holes(shape, seed=3) if holes else np.ones(shape, dtype=bool)
     r = RasterWeights(mask, contiguity=contiguity)
-    assert r.n > 800_000
+    assert r.n > 8_000
     # any CSR construction (or SciPy at all) from here on fails
     monkeypatch.setattr(operators, "sp", None)
     monkeypatch.setattr(RasterWeights, "to_scipy", None)

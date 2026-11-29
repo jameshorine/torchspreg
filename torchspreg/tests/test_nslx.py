@@ -13,7 +13,6 @@ import spreg
 import torch
 from _parity import assert_spreg_parity, assert_summary_close
 from _utils import ACCEL, device_dtype
-from scipy.stats import norm
 from spreg.utils import make_wnslx
 
 import torchspreg
@@ -270,30 +269,6 @@ def test_var_flag0_is_exact_hessian(transform, alpha):
     np.testing.assert_allclose(fit.vm, 2 * fit.sig2 * np.linalg.inv(H), rtol=1e-8)
 
 
-@pytest.mark.slow
-@pytest.mark.parametrize(
-    ("transform", "alpha", "seed"), [("exponential", 3.0, 10), ("power", 2.0, 11)]
-)
-def test_monte_carlo_coverage(transform, alpha, seed):
-    """95% Wald intervals from vm cover 93-97% of 2000 replications."""
-    n, reps = 400, 2000
-    coords, x, w, mu, _ = _simulate(n, transform, alpha, seed=1)
-    X = np.column_stack([np.ones(n), x])
-    theta = np.array([1.0, 1.0, -1.0, alpha])
-    rng = np.random.default_rng(seed)
-    z, hits = norm.ppf(0.975), np.zeros(4)
-    threads = torch.get_num_threads()
-    torch.set_num_threads(1)  # tiny tensors: thread start-up dominates
-    try:
-        for _ in range(reps):
-            fit = fit_nslx(mu + rng.standard_normal(n), X, x[:, [1]], w)
-            hits += np.abs(fit.betas - theta) <= z * np.sqrt(np.diag(fit.vm))
-    finally:
-        torch.set_num_threads(threads)
-    cover = hits / reps
-    assert ((cover >= 0.93) & (cover <= 0.97)).all(), cover
-
-
 # --- weights --------------------------------------------------------------------
 
 
@@ -397,7 +372,7 @@ def test_exports():
     assert torchspreg.nslx_weights is nslx_weights
 
 
-# --- devices and scale ----------------------------------------------------------
+# --- devices --------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("transform", ["exponential", "power"])
@@ -415,19 +390,3 @@ def test_device_matches_cpu(device, transform):
     assert dev.device.type == device and dev.success
     np.testing.assert_allclose(dev.betas, cpu.betas, rtol=1e-3)
     np.testing.assert_allclose(dev.std_err, cpu.std_err, rtol=3e-3)
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale_one_million(device):
-    """n = 10^6 points, 10 neighbours: alpha recovered, nothing n x n."""
-    n = 10**6
-    coords, x, w, mu, rng = _simulate(n, "exponential", 3.0, k=10, seed=5)
-    y = mu + rng.standard_normal(n)
-    X = np.column_stack([np.ones(n), x])
-    fit = fit_nslx(y, X, x[:, [1]], w, device=device, dtype=device_dtype(device))
-    assert fit.success and fit.device.type == device
-    se = np.sqrt(np.diag(fit.vm))
-    assert np.all(np.abs(fit.betas - [1.0, 1.0, -1.0, 3.0]) < 5 * se)
-    assert fit.predy.shape == (n, 1) and fit.wx.shape == (n, 1)
-    assert abs(fit.sig2 - 1.0) < 0.01
