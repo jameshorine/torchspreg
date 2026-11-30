@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 import spreg
 import torch
-from _parity import assert_attribute_parity, assert_close, assert_spreg_parity
+from _parity import CLOSED, assert_attribute_parity, assert_close, assert_spreg_parity
 from _utils import ACCEL, device_dtype
 from libpysal.graph import Graph
 
@@ -19,18 +19,17 @@ from torchspreg._facade import SpregFacade
 from torchspreg.diagnostics_sp import AKtest, SpatialDiagCache, ak_test, akTest
 from torchspreg.twosls import TSLS, BaseTSLS, TSLSFit, tsls_fit
 
-#: the issue's tolerance for betas, vm, u, pfora1a2, dwh (and the AK test)
-TIGHT = (1e-8, 1e-10)
+#: 2SLS is closed form (_parity.CLOSED; closed=True for the rest)
 TOL = {
-    "betas": TIGHT,
-    "vm": TIGHT,
-    "u": TIGHT,
-    "predy": TIGHT,
-    "varb": TIGHT,
-    "dwh": TIGHT,
-    "ak_test": TIGHT,
-    "std_err": TIGHT,
-    "sig2": TIGHT,
+    "betas": CLOSED,
+    "vm": CLOSED,
+    "u": CLOSED,
+    "predy": CLOSED,
+    "varb": CLOSED,
+    "dwh": CLOSED,
+    "ak_test": CLOSED,
+    "std_err": CLOSED,
+    "sig2": CLOSED,
 }
 INSTRUMENTS = {"discbd": ["DISCBD"], "discbd_plumb": ["DISCBD", "PLUMB"]}
 
@@ -83,11 +82,12 @@ def _pair(d, kwargs=None, w_key="graph", tol=None, **kw):
         our_args=our_args,
         tol=TOL | (tol or {}),
         **kw,
+        closed=True,
     )
 
 
 def _check_pfora1a2(ref, ours):
-    assert_close(ref.pfora1a2, ours.pfora1a2, *TIGHT, "pfora1a2")
+    assert_close(ref.pfora1a2, ours.pfora1a2, *CLOSED, "pfora1a2")
 
 
 # ---------------------------------------------------------------------------
@@ -140,7 +140,7 @@ def test_tsls_without_weights_and_pandas_inputs():
     d = _data()
     gdf = d["gdf"].assign(ONE=1.0)
     args = (gdf["CRIME"], gdf[["INC", "ONE"]], gdf[["HOVAL"]], gdf[["DISCBD"]])
-    ref, ours = assert_spreg_parity(spreg.TSLS, TSLS, args, tol=TOL)
+    ref, ours = assert_spreg_parity(spreg.TSLS, TSLS, args, tol=TOL, closed=True)
     assert ours.name_w is None and "removed for being constant" in ours.warning
     assert not hasattr(ours, "ak_test") and ours.name_q == ["DISCBD"]
 
@@ -182,7 +182,7 @@ def test_base_tsls_parity(use_h, robust):
         kw["q"] = d["q"]
     ref = spreg.twosls.BaseTSLS(d["y"], x, d["yend"], **kw)
     ours = BaseTSLS(d["y"], x, d["yend"], **kw)
-    assert_attribute_parity(ref, ours, TOL)
+    assert_attribute_parity(ref, ours, TOL, closed=True)
     _check_pfora1a2(ref, ours)
     # tensors in, tensors kept for z and h, NumPy results
     t = lambda a: torch.tensor(a)  # noqa: E731

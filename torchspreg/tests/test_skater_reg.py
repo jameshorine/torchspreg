@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 import scipy.sparse as sp
 import spreg
-from _parity import assert_summary_close
+from _parity import CLOSED_RTOL, assert_summary_close
 from _utils import ACCEL, device_dtype
 from libpysal.cg import voronoi_frames
 from libpysal.graph import Graph
@@ -28,7 +28,7 @@ from torchspreg import (
 )
 from torchspreg.skater_reg import _forest
 
-RTOL = 1e-8  # the issue's tolerance on the SSR trace
+RTOL = CLOSED_RTOL  # SSR traces: closed form
 # spreg warns about islands from its own frame
 pytestmark = pytest.mark.filterwarnings("ignore::scipy.optimize.OptimizeWarning:spreg")
 
@@ -317,7 +317,7 @@ def test_optim_k_matches_spreg(seed):
 # ---------------------------------------------------------------------------
 # the regression models
 # ---------------------------------------------------------------------------
-def _assert_model(ref, ours, rtol=1e-7):
+def _assert_model(ref, ours, rtol=CLOSED_RTOL):
     np.testing.assert_array_equal(ours.clusters, ref.clusters)
     np.testing.assert_allclose(ours.SSR, ref.SSR, rtol=RTOL)
     np.testing.assert_allclose(ours.score, ref.score, rtol=RTOL)
@@ -367,7 +367,7 @@ def test_gm_lag_endog_regimes(name, n_clusters):
     kw = dict(n_clusters=n_clusters, quorum=quorum, spat_impacts=None)
     ref = _quiet(spreg.GM_Lag_Endog_Regimes, y, x, _w(name), **kw)
     ours = GM_Lag_Endog_Regimes(y, x, _w(name), spreg_compat=True, **kw)
-    _assert_model(ref, ours, rtol=1e-6)
+    _assert_model(ref, ours)
     # without spreg_compat: the weights as given (here W is not row-standardized)
     w = _w(name)
     # build libpysal's CSR first: pytest.warns re-emits the other warnings it

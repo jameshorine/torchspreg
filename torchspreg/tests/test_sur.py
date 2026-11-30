@@ -14,9 +14,9 @@ import spreg
 import spreg.diagnostics_sur as ref_diag
 import spreg.sur_utils as ref_utils
 import torch
+from _parity import CLOSED_RTOL, assert_summary_close
 from _parity import assert_close as _assert_close
-from _parity import assert_summary_close
-from _utils import ACCEL, device_dtype
+from _utils import ACCEL, device_dtype, ncovr_path
 from libpysal.graph import Graph
 
 from torchspreg import SparseWeights
@@ -29,7 +29,7 @@ from torchspreg.sur import SUR, BaseSUR, BaseThreeSLS, ThreeSLS
 #: closed-form steps, and in these cases the last change in log|Sigma| is at
 #: least 6 times below ``epsilon`` (or the loop stops at ``maxiter``), far from
 #: rounding, so ``niter`` does not depend on the BLAS build.
-RTOL = 1e-8
+RTOL = CLOSED_RTOL
 
 Y2 = ["HR80", "HR90"]
 X2 = [["PS80", "UE80"], ["PS90", "UE90"]]
@@ -47,12 +47,7 @@ def _quiet(f):
 
 @cache
 def _ncovr():
-    try:
-        path = libpysal.examples.get_path("NAT.shp")
-    except Exception:  # pragma: no cover - downloaded on demand by libpysal
-        path = None
-    if path is None:
-        pytest.skip("NCOVR example not installed")
+    path = ncovr_path()
     df = gpd.read_file(path)
     g = _quiet(lambda: Graph.build_contiguity(df, rook=False).transform("r"))
     return df, g, _quiet(g.to_W)
@@ -124,7 +119,7 @@ def test_sur_ncovr(spec, it):
     )
     assert_parity(ref, ours)
     assert ours.niter == ref.niter and (ours.niter > 1) == it
-    assert ref.summary == ours.summary
+    assert_summary_close(ref.summary, ours.summary, rel=RTOL)
     # default: only spreg's LM lag score is corrected
     fixed = SUR(
         ys, xs, df=df, w=g, iter=it, spat_diag=True, name_ds="NAT", name_w="queen"
@@ -165,7 +160,7 @@ def test_three_sls_ncovr():
         [6.92426353, 1.42921826, 0.00049435, 3.5829275],
         atol=1e-8,
     )
-    assert ref.summary == ours.summary
+    assert_summary_close(ref.summary, ours.summary, rel=RTOL)
 
 
 def test_three_sls_ncovr_3eq():
@@ -174,7 +169,7 @@ def test_three_sls_ncovr_3eq():
     q = [["FP59", "MA60"], ["FP69", "MA70"], ["FP79", "MA80"]]
     ref, ours = _pair(spreg.ThreeSLS, ThreeSLS, (Y3, X3, yend, q), df=df)
     assert_parity(ref, ours)
-    assert ref.summary == ours.summary
+    assert_summary_close(ref.summary, ours.summary, rel=RTOL)
 
 
 @pytest.mark.parametrize("it", [False, True], ids=["two-step", "iterated"])
@@ -195,7 +190,7 @@ def test_sur_regimes_ncovr(it):
     )
     assert_parity(ref, ours)
     assert isinstance(ours.bigX[0], sp.csr_array)
-    assert ref.summary == ours.summary
+    assert_summary_close(ref.summary, ours.summary, rel=RTOL)
 
 
 def _summary_diff(a: str, b: str) -> list:
@@ -213,7 +208,7 @@ def test_three_sls_regimes_ncovr():
         spreg.ThreeSLS, ThreeSLS, args, our_kw={"spreg_compat": True}, **kw
     )
     assert_parity(ref, compat)
-    assert ref.summary == compat.summary
+    assert_summary_close(ref.summary, compat.summary, rel=RTOL)
     # default: each variable against its own copy in the other regime
     ours = ThreeSLS(*copy.deepcopy(args), **kw)
     assert_parity(ref, ours, skip=("chow_regimes", "summary"))

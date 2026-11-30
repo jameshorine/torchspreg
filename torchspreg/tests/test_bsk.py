@@ -9,13 +9,14 @@ import pandas as pd
 import pytest
 import scipy.sparse as sp
 import torch
-from _parity import assert_spreg_parity
+from _parity import CLOSED_RTOL, ITER_RTOL, P_ATOL, assert_spreg_parity
 from _utils import ACCEL, ncovr_path
 from libpysal.graph import Graph
 from scipy import stats
 
 import torchspreg
 import torchspreg.diagnostics_panel as TD  # noqa: N812
+import torchspreg.panel as TP  # noqa: N812
 from torchspreg import (
     BSK_tests,
     ML_ErrorPooled,
@@ -29,16 +30,10 @@ from torchspreg import (
 
 EAST = [9, 10, 11, 12, 13, 23, 24, 25, 33, 34, 36, 37, 42, 44, 45, 50, 51, 54]
 TESTS = list(TD.BSK_TESTS)
-#: issue #34: closed-form statistics at rtol 1e-8
-RTOL = 1e-8
-#: LMC_RE after two ML refits of lambda (ours and spreg's). Both stop bounded
-#: Brent at xatol = 1e-7 (spreg's epsilon), leaving lambda within ~8e-8 of the
-#: optimum, so the two can differ by ~1.6e-7; on NCOVR east the statistic moves
-#: 1.35x relative per unit lambda: <= 2.2e-7. Rounding alone changes Brent's
-#: path (5.4e-8 in CI's minimal environment); 1e-6 still fails #121's 2.3e-5.
-ITER_RTOL = 1e-6
-#: spreg's 1 - cdf rounds to 1 ulp of 1 (1.1e-16)
-P_ATOL = 1e-15
+#: closed-form statistics (_parity.CLOSED_RTOL)
+RTOL = CLOSED_RTOL
+#: LMC_RE after two ML refits of lambda (ours and spreg's), bounded Brent at
+#: xatol = 1e-7: iterative (_parity.ITER_RTOL); still fails #121's 2.3e-5
 
 
 def _quiet(build):
@@ -67,16 +62,7 @@ def P(SB):
 @pytest.fixture(scope="module")
 def ncovr():
     """spreg's panel test data: NCOVR eastern states, HR70/80/90 ~ RD + PS."""
-    try:
-        path = libpysal.examples.get_path("NAT.shp")
-    except Exception:
-        path = None
-    if path is None:
-        try:
-            libpysal.examples.load_example("NCOVR")
-            path = libpysal.examples.get_path("NAT.shp")
-        except Exception:
-            pytest.skip("NCOVR example not available")
+    path = ncovr_path()
     db = gpd.read_file(path)
     db = db[db["STFIPS"].isin(EAST)]
     g = _quiet(lambda: Graph.build_contiguity(db, rook=False).transform("r"))
@@ -108,10 +94,14 @@ def _assert_table(res, ref, rtol=RTOL, stat_rtol=None):
     assert list(res["df"]) == list(ref["df"]) and res["df"].dtype == np.int64
     stat_rtol = np.broadcast_to(stat_rtol or rtol, len(ref))
     for i in range(len(ref)):
+        stat = ref["Statistic"][i]
+        np.testing.assert_allclose(res["Statistic"][i], stat, rtol=stat_rtol[i])
+        # chi2 tail: d log p ~ -d stat / 2, so p moves stat / 2 times the
+        # statistic's relative error; spreg's 1 - cdf is good to P_ATOL
+        p_rtol = stat_rtol[i] * max(1.0, abs(stat))
         np.testing.assert_allclose(
-            res["Statistic"][i], ref["Statistic"][i], rtol=stat_rtol[i]
+            res["p-value"][i], ref["p-value"][i], rtol=p_rtol, atol=P_ATOL
         )
-    np.testing.assert_allclose(res["p-value"], ref["p-value"], rtol=rtol, atol=P_ATOL)
 
 
 # ---------------------------------------------------------------------------
@@ -331,12 +321,16 @@ def test_lmc_re_dense_reference():
 # facades
 # ---------------------------------------------------------------------------
 def _exact_solve(solve):
-    """``np.linalg.solve`` raising on a rank-deficient matrix, as exact
-    arithmetic would."""
+    """``np.linalg.solve`` as in exact arithmetic for spreg's (symmetric) Gram
+    matrices: the pseudo-inverse when singular, with torchspreg's scale-free
+    rank rule (panel._gram_solve). Their null directions keep rounding-sized
+    eigenvalues (5e-18 relative on Accelerate, above numpy's default cut on
+    some CPUs)."""
 
     def exact(a, b):
-        if np.linalg.matrix_rank(a) < np.shape(a)[-1]:
-            raise np.linalg.LinAlgError("Singular matrix")
+        a = np.asarray(a)
+        if a.ndim == 2 and np.allclose(a, a.T, rtol=1e-12, atol=0):
+            return TP._gram_solve(a, b, solve)
         return solve(a, b)
 
     return exact
@@ -358,8 +352,8 @@ def test_facade_parity(monkeypatch, P, ncovr, model, kw, skip):
     if kw.get("time_effects"):
         # spreg's LMC_spatial refit drops time_effects but keeps the dummies:
         # its between X'X is singular (cond 1.9e17) and np.linalg.solve returns
-        # a rounding-dependent answer (6.6e-7 off in CI's minimal environment).
-        # Compare with spreg in exact arithmetic: solve raises, pinv fallback.
+        # a rounding-dependent answer (6.6e-7 off on MKL). Compare with spreg
+        # in exact arithmetic: the pseudo-inverse.
         monkeypatch.setattr(np.linalg, "solve", _exact_solve(np.linalg.solve))
     ref, res = assert_spreg_parity(
         getattr(P, model),
@@ -370,14 +364,18 @@ def test_facade_parity(monkeypatch, P, ncovr, model, kw, skip):
         our_kwargs={"spreg_compat": True} if model == "PooledOLS" else None,
         tol=tol,
         skip=("bsk", *skip),
+        closed=model != "ML_ErrorPooled",
     )
     rtols = [ITER_RTOL if t == "LM Conditional RE" else RTOL for t in ref.bsk["Test"]]
     _assert_table(res.bsk, ref.bsk, stat_rtol=rtols)
 
 
-def test_two_way_lmc_spatial_stable(monkeypatch, ncovr):
+@pytest.mark.parametrize("ulps", [1, 64, 65536])
+def test_two_way_lmc_spatial_stable(monkeypatch, ncovr, ulps):
     """The singular between regression of the two-way RE refit takes the
-    pseudo-inverse: 1-ulp noise in X'X moved LMC_spatial up to 4e-3 with solve.
+    pseudo-inverse: 1-ulp noise in X'X moved LMC_spatial up to 4e-3 with solve,
+    and 16-64 ulp (BLAS kernels differ by CPU) flipped numpy's default rank
+    cut, moving it by up to 7e-5 (#141).
     """
     import torchspreg.diagnostics as D  # noqa: N812
 
@@ -387,13 +385,13 @@ def test_two_way_lmc_spatial_stable(monkeypatch, ncovr):
 
     def noisy(*a, **k):
         g = np.asarray(gram(*a, **k))
-        e = np.finfo(float).eps * rng.standard_normal(g.shape)
+        e = ulps * np.finfo(float).eps * rng.standard_normal(g.shape)
         return g * (1 + (e + e.T) / 2)
 
     monkeypatch.setattr(D, "gram", noisy)
     for _ in range(20):
         res = BSK_tests(reg, ncovr["graph"], "LMC_spatial")["Statistic"][0]
-        np.testing.assert_allclose(res, ref, rtol=1e-12)
+        np.testing.assert_allclose(res, ref, rtol=1e-12 if ulps == 1 else 1e-10)
 
 
 def test_facade_off_and_compat(ncovr, ours):

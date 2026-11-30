@@ -10,7 +10,12 @@ import spreg
 import spreg.diagnostics_probit as SPD  # noqa: N812
 import spreg.probit as SPP  # noqa: N812
 import torch
-from _parity import assert_attribute_parity, assert_summary_close
+from _parity import (
+    CLOSED_RTOL,
+    ITER_RTOL,
+    assert_attribute_parity,
+    assert_summary_close,
+)
 from _utils import ACCEL, PROBIT_OPTIMS, device_dtype
 from scipy import stats
 
@@ -31,9 +36,11 @@ from torchspreg.probit import (
 
 #: spreg's Probit has none of RegressionPropsY/VM's cached properties
 SKIP = ("mean_y", "std_y", "utu", "sig2n", "sig2n_k")
-#: issue #38 acceptance: every attribute at rtol 1e-8 (atol scaled by the
-#: largest reference value, for the entries near zero)
-RTOL, ATOL = 1e-8, 1e-12
+#: Newton converges quadratically and follows spreg's iterations: rounding
+#: moves it by ~1e-13 (test_blocks_do_not_change_the_fit), so closed-form
+#: tolerance on every attribute (atol scaled by the largest reference value).
+#: BFGS and Newton-CG stop on a gradient tolerance: iterative (ITER_RTOL).
+RTOL, ATOL = CLOSED_RTOL, 1e-12
 NAMES = dict(name_y="CRIME", name_x=["INC", "HOVAL"], name_ds="columbus")
 #: spreg's documented columbus estimates (6 decimals)
 BETAS = [3.353811, -0.199653, -0.029514]
@@ -56,13 +63,13 @@ def _quiet(cls, *args, **kw):
         return cls(*args, **kw)
 
 
-def _parity(ref, ours, skip=()):
+def _parity(ref, ours, skip=(), rtol=RTOL):
     names = {a for a in vars(ref) if not a.startswith("_")}
-    tol = dict.fromkeys(names | {"vm"}, (RTOL, ATOL))
+    tol = dict.fromkeys(names | {"vm"}, (rtol, ATOL))
     assert_attribute_parity(ref, ours, tol, SKIP + tuple(skip))
     if hasattr(ref, "summary"):
-        assert_summary_close(ref.summary, ours.summary, rel=1e-8, abs=1e-12)
-        pd.testing.assert_frame_equal(ours.output, ref.output, rtol=RTOL)
+        assert_summary_close(ref.summary, ours.summary, rel=rtol, abs=ATOL)
+        pd.testing.assert_frame_equal(ours.output, ref.output, rtol=rtol)
 
 
 # ---------------------------------------------------------------------------
@@ -103,7 +110,7 @@ def test_probit_parity(col, optim, scalem):
     kw = dict(optim=optim, scalem=scalem, vm=True, predflag=True, **NAMES)
     ref = _quiet(spreg.Probit, col["yb"], col["xp"], **kw)
     ours = Probit(col["yb"], col["xp"], **kw)
-    _parity(ref, ours)
+    _parity(ref, ours, rtol=RTOL if optim == "newton" else ITER_RTOL)
     assert ours.torch_fit.optim == optim
     # Newton-CG stops earlier, as spreg's does
     atol = 2e-3 if optim == "ncg" else 2e-6
@@ -143,7 +150,7 @@ def test_base_probit_parity(col, optim):
     x = np.hstack([np.ones((col["yb"].shape[0], 1)), col["xp"]])
     ref = _quiet(SPP.BaseProbit, col["yb"], x, optim=optim)
     ours = BaseProbit(col["yb"], x, optim=optim)
-    _parity(ref, ours)
+    _parity(ref, ours, rtol=RTOL if optim == "newton" else ITER_RTOL)
     assert isinstance(ours.torch_fit, ProbitFit)
 
 

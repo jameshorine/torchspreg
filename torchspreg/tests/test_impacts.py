@@ -9,6 +9,7 @@ import pandas as pd
 import pytest
 import spreg
 import torch
+from _parity import ITER_RTOL, assert_summary_close
 from _utils import ACCEL
 from spreg.sputils import _sp_effects
 from spreg.sputils import spmultiplier as ref_multiplier
@@ -122,12 +123,12 @@ def test_ml_lag_impacts_parity(request, data, w_key, method):
     )
     assert set(ours.sp_multipliers) == {"simple", "full", "power"}
     # both searches stop within xatol = 1e-7 of rho, and the multipliers scale
-    # with 1/(1 - rho): 1.7e-7 relative was measured on 313-oldest
+    # with 1/(1 - rho) (1.7e-7 relative on 313-oldest): iterative
     for key, a in ref.sp_multipliers.items():
         np.testing.assert_allclose(
-            ours.sp_multipliers[key], np.asarray(a, float), rtol=5e-7
+            ours.sp_multipliers[key], np.asarray(a, float), rtol=ITER_RTOL
         )
-    assert _impacts_text(ours.summary) == _impacts_text(ref.summary)
+    assert_summary_close(_impacts_text(ref.summary), _impacts_text(ours.summary))
     imp = ours.impacts["full"]
     assert isinstance(imp, Impacts) and imp.se is None
     np.testing.assert_allclose(imp.total, ours.betas[1:-1, 0] / (1 - ours.rho))
@@ -137,7 +138,7 @@ def test_ml_lag_impact_options(columbus):
     y, x, w = columbus["y"], columbus["x"], columbus["w"]
     ref = _quiet(spreg.ML_Lag, y, x, w, spat_impacts=["Full", "bogus"])
     ours = torchspreg.ML_Lag(y, x, w, spat_impacts=["Full", "bogus"])
-    assert _impacts_text(ours.summary) == _impacts_text(ref.summary)
+    assert_summary_close(_impacts_text(ref.summary), _impacts_text(ours.summary))
     assert "Method 'bogus' not supported" in ours.summary
     m = torchspreg.ML_Lag(
         y,

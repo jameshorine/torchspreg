@@ -8,7 +8,7 @@ import pytest
 import scipy.sparse as sp
 import spreg
 import torch
-from _parity import assert_spreg_parity
+from _parity import ITER_PARAM, ITER_RTOL, assert_spreg_parity
 from _utils import device_dtype
 from libpysal.weights import lat2W
 from spreg.error_sp_hom import get_vc_hom
@@ -55,15 +55,8 @@ SPREG_ERROR_HOM = pytest.mark.skipif(
 
 A1_KINDS = ["hom_sc", "hom", "het"]
 SKIP = ("utu", "sig2n", "sig2n_k")
-#: issue #20 acceptance: lambda within 1e-6 absolute, betas 1e-6 relative, vm
-#: 1e-5 relative
-TOL = {
-    "betas": (1e-6, 1e-8),
-    "vm": (1e-5, 1e-10),
-    "std_err": (1e-5, 1e-10),
-    "sig2": (1e-6, 0),
-    "predy_e": (1e-6, 1e-8),
-}
+#: GM moment solvers are iterative: _parity.DEFAULT_TOL
+TOL = {}
 NAMES = dict(name_y="HOVAL", name_ds="columbus", name_w="queen")
 ENDOG_NAMES = dict(name_x=["INC"], name_yend=["CRIME"], name_q=["DISCBD"], **NAMES)
 
@@ -90,7 +83,7 @@ def _parity(ref_cls, our_cls, args, kw, our_args=None, our_kw=None):
         tol=TOL,
         skip=SKIP,
     )
-    assert abs(ours.betas[-1, 0] - ref.betas[-1, 0]) < 1e-6  # lambda
+    assert abs(ours.betas[-1, 0] - ref.betas[-1, 0]) < ITER_PARAM[1]  # lambda
     return ref, ours
 
 
@@ -335,5 +328,5 @@ def test_hom_small_raster_matches_sparse():
         a = cls(y, x, w=op, max_iter=3, **kw)
         b = cls(y, x, w=op.to_scipy(), max_iter=3, **kw)
         # L-BFGS-B on moments that differ in the last bits
-        np.testing.assert_allclose(a.betas, b.betas, rtol=1e-5)
-        np.testing.assert_allclose(a.vm, b.vm, rtol=1e-5)
+        np.testing.assert_allclose(a.betas, b.betas, rtol=ITER_RTOL)
+        np.testing.assert_allclose(a.vm, b.vm, rtol=ITER_RTOL)

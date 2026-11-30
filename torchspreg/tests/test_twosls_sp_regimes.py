@@ -9,19 +9,23 @@ import numpy as np
 import pandas as pd
 import pytest
 import spreg
-from _parity import assert_attribute_parity, assert_close, assert_summary_close
+from _parity import (
+    CLOSED,
+    assert_attribute_parity,
+    assert_close,
+    assert_summary_close,
+)
 from _utils import ACCEL, device_dtype
 from libpysal.graph import Graph
 
 from torchspreg import GM_Lag, GM_Lag_Regimes
 from torchspreg.twosls_regimes import RegimeTSLSFit
 
-#: the issue's tolerance: betas, vm, chow, ak_test
-TIGHT = (1e-8, 1e-10)
+#: 2SLS is closed form (_parity.CLOSED; closed=True for the rest)
 TOL = dict.fromkeys(
     ("betas", "vm", "u", "predy", "predy_e", "e_pred", "varb", "ak_test", "std_err",
      "sig2", "z_stat", "rho", "pr2_e", "cfh_test"),
-    TIGHT,
+    CLOSED,
 )  # fmt: skip
 #: compared separately: Chow objects, per-regime fits, sparse designs
 SKIP = {"chow", "multi", "x", "z", "h", "q", "yend"}
@@ -74,9 +78,9 @@ def _check(ref, ours, skip=()):
     """Attributes, Chow, the expanded design, summary, output and per-regime fits."""
     multi = hasattr(ref, "multi")
     top = SKIP | set(skip) | ({"sig2n_k"} if multi else set())
-    assert_attribute_parity(ref, ours, TOL, top)
-    assert_close(ref.chow.joint, ours.chow.joint, *TIGHT, "chow.joint")
-    assert_close(ref.chow.regi, ours.chow.regi, *TIGHT, "chow.regi")
+    assert_attribute_parity(ref, ours, TOL, top, closed=True)
+    assert_close(ref.chow.joint, ours.chow.joint, *CLOSED, "chow.joint")
+    assert_close(ref.chow.regi, ours.chow.regi, *CLOSED, "chow.regi")
     for a in ("x", "z", "h", "q", "yend"):
         if a in vars(ref):
             np.testing.assert_allclose(
@@ -87,7 +91,9 @@ def _check(ref, ours, skip=()):
     if multi:
         assert list(ours.multi) == list(ref.multi)
         for r in ref.multi:
-            assert_attribute_parity(ref.multi[r], ours.multi[r], TOL, {"w", *skip})
+            assert_attribute_parity(
+                ref.multi[r], ours.multi[r], TOL, {"w", *skip}, closed=True
+            )
             assert ours.multi[r].w.n == ref.multi[r].w.n
 
 
@@ -282,12 +288,11 @@ def test_slx_all_names_every_instrument():
 
 
 def test_separate_w_lags_3():
-    """spreg's separate fits duplicate W^2 X for w_lags=3 (singular H'H)."""
+    """spreg's separate fits duplicate W^2 X for w_lags=3 (singular H'H):
+    whether its inverse raises depends on the BLAS, so only ours is checked."""
     d = _load("columbus")
-    with pytest.raises(Exception, match="singular"):
-        _quiet(spreg.GM_Lag_Regimes, *d["args"], w=d["w"], w_lags=3,
-               regime_lag_sep=True)  # fmt: skip
     ours = GM_Lag_Regimes(*d["args"], w=d["graph"], w_lags=3, regime_lag_sep=True)
+    assert np.all(np.isfinite(ours.betas)) and np.all(np.isfinite(ours.vm))
     m = ours.multi[0]
     w_r = m.w.to_scipy()
     x = m.x[:, 1:]

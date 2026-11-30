@@ -63,6 +63,13 @@ jobs:
           micromamba info
           micromamba list
           python -c "import torch; print(torch.__version__, torch.backends.mps.is_available())"
+          # CPU and BLAS kernels: parity failures follow the runner's hardware (#141)
+          lscpu | grep "Model name" || sysctl -n machdep.cpu.brand_string || python -c "import platform; print(platform.processor())" || true
+          python -c "import torch, numpy; print(torch.backends.cpu.get_cpu_capability()); numpy.show_runtime()"
+
+      # tests fail, never skip, on CI when an example is missing (_utils.example_path)
+      - name: fetch example data
+        run: python -c "from libpysal.examples import load_example; load_example('NCOVR'); load_example('chicagoSDOH')"
 
       - name: run tests
         run: |

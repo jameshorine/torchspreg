@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 import scipy.sparse as sp
 import torch
-from _utils import ACCEL
+from _utils import ACCEL, ncovr_path
 from libpysal.graph import Graph
 from spreg.error_sp_het import get_vc_het
 from spreg.utils import get_A1_het, get_A1_hom, get_A2_hom
@@ -51,12 +51,7 @@ def _libpysal_w(case, transform):
     elif case == "baltim_knn4":
         w = _quiet_W(lambda: _shp_graph("baltim.shp", k=4).to_W())
     else:  # NCOVR is downloaded on demand by libpysal; skip when absent
-        try:
-            path = libpysal.examples.get_path("NAT.shp")
-        except Exception:
-            path = None
-        if path is None:
-            pytest.skip("NCOVR example not installed")
+        path = ncovr_path()
         gdf = gpd.read_file(path)
         w = _quiet_W(lambda: Graph.build_contiguity(gdf, rook=False).to_W())
     _quiet_W(lambda: setattr(w, "transform", transform))

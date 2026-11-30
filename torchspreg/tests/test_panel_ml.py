@@ -6,13 +6,12 @@ import math
 import warnings
 
 import geopandas as gpd
-import libpysal
 import numpy as np
 import pytest
 import scipy.sparse as sp
 import torch
-from _parity import assert_spreg_parity
-from _utils import ACCEL
+from _parity import DATA_TOL, ITER_RTOL, LOGLL, assert_spreg_parity
+from _utils import ACCEL, ncovr_path
 from libpysal.graph import Graph
 
 import torchspreg
@@ -20,17 +19,13 @@ import torchspreg.panel_ml as PM  # noqa: N812
 from torchspreg import PanelOperator, as_operator, make_logdet
 
 EAST = [9, 10, 11, 12, 13, 23, 24, 25, 33, 34, 36, 37, 42, 44, 45, 50, 51, 54]
-#: issue #33 acceptance: betas rtol 1e-6, vm 2e-6, logll 1e-9 (_parity
-#: defaults). FE data are demeaned (spreg by a sparse kron(J_T, I_N) product,
-#: here by unit means), so y and x agree to rounding.
-FE_TOL = {"y": (0, 1e-14), "x": (0, 1e-14)}
+#: iterative fits (_parity.DEFAULT_TOL). FE data are demeaned (spreg by a
+#: sparse kron(J_T, I_N) product, here by unit means): y and x agree to
+#: rounding (DATA_TOL's 1e-14).
+FE_TOL = {**DATA_TOL, "y": DATA_TOL["x"]}
 #: compared separately: spreg's 'full' multipliers are np.float64, ours float
 SKIP = ("sp_multipliers",)
 FE_MODELS = ("ML_LagFE", "ML_ErrorFE")
-#: two of our fits with different log-dets or bounds: the bounded search can
-#: take another path and stop up to ~1e-7 away (3e-7 relative seen), so
-#: iterative results are compared at 1e-5
-ITER_RTOL = 1e-5
 
 
 def _quiet(build):
@@ -57,16 +52,7 @@ def PFE(P):
 @pytest.fixture(scope="module")
 def ncovr():
     """spreg's panel test data: NCOVR eastern states, HR70/80/90 ~ RD + PS."""
-    try:
-        path = libpysal.examples.get_path("NAT.shp")
-    except Exception:
-        path = None
-    if path is None:
-        try:
-            libpysal.examples.load_example("NCOVR")
-            path = libpysal.examples.get_path("NAT.shp")
-        except Exception:
-            pytest.skip("NCOVR example not available")
+    path = ncovr_path()
     db = gpd.read_file(path)
     db = db[db["STFIPS"].isin(EAST)]
     g = _quiet(lambda: Graph.build_contiguity(db, rook=False).transform("r"))
@@ -114,7 +100,7 @@ def _parity(P, model, data, kw=None, ours_kw=None, skip=(), **names):
     if hasattr(ref, "sp_multipliers"):
         assert ours.sp_multipliers.keys() == ref.sp_multipliers.keys()
         for m, a in ref.sp_multipliers.items():
-            np.testing.assert_allclose(ours.sp_multipliers[m], a, rtol=1e-6)
+            np.testing.assert_allclose(ours.sp_multipliers[m], a, rtol=ITER_RTOL)
     return ref, ours
 
 
@@ -217,7 +203,7 @@ def test_methods_agree(ncovr, model, quiet_precision):
     ords = cls(*args, method="ord")
     np.testing.assert_allclose(ords.betas, ref.betas, rtol=ITER_RTOL)
     np.testing.assert_allclose(ords.vm, ref.vm, rtol=ITER_RTOL)
-    assert ords.logll == pytest.approx(ref.logll, rel=1e-9)
+    assert ords.logll == pytest.approx(ref.logll, rel=LOGLL[0])
     for method in ("cheb", "mc"):
         m = cls(*args, method=method, probes="exact", order=200)
         np.testing.assert_allclose(m.betas, ref.betas, rtol=1e-4, atol=1e-6)
@@ -261,7 +247,7 @@ def test_panel_core_matches_stacked(columbus):
         np.testing.assert_allclose(a.betas, b.betas, rtol=ITER_RTOL)
         vm_atol = 1e-8 * np.abs(b.vm).max()
         np.testing.assert_allclose(a.vm, b.vm, rtol=ITER_RTOL, atol=vm_atol)
-        assert a.logll == pytest.approx(b.logll, rel=1e-10)
+        assert a.logll == pytest.approx(b.logll, rel=LOGLL[0])
     m = PM.PanelSpatialLag(PanelOperator(columbus["graph"], T))
     assert m.T == T and m.method == "ord" and m.tr3 == "exact"
     assert PM.PanelSpatialLag(columbus["graph"], T, tr3="symmetrized").tr3 == (

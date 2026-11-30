@@ -4,14 +4,13 @@ PanelFE and PanelRE against spreg.panel."""
 import warnings
 
 import geopandas as gpd
-import libpysal
 import numpy as np
 import pandas as pd
 import pytest
 import scipy.sparse as sp
 import torch
-from _parity import assert_attribute_parity, assert_summary_close
-from _utils import ACCEL
+from _parity import CLOSED_RTOL, assert_attribute_parity, assert_summary_close
+from _utils import ACCEL, ncovr_path
 from libpysal.graph import Graph
 
 import torchspreg.panel as TP  # noqa: N812
@@ -19,11 +18,9 @@ from torchspreg import RasterWeights, SparseWeights, WeightsOperator, as_operato
 from torchspreg.models import spatial_lags
 
 MODELS = ("PooledOLS", "PanelFE", "PanelRE")
-#: issue #30: betas, vm and the Hausman statistic at rtol 1e-8
+#: closed form (_parity.CLOSED); overrides:
 TOL = {
-    "betas": (1e-8, 0),
-    "vm": (1e-8, 1e-13),
-    "hausman_stat": (1e-8, 0),
+    "vm": (CLOSED_RTOL, 1e-13),
     "x": (1e-12, 1e-14),  # spatial lags: sparse sums in another order
 }
 EAST = [9, 10, 11, 12, 13, 23, 24, 25, 33, 34, 36, 37, 42, 44, 45, 50, 51, 54]
@@ -69,16 +66,7 @@ def PU():
 @pytest.fixture(scope="module")
 def ncovr():
     """spreg's panel test data: NCOVR eastern states, HR70/80/90 ~ RD + PS."""
-    try:
-        path = libpysal.examples.get_path("NAT.shp")
-    except Exception:
-        path = None
-    if path is None:
-        try:
-            libpysal.examples.load_example("NCOVR")
-            path = libpysal.examples.get_path("NAT.shp")
-        except Exception:
-            pytest.skip("NCOVR example not available")
+    path = ncovr_path()
     db = gpd.read_file(path)
     db = db[db["STFIPS"].isin(EAST)]
     g = _quiet(lambda: Graph.build_contiguity(db, rook=False).transform("r"))
@@ -123,9 +111,9 @@ def _fit_pair(P, model, data, kw=None, ref_data=None, **names):
 
 
 def _assert_parity(ref, ours, tol=None):
-    assert_attribute_parity(ref, ours, TOL | (tol or {}))
+    assert_attribute_parity(ref, ours, TOL | (tol or {}), closed=True)
     assert_summary_close(ref.summary, ours.summary)
-    pd.testing.assert_frame_equal(ours.output, ref.output, rtol=1e-8)
+    pd.testing.assert_frame_equal(ours.output, ref.output, rtol=CLOSED_RTOL)
 
 
 # ---------------------------------------------------------------------------
@@ -377,6 +365,16 @@ def test_ncovr_parity(P, ncovr, model, time_effects):
         assert (
             np.isfinite(ours.hausman_stat) and ours.hausman_df == 2 + time_effects * 2
         )
+
+
+def test_panel_re_unscaled_columns(P, ncovr):
+    """#145: the between regression's rank does not depend on the columns'
+    scales: RD as 1e5 + 1e4 RD (cond(X) ~ 1e5) is closed form as spreg."""
+    x = ncovr["x"].copy()
+    for c in ("RD70", "RD80", "RD90"):
+        x[c] = 1e5 + 1e4 * x[c]
+    ref, ours = _fit_pair(P, "PanelRE", dict(ncovr, x=x), dict(vm=True))
+    _assert_parity(ref, ours)
 
 
 @pytest.mark.parametrize(

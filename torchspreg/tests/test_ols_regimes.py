@@ -10,7 +10,7 @@ import pandas as pd
 import pytest
 import spreg
 import torch
-from _parity import assert_close, assert_summary_close
+from _parity import CLOSED_RTOL, assert_close, assert_summary_close
 from _utils import ACCEL, device_dtype
 from libpysal.graph import Graph
 from libpysal.weights import Kernel
@@ -24,7 +24,7 @@ pytestmark = pytest.mark.filterwarnings(
     "ignore:Casting complex values:numpy.exceptions.ComplexWarning:spreg"
 )
 
-RTOL = 1e-8  # the issue's tolerance on betas, vm and chow
+RTOL = CLOSED_RTOL  # OLS is closed form: betas, vm, chow
 DATA = {
     "columbus": ("CRIME", ["INC", "HOVAL"], "NSA"),
     "baltim": ("PRICE", ["NROOM", "AGE", "SQFT"], "CITCOU"),
@@ -91,7 +91,7 @@ def _assert_parity(ref, ours, tol=None):
     np.testing.assert_allclose(ours.chow.joint, ref.chow.joint, rtol=RTOL)
     np.testing.assert_allclose(ours.chow.regi, ref.chow.regi, rtol=RTOL)
     assert_summary_close(ref.summary, ours.summary)
-    pd.testing.assert_frame_equal(ours.output, ref.output, rtol=1e-6)
+    pd.testing.assert_frame_equal(ours.output, ref.output, rtol=RTOL)
     if "multi" in names:
         assert list(ours.multi) == list(ref.multi)
         assert ours.name_y == [m.name_y for m in ref.multi.values()]

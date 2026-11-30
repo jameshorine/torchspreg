@@ -29,13 +29,8 @@ NAMES = {
         name_y="PRICE", name_x=["NROOM", "AGE", "SQFT"], name_ds="baltim", name_w="knn4"
     ),
 }
-# the issue's acceptance tolerance on the fit
-FIT_TOL = {
-    "betas": (1e-8, 0),
-    "vm": (1e-8, 0),
-    "u": (1e-8, 1e-10),
-    "predy": (1e-8, 1e-10),
-}
+#: OLS is closed form (closed=True: every attribute at _parity.CLOSED)
+FIT_TOL = {}
 FULL = dict(spat_diag=True, moran=True, white_test=True, vif=True, vm=True)
 
 
@@ -73,6 +68,7 @@ def test_fit_parity(data, with_w):
     ref, ours = assert_spreg_parity(
         spreg.OLS, OLS, (data["y"], data["x"], w), kw,
         our_args=(data["y"], data["x"], g), tol=FIT_TOL,
+        closed=True,
     )  # fmt: skip
     assert isinstance(ours.torch_fit, OLSFit)
     assert ours.device == torch.device("cpu") and ours.dtype == torch.float64
@@ -85,6 +81,7 @@ def test_full_report_parity(data, w_key):
         spreg.OLS, OLS, (data["y"], data["x"], data["w"]),
         dict(**FULL, **NAMES[data["name"]]),
         our_args=(data["y"], data["x"], w), tol=FIT_TOL,
+        closed=True,
     )  # fmt: skip
     for attr in ("lm_wx", "moran_res", "white", "mulColli", "f_stat", "aic"):
         assert hasattr(ours, attr)
@@ -100,6 +97,7 @@ def test_robust_parity(data, robust, sig2n_k):
         spreg.OLS, OLS, (data["y"], data["x"], data["w"]),
         dict(gwk=gwk, name_gwk="kernel5", **kw),
         our_args=(data["y"], data["x"], data["graph"]), tol=FIT_TOL,
+        closed=True,
     )  # fmt: skip
     if robust == "hac":  # spatial diagnostics disabled, with spreg's warning
         assert "not available for HAC" in ours.warning
@@ -116,7 +114,7 @@ def test_gwk_makes_any_robust_hac(columbus):
     gwk = _kernel("columbus")
     args = (columbus["y"], columbus["x"])
     assert_spreg_parity(
-        spreg.OLS, OLS, args, dict(robust="white", gwk=gwk), tol=FIT_TOL
+        spreg.OLS, OLS, args, dict(robust="white", gwk=gwk), tol=FIT_TOL, closed=True
     )
 
 
@@ -129,6 +127,7 @@ def test_slx_parity(columbus, slx_lags, slx_vars):
         spreg.OLS, OLS, (columbus["y"], columbus["x"], columbus["w"]),
         dict(**kw, **NAMES["columbus"]),
         our_args=(columbus["y"], columbus["x"], columbus["graph"]), tol=FIT_TOL,
+        closed=True,
     )  # fmt: skip
     assert ours.title.endswith("(SLX)") and not hasattr(ours, "lm_wx")
     assert ours.name_x[-1].startswith("W2_" if slx_lags == 2 else "W_")
@@ -140,7 +139,7 @@ def test_slx_with_kernel_weights(columbus):
     K = _kernel("columbus")
     args = (columbus["y"], columbus["x"], K)
     _, ours = assert_spreg_parity(
-        spreg.OLS, OLS, args, dict(slx_lags=1, spat_diag=True), tol=FIT_TOL
+        spreg.OLS, OLS, args, dict(slx_lags=1, spat_diag=True), tol=FIT_TOL, closed=True
     )
     assert "kernel weights" in ours.warning and not hasattr(ours, "lm_error")
 
@@ -154,6 +153,7 @@ def test_pandas_constant_and_latex(columbus):
         spreg.OLS, OLS, (y, x, columbus["w"]),
         dict(robust="white", spat_diag=True, white_test=True, latex=True, vm=True),
         our_args=(y, x, columbus["graph"]), tol=FIT_TOL,
+        closed=True,
     )  # fmt: skip
     assert ours.warning.startswith("Warning: White test")
     assert "removed for being constant" in ours.warning
@@ -167,6 +167,7 @@ def test_base_ols_parity(data, pinv, robust):
     assert_spreg_parity(
         spreg.ols.BaseOLS, BaseOLS, (data["y"], X), dict(pinv=pinv, robust=robust),
         tol=FIT_TOL, skip=("summary", "output"),
+        closed=True,
     )  # fmt: skip
 
 
@@ -178,6 +179,7 @@ def test_base_wls_parity(data, robust):
     ref, ours = assert_spreg_parity(
         spreg.ols.BaseWLS, BaseWLS, (data["y"], X, wts),
         dict(robust=robust, gwk=gwk), tol=FIT_TOL, skip=("summary", "output"),
+        closed=True,
     )  # fmt: skip
     assert ours.weights is wts
     # u and predy on the original scale; the variance from the weighted fit
@@ -190,8 +192,11 @@ def test_pinv_on_collinear_x(columbus):
     X = np.hstack([X, X[:, 1:2] + X[:, 2:3]])
     assert_spreg_parity(
         spreg.ols.BaseOLS, BaseOLS, (columbus["y"], X), dict(pinv=True),
-        tol={"betas": (1e-6, 1e-9), "vm": (1e-6, 1e-9), "xtxi": (1e-6, 1e-9)},
+        # pinv of an exactly singular X'X: its rank cut sees the null
+        # direction's rounding, which differs by platform
+        tol=dict.fromkeys(("betas", "vm", "xtxi", "std_err"), (1e-6, 1e-9)),
         skip=("summary", "output"),
+        closed=True,
     )  # fmt: skip
     # without pinv, a singular X'X raises with OpenBLAS/MKL; Apple's Accelerate
     # may return a finite inverse instead, so the outcome is platform-dependent

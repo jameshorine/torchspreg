@@ -5,7 +5,7 @@ import pytest
 import scipy.sparse as sp
 import spreg
 import torch
-from _parity import assert_spreg_parity
+from _parity import ITER_PARAM, assert_spreg_parity
 from libpysal.weights import lat2W
 from spreg.error_sp import _momentsGM_Error
 from spreg.ols import BaseOLS
@@ -27,16 +27,13 @@ from torchspreg.operators import A1Operator
 
 #: spreg's GM classes do not derive from RegressionPropsVM
 SKIP = ("utu", "sig2n", "sig2n_k")
-#: issue #7 acceptance: lambda within 1e-6 absolute, betas 1e-6 relative, vm
-#: 1e-5 relative, predy_e 1e-6 relative. (L-BFGS-B with numerical gradients
-#: can turn a 1e-14 change in the moments into 1e-6 in lambda, so on CPU
-#: float64 the products follow spreg's rounding; see error_sp._cross.)
-TOL = {
-    "betas": (1e-6, 1e-8),
-    "vm": (1e-5, 1e-10),
-    "std_err": (1e-5, 1e-10),
-    "predy_e": (1e-6, 1e-8),
-}
+#: GM moment solvers are iterative: _parity.DEFAULT_TOL. (L-BFGS-B with
+#: numerical gradients can turn a 1e-14 change in the moments into 1e-6 in
+#: lambda, so on CPU float64 the products follow spreg's rounding; see
+#: error_sp._cross.)
+TOL = {}
+#: lambda from the moment solver (iterative, absolute)
+LAM = ITER_PARAM[1]
 NAMES = dict(name_y="HOVAL", name_ds="columbus", name_w="queen")
 
 
@@ -61,9 +58,8 @@ def _parity(ref_cls, our_cls, args, kw, our_args=None, our_kw=None, tol=None):
         our_kwargs=our_kw,
         tol=TOL | (tol or {}),
         skip=SKIP,
-        summary_rel=1e-4,
     )
-    assert abs(ours.betas[-1, 0] - ref.betas[-1, 0]) < 1e-6  # lambda
+    assert abs(ours.betas[-1, 0] - ref.betas[-1, 0]) < LAM
     return ref, ours
 
 

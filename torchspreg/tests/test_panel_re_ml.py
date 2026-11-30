@@ -11,8 +11,19 @@ import pytest
 import scipy.sparse as sp
 import test_panel_ml
 import torch
-from _parity import assert_attribute_parity, assert_spreg_parity
+from _parity import (
+    CLOSED_RTOL,
+    ITER,
+    ITER_PARAM,
+    ITER_RTOL,
+    ITER_VEC,
+    LOGLL,
+    assert_attribute_parity,
+    assert_p_close,
+    assert_spreg_parity,
+)
 from _utils import ACCEL, ncovr_path
+from scipy.optimize import minimize
 
 import torchspreg
 import torchspreg.panel_re_ml as RE  # noqa: N812
@@ -21,19 +32,12 @@ from torchspreg import panel_Hausman
 #: fixtures shared with the fixed-effects tests
 ncovr, cpanel = test_panel_ml.ncovr, test_panel_ml.cpanel
 
-#: issue #41 acceptance: betas rtol 1e-6, vm 1e-5, logll 1e-8
+#: iterative fits (_parity.DEFAULT_TOL) plus spreg's information matrices
 TOL = {
-    "betas": (1e-6, 1e-8),
-    "vm": (1e-5, 1e-10),
-    "vm1": (1e-5, 1e-10),
-    "varb": (1e-5, 1e-10),
-    "std_err": (1e-5, 1e-10),
-    "logll": (1e-8, 0),
-    "aic": (1e-8, 0),
-    "schwarz": (1e-8, 0),
+    "varb": ITER,
     # ML_LagRE's y and x are quasi-demeaned with the iterated phi
-    "y": (1e-6, 1e-7),
-    "x": (1e-6, 1e-7),
+    "y": ITER_VEC,
+    "x": ITER_VEC,
 }
 #: compared separately: spreg's 'full' multipliers are np.float64, ours float
 SKIP = ("sp_multipliers",)
@@ -106,7 +110,7 @@ def _parity(ref_mod, model, data, kw=None, ours_kw=None, skip=(), tol=None):
     if hasattr(ref, "sp_multipliers"):
         assert ours.sp_multipliers.keys() == ref.sp_multipliers.keys()
         for m, a in ref.sp_multipliers.items():
-            np.testing.assert_allclose(ours.sp_multipliers[m], a, rtol=1e-6)
+            np.testing.assert_allclose(ours.sp_multipliers[m], a, rtol=ITER_RTOL)
     return ref, ours
 
 
@@ -157,7 +161,7 @@ def test_pr215_phi_entries(P, ncovr):
     np.testing.assert_allclose(info, info.T, rtol=1e-8, atol=1e-8 * np.abs(info).max())
     if _has_pr215(P):  # re-baselined: spreg main equals the default
         ref = P.ML_LagRE(ncovr["y"], ncovr["x"], ncovr["w"])
-        np.testing.assert_allclose(new.vm, ref.vm, rtol=1e-5)
+        np.testing.assert_allclose(new.vm, ref.vm, rtol=ITER_RTOL)
 
 
 # ---------------------------------------------------------------------------
@@ -269,10 +273,10 @@ def test_panel_re_lag(PRE, ncovr):
     )
     assert "deprecated" in ours.warning
     new = RE.ML_LagRE(ncovr["y"], ncovr["x"], ncovr["graph"], spat_impacts=None)
-    np.testing.assert_allclose(ours.betas, new.betas, rtol=1e-5)
+    np.testing.assert_allclose(ours.betas, new.betas, rtol=ITER_RTOL)
     n_units = ours.n // ours.t
     want = new.logll - n_units / 2 * np.log(new.phi**2)
-    assert ours.logll == pytest.approx(want, rel=1e-6)
+    assert ours.logll == pytest.approx(want, rel=ITER_RTOL)
     assert ours.k == new.k - 1
 
 
@@ -296,23 +300,78 @@ LEGACY_SKIP = (
 )
 
 
+def _spreg_panel_re_error(PRE, monkeypatch, args):
+    """spreg's Panel_RE_Error and its concentrated objective; the fit is None
+    where spreg's search fails.
+
+    spreg's L-BFGS-B (numerical gradient) can step to lambda = 1, where its
+    objective divides by zero (eigenvalue 1 of W): Accelerate's rounding stays
+    inside, MKL's does not. Platform dependent, so never asserted.
+    """
+    captured = {}
+    minimize = PRE.minimize
+
+    def spy(fun, x0, args=(), **kw):
+        captured["f"] = lambda theta: float(fun(np.asarray(theta, float), *args))
+        return minimize(fun, x0, args=args, **kw)
+
+    monkeypatch.setattr(PRE, "minimize", spy)
+    with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
+        try:
+            ref = PRE.Panel_RE_Error(*args)
+        except np.linalg.LinAlgError:
+            ref = None
+    if ref is not None and not (abs(ref.lam) < 1 and np.isfinite(ref.logll)):
+        ref = None
+    return ref, captured["f"]
+
+
 @KRON
-def test_panel_re_error(PRE, ksmo):
-    """spreg's own data with spreg's search; L-BFGS-B at default tolerances."""
+def test_panel_re_error(PRE, ksmo, monkeypatch):
+    """spreg's own data and concentrated likelihood: ours maximizes it."""
     args = (ksmo["y"], ksmo["x"], ksmo["w"])
-    ref = PRE.Panel_RE_Error(*args)
+    _, objective = _spreg_panel_re_error(PRE, monkeypatch, args)
     ours = RE.Panel_RE_Error(*args, spreg_compat=True)
-    tol = {"lam": (1e-5, 0), "phi": (1e-5, 0), **TOL}
-    assert_attribute_parity(ref, ours, tol, LEGACY_SKIP)
+    # our logL is spreg's objective at our (lambda, phi), a closed form ...
+    nt = ours.n
+    best = objective((ours.lam, ours.phi))
+    const = nt / 2 * (np.log(2 * np.pi) + 1)
+    assert ours.logll == pytest.approx(-best - const, rel=CLOSED_RTOL)
+    # ... at its maximum: spreg's objective minimized tightly from our point
+    # stays there (iterative: ITER_PARAM)
+    with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
+        opt = minimize(
+            objective,
+            (ours.lam, ours.phi),
+            method="Nelder-Mead",
+            options={"xatol": 1e-10, "fatol": 1e-12, "maxiter": 4000},
+        )
+    assert opt.success and opt.fun <= best
+    np.testing.assert_allclose(opt.x, (ours.lam, ours.phi), rtol=0, atol=ITER_PARAM[1])
     assert "deprecated" in ours.warning and ours.name_x[-2:] == ["lambda", "sig2_u"]
     # torchspreg's betas solve its own filtered regression (dense check)
-    np.testing.assert_allclose(ours.betas[:-2], _legacy_betas(ksmo, ours), rtol=1e-8)
-    np.testing.assert_allclose(ours.betas[:-2], ref.betas[:-2], rtol=1e-2)
+    np.testing.assert_allclose(
+        ours.betas[:-2], _legacy_betas(ksmo, ours), rtol=CLOSED_RTOL
+    )
     assert ours.sig2_u.item() == pytest.approx(ours.phi**2 * ours.sig2.item())
     # the default search (on phi^2) finds the same maximum
     new = RE.Panel_RE_Error(*args)
-    assert new.logll == pytest.approx(ref.logll, rel=1e-10)
+    assert new.logll == pytest.approx(ours.logll, rel=LOGLL[0])
     np.testing.assert_allclose(new.betas, ours.betas, rtol=1e-4)
+
+
+@KRON
+def test_panel_re_error_spreg_fit(PRE, ksmo, monkeypatch):
+    """spreg's own fit, where its L-BFGS-B search succeeds."""
+    args = (ksmo["y"], ksmo["x"], ksmo["w"])
+    ref, _ = _spreg_panel_re_error(PRE, monkeypatch, args)
+    if ref is None:
+        pytest.skip("spreg's L-BFGS-B fails with this BLAS (_spreg_panel_re_error)")
+    ours = RE.Panel_RE_Error(*args, spreg_compat=True)
+    tol = {"lam": (ITER_RTOL, 0), "phi": (ITER_RTOL, 0), **TOL}
+    assert_attribute_parity(ref, ours, tol, LEGACY_SKIP)
+    # spreg's betas depend on its eigenvectors' signs (_basis below)
+    np.testing.assert_allclose(ours.betas[:-2], ref.betas[:-2], rtol=1e-2)
 
 
 def _legacy_betas(data, m):
@@ -337,11 +396,13 @@ def _legacy_betas(data, m):
 
 
 @KRON
-def test_panel_re_error_basis(ksmo):
+def test_panel_re_error_basis(ksmo, monkeypatch):
     """spreg's final Panel_RE_Error betas change with the eigenvector signs."""
     PR = pytest.importorskip("spreg.panel_re")
     w = ksmo["w"]
-    ref = PR.Panel_RE_Error(ksmo["y"], ksmo["x"], w)
+    ref, _ = _spreg_panel_re_error(PR, monkeypatch, (ksmo["y"], ksmo["x"], w))
+    if ref is None:
+        pytest.skip("spreg's search fails with this BLAS (_spreg_panel_re_error)")
     from spreg.w_utils import symmetrize
 
     S = np.asarray(_quiet(lambda: symmetrize(w)).todense())
@@ -367,11 +428,9 @@ def test_panel_re_error_basis(ksmo):
     assert not np.allclose(spreg_betas(flipped), ref.betas[:3], rtol=1e-3)
 
 
-@KRON
-def test_panel_re_error_ncovr_east(PRE, ncovr):
-    """On NCOVR east spreg's search stops at its start value and fails."""
-    with pytest.raises(np.linalg.LinAlgError):
-        _quiet(lambda: PRE.Panel_RE_Error(ncovr["y"], ncovr["x"], ncovr["w"]))
+def test_panel_re_error_ncovr_east(ncovr):
+    """On NCOVR east spreg's search stops at its start value and then fails
+    or not by platform (a near-singular matrix); ours leaves the start."""
     m = RE.Panel_RE_Error(ncovr["y"], ncovr["x"], ncovr["graph"])
     assert 0.4 < m.lam < 0.5 and m.phi > 0.1 and np.all(np.isfinite(m.std_err))
     core = m.torch_fit
@@ -411,9 +470,10 @@ def test_panel_hausman(P213, PRE, ncovr, kind):
     want = ref_hausman(ref_fe, ref_re)
     got = panel_Hausman(ours_fe, ours_re)
     assert all(type(v) is np.float64 for v in got)
-    assert got[0] == pytest.approx(want[0], rel=1e-6)
-    # p ~ 1e-31: d log p = -dH / 2, so 1e-7 in H is 1e-5 relative in p
-    assert got[1] == pytest.approx(want[1], rel=1e-4)
+    assert got[0] == pytest.approx(want[0], rel=ITER_RTOL)
+    # p ~ 1e-31: compared as the statistic (chi2 with len(d) df)
+    df = ours_fe.betas.shape[0] - (kind == "error")
+    assert_p_close(got[1], want[1], df=df)
     # spreg's fits through our function, too
     np.testing.assert_allclose(panel_Hausman(ref_fe, ref_re), want, rtol=1e-12)
 
@@ -437,7 +497,7 @@ def test_matrix_free_error(cpanel, model, quiet_precision):
     ref = cls(*args)
     mf = cls(*args, method="cheb", order=200, probes="exact", slq_probes="exact")
     np.testing.assert_allclose(mf.betas, ref.betas, rtol=1e-5, atol=1e-7)
-    assert mf.logll == pytest.approx(ref.logll, rel=1e-9)
+    assert mf.logll == pytest.approx(ref.logll, rel=LOGLL[0])
     np.testing.assert_allclose(mf.vm, ref.vm, rtol=1e-4, atol=1e-9)
     # e_filtered: Cholesky (spreg) or the symmetric root, the same sum of squares
     ee = [float(np.sum(m.e_filtered**2)) for m in (ref, mf)]
@@ -469,9 +529,10 @@ def test_krylov_kernels():
         return At @ V
 
     B = torch.from_numpy(rng.normal(size=(n, 3)))
-    np.testing.assert_allclose(
-        RE._cg(apply, B).numpy(), np.linalg.solve(A, B), rtol=1e-8
-    )
+    want = np.linalg.solve(A, B.numpy())
+    err = np.linalg.norm(RE._cg(apply, B).numpy() - want, axis=0)
+    # CG stops at residual 1e-10: error <= cond(A) x 1e-10 = 2e-9 (in norm)
+    assert np.all(err <= 2e-9 * np.linalg.norm(want, axis=0))
     assert torch.equal(
         RE._cg(apply, torch.zeros(n, 1, dtype=torch.float64)),
         torch.zeros(n, 1, dtype=torch.float64),

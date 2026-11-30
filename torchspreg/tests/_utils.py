@@ -1,9 +1,14 @@
 """Shared test helpers (device availability, example data)."""
 
+import os
+from pathlib import Path
+
 import libpysal
 import pytest
 import scipy
 import torch
+from filelock import FileLock
+from libpysal.examples.base import get_data_home
 from packaging.version import Version
 
 
@@ -39,22 +44,48 @@ def device_dtype(device):
     return torch.float32 if device == "mps" else torch.float64
 
 
-def ncovr_path() -> str:
-    """Path of libpysal's NCOVR ``NAT.shp``, downloading it if needed; else skip.
+def example_path(example: str, filename: str) -> str:
+    """Path of ``filename`` in libpysal's remote ``example``.
+
+    On CI (``CI`` set) the workflow's "fetch example data" step downloads the
+    examples before the tests: missing data fails, never skips (a skip would
+    hide the parity tests). Locally it is downloaded if needed, else skipped.
 
     ``libpysal.examples.get_path`` returns None (libpysal 4.15.0) for a remote
-    example that is not downloaded yet.
+    example that is not downloaded yet. A file lock in libpysal's data
+    directory serializes the download across pytest-xdist workers (a worker
+    that read the files while another unpacked them got broken geometries;
+    libpysal's ``downloaded()`` only checks that the directory exists). The
+    lock times out after 300 s, since libpysal's request has no timeout.
+    libpysal raises SystemExit when the request fails.
     """
-    try:
-        path = libpysal.examples.get_path("NAT.shp")
+    if os.environ.get("CI"):
+        path = libpysal.examples.get_path(filename)
         if path is None:
-            libpysal.examples.load_example("NCOVR")
-            path = libpysal.examples.get_path("NAT.shp")
-    except Exception:
-        path = None
+            pytest.fail(
+                f"example data missing on CI ({example}): the 'fetch example "
+                "data' step must run first"
+            )
+        return path
+    path, error = None, None
+    try:
+        home = Path(get_data_home())
+        home.mkdir(parents=True, exist_ok=True)
+        with FileLock(home / f".{example}.lock", timeout=300):
+            path = libpysal.examples.get_path(filename)
+            if path is None:
+                libpysal.examples.load_example(example)
+                path = libpysal.examples.get_path(filename)
+    except (Exception, SystemExit) as e:  # noqa: BLE001
+        error = e
     if path is None:
-        pytest.skip("NCOVR example not available")
+        pytest.skip(f"{example} example not available ({error!r})")
     return path
+
+
+def ncovr_path() -> str:
+    """libpysal's NCOVR ``NAT.shp`` (see :func:`example_path`)."""
+    return example_path("NCOVR", "NAT.shp")
 
 
 #: scipy.optimize returns the objective value as numpy.float64 from scipy 1.18
