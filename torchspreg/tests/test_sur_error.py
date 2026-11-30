@@ -50,8 +50,16 @@ GM_TOL = {"lamsur": ITER_PARAM, "bigE": ITER_VEC}
 #: lamtest = (lambda_1 - lambda_2)^2 / v amplifies the lambdas' stopping
 #: noise: spreg against itself on randomly reordered NCOVR rows moves lambda
 #: by up to 1.2e-7 and lamtest by up to 4.9e-6 relative (7 orders);
-#: torchspreg is 7.6e-8 and 3.7e-6 from spreg
-ML_TOL = {**GM_TOL, "lamols": ITER_PARAM, "lamtest": (5 * ITER_RTOL, 1e-10)}
+#: torchspreg is 7.6e-8 and 3.7e-6 from spreg. Covariances: an entry near 0
+#: carries the matrix's error (varb[4, 5] = 1.3e-4 of a 0.16 matrix: 1.2e-5
+#: relative in CI), so atol is relative to max |entry| (ITER_VEC).
+ML_TOL = {
+    **GM_TOL,
+    "lamols": ITER_PARAM,
+    "lamtest": (5 * ITER_RTOL, 1e-10),
+    "varb": ITER_VEC,
+    "vm": ITER_VEC,
+}
 
 
 def _quiet(f):
