@@ -91,11 +91,12 @@ log-determinant itself on the CPU.
 `"cheb"` needs W similar to a symmetric matrix: symmetric, or row-standardized
 from a symmetric binary relation such as contiguity. `"mc"` takes any
 row-standardized W. Definitions and accuracy:
-[benchmarks/README.md](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/README.md#methods).
+[benchmark design](https://jameshorine.github.io/torchspreg/stable/benchmarks/design.html#log-determinant-methods).
 
 ## Benchmarks
 
-Apple M2, each configuration in a fresh process ([details](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/README.md)):
+Apple M2, each configuration in a fresh process; preliminary
+([design, setup and all results](https://jameshorine.github.io/torchspreg/stable/benchmarks/index.html)):
 
 | data | n | spreg `"LU"` | torchspreg |
 |---|---:|---|---|
