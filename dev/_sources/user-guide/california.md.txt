@@ -129,7 +129,7 @@ table
 ```
 
 $\hat\lambda = 0.857$ (paper: 0.854); tie order alone moves it between 0.845
-and 0.857 ([benchmarks](https://github.com/jameshorine/torchspreg/tree/main/benchmarks#california-housing)).
+and 0.857 ({ref}`benchmarks <results-california>`).
 As in the paper, housing age changes sign, from positive under OLS
 ($t = 33.6$) to negative ($t = -11.1$), and the spatial prediction
 $\hat y = X\hat\beta + \hat\lambda W(y - X\hat\beta)$ (the paper's equation 4)
