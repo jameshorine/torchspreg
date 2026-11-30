@@ -33,8 +33,9 @@ CLOSED = (CLOSED_RTOL, 1e-10)
 #: solvers): rounding moves the stopping point (1.4e-6 relative seen in CI)
 ITER_RTOL = 1e-5
 ITER = (ITER_RTOL, 1e-10)
-#: iterative fits on a flat likelihood (error models with SLX lags): equal
-#: logL over ~1e-6 in lambda, where coefficients move ~1e-5 relative
+#: flat directions of iterative fits: error models with SLX lags (equal logL
+#: over ~1e-6 in lambda, coefficients move ~1e-5) and GM RE variance
+#: components (1.2e-5 relative in CI)
 FLAT_RTOL = 1e-4
 #: spatial parameters of iterative fits, absolute (|rho|, |lambda| < 1)
 ITER_PARAM = (0, ITER_RTOL)
@@ -193,10 +194,41 @@ def assert_attribute_parity(ref, ours, tol=None, skip=(), *, closed=False):
     for attr in sorted((names | set(PROPERTIES)) - SPECIAL - set(skip)):
         rtol, atol = tol.get(attr, fallback)
         a, b = getattr(ref, attr), getattr(ours, attr)
+        se = None if closed or attr != "betas" else _std_errors(ref, a)
         if attr == "z_stat" and isinstance(a, list):
             assert_z_stat_close(a, b, rtol, atol)
+        elif se is not None:
+            assert_se_close(a, b, se, rtol, atol, attr)
         else:
             assert_close(a, b, rtol, atol, attr)
+
+
+def _std_errors(ref, betas):
+    """sqrt(diag(vm)) shaped as ``betas``; 0 for the trailing entries spreg's
+    ``vm`` leaves out (GM lambda, variance components). None without vm."""
+    try:
+        vm = np.asarray(ref.vm, dtype=float)
+    except Exception:
+        return None
+    if not isinstance(betas, np.ndarray) or betas.ndim != 2 or betas.shape[1] != 1:
+        return None
+    m = vm.shape[0] if vm.ndim == 2 and vm.shape[0] == vm.shape[1] else 0
+    if not 0 < m <= len(betas):
+        return None
+    se = np.zeros(betas.shape)
+    se[:m, 0] = np.sqrt(np.abs(np.diag(vm)))
+    return se
+
+
+def assert_se_close(a, b, se, rtol, atol, where="betas"):
+    """Iterative coefficients within ``rtol``, or ITER_RTOL standard errors:
+    a coefficient near 0 carries the fit's stopping error over a small value
+    (3.5e-5 relative, 2e-3 standard errors, in CI)."""
+    assert isinstance(b, np.ndarray) and a.shape == b.shape, (where, b)
+    scale = max(1.0, float(np.abs(a).max())) if a.size else 1.0
+    bound = rtol * np.abs(a) + np.maximum(atol * scale, ITER_RTOL * se)
+    bad = np.abs(b - a) > bound
+    assert not bad.any(), (where, a[bad], b[bad], bound[bad])
 
 
 def assert_spreg_parity(

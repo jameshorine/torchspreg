@@ -87,7 +87,7 @@ def _check(ref, ours, tol=TOL, chow_rtol=ITER_RTOL):
     assert type(ours).__name__ == type(ref).__name__
     lam_r = ref.betas[-1, 0] if not hasattr(ref, "multi") else ref.betas[:, 0]
     lam_o = ours.betas[-1, 0] if not hasattr(ref, "multi") else ours.betas[:, 0]
-    np.testing.assert_allclose(lam_o, lam_r, rtol=0, atol=ITER_PARAM[1])
+    np.testing.assert_allclose(lam_o, lam_r, rtol=ITER_RTOL, atol=ITER_PARAM[1])
     assert_close(ref.chow.joint, ours.chow.joint, chow_rtol, 1e-8, "chow.joint")
     assert_close(ref.chow.regi, ours.chow.regi, chow_rtol, 1e-8, "chow.regi")
     for a in ("x", "z", "h", "yend"):

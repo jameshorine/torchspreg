@@ -18,6 +18,7 @@ from _parity import (
     ITER_PARAM,
     ITER_RTOL,
     ITER_VEC,
+    assert_p_close,
     assert_summary_close,
 )
 from _parity import assert_close as _assert_close
@@ -86,7 +87,12 @@ def assert_parity(ref, ours, tol=None, skip=(), default=ITER):
             assert type(a) is type(b) or sp.issparse(a), attr
             a, b = _dense(a), _dense(b)
         rtol, atol = tol.get(attr, default)
-        _assert_close(a, b, rtol, atol, attr)
+        if attr == "sur_inf":  # per equation: se, z, p (p as |z|)
+            for r in a:
+                _assert_close(a[r][:, :2], b[r][:, :2], rtol, atol, f"{attr}[{r}]")
+                assert_p_close(b[r][:, 2], a[r][:, 2], rtol, where=f"{attr}[{r}]")
+        else:
+            _assert_close(a, b, rtol, atol, attr)
     if "summary" not in skip:
         assert_summary_close(ref.summary, ours.summary)
 

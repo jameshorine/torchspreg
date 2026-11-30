@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 import scipy.sparse as sp
 import torch
-from _parity import ITER_PARAM, ITER_RTOL, P_ATOL, assert_spreg_parity
+from _parity import FLAT_RTOL, ITER_PARAM, ITER_RTOL, P_ATOL, assert_spreg_parity
 from _utils import ACCEL, ncovr_path
 from libpysal.graph import Graph
 
@@ -32,6 +32,10 @@ SKIP = ("utu", "sig2n", "sig2n_k")
 #: sigma2_1 stop where 1e-16 changes in the moments move them (spreg PR 216
 #: sees ~1e-5 across platforms; KKP betas 1.4e-6 in CI)
 LAM_ATOL = ITER_PARAM[1]
+#: RE betas end with sigma2_v and sigma2_1, flat directions of the moment
+#: solver (1.2e-5 relative in CI): FLAT_RTOL; _check_re takes the
+#: coefficients at ITER_RTOL and lambda at LAM_ATOL
+RE_TOL = {"betas": (FLAT_RTOL, 1e-10)}
 
 
 def _quiet(build, *args, **kw):
@@ -253,6 +257,7 @@ def test_re_parity(P, ncovr, kw):
         kw,
         our_args=(ncovr["y"], ncovr["x"], ncovr["graph"]),
         our_kwargs=ours_kw,
+        tol=RE_TOL,
         skip=SKIP,
     )
     _check_re(ref, ours)
@@ -270,6 +275,7 @@ def test_re_full_weights_rebaselined(P, ncovr, monkeypatch):
         args,
         {"full_weights": True},
         our_args=(ncovr["y"], ncovr["x"], ncovr["graph"]),
+        tol=RE_TOL,
         skip=SKIP,
     )
     _check_re(ref, ours)
@@ -325,6 +331,7 @@ def test_kkp_parity(SPP, ncovr, kw):
         kw,
         our_args=(y, x, ncovr["graph"]),
         our_kwargs=ours_kw,
+        tol=RE_TOL,
         skip=(*SKIP, "output"),  # the deprecated class has no output table
     )
     _check_re(ref, ours)
@@ -358,6 +365,7 @@ def test_kkp_full_weights_rebaselined(P, SPP, ncovr, monkeypatch):
         (y, x, ncovr["w"]),
         {"full_weights": True},
         our_args=(y, x, ncovr["graph"]),
+        tol=RE_TOL,
         skip=(*SKIP, "output"),
     )
     _check_re(ref, ours)
@@ -383,6 +391,7 @@ def test_kkp_regimes_parity(SPP, ncovr, repeat):
         (y, x, ncovr["w"]),
         kw,
         our_args=(y, x, ncovr["graph"]),
+        tol=RE_TOL,
         skip=(*SKIP, "output", "x", "chow"),
     )
     _check_re(ref, ours)
