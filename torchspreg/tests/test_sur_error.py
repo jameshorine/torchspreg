@@ -222,7 +222,11 @@ def test_gm_regimes_ncovr():
 def test_ml_regimes_ncovr():
     """spreg's start values with regimes are 0.99999995 (its per-equation
     search returns inf); spreg_compat=True follows them, the default fits each
-    equation and reaches the same estimates."""
+    equation and reaches the same estimates.
+
+    Over the 20 s budget (35 s on CI, #144): spreg's SURerrorML is the
+    reference and has no cheaper log-determinant; the quirk needs NCOVR.
+    """
     df, g, w = _ncovr()
     kw = dict(df=df, regimes=df["SOUTH"].tolist(), spat_diag=True)
     ref, ours = _pair(

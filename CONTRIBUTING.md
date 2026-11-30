@@ -54,7 +54,8 @@ dedicated hardware, not by CI.
   dependency sets, at small n. Budget: the "run tests" step stays under 5
   minutes on Linux `314-latest`; each job's log ends with its 20 slowest
   tests (`--durations=20`). A test over 20 s there gets a smaller n or fewer
-  parameters, or moves to `benchmarks/` if it is a scale check.
+  parameters, moves to `benchmarks/` if it is a scale check, or says in its
+  docstring why it cannot.
 - Remote `libpysal.examples` data (NCOVR, chicagoSDOH) comes from
   `_utils.example_path`: downloaded locally if needed, fetched by CI's "fetch
   example data" step, where missing data fails instead of skipping.

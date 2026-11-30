@@ -578,17 +578,19 @@ def _dense_lm(bigy, bigX, bSUR, sig, W):  # noqa: N803
     b = torch.tensor(np.vstack([bSUR[r] for r in range(m)])).ravel()
     theta = torch.cat([b, torch.zeros(m), torch.tensor(sig)[iu]])
     rho = slice(K, K + m)
+    # forward mode: one pass per parameter, not per entry of the (nm, nm) Omega
+    Jo = torch.func.jacfwd(omega)(theta)
+    Oi = torch.linalg.inv(omega(theta))
+    M = torch.einsum("ij,jkp->ikp", Oi, Jo)
+    info_o = 0.5 * torch.einsum("ijp,jiq->pq", M, M)
     out = []
     for mu in means.values():
         t = theta.clone().requires_grad_(True)
         om, r = omega(t), y - mu(t)
         loglik = -0.5 * torch.logdet(om) - 0.5 * r @ torch.linalg.solve(om, r)
         s = torch.autograd.grad(loglik, t)[0][rho]
-        Jm = torch.autograd.functional.jacobian(mu, theta)
-        Jo = torch.autograd.functional.jacobian(omega, theta)
-        Oi = torch.linalg.inv(omega(theta))
-        M = torch.einsum("ij,jkp->ikp", Oi, Jo)
-        info = Jm.T @ Oi @ Jm + 0.5 * torch.einsum("ijp,jiq->pq", M, M)
+        Jm = torch.func.jacfwd(mu)(theta)
+        info = Jm.T @ Oi @ Jm + info_o
         out.append((s @ torch.linalg.inv(info)[rho, rho] @ s).item())
     return tuple(out)
 

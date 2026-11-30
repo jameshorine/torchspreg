@@ -34,6 +34,9 @@ _FILTERS = (
     "ignore:Conversion of an array with ndim > 0 to a scalar:DeprecationWarning:spreg",
     # spreg.diagnostics.condition_index casts complex eigenvalues to float
     "ignore:Casting complex values to real:numpy.exceptions.ComplexWarning:spreg",
+    # forward-mode autograd (torch.func.jacfwd) loads torch's jvp decompositions,
+    # which call torch.jit.script on first use (Python >= 3.14)
+    "ignore:`torch.jit.script` is not supported:FutureWarning:torch",
     # tests that build csr_matrix inputs, as libpysal does, to call spreg directly
     "ignore:.* is being replaced by:DeprecationWarning:test_",
     # spreg.sputils.spinv passes CSR to splu / spsolve
