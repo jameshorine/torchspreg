@@ -223,10 +223,12 @@ def _std_errors(ref, betas):
 def assert_se_close(a, b, se, rtol, atol, where="betas"):
     """Iterative coefficients within ``rtol``, or ITER_RTOL standard errors:
     a coefficient near 0 carries the fit's stopping error over a small value
-    (3.5e-5 relative, 2e-3 standard errors, in CI)."""
+    (3.5e-5 relative, 2e-3 standard errors, in CI). Entries ``vm`` leaves out
+    (se 0: GM lambda, variance components) get ITER_PARAM's absolute atol."""
     assert isinstance(b, np.ndarray) and a.shape == b.shape, (where, b)
     scale = max(1.0, float(np.abs(a).max())) if a.size else 1.0
-    bound = rtol * np.abs(a) + np.maximum(atol * scale, ITER_RTOL * se)
+    floor = np.where(se > 0, ITER_RTOL * se, ITER_PARAM[1])
+    bound = rtol * np.abs(a) + np.maximum(atol * scale, floor)
     bad = np.abs(b - a) > bound
     assert not bad.any(), (where, a[bad], b[bad], bound[bad])
 

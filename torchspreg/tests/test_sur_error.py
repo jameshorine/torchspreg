@@ -92,9 +92,24 @@ def assert_parity(ref, ours, tol=None, skip=(), default=ITER):
                 _assert_close(a[r][:, :2], b[r][:, :2], rtol, atol, f"{attr}[{r}]")
                 assert_p_close(b[r][:, 2], a[r][:, 2], rtol, where=f"{attr}[{r}]")
         else:
-            _assert_close(a, b, rtol, atol, attr)
+            _assert_tests_close(a, b, rtol, atol, attr)
     if "summary" not in skip:
         assert_summary_close(ref.summary, ours.summary)
+
+
+def _assert_tests_close(a, b, rtol, atol, where):
+    """As _parity.assert_close, with (statistic, df, p) tests' p as chi2(df)."""
+    if isinstance(a, tuple | list) and isinstance(b, tuple | list):
+        assert type(a) is type(b) and len(a) == len(b), (where, b)
+        if len(a) == 3 and all(np.ndim(v) == 0 for v in (*a, *b)):
+            _assert_close(a[0], b[0], rtol, atol, f"{where}[0]")
+            assert a[1] == b[1] and type(a[2]) is type(b[2]), (where, a, b)
+            assert_p_close(b[2], a[2], rtol, df=a[1], where=f"{where}[2]")
+            return
+        for i, (u, v) in enumerate(zip(a, b, strict=True)):
+            _assert_tests_close(u, v, rtol, atol, f"{where}[{i}]")
+    else:
+        _assert_close(a, b, rtol, atol, where)
 
 
 def _pair(ref_cls, our_cls, args, our_kw=None, **kw):
