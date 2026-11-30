@@ -53,14 +53,19 @@ P_ATOL = 1e-15
 #: kernel as spreg does (operators.spreg_matmat), other paths torch.sparse.mm,
 #: up to 2 ulp apart (1.4e-14 absolute on Columbus)
 DATA_TOL = {"y": (0, 0), "x": (0, 1e-14)}
+#: instruments and designs of the GM fits (W x, W^2 x, W y): sparse sums in
+#: another order
+DESIGN_TOL = dict.fromkeys(("yend", "q", "h", "z"), (1e-12, 1e-14))
 
 #: attribute -> (rtol, atol) for iterative fits (the default)
 DEFAULT_TOL = {
     **DATA_TOL,
+    **DESIGN_TOL,
     **dict.fromkeys(
-        ("betas", "vm", "vm1", "std_err", "sig2", "pr2", "pr2_e", "sp_multipliers"),
+        ("betas", "vm", "vm1", "varb", "std_err", "sig2", "pr2", "pr2_e"),
         ITER,
     ),
+    "sp_multipliers": ITER,
     **dict.fromkeys(("logll", "aic", "schwarz"), LOGLL),
     "rho": ITER_PARAM,
     "lam": ITER_PARAM,
@@ -68,6 +73,8 @@ DEFAULT_TOL = {
     # the coefficients' absolute error
     "z_stat": ITER_VEC,
 }
+#: other attributes of iterative fits: arrays as per-observation vectors,
+#: (statistic, p) and (statistic, df, p) tests with p as the statistic
 FALLBACK_TOL = ITER_VEC
 #: closed-form fits (closed=True): every float attribute at CLOSED
 CLOSED_TOL = DATA_TOL
@@ -199,8 +206,31 @@ def assert_attribute_parity(ref, ours, tol=None, skip=(), *, closed=False):
             assert_z_stat_close(a, b, rtol, atol)
         elif se is not None:
             assert_se_close(a, b, se, rtol, atol, attr)
+        elif not closed and _is_test(a):
+            assert_test_close(a, b, rtol, atol, attr)
         else:
             assert_close(a, b, rtol, atol, attr)
+
+
+def _is_test(a):
+    """A (statistic, p) or (statistic, integer df, p) tuple of floats."""
+    if not isinstance(a, tuple | list) or len(a) not in (2, 3):
+        return False
+    if not all(isinstance(v, int | float | np.number) for v in a):
+        return False
+    return len(a) == 2 or float(a[1]).is_integer()
+
+
+def assert_test_close(a, b, rtol, atol, where):
+    """Statistic within the tolerance, p as the statistic (assert_p_close):
+    chi2(df) for a (statistic, df, p) test, two-sided normal otherwise."""
+    assert type(a) is type(b) and len(a) == len(b), (where, b)
+    assert_close(a[0], b[0], rtol, atol, f"{where}[0]")
+    df = None
+    if len(a) == 3:
+        assert a[1] == b[1], (where, a, b)
+        df = a[1]
+    assert_p_close(b[-1], a[-1], rtol, df=df, where=f"{where}[-1]")
 
 
 def _std_errors(ref, betas):

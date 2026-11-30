@@ -14,6 +14,7 @@ import torch
 from _parity import (
     CLOSED_RTOL,
     ITER,
+    ITER_PARAM,
     ITER_RTOL,
     ITER_VEC,
     LOGLL,
@@ -22,6 +23,7 @@ from _parity import (
     assert_spreg_parity,
 )
 from _utils import ACCEL, ncovr_path
+from scipy.optimize import minimize
 
 import torchspreg
 import torchspreg.panel_re_ml as RE  # noqa: N812
@@ -326,19 +328,26 @@ def _spreg_panel_re_error(PRE, monkeypatch, args):
 
 @KRON
 def test_panel_re_error(PRE, ksmo, monkeypatch):
-    """spreg's own data and concentrated likelihood (L-BFGS-B at default
-    tolerances); spreg's fit compared where its search succeeds."""
+    """spreg's own data and concentrated likelihood: ours maximizes it."""
     args = (ksmo["y"], ksmo["x"], ksmo["w"])
-    ref, objective = _spreg_panel_re_error(PRE, monkeypatch, args)
+    _, objective = _spreg_panel_re_error(PRE, monkeypatch, args)
     ours = RE.Panel_RE_Error(*args, spreg_compat=True)
     # our logL is spreg's objective at our (lambda, phi), a closed form ...
     nt = ours.n
     best = objective((ours.lam, ours.phi))
     const = nt / 2 * (np.log(2 * np.pi) + 1)
     assert ours.logll == pytest.approx(-best - const, rel=CLOSED_RTOL)
-    # ... at its maximum: no better point nearby
-    for step in ((1e-3, 0), (-1e-3, 0), (0, 1e-3), (0, -1e-3)):
-        assert objective((ours.lam + step[0], ours.phi + step[1])) > best
+    # ... at its maximum: spreg's objective minimized tightly from our point
+    # stays there (iterative: ITER_PARAM)
+    with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
+        opt = minimize(
+            objective,
+            (ours.lam, ours.phi),
+            method="Nelder-Mead",
+            options={"xatol": 1e-10, "fatol": 1e-12, "maxiter": 4000},
+        )
+    assert opt.success and opt.fun <= best
+    np.testing.assert_allclose(opt.x, (ours.lam, ours.phi), rtol=0, atol=ITER_PARAM[1])
     assert "deprecated" in ours.warning and ours.name_x[-2:] == ["lambda", "sig2_u"]
     # torchspreg's betas solve its own filtered regression (dense check)
     np.testing.assert_allclose(
@@ -349,11 +358,20 @@ def test_panel_re_error(PRE, ksmo, monkeypatch):
     new = RE.Panel_RE_Error(*args)
     assert new.logll == pytest.approx(ours.logll, rel=LOGLL[0])
     np.testing.assert_allclose(new.betas, ours.betas, rtol=1e-4)
-    if ref is not None:
-        tol = {"lam": (ITER_RTOL, 0), "phi": (ITER_RTOL, 0), **TOL}
-        assert_attribute_parity(ref, ours, tol, LEGACY_SKIP)
-        # spreg's betas depend on its eigenvectors' signs (_basis below)
-        np.testing.assert_allclose(ours.betas[:-2], ref.betas[:-2], rtol=1e-2)
+
+
+@KRON
+def test_panel_re_error_spreg_fit(PRE, ksmo, monkeypatch):
+    """spreg's own fit, where its L-BFGS-B search succeeds."""
+    args = (ksmo["y"], ksmo["x"], ksmo["w"])
+    ref, _ = _spreg_panel_re_error(PRE, monkeypatch, args)
+    if ref is None:
+        pytest.skip("spreg's L-BFGS-B fails with this BLAS (_spreg_panel_re_error)")
+    ours = RE.Panel_RE_Error(*args, spreg_compat=True)
+    tol = {"lam": (ITER_RTOL, 0), "phi": (ITER_RTOL, 0), **TOL}
+    assert_attribute_parity(ref, ours, tol, LEGACY_SKIP)
+    # spreg's betas depend on its eigenvectors' signs (_basis below)
+    np.testing.assert_allclose(ours.betas[:-2], ref.betas[:-2], rtol=1e-2)
 
 
 def _legacy_betas(data, m):
@@ -553,7 +571,7 @@ def test_long_format_and_names(cpanel):
     bigy = y.reshape(-1, 1, order="F")
     bigx = np.column_stack([x[:, j * 4 : (j + 1) * 4].ravel("F") for j in (0, 1)])
     long = RE.ML_ErrorRE(bigy, bigx, g)
-    np.testing.assert_allclose(long.betas, wide.betas, rtol=ITER_RTOL)
+    np.testing.assert_allclose(long.betas, wide.betas, rtol=1e-10)
     lag = RE.ML_LagRE(y, x, g, name_y=cpanel["name_y"], name_x=cpanel["name_x"])
     assert lag.name_x[-2:] == ["W_Y", "phi"] and lag.k == 5
     assert "SPATIAL LAG MODEL IMPACTS" in lag.summary

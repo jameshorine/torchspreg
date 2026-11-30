@@ -1,13 +1,14 @@
 """Shared test helpers (device availability, example data)."""
 
-import tempfile
+import os
 from pathlib import Path
 
 import libpysal
 import pytest
 import scipy
 import torch
-from filelock import FileLock  # a torch dependency
+from filelock import FileLock
+from libpysal.examples.base import get_data_home
 from packaging.version import Version
 
 
@@ -44,25 +45,41 @@ def device_dtype(device):
 
 
 def example_path(example: str, filename: str) -> str:
-    """Path of ``filename`` in libpysal's remote ``example``, downloading it if
-    needed; else skip.
+    """Path of ``filename`` in libpysal's remote ``example``.
+
+    On CI (``CI`` set) the workflow's "fetch example data" step downloads the
+    examples before the tests: missing data fails, never skips (a skip would
+    hide the parity tests). Locally it is downloaded if needed, else skipped.
 
     ``libpysal.examples.get_path`` returns None (libpysal 4.15.0) for a remote
-    example that is not downloaded yet. A file lock serializes the download
-    across pytest-xdist workers: a worker that read the files while another
-    was unpacking them got broken geometries.
+    example that is not downloaded yet. A file lock in libpysal's data
+    directory serializes the download across pytest-xdist workers (a worker
+    that read the files while another unpacked them got broken geometries;
+    libpysal's ``downloaded()`` only checks that the directory exists). The
+    lock times out after 300 s, since libpysal's request has no timeout.
+    libpysal raises SystemExit when the request fails.
     """
-    lock = Path(tempfile.gettempdir()) / f"torchspreg-example-{example}.lock"
+    if os.environ.get("CI"):
+        path = libpysal.examples.get_path(filename)
+        if path is None:
+            pytest.fail(
+                f"example data missing on CI ({example}): the 'fetch example "
+                "data' step must run first"
+            )
+        return path
+    path, error = None, None
     try:
-        with FileLock(lock):
+        home = Path(get_data_home())
+        home.mkdir(parents=True, exist_ok=True)
+        with FileLock(home / f".{example}.lock", timeout=300):
             path = libpysal.examples.get_path(filename)
             if path is None:
                 libpysal.examples.load_example(example)
                 path = libpysal.examples.get_path(filename)
-    except Exception:
-        path = None
+    except (Exception, SystemExit) as e:  # noqa: BLE001
+        error = e
     if path is None:
-        pytest.skip(f"{example} example not available")
+        pytest.skip(f"{example} example not available ({error!r})")
     return path
 
 

@@ -173,7 +173,7 @@ def test_dispatch(data):
     err = torchspreg.ML_Error(*args, regimes=d["regimes"])
     ref = torchspreg.ML_Error_Regimes(d["y"], d["x"], d["regimes"], d["w"])
     assert type(err) is torchspreg.ML_Error_Regimes
-    np.testing.assert_allclose(err.betas, ref.betas, rtol=ITER_RTOL)
+    np.testing.assert_array_equal(err.betas, ref.betas)
 
 
 def test_separate_needs_all_regimes(data):
@@ -199,6 +199,8 @@ def test_implicit_design_matches_explicit(data):
     np.testing.assert_array_equal(Xe.numpy(), design.expand(Z).toarray())
     lag = SpatialLag(d["w"], method="ord")
     a, b = lag.fit(d["y"], Z, design=design), lag.fit(d["y"], Xe)
+    # two Brent searches on differently arranged designs: rho 1.2e-7 apart on
+    # Linux/Windows CI (betas 5.3e-7 relative), 1e-12 here
     np.testing.assert_allclose(a.betas, b.betas, rtol=ITER_RTOL)
     np.testing.assert_allclose(a.vm, b.vm, rtol=ITER_RTOL)
     err = SpatialError(d["w"], method="ord")
@@ -220,7 +222,7 @@ def test_spreg_compat_false(data):
     ref = SpatialError(d["w"], method="full").fit(
         d["y"], design.expand_dense(design.columns(d["x"]))
     )
-    np.testing.assert_allclose(exact.betas, ref.betas, rtol=ITER_RTOL)
+    np.testing.assert_allclose(exact.betas, ref.betas, rtol=1e-9)
 
 
 def _raster_sar(side, rho, device="cpu"):

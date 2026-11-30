@@ -90,15 +90,17 @@ def test_optim_moments_matches_spreg(columbus):
     ols = BaseOLS(columbus["y"], columbus["x"])
     ws = columbus["w"].sparse
     m3 = _momentsGM_Error(ws, ols.u)
-    assert optim_moments(m3) == pytest.approx(spreg_optim_moments(m3), abs=LAM)
+    assert optim_moments(m3) == pytest.approx(spreg_optim_moments(m3), abs=1e-12)
     np.testing.assert_allclose(
         optim_moments(m3, all_par=True),
         spreg_optim_moments(m3, all_par=True),
-        atol=LAM,
+        atol=1e-12,
     )
     m2 = _moments2eqs(get_A1_het(ws), ws, ols.u)
     vc = np.array([[2.0, 0.3], [0.3, 1.0]])
-    assert optim_moments(m2, vc) == pytest.approx(spreg_optim_moments(m2, vc), abs=LAM)
+    assert optim_moments(m2, vc) == pytest.approx(
+        spreg_optim_moments(m2, vc), abs=1e-12
+    )
     # all-zero weights are ignored, as spreg
     assert optim_moments(m2, np.zeros((2, 2))) == optim_moments(m2)
 
@@ -112,12 +114,12 @@ def test_optim_moments_four_columns():
     np.testing.assert_allclose(
         optim_moments([G, g], all_par=True),
         spreg_optim_moments([G, g], all_par=True),
-        atol=LAM,
+        atol=1e-10,
     )
     np.testing.assert_allclose(
         optim_moments([G, g], all_par=True, start=[0.3, 1.0, 1.0]),
         spreg_optim_moments([G, g], all_par=True, start=[0.3, 1.0, 1.0]),
-        atol=LAM,
+        atol=1e-10,
     )
 
 

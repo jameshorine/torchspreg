@@ -151,7 +151,7 @@ def test_lmc_re_refit_exact_above_3000():
     y, x = db[["HR80", "HR90"]], db[["RD80", "RD90", "PS80", "PS90"]]
     res = BSK_tests(PooledOLS(y, x, g, spat_diag=False), g, "LMC_RE")
     ref = ML_ErrorPooled(y, x, g).bsk
-    np.testing.assert_allclose(res["Statistic"], ref["Statistic"], rtol=ITER_RTOL)
+    np.testing.assert_allclose(res["Statistic"], ref["Statistic"], rtol=1e-8)
 
 
 def test_ncovr_spreg_values(ncovr, ours):
@@ -321,15 +321,16 @@ def test_lmc_re_dense_reference():
 # facades
 # ---------------------------------------------------------------------------
 def _exact_solve(solve):
-    """``np.linalg.solve`` as in exact arithmetic: the pseudo-inverse for a
-    singular matrix, with torchspreg's rank cut (panel._RANK_RTOL). Its null
-    directions keep rounding-sized eigenvalues (5e-18 relative on Accelerate,
-    above numpy's default cut on some CPUs); regular ones here exceed 3e-2."""
+    """``np.linalg.solve`` as in exact arithmetic for spreg's (symmetric) Gram
+    matrices: the pseudo-inverse when singular, with torchspreg's scale-free
+    rank rule (panel._gram_solve). Their null directions keep rounding-sized
+    eigenvalues (5e-18 relative on Accelerate, above numpy's default cut on
+    some CPUs)."""
 
     def exact(a, b):
-        cut = dict(hermitian=True, rtol=TP._RANK_RTOL)
-        if np.linalg.matrix_rank(a, **cut) < np.shape(a)[-1]:
-            return np.linalg.pinv(a, **cut) @ b
+        a = np.asarray(a)
+        if a.ndim == 2 and np.allclose(a, a.T, rtol=1e-12, atol=0):
+            return TP._gram_solve(a, b, solve)
         return solve(a, b)
 
     return exact
@@ -390,7 +391,7 @@ def test_two_way_lmc_spatial_stable(monkeypatch, ncovr, ulps):
     monkeypatch.setattr(D, "gram", noisy)
     for _ in range(20):
         res = BSK_tests(reg, ncovr["graph"], "LMC_spatial")["Statistic"][0]
-        np.testing.assert_allclose(res, ref, rtol=1e-10)
+        np.testing.assert_allclose(res, ref, rtol=1e-12 if ulps == 1 else 1e-10)
 
 
 def test_facade_off_and_compat(ncovr, ours):

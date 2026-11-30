@@ -45,8 +45,9 @@ X3 = [["PS60", "UE60"], ["PS70", "UE70"], ["PS80", "UE80"]]
 
 #: GM (moment solver) and ML (L-BFGS-B) fits are iterative: _parity.ITER for
 #: every attribute (assert_parity's default), lambdas absolute, residuals
-#: per observation (bigE: 3.3e-6 absolute on 18 of 6170 entries in CI)
-GM_TOL = {"lamsur": ITER_PARAM, "bigE": ITER_VEC}
+#: per observation (bigE: 3.3e-6 absolute on 18 of 6170 entries, max 70, in
+#: CI: atol 1e-7 x max)
+GM_TOL = {"lamsur": ITER_PARAM, "bigE": (ITER_RTOL, 1e-7)}
 #: lamtest = (lambda_1 - lambda_2)^2 / v amplifies the lambdas' stopping
 #: noise: spreg against itself on randomly reordered NCOVR rows moves lambda
 #: by up to 1.2e-7 and lamtest by up to 4.9e-6 relative (7 orders);
@@ -107,9 +108,14 @@ def assert_parity(ref, ours, tol=None, skip=(), default=ITER):
 
 def _assert_tests_close(a, b, rtol, atol, where):
     """As _parity.assert_close, with (statistic, df, p) tests' p as chi2(df)."""
-    if isinstance(a, tuple | list) and isinstance(b, tuple | list):
+    if isinstance(a, dict):  # e.g. chow_regimes: equation -> tests
+        assert isinstance(b, dict) and a.keys() == b.keys(), (where, b)
+        for key in a:
+            _assert_tests_close(a[key], b[key], rtol, atol, f"{where}[{key!r}]")
+    elif isinstance(a, tuple | list) and isinstance(b, tuple | list):
         assert type(a) is type(b) and len(a) == len(b), (where, b)
-        if len(a) == 3 and all(np.ndim(v) == 0 for v in (*a, *b)):
+        numeric = all(isinstance(v, int | float | np.number) for v in (*a, *b))
+        if len(a) == 3 and numeric:
             _assert_close(a[0], b[0], rtol, atol, f"{where}[0]")
             assert a[1] == b[1] and type(a[2]) is type(b[2]), (where, a, b)
             assert_p_close(b[2], a[2], rtol, df=a[1], where=f"{where}[2]")

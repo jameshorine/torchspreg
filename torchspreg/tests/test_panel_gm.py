@@ -292,7 +292,7 @@ def test_re_full_weights_rebaselined(P, ncovr, monkeypatch):
     # spreg_compat only changes T_W: no effect with the identity weights
     ident = PG.GM_ErrorRE(*args[:2], g, spreg_compat=True)
     np.testing.assert_allclose(
-        ident.betas, PG.GM_ErrorRE(*args[:2], g).betas, rtol=ITER_RTOL
+        ident.betas, PG.GM_ErrorRE(*args[:2], g).betas, rtol=1e-12
     )
 
 
@@ -370,7 +370,7 @@ def test_kkp_full_weights_rebaselined(P, SPP, ncovr, monkeypatch):
     )
     _check_re(ref, ours)
     re = PG.GM_ErrorRE(ncovr["y"], ncovr["x"], ncovr["graph"], full_weights=True)
-    np.testing.assert_allclose(ours.betas, re.betas, rtol=ITER_RTOL)
+    np.testing.assert_allclose(ours.betas, re.betas, rtol=1e-12)
 
 
 @pytest.mark.parametrize("repeat", [False, True])
@@ -408,7 +408,7 @@ def test_kkp_inputs(ncovr):
     bigy = y.reshape(-1, 1, order="F")
     bigx = np.column_stack([x[:, 3 * j : 3 * (j + 1)].ravel("F") for j in (0, 1)])
     long = PG.GM_KKP(bigy, bigx, g)
-    np.testing.assert_allclose(long.betas, wide.betas, rtol=ITER_RTOL)
+    np.testing.assert_allclose(long.betas, wide.betas, rtol=1e-12)
     assert wide.name_x[:3] == ["CONSTANT", "var_1", "var_2"]
     pandas = PG.GM_KKP(ncovr["y"], ncovr["x"], g)
     assert pandas.name_y == "HR" and pandas.name_x[1:3] == ["RD", "PS"]

@@ -11,9 +11,7 @@ import spreg
 import torch
 from _parity import (
     CLOSED,
-    ITER,
-    ITER_RTOL,
-    ITER_VEC,
+    CLOSED_RTOL,
     assert_attribute_parity,
     assert_close,
     assert_spreg_parity,
@@ -26,15 +24,11 @@ from torchspreg._facade import SpregFacade
 from torchspreg.twosls import TSLSFit
 from torchspreg.twosls_sp import BaseGM_Lag, GM_Lag, set_endog, sp_att
 
-#: 2SLS is closed form (closed=True: _parity.CLOSED). The reduced-form
-#: predictions are iterative: spreg's Neumann series for (I - rho W)^-1 stops
-#: at an increment norm of 1e-10.
+#: 2SLS is closed form (closed=True: _parity.CLOSED), the reduced form too:
+#: spreg's Neumann series for (I - rho W)^-1 stops deterministically (7.5e-12
+#: absolute from ours)
 LAG = (1e-12, 1e-14)  # W X, W y: torch sparse products equal scipy's to rounding
-TOL = {
-    "predy_e": ITER_VEC,
-    "e_pred": ITER_VEC,
-    "pr2_e": ITER,
-} | dict.fromkeys(("x", "yend", "q", "z", "h"), LAG)
+TOL = dict.fromkeys(("x", "yend", "q", "z", "h"), LAG)
 #: spreg mixes NumPy and Python floats in sp_multipliers; compared by value
 SKIP = ("sp_multipliers",)
 
@@ -373,8 +367,8 @@ def test_sp_att_matches_spreg():
         ours = sp_att(op, reg.y, reg.predy, wy, rho)
         ref = spreg_sp_att(w, reg.y, reg.predy, wy, rho)
         # spreg's Neumann series stops at an increment norm of 1e-10
-        np.testing.assert_allclose(ours[0], ref[0], rtol=ITER_RTOL, atol=1e-8)
-        np.testing.assert_allclose(ours[1], ref[1], rtol=ITER_RTOL, atol=1e-8)
+        np.testing.assert_allclose(ours[0], ref[0], rtol=CLOSED_RTOL, atol=1e-8)
+        np.testing.assert_allclose(ours[1], ref[1], rtol=CLOSED_RTOL, atol=1e-8)
         assert ours[2] is None
     pe, ep, warn = sp_att(op, reg.y, reg.predy, wy, 1.2)
     assert "outside the boundary" in warn and not pe.any() and not ep.any()

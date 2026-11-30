@@ -6,6 +6,7 @@ import inspect
 import json
 import pkgutil
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -15,6 +16,7 @@ from _parity import (
     CLOSED_RTOL,
     ITER_PARAM,
     ITER_RTOL,
+    PROPERTIES,
     assert_attribute_parity,
     assert_p_close,
     assert_spreg_parity,
@@ -129,6 +131,22 @@ def test_policy_detects_differences(columbus):
         setattr(moved, attr, move(getattr(ours, attr)))
         with pytest.raises(AssertionError, match=attr):
             assert_attribute_parity(ref, moved)
+    # the coefficient nearest 0 (in standard errors) moved past its floor
+    se = np.sqrt(np.diag(ref.vm))[:, None]
+    i = int(np.argmin(np.abs(ref.betas) / se))
+    moved = copy.copy(ours)
+    moved.betas = ours.betas.copy()
+    moved.betas[i] += 3 * ITER_RTOL * (abs(ref.betas[i, 0]) + se[i, 0])
+    with pytest.raises(AssertionError, match="betas"):
+        assert_attribute_parity(ref, moved)
+    # a (statistic, p) test: p moved as a 3 x ITER_RTOL move of the statistic
+    test = (9.0, float(2 * stats.norm.sf(9.0)))
+    near = (test[0], float(2 * stats.norm.sf(9.0 * (1 + 0.3 * ITER_RTOL))))
+    far = (test[0], float(2 * stats.norm.sf(9.0 * (1 + 3 * ITER_RTOL))))
+    tests = [SimpleNamespace(test=t) for t in (test, near, far)]
+    assert_attribute_parity(tests[0], tests[1], skip=PROPERTIES)
+    with pytest.raises(AssertionError, match="test"):
+        assert_attribute_parity(tests[0], tests[2], skip=PROPERTIES)
     # closed form: 10 x CLOSED_RTOL fails, though within the iterative policy
     ref, ours = spreg.OLS(*args[:2]), torchspreg.OLS(*args[:2])
     assert_attribute_parity(ref, ours, closed=True)

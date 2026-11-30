@@ -51,6 +51,9 @@ dedicated hardware, not by CI.
   with a comment.
 - CI runs the test suite: correctness across operating systems and
   dependency sets, at small n.
+- Remote `libpysal.examples` data (NCOVR, chicagoSDOH) comes from
+  `_utils.example_path`: downloaded locally if needed, fetched by CI's "fetch
+  example data" step, where missing data fails instead of skipping.
 - Scale checks (n = 10^6 and up: no n x n object, memory bounds, recovery)
   are benchmarks in `benchmarks/scale` (`pytest benchmarks/scale`), never
   tests. Run them on dedicated hardware (protocol #2) before a release and
@@ -63,8 +66,10 @@ dedicated hardware, not by CI.
 ### Tolerances
 
 CI compares with spreg on Accelerate (macOS), MKL (Linux, Windows) and
-OpenBLAS, which round differently. Parity tests use the constants in
-`torchspreg/tests/_parity.py`, not literals:
+OpenBLAS, which round differently. Comparisons with spreg use the constants
+in `torchspreg/tests/_parity.py`, not literals (internal identities, float32
+devices, stochastic estimators and published values keep their own, with a
+reason):
 
 | Result | Tolerance | Constant |
 |---|---|---|
@@ -72,6 +77,7 @@ OpenBLAS, which round differently. Parity tests use the constants in
 | Iterative (bounded search, Brent, L-BFGS-B, GM moments) | rtol 1e-5 (a coefficient near 0: 1e-5 standard errors); rho, lambda 1e-5 absolute | `ITER_RTOL`, `ITER`, `ITER_PARAM` |
 | Flat directions (error models with SLX lags, GM RE variance components) | rtol 1e-4 | `FLAT_RTOL` |
 | Per-observation vectors from iterative fits | atol 1e-5 x max \|reference\| | `ITER_VEC` |
+| Other attributes of iterative fits | arrays as per-observation vectors; (statistic, p) tests with p as the statistic | `FALLBACK_TOL` |
 | Log-likelihood at an iterative optimum | rtol 1e-7 | `LOGLL` |
 | Tiny p-values | compare the statistic, not p | `assert_p_close`, `P_ATOL` for spreg's `1 - cdf` |
 | spreg exceptions on near-singular matrices | never asserted (platform dependent) | |

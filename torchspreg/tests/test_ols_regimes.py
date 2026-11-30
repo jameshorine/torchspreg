@@ -91,7 +91,7 @@ def _assert_parity(ref, ours, tol=None):
     np.testing.assert_allclose(ours.chow.joint, ref.chow.joint, rtol=RTOL)
     np.testing.assert_allclose(ours.chow.regi, ref.chow.regi, rtol=RTOL)
     assert_summary_close(ref.summary, ours.summary)
-    pd.testing.assert_frame_equal(ours.output, ref.output, rtol=1e-6)
+    pd.testing.assert_frame_equal(ours.output, ref.output, rtol=RTOL)
     if "multi" in names:
         assert list(ours.multi) == list(ref.multi)
         assert ours.name_y == [m.name_y for m in ref.multi.values()]

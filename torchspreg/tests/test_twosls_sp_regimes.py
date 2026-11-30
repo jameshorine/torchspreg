@@ -11,8 +11,6 @@ import pytest
 import spreg
 from _parity import (
     CLOSED,
-    ITER,
-    ITER_VEC,
     assert_attribute_parity,
     assert_close,
     assert_summary_close,
@@ -25,15 +23,10 @@ from torchspreg.twosls_regimes import RegimeTSLSFit
 
 #: 2SLS is closed form (_parity.CLOSED; closed=True for the rest)
 TOL = dict.fromkeys(
-    ("betas", "vm", "u", "predy", "varb", "ak_test", "std_err", "sig2", "z_stat",
-     "rho", "cfh_test"),
+    ("betas", "vm", "u", "predy", "predy_e", "e_pred", "varb", "ak_test", "std_err",
+     "sig2", "z_stat", "rho", "pr2_e", "cfh_test"),
     CLOSED,
-) | {
-    # reduced form by spreg's Neumann series (stops at increment norm 1e-10)
-    "predy_e": ITER_VEC,
-    "e_pred": ITER_VEC,
-    "pr2_e": ITER,
-}  # fmt: skip
+)  # fmt: skip
 #: compared separately: Chow objects, per-regime fits, sparse designs
 SKIP = {"chow", "multi", "x", "z", "h", "q", "yend"}
 ROBUST = [None, "white", "hac", "ogmm"]
@@ -299,6 +292,7 @@ def test_separate_w_lags_3():
     whether its inverse raises depends on the BLAS, so only ours is checked."""
     d = _load("columbus")
     ours = GM_Lag_Regimes(*d["args"], w=d["graph"], w_lags=3, regime_lag_sep=True)
+    assert np.all(np.isfinite(ours.betas)) and np.all(np.isfinite(ours.vm))
     m = ours.multi[0]
     w_r = m.w.to_scipy()
     x = m.x[:, 1:]

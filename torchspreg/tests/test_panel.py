@@ -367,6 +367,16 @@ def test_ncovr_parity(P, ncovr, model, time_effects):
         )
 
 
+def test_panel_re_unscaled_columns(P, ncovr):
+    """#145: the between regression's rank does not depend on the columns'
+    scales: RD as 1e5 + 1e4 RD (cond(X) ~ 1e5) is closed form as spreg."""
+    x = ncovr["x"].copy()
+    for c in ("RD70", "RD80", "RD90"):
+        x[c] = 1e5 + 1e4 * x[c]
+    ref, ours = _fit_pair(P, "PanelRE", dict(ncovr, x=x), dict(vm=True))
+    _assert_parity(ref, ours)
+
+
 @pytest.mark.parametrize(
     ("model", "kw"),
     [

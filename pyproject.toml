@@ -51,6 +51,7 @@ tests = [
     "pytest-cov",
     "pytest-doctestplus",
     "pytest-xdist",
+    "filelock",
     "xarray>=2024.10",
 ]
 docs = [
