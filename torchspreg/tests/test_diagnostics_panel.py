@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 import scipy.sparse as sp
 import torch
-from _utils import ACCEL
+from _utils import ACCEL, ncovr_path
 from libpysal.graph import Graph
 from packaging.version import Version
 
@@ -42,16 +42,7 @@ def _quiet(build):
 @pytest.fixture(scope="module")
 def ncovr():
     """spreg's test data: NCOVR counties of four states, HR ~ RD + PS, queen."""
-    try:
-        path = libpysal.examples.get_path("NAT.shp")
-    except Exception:
-        path = None
-    if path is None:
-        try:
-            libpysal.examples.load_example("NCOVR")
-            path = libpysal.examples.get_path("NAT.shp")
-        except Exception:
-            pytest.skip("NCOVR example not available")
+    path = ncovr_path()
     db = gpd.read_file(path)
     db = db[db["STATE_NAME"].isin(STATES)].copy()
     return {

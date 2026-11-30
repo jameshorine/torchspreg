@@ -10,7 +10,7 @@ import pandas as pd
 import pytest
 import spreg
 import torch
-from _parity import assert_close, assert_summary_close
+from _parity import CLOSED_RTOL, assert_close, assert_summary_close
 from _utils import ACCEL, device_dtype
 from libpysal.graph import Graph
 from libpysal.weights import Kernel
@@ -24,7 +24,7 @@ pytestmark = pytest.mark.filterwarnings(
     "ignore:Casting complex values:numpy.exceptions.ComplexWarning:spreg"
 )
 
-RTOL = 1e-8  # the issue's tolerance on betas, vm and chow
+RTOL = CLOSED_RTOL  # OLS is closed form: betas, vm, chow
 DATA = {
     "columbus": ("CRIME", ["INC", "HOVAL"], "NSA"),
     "baltim": ("PRICE", ["NROOM", "AGE", "SQFT"], "CITCOU"),

@@ -11,8 +11,9 @@ from torchspreg import SparseWeights, as_operator
 from torchspreg import dgp as td
 
 RTOL = 1e-8
-# spreg's power expansion stops when the increment norm drops below 1e-10
-ATOL = 1e-10
+# spreg's power expansion stops when the increment norm drops below 1e-10:
+# rounding can stop it a term earlier or later (0.86e-10 seen on Accelerate)
+ATOL = 3e-10
 
 
 def _np(t):

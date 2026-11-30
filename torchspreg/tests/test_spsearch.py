@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 import scipy.sparse as sp
 import spreg
-from _parity import assert_summary_close
+from _parity import ITER_RTOL, assert_summary_close
 from libpysal.graph import Graph
 from libpysal.weights import lat2W
 from scipy.sparse.linalg import spsolve
@@ -72,7 +72,7 @@ def _check(f, ref_args, our_args, label=None, **kw):
         assert la == label
     assert type(rb).__name__ == type(ra).__name__
     if ra is not False:
-        np.testing.assert_allclose(rb.betas, ra.betas, rtol=1e-6, atol=1e-10)
+        np.testing.assert_allclose(rb.betas, ra.betas, rtol=ITER_RTOL, atol=1e-10)
     outa = "".join(
         line for line in outa.splitlines(True) if line.strip() not in _SPREG_DEBUG
     )

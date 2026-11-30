@@ -10,7 +10,7 @@ import pytest
 import scipy.sparse as sp
 import spreg
 import torch
-from _utils import ACCEL
+from _utils import ACCEL, ncovr_path
 from libpysal.graph import Graph
 
 from torchspreg import WeightsOperator, dgp
@@ -65,12 +65,7 @@ def _data(case):
         path = libpysal.examples.get_path("baltim_q.gal")
         w = _quiet(lambda: libpysal.io.open(path).read())
     else:
-        try:
-            path = libpysal.examples.get_path("NAT.shp")
-        except Exception:
-            path = None
-        if path is None:
-            pytest.skip("NCOVR example not installed")
+        path = ncovr_path()
         gdf = gpd.read_file(path)
         yname, xnames = "HR90", ["RD90", "PS90", "UE90"]
         w = _quiet(lambda: Graph.build_contiguity(gdf, rook=False).to_W())

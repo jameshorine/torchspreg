@@ -46,6 +46,25 @@ pre-commit install
   GitHub-hosted runners have no usable MPS or CUDA device, so run
   `pytest -m "mps or cuda"` locally before submitting device-specific changes.
 
+### Tolerances
+
+CI compares with spreg on Accelerate (macOS), MKL (Linux, Windows) and
+OpenBLAS, which round differently. Parity tests use the constants in
+`torchspreg/tests/_parity.py`, not literals:
+
+| Result | Tolerance | Constant |
+|---|---|---|
+| Closed form (OLS, 2SLS, exact traces) | rtol 1e-8 | `CLOSED_RTOL`, `CLOSED`, `closed=True` |
+| Iterative (bounded search, Brent, L-BFGS-B, GM moments) | rtol 1e-5; rho, lambda 1e-5 absolute | `ITER_RTOL`, `ITER`, `ITER_PARAM` |
+| Iterative on a flat likelihood (error models with SLX lags) | rtol 1e-4 | `FLAT_RTOL` |
+| Per-observation vectors from iterative fits | atol 1e-5 x max \|reference\| | `ITER_VEC` |
+| Log-likelihood at an iterative optimum | rtol 1e-7 | `LOGLL` |
+| Tiny p-values | compare the statistic, not p | `assert_p_close`, `P_ATOL` for spreg's `1 - cdf` |
+| spreg exceptions on near-singular matrices | never asserted (platform dependent) | |
+
+A wider tolerance needs a measured reason in a comment next to it; never widen
+one to hide a real difference.
+
 ## Adding an estimator
 
 A spreg-compatible estimator is a subclass of `torchspreg._facade.SpregFacade`

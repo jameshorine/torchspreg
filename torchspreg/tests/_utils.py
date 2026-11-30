@@ -39,22 +39,28 @@ def device_dtype(device):
     return torch.float32 if device == "mps" else torch.float64
 
 
-def ncovr_path() -> str:
-    """Path of libpysal's NCOVR ``NAT.shp``, downloading it if needed; else skip.
+def example_path(example: str, filename: str) -> str:
+    """Path of ``filename`` in libpysal's remote ``example``, downloading it if
+    needed; else skip.
 
     ``libpysal.examples.get_path`` returns None (libpysal 4.15.0) for a remote
     example that is not downloaded yet.
     """
     try:
-        path = libpysal.examples.get_path("NAT.shp")
+        path = libpysal.examples.get_path(filename)
         if path is None:
-            libpysal.examples.load_example("NCOVR")
-            path = libpysal.examples.get_path("NAT.shp")
+            libpysal.examples.load_example(example)
+            path = libpysal.examples.get_path(filename)
     except Exception:
         path = None
     if path is None:
-        pytest.skip("NCOVR example not available")
+        pytest.skip(f"{example} example not available")
     return path
+
+
+def ncovr_path() -> str:
+    """libpysal's NCOVR ``NAT.shp`` (see :func:`example_path`)."""
+    return example_path("NCOVR", "NAT.shp")
 
 
 #: scipy.optimize returns the objective value as numpy.float64 from scipy 1.18

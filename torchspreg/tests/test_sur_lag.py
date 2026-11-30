@@ -12,9 +12,9 @@ import scipy.sparse as sp
 import spreg
 import spreg.summary_output
 import torch
+from _parity import CLOSED_RTOL, assert_summary_close
 from _parity import assert_close as _assert_close
-from _parity import assert_summary_close
-from _utils import ACCEL, device_dtype
+from _utils import ACCEL, device_dtype, ncovr_path
 from libpysal.graph import Graph
 from scipy import stats
 
@@ -22,7 +22,7 @@ from torchspreg import SparseWeights, SURlagIV
 from torchspreg.diagnostics_sur import sur_joinrho
 
 #: 3SLS is closed form: every attribute agrees with spreg to rounding
-RTOL = 1e-8
+RTOL = CLOSED_RTOL
 
 Y2 = ["HR80", "HR90"]
 X2 = [["PS80", "UE80"], ["PS90", "UE90"]]
@@ -40,12 +40,7 @@ def _quiet(f):
 
 @cache
 def _ncovr():
-    try:
-        path = libpysal.examples.get_path("NAT.shp")
-    except Exception:  # pragma: no cover - downloaded on demand by libpysal
-        path = None
-    if path is None:
-        pytest.skip("NCOVR example not installed")
+    path = ncovr_path()
     df = gpd.read_file(path)
     g = _quiet(lambda: Graph.build_contiguity(df, rook=False).transform("r"))
     return df, g, _quiet(g.to_W)
@@ -121,7 +116,7 @@ def test_ncovr(spec, w_lags):
     kw = dict(w_lags=w_lags, spat_diag=True, name_ds="NAT", name_w="queen")
     ref, ours = _pair((ys, xs), **kw)
     assert_parity(ref, ours)
-    assert ref.summary == ours.summary
+    assert_summary_close(ref.summary, ours.summary, rel=RTOL)
     assert ours.joinrho[1] == len(ys)
     # nothing to correct without other endogenous variables or regimes
     fixed = _pair((ys, xs), compat=False, **kw)[1]
@@ -153,7 +148,7 @@ def test_ncovr_endogenous(w_lags, lag_q):
     kw = dict(w_lags=w_lags, lag_q=lag_q, spat_diag=True, name_ds="NAT")
     ref, ours = _pair(args, **kw)
     assert_parity(ref, ours)
-    assert ref.summary == ours.summary
+    assert_summary_close(ref.summary, ours.summary, rel=RTOL)
     assert ours.bigq[0].shape[1] == 1 + 2 * w_lags + lag_q * w_lags
     # default: the variable names are kept (spreg: end_1_1, inst_1_1)
     fixed = _pair(args, compat=False, **kw)[1]
@@ -174,7 +169,7 @@ def test_ncovr_regimes_separate():
     kw |= dict(name_regimes="SOUTH")
     ref, compat = _pair((Y2, X2), **kw)
     assert_parity(ref, compat)
-    assert ref.summary == compat.summary
+    assert_summary_close(ref.summary, compat.summary, rel=RTOL)
     assert isinstance(compat.bigZ[0], sp.csr_array)
     ours = _pair((Y2, X2), compat=False, **kw)[1]
     assert_parity(ref, ours, skip=("chow_regimes", "joinrho", "summary"))
@@ -295,7 +290,7 @@ def test_dicts_default_names_columbus():
     ref = spreg.SURlagIV(copy.deepcopy(bigy), copy.deepcopy(bigX), w=w)
     ours = SURlagIV(copy.deepcopy(bigy), copy.deepcopy(bigX), w=g)
     assert_parity(ref, ours)
-    assert ref.summary == ours.summary
+    assert_summary_close(ref.summary, ours.summary, rel=RTOL)
     assert ours.surchow is None and ours.joinrho is None
     assert ours.name_bigq[1] == ["W_var_1_2", "W_var_2_2"]
 
@@ -313,7 +308,7 @@ def test_inputs_columbus(kind):
         ours = SURlagIV(bigy, bigX, w=wk, spat_diag=True)
     for attr in ("b3SLS", "varb", "joinrho", "bigE", "bigZ"):
         assert_close(getattr(ref, attr), getattr(ours, attr), attr)
-    assert ours.summary == ref.summary
+    assert_summary_close(ours.summary, ref.summary, rel=RTOL)
 
 
 def test_input_errors():

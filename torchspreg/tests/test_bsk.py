@@ -9,7 +9,7 @@ import pandas as pd
 import pytest
 import scipy.sparse as sp
 import torch
-from _parity import assert_spreg_parity
+from _parity import CLOSED_RTOL, ITER_RTOL, P_ATOL, assert_spreg_parity
 from _utils import ACCEL, ncovr_path
 from libpysal.graph import Graph
 from scipy import stats
@@ -29,16 +29,10 @@ from torchspreg import (
 
 EAST = [9, 10, 11, 12, 13, 23, 24, 25, 33, 34, 36, 37, 42, 44, 45, 50, 51, 54]
 TESTS = list(TD.BSK_TESTS)
-#: issue #34: closed-form statistics at rtol 1e-8
-RTOL = 1e-8
-#: LMC_RE after two ML refits of lambda (ours and spreg's). Both stop bounded
-#: Brent at xatol = 1e-7 (spreg's epsilon), leaving lambda within ~8e-8 of the
-#: optimum, so the two can differ by ~1.6e-7; on NCOVR east the statistic moves
-#: 1.35x relative per unit lambda: <= 2.2e-7. Rounding alone changes Brent's
-#: path (5.4e-8 in CI's minimal environment); 1e-6 still fails #121's 2.3e-5.
-ITER_RTOL = 1e-6
-#: spreg's 1 - cdf rounds to 1 ulp of 1 (1.1e-16)
-P_ATOL = 1e-15
+#: closed-form statistics (_parity.CLOSED_RTOL)
+RTOL = CLOSED_RTOL
+#: LMC_RE after two ML refits of lambda (ours and spreg's), bounded Brent at
+#: xatol = 1e-7: iterative (_parity.ITER_RTOL); still fails #121's 2.3e-5
 
 
 def _quiet(build):
@@ -67,16 +61,7 @@ def P(SB):
 @pytest.fixture(scope="module")
 def ncovr():
     """spreg's panel test data: NCOVR eastern states, HR70/80/90 ~ RD + PS."""
-    try:
-        path = libpysal.examples.get_path("NAT.shp")
-    except Exception:
-        path = None
-    if path is None:
-        try:
-            libpysal.examples.load_example("NCOVR")
-            path = libpysal.examples.get_path("NAT.shp")
-        except Exception:
-            pytest.skip("NCOVR example not available")
+    path = ncovr_path()
     db = gpd.read_file(path)
     db = db[db["STFIPS"].isin(EAST)]
     g = _quiet(lambda: Graph.build_contiguity(db, rook=False).transform("r"))
@@ -108,10 +93,14 @@ def _assert_table(res, ref, rtol=RTOL, stat_rtol=None):
     assert list(res["df"]) == list(ref["df"]) and res["df"].dtype == np.int64
     stat_rtol = np.broadcast_to(stat_rtol or rtol, len(ref))
     for i in range(len(ref)):
+        stat = ref["Statistic"][i]
+        np.testing.assert_allclose(res["Statistic"][i], stat, rtol=stat_rtol[i])
+        # chi2 tail: d log p ~ -d stat / 2, so p moves stat / 2 times the
+        # statistic's relative error; spreg's 1 - cdf is good to P_ATOL
+        p_rtol = stat_rtol[i] * max(1.0, abs(stat))
         np.testing.assert_allclose(
-            res["Statistic"][i], ref["Statistic"][i], rtol=stat_rtol[i]
+            res["p-value"][i], ref["p-value"][i], rtol=p_rtol, atol=P_ATOL
         )
-    np.testing.assert_allclose(res["p-value"], ref["p-value"], rtol=rtol, atol=P_ATOL)
 
 
 # ---------------------------------------------------------------------------
@@ -161,7 +150,7 @@ def test_lmc_re_refit_exact_above_3000():
     y, x = db[["HR80", "HR90"]], db[["RD80", "RD90", "PS80", "PS90"]]
     res = BSK_tests(PooledOLS(y, x, g, spat_diag=False), g, "LMC_RE")
     ref = ML_ErrorPooled(y, x, g).bsk
-    np.testing.assert_allclose(res["Statistic"], ref["Statistic"], rtol=1e-8)
+    np.testing.assert_allclose(res["Statistic"], ref["Statistic"], rtol=ITER_RTOL)
 
 
 def test_ncovr_spreg_values(ncovr, ours):
@@ -330,12 +319,18 @@ def test_lmc_re_dense_reference():
 # ---------------------------------------------------------------------------
 # facades
 # ---------------------------------------------------------------------------
+#: a matrix singular in exact arithmetic keeps a rounding-sized smallest
+#: singular value: 5e-18 relative on Accelerate, above numpy's matrix_rank
+#: cut (1.1e-15 here) on MKL; regular ones here are above 3e-2
+SINGULAR_RCOND = 1e-12
+
+
 def _exact_solve(solve):
-    """``np.linalg.solve`` raising on a rank-deficient matrix, as exact
-    arithmetic would."""
+    """``np.linalg.solve`` raising on a matrix singular in exact arithmetic."""
 
     def exact(a, b):
-        if np.linalg.matrix_rank(a) < np.shape(a)[-1]:
+        s = np.linalg.svd(a, compute_uv=False)
+        if s[-1] <= SINGULAR_RCOND * s[0]:
             raise np.linalg.LinAlgError("Singular matrix")
         return solve(a, b)
 
@@ -358,8 +353,8 @@ def test_facade_parity(monkeypatch, P, ncovr, model, kw, skip):
     if kw.get("time_effects"):
         # spreg's LMC_spatial refit drops time_effects but keeps the dummies:
         # its between X'X is singular (cond 1.9e17) and np.linalg.solve returns
-        # a rounding-dependent answer (6.6e-7 off in CI's minimal environment).
-        # Compare with spreg in exact arithmetic: solve raises, pinv fallback.
+        # a rounding-dependent answer (6.6e-7 off on MKL). Compare with spreg
+        # in exact arithmetic: solve raises, pinv fallback.
         monkeypatch.setattr(np.linalg, "solve", _exact_solve(np.linalg.solve))
     ref, res = assert_spreg_parity(
         getattr(P, model),
@@ -370,6 +365,7 @@ def test_facade_parity(monkeypatch, P, ncovr, model, kw, skip):
         our_kwargs={"spreg_compat": True} if model == "PooledOLS" else None,
         tol=tol,
         skip=("bsk", *skip),
+        closed=model != "ML_ErrorPooled",
     )
     rtols = [ITER_RTOL if t == "LM Conditional RE" else RTOL for t in ref.bsk["Test"]]
     _assert_table(res.bsk, ref.bsk, stat_rtol=rtols)

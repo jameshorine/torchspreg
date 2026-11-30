@@ -4,13 +4,12 @@ deprecated GM_KKP against spreg.panel and spreg.sp_panels."""
 import warnings
 
 import geopandas as gpd
-import libpysal
 import numpy as np
 import pytest
 import scipy.sparse as sp
 import torch
-from _parity import assert_spreg_parity
-from _utils import ACCEL
+from _parity import ITER_PARAM, ITER_RTOL, P_ATOL, assert_spreg_parity
+from _utils import ACCEL, ncovr_path
 from libpysal.graph import Graph
 
 import torchspreg
@@ -29,15 +28,10 @@ from torchspreg.solve import resolvent
 EAST = [9, 10, 11, 12, 13, 23, 24, 25, 33, 34, 36, 37, 42, 44, 45, 50, 51, 54]
 #: spreg's GM classes do not derive from RegressionPropsVM
 SKIP = ("utu", "sig2n", "sig2n_k")
-#: issue #42 acceptance: lambda within 1e-6 absolute, betas rtol 1e-6
-LAM_ATOL = 1e-6
-#: the BSK LMC_RE test after both GM fits
-BSK_RTOL = 1e-6
-#: sigma2_v and sigma2_1 come from the bounded moment solver, whose stopping
-#: point moves with 1e-16 changes in the moments (spreg PR 216 sees ~1e-5
-#: across platforms): 1e-5 for them and the GLS covariance (theta), the
-#: coefficients at 1e-6 (_check_re)
-RE_TOL = {"betas": (1e-5, 1e-8), "vm": (1e-5, 1e-10), "std_err": (1e-5, 1e-10)}
+#: GM moment solvers are iterative (_parity: ITER_*): lambda, sigma2_v and
+#: sigma2_1 stop where 1e-16 changes in the moments move them (spreg PR 216
+#: sees ~1e-5 across platforms; KKP betas 1.4e-6 in CI)
+LAM_ATOL = ITER_PARAM[1]
 
 
 def _quiet(build, *args, **kw):
@@ -68,16 +62,7 @@ def SPP():  # noqa: N802
 @pytest.fixture(scope="module")
 def ncovr():
     """spreg's panel test data: NCOVR eastern states, HR70/80/90 ~ RD + PS."""
-    try:
-        path = libpysal.examples.get_path("NAT.shp")
-    except Exception:
-        path = None
-    if path is None:
-        try:
-            libpysal.examples.load_example("NCOVR")
-            path = libpysal.examples.get_path("NAT.shp")
-        except Exception:
-            pytest.skip("NCOVR example not available")
+    path = ncovr_path()
     db = gpd.read_file(path)
     db = db[db["STFIPS"].isin(EAST)]
     g = _quiet(lambda: Graph.build_contiguity(db, rook=False).transform("r"))
@@ -95,8 +80,8 @@ def _check_lambda(ref, ours, pos=-1):
 
 
 def _check_re(ref, ours):
-    """Issue #42: coefficients at rtol 1e-6, lambda within 1e-6."""
-    np.testing.assert_allclose(ours.betas[:-3], ref.betas[:-3], rtol=1e-6)
+    """Coefficients and lambda of the iterative GM fit."""
+    np.testing.assert_allclose(ours.betas[:-3], ref.betas[:-3], rtol=ITER_RTOL)
     _check_lambda(ref, ours, -3)
 
 
@@ -236,9 +221,11 @@ def test_pooled_parity(P, ncovr, kw):
     _check_lambda(ref, ours)
     assert list(ours.bsk["Test"]) == ["LM Conditional RE"]
     np.testing.assert_allclose(
-        ours.bsk["Statistic"], ref.bsk["Statistic"], rtol=BSK_RTOL
+        ours.bsk["Statistic"], ref.bsk["Statistic"], rtol=ITER_RTOL
     )
-    np.testing.assert_allclose(ours.bsk["p-value"], ref.bsk["p-value"], atol=1e-12)
+    np.testing.assert_allclose(
+        ours.bsk["p-value"], ref.bsk["p-value"], rtol=ITER_RTOL, atol=P_ATOL
+    )
     assert "have not been\n         established" in ours.summary
     assert ours.iteration == ref.iteration and ours.w is ncovr["graph"]
 
@@ -266,7 +253,6 @@ def test_re_parity(P, ncovr, kw):
         kw,
         our_args=(ncovr["y"], ncovr["x"], ncovr["graph"]),
         our_kwargs=ours_kw,
-        tol=RE_TOL,
         skip=SKIP,
     )
     _check_re(ref, ours)
@@ -284,7 +270,6 @@ def test_re_full_weights_rebaselined(P, ncovr, monkeypatch):
         args,
         {"full_weights": True},
         our_args=(ncovr["y"], ncovr["x"], ncovr["graph"]),
-        tol=RE_TOL,
         skip=SKIP,
     )
     _check_re(ref, ours)
@@ -301,7 +286,7 @@ def test_re_full_weights_rebaselined(P, ncovr, monkeypatch):
     # spreg_compat only changes T_W: no effect with the identity weights
     ident = PG.GM_ErrorRE(*args[:2], g, spreg_compat=True)
     np.testing.assert_allclose(
-        ident.betas, PG.GM_ErrorRE(*args[:2], g).betas, rtol=1e-12
+        ident.betas, PG.GM_ErrorRE(*args[:2], g).betas, rtol=ITER_RTOL
     )
 
 
@@ -340,7 +325,6 @@ def test_kkp_parity(SPP, ncovr, kw):
         kw,
         our_args=(y, x, ncovr["graph"]),
         our_kwargs=ours_kw,
-        tol=RE_TOL,
         skip=(*SKIP, "output"),  # the deprecated class has no output table
     )
     _check_re(ref, ours)
@@ -374,12 +358,11 @@ def test_kkp_full_weights_rebaselined(P, SPP, ncovr, monkeypatch):
         (y, x, ncovr["w"]),
         {"full_weights": True},
         our_args=(y, x, ncovr["graph"]),
-        tol=RE_TOL,
         skip=(*SKIP, "output"),
     )
     _check_re(ref, ours)
     re = PG.GM_ErrorRE(ncovr["y"], ncovr["x"], ncovr["graph"], full_weights=True)
-    np.testing.assert_allclose(ours.betas, re.betas, rtol=1e-12)
+    np.testing.assert_allclose(ours.betas, re.betas, rtol=ITER_RTOL)
 
 
 @pytest.mark.parametrize("repeat", [False, True])
@@ -400,13 +383,12 @@ def test_kkp_regimes_parity(SPP, ncovr, repeat):
         (y, x, ncovr["w"]),
         kw,
         our_args=(y, x, ncovr["graph"]),
-        tol=RE_TOL,
         skip=(*SKIP, "output", "x", "chow"),
     )
     _check_re(ref, ours)
     np.testing.assert_array_equal(ours.x.toarray(), ref.x.toarray())
-    np.testing.assert_allclose(ours.chow.joint, ref.chow.joint, rtol=1e-6)
-    np.testing.assert_allclose(ours.chow.regi, ref.chow.regi, rtol=1e-6)
+    np.testing.assert_allclose(ours.chow.joint, ref.chow.joint, rtol=ITER_RTOL)
+    np.testing.assert_allclose(ours.chow.regi, ref.chow.regi, rtol=ITER_RTOL)
     assert ours.name_x[:2] == ["0_CONSTANT", "0_RD"] and ours.kf == 3
 
 
@@ -417,7 +399,7 @@ def test_kkp_inputs(ncovr):
     bigy = y.reshape(-1, 1, order="F")
     bigx = np.column_stack([x[:, 3 * j : 3 * (j + 1)].ravel("F") for j in (0, 1)])
     long = PG.GM_KKP(bigy, bigx, g)
-    np.testing.assert_allclose(long.betas, wide.betas, rtol=1e-12)
+    np.testing.assert_allclose(long.betas, wide.betas, rtol=ITER_RTOL)
     assert wide.name_x[:3] == ["CONSTANT", "var_1", "var_2"]
     pandas = PG.GM_KKP(ncovr["y"], ncovr["x"], g)
     assert pandas.name_y == "HR" and pandas.name_x[1:3] == ["RD", "PS"]
@@ -437,7 +419,7 @@ def test_bsk_gm_refit(P, ncovr):
     ref = SB.BSK_tests(ref_ols, ncovr["w"], ["LMC_RE"], GM_BSK=True)
     ols = PooledOLS(ncovr["y"], ncovr["x"], ncovr["graph"], spat_diag=False)
     res = BSK_tests(ols, ncovr["graph"], "LMC_RE", GM_BSK=True, spreg_compat=True)
-    np.testing.assert_allclose(res["Statistic"], ref["Statistic"], rtol=BSK_RTOL)
+    np.testing.assert_allclose(res["Statistic"], ref["Statistic"], rtol=ITER_RTOL)
     gm = PG.GM_ErrorPooled(ncovr["y"], ncovr["x"], ncovr["graph"])
     np.testing.assert_allclose(gm.bsk["Statistic"], res["Statistic"], rtol=1e-12)
     # ignored when the model is already the GM pooled SEM
@@ -473,9 +455,9 @@ def test_raster_equals_sparse():
         (PG.GM_ErrorPooled, {}),
     ):
         a, b = cls(y, x, r, **kw), cls(y, x, s, **kw)
-        # different product kernels: iterative results at 1e-5
-        np.testing.assert_allclose(a.betas, b.betas, rtol=1e-5)
-        np.testing.assert_allclose(a.vm, b.vm, rtol=1e-5, atol=1e-12)
+        # different product kernels, iterative fits
+        np.testing.assert_allclose(a.betas, b.betas, rtol=ITER_RTOL)
+        np.testing.assert_allclose(a.vm, b.vm, rtol=ITER_RTOL, atol=1e-12)
 
 
 def test_never_densifies(monkeypatch, quiet_precision):

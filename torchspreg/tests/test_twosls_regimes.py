@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
 import spreg
-from _parity import assert_attribute_parity, assert_close, assert_summary_close
+from _parity import CLOSED, assert_attribute_parity, assert_close, assert_summary_close
 from _utils import ACCEL, device_dtype
 from libpysal.graph import Graph
 
@@ -17,11 +17,10 @@ from torchspreg import TSLS, KernelWeights, TSLS_Regimes, twosls_regimes
 from torchspreg import regimes as R  # noqa: N812
 from torchspreg.twosls_regimes import RegimeTSLSFit, regime_tsls
 
-#: the issue's tolerance: betas, vm, chow, ak_test
-TIGHT = (1e-8, 1e-10)
+#: 2SLS is closed form (_parity.CLOSED; closed=True for the rest)
 TOL = dict.fromkeys(
     ("betas", "vm", "u", "predy", "varb", "ak_test", "std_err", "sig2", "z_stat"),
-    TIGHT,
+    CLOSED,
 )
 #: compared separately: Chow objects, per-regime fits, sparse designs
 SKIP = {"chow", "multi", "x", "z", "h", "q", "yend"}
@@ -80,9 +79,9 @@ def _check(ref, ours, tol=None, skip=()):
     skip = set(skip)
     top = SKIP | skip | ({"vm", "sig2n_k"} if multi else set())
     tol = TOL | (tol or {})
-    assert_attribute_parity(ref, ours, tol, top)
-    assert_close(ref.chow.joint, ours.chow.joint, *TIGHT, "chow.joint")
-    assert_close(ref.chow.regi, ours.chow.regi, *TIGHT, "chow.regi")
+    assert_attribute_parity(ref, ours, tol, top, closed=True)
+    assert_close(ref.chow.joint, ours.chow.joint, *CLOSED, "chow.joint")
+    assert_close(ref.chow.regi, ours.chow.regi, *CLOSED, "chow.regi")
     for a in ("x", "z", "h", "q", "yend"):
         if a in vars(ref):
             np.testing.assert_allclose(
@@ -93,7 +92,9 @@ def _check(ref, ours, tol=None, skip=()):
     if multi:
         assert list(ours.multi) == list(ref.multi)
         for r in ref.multi:
-            assert_attribute_parity(ref.multi[r], ours.multi[r], tol, {"w", *skip})
+            assert_attribute_parity(
+                ref.multi[r], ours.multi[r], tol, {"w", *skip}, closed=True
+            )
             if "w" in vars(ref.multi[r]):
                 assert ours.multi[r].w.n == ref.multi[r].w.n
 
@@ -121,7 +122,7 @@ def test_parity(sep, robust):
             spreg.TSLS_Regimes, *d["args"], d["regimes"], regime_err_sep=True,
             robust=robust,
         )  # fmt: skip
-        assert_close(ref2.vm, ours.vm, *TIGHT, "vm")
+        assert_close(ref2.vm, ours.vm, *CLOSED, "vm")
 
 
 @pytest.mark.parametrize("robust", ROBUST)
@@ -178,7 +179,7 @@ def test_inputs_pandas_and_operator():
     assert ours.name_regimes == ref.name_regimes == "NSA"
     assert ours.name_x == ref.name_x and ours.name_q == ref.name_q
     np.testing.assert_allclose(ours.betas, ref.betas, rtol=1e-10)
-    assert_close(ref.ak_test, ours.ak_test, *TIGHT, "ak_test")
+    assert_close(ref.ak_test, ours.ak_test, *CLOSED, "ak_test")
 
 
 # ---------------------------------------------------------------------------
@@ -208,7 +209,7 @@ def test_chow_with_global_exogenous():
     ref, ours = _fit(d, constant_regi="one")
     assert ours.kryd == 1 and ours.kf == 1
     joint, regi = _chow_by_names(ours)
-    assert_close(joint, ours.chow.joint, *TIGHT, "joint")
+    assert_close(joint, ours.chow.joint, *CLOSED, "joint")
     np.testing.assert_allclose(ours.chow.regi, np.array(regi), rtol=1e-10)
     assert abs(ours.chow.regi[1, 0] - ref.chow.regi[1, 0]) > 1.0  # spreg's is wrong
     np.testing.assert_allclose(ours.chow.regi[0], ref.chow.regi[0], rtol=1e-10)
@@ -219,7 +220,7 @@ def test_chow_with_global_exogenous():
     # every regime: both agree (kf = 0)
     _, all_regi = _fit(d)
     joint, _ = _chow_by_names(all_regi)
-    assert_close(joint, all_regi.chow.joint, *TIGHT, "joint")
+    assert_close(joint, all_regi.chow.joint, *CLOSED, "joint")
 
 
 def test_ogmm_uses_its_residuals():
@@ -233,7 +234,7 @@ def test_ogmm_uses_its_residuals():
     np.testing.assert_allclose(ours.vm, ref.vm, rtol=1e-8)
     # pooled and separate fits coincide when everything varies by regime
     _, sep = _fit(d, robust="ogmm", spat_diag=True, regime_err_sep=True)
-    assert_close(sep.ak_test, ours.ak_test, *TIGHT, "ak_test")
+    assert_close(sep.ak_test, ours.ak_test, *CLOSED, "ak_test")
     order = [ours.name_z.index(nm) for nm in sep.name_z]
     np.testing.assert_allclose(sep.betas, ours.betas[order], rtol=1e-10)
 

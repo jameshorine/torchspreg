@@ -11,7 +11,12 @@ import scipy.sparse as sp
 import spreg
 import spreg.diagnostics_probit as SPD  # noqa: N812
 import torch
-from _parity import assert_attribute_parity, assert_summary_close
+from _parity import (
+    CLOSED_RTOL,
+    ITER_RTOL,
+    assert_attribute_parity,
+    assert_summary_close,
+)
 from _utils import ACCEL, PROBIT_OPTIMS, device_dtype
 from scipy import stats
 
@@ -19,8 +24,8 @@ from torchspreg import RasterWeights, SparseWeights, WeightsOperator
 from torchspreg import diagnostics_probit as PD  # noqa: N812
 from torchspreg.probit import Probit, fit_probit
 
-#: issue #36 acceptance: rtol 1e-8 (closed form given the fit)
-RTOL = 1e-8
+#: closed form given the fit (_parity.CLOSED_RTOL)
+RTOL = CLOSED_RTOL
 TESTS = ("Pinkse_error", "KP_error", "PS_error")
 NAMES = dict(name_y="CRIME", name_x=["INC", "HOVAL"], name_ds="columbus")
 #: spreg's sp_tests takes obj_list (statsmodels input) in recent releases
@@ -73,10 +78,12 @@ def test_probit_spat_diag_parity(col, optim):
     kw = dict(optim=optim, spat_diag=True, name_w="queen", **NAMES)
     ref = _quiet(spreg.Probit, col["yb"], col["xp"], col["w"], **kw)
     ours = Probit(col["yb"], col["xp"], col["w"], **kw)
-    tol = dict.fromkeys(set(vars(ref)) | {"vm"}, (RTOL, 1e-12))
+    # BFGS and Newton-CG stop on a gradient tolerance (test_probit.RTOL)
+    rtol = RTOL if optim == "newton" else ITER_RTOL
+    tol = dict.fromkeys(set(vars(ref)) | {"vm"}, (rtol, 1e-12))
     skip = ("mean_y", "std_y", "utu", "sig2n", "sig2n_k")
     assert_attribute_parity(ref, ours, tol, skip)
-    assert_summary_close(ref.summary, ours.summary, rel=1e-8, abs=1e-12)
+    assert_summary_close(ref.summary, ours.summary, rel=rtol, abs=1e-12)
     assert "DIAGNOSTICS FOR SPATIAL DEPENDENCE" in ours.summary
 
 
@@ -85,7 +92,7 @@ def test_probit_spat_diag_graph_and_slx(col):
     ref = _quiet(spreg.Probit, col["yb"], col["xp"], col["w"], **kw)
     ours = Probit(col["yb"], col["xp"], col["graph"], **kw)
     _close([getattr(ours, t) for t in TESTS], [getattr(ref, t) for t in TESTS])
-    assert ours.summary == ref.summary
+    assert_summary_close(ours.summary, ref.summary, rel=RTOL)
 
 
 def test_sp_tests_regprob(col):

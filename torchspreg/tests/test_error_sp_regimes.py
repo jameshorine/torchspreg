@@ -11,7 +11,13 @@ import pytest
 import scipy.sparse
 import spreg
 import torch
-from _parity import assert_attribute_parity, assert_close, assert_summary_close
+from _parity import (
+    ITER_PARAM,
+    ITER_RTOL,
+    assert_attribute_parity,
+    assert_close,
+    assert_summary_close,
+)
 from _utils import ACCEL, device_dtype
 from libpysal.graph import Graph
 
@@ -20,17 +26,8 @@ from torchspreg import RasterWeights, resolvent
 from torchspreg import error_sp_regimes as M  # noqa: N812
 from torchspreg import regimes as R  # noqa: N812
 
-#: the issue's tolerances: lambda 1e-6 absolute, betas and chow 1e-6 relative
-TOL = {
-    "betas": (1e-6, 1e-8),
-    "vm": (1e-5, 1e-10),
-    "std_err": (1e-5, 1e-10),
-    "z_stat": (1e-4, 1e-10),
-}
-#: iterative options away from the issue's grid (L-BFGS-B steps): 1e-5
-LOOSE = dict.fromkeys(
-    ("betas", "vm", "std_err", "predy", "u", "e_filtered"), (1e-5, 1e-6)
-)
+#: GM moment solvers are iterative: _parity.DEFAULT_TOL
+TOL = {}
 #: compared separately (objects, sparse designs) or not spreg attributes
 SKIP = {"x", "z", "h", "yend", "chow", "multi", "regimes", "utu", "sig2n", "sig2n_k"}
 SUB_SKIP = {"w", "utu", "sig2n", "sig2n_k"}
@@ -85,12 +82,12 @@ def _fit(name, args=None, our_kw=None, **kw):
     return ref, ours
 
 
-def _check(ref, ours, tol=TOL, chow_rtol=1e-6):
+def _check(ref, ours, tol=TOL, chow_rtol=ITER_RTOL):
     assert_attribute_parity(ref, ours, tol, SKIP)
     assert type(ours).__name__ == type(ref).__name__
     lam_r = ref.betas[-1, 0] if not hasattr(ref, "multi") else ref.betas[:, 0]
     lam_o = ours.betas[-1, 0] if not hasattr(ref, "multi") else ours.betas[:, 0]
-    np.testing.assert_allclose(lam_o, lam_r, rtol=tol["betas"][0], atol=1e-6)
+    np.testing.assert_allclose(lam_o, lam_r, rtol=0, atol=ITER_PARAM[1])
     assert_close(ref.chow.joint, ours.chow.joint, chow_rtol, 1e-8, "chow.joint")
     assert_close(ref.chow.regi, ours.chow.regi, chow_rtol, 1e-8, "chow.regi")
     for a in ("x", "z", "h", "yend"):
@@ -104,7 +101,8 @@ def _check(ref, ours, tol=TOL, chow_rtol=1e-6):
             if "w" in vars(ref.multi[r]):
                 assert ours.multi[r].w.n == ref.multi[r].w.n
             # every regime's lambda
-            assert abs(ours.multi[r].betas[-1, 0] - ref.multi[r].betas[-1, 0]) < 1e-6
+            lam = ours.multi[r].betas[-1, 0] - ref.multi[r].betas[-1, 0]
+            assert abs(lam) < ITER_PARAM[1]
     assert_summary_close(ref.summary, ours.summary)
     pd.testing.assert_frame_equal(ours.output, ref.output, rtol=1e-4)
 
@@ -142,7 +140,7 @@ def test_parity(name, sep, it):
     _check(ref, ours)
     assert hasattr(ours, "multi") == sep
     if name in COMBO and not sep:
-        assert ours.rho == pytest.approx(ref.rho, abs=1e-6)
+        assert ours.rho == pytest.approx(ref.rho, abs=ITER_PARAM[1])
 
 
 @pytest.mark.parametrize(
@@ -222,7 +220,7 @@ OPTIONS = (
 @pytest.mark.parametrize(("name", "kw"), OPTIONS)
 def test_options_parity(name, kw):
     ref, ours = _fit(name, our_kw=dict(spreg_compat=True), **kw)
-    _check(ref, ours, tol=TOL | LOOSE, chow_rtol=1e-5)
+    _check(ref, ours)
 
 
 @pytest.mark.parametrize("name", COMBO)
@@ -233,7 +231,7 @@ def test_combo_without_yend_parity(name, kw):
     d = _data()
     args = (d["y"], d["x"], d["regimes"])
     ref, ours = _fit(name, args, our_kw=dict(spreg_compat=True), **kw)
-    _check(ref, ours, tol=TOL | LOOSE, chow_rtol=1e-5)
+    _check(ref, ours)
 
 
 # ---------------------------------------------------------------------------
@@ -327,7 +325,7 @@ def test_gmm_error_regimes_dispatch(estimator, model):
             *args, w=d["graph"], estimator=estimator, regime_err_sep=True,
             regime_lag_sep=True, spreg_compat=True, **kw, **kw2,
         )  # fmt: skip
-        _check(ref, ours, tol=TOL | LOOSE, chow_rtol=1e-5)
+        _check(ref, ours)
 
 
 def test_gmm_error_regimes_fallback():
@@ -394,7 +392,7 @@ def test_combo_het_clips_rho():
     ref = _quiet(spreg.GM_Combo_Het_Regimes, *args, w=d["w"])
     compat = torchspreg.GM_Combo_Het_Regimes(*args, w=d["graph"], spreg_compat=True)
     assert abs(ref.rho[0]) > 0.9 and ours.rho[0] == 0.9
-    np.testing.assert_allclose(compat.betas, ref.betas, rtol=1e-6)
+    np.testing.assert_allclose(compat.betas, ref.betas, rtol=ITER_RTOL)
 
 
 def test_separate_endog_het_names_and_clipping():
@@ -403,7 +401,7 @@ def test_separate_endog_het_names_and_clipping():
     _, compat = _fit(name, our_kw=dict(spreg_compat=True), regime_err_sep=True)
     assert ref.multi[0].name_z[-1] == compat.multi[0].name_z[-1] == "0lambda"
     assert ours.multi[0].name_z[-1] == "0_lambda"
-    np.testing.assert_allclose(ours.betas, ref.betas, rtol=1e-6)  # |b| < 0.9
+    np.testing.assert_allclose(ours.betas, ref.betas, rtol=ITER_RTOL)  # |b| < 0.9
 
 
 def test_combo_cols2regi_warning():
@@ -413,7 +411,7 @@ def test_combo_cols2regi_warning():
     _, compat = _fit("GM_Combo_Regimes", our_kw=dict(spreg_compat=True), **kw)
     assert M._C2R_WARN in ref.warning and M._C2R_WARN in compat.warning
     assert M._C2R_WARN not in ours.warning
-    np.testing.assert_allclose(ours.betas, ref.betas, rtol=1e-6, atol=1e-6)
+    np.testing.assert_allclose(ours.betas, ref.betas, rtol=ITER_RTOL, atol=1e-6)
     _, flagged = _fit("GM_Combo_Regimes", cols2regi=[True, False], **kw)
     assert M._C2R_WARN in flagged.warning
 
@@ -518,7 +516,7 @@ def test_raster_separate_matches_sparse():
     for name in ERROR:
         a = getattr(torchspreg, name)(y, x, reg, ras, regime_err_sep=True)
         b = getattr(torchspreg, name)(y, x, reg, sp_op, regime_err_sep=True)
-        np.testing.assert_allclose(a.betas, b.betas, rtol=1e-6, atol=1e-8)
+        np.testing.assert_allclose(a.betas, b.betas, rtol=ITER_RTOL, atol=1e-8)
 
 
 # ---------------------------------------------------------------------------

@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 import spreg
+from _parity import ITER_PARAM, ITER_RTOL, assert_attribute_parity, assert_summary_close
 
 import torchspreg
 
@@ -26,32 +27,11 @@ NAMES = {
         name_w="baltim_knn4",
     ),
 }
-# attribute -> (rtol, atol)
-TOL = {
-    "betas": (1e-6, 1e-8),
-    "vm": (2e-6, 1e-10),
-    "vm1": (2e-6, 1e-10),
-    "std_err": (1e-6, 1e-10),
-    "logll": (1e-9, 0),
-    "aic": (1e-9, 0),
-    "schwarz": (1e-9, 0),
-    "rho": (0, 1e-6),
-    "lam": (0, 1e-6),
-    "sig2": (1e-6, 0),
-    "pr2": (1e-6, 0),
-    "pr2_e": (1e-6, 0),
-}
-DEFAULT_TOL = (1e-6, 1e-6)
-SKIP = {
-    "summary",
-    "output",
-    "_cache",
-    "_var_type",
-    "_ML_Lag__summary",
-    "_ML_Error__summary",
-    "z_stat",
-    "sp_multipliers",
-}
+#: ML_Lag / ML_Error are iterative (_parity.DEFAULT_TOL); y and x as given
+TOL = {"x": (0, 0)}
+#: compared separately: text, table, and spreg's 'full' multipliers (np.float64
+#: where ours are float)
+SKIP = ("summary", "output", "sp_multipliers")
 
 
 def _fit_pair(request, model, data_name, w_key, method, **kw):
@@ -68,57 +48,16 @@ def _fit_pair(request, model, data_name, w_key, method, **kw):
 @pytest.mark.parametrize(("data_name", "w_key"), CASES)
 def test_attribute_parity(request, model, data_name, w_key, method):
     ref, ours = _fit_pair(request, model, data_name, w_key, method)
-    ref_attrs = {a for a in vars(ref) if not a.startswith("_")}
-    missing = ref_attrs - set(vars(ours))
-    assert not missing, f"missing spreg attributes: {missing}"
-
-    for attr in sorted(ref_attrs - SKIP):
-        a, b = getattr(ref, attr), getattr(ours, attr)
-        if attr in ("y", "x"):
-            np.testing.assert_array_equal(a, b)
-            continue
-        if isinstance(a, np.ndarray):
-            assert isinstance(b, np.ndarray), attr
-            assert a.shape == b.shape, attr
-            rtol, atol = TOL.get(attr, DEFAULT_TOL)
-            scale = max(1.0, float(np.abs(a).max()))
-            np.testing.assert_allclose(b, a, rtol=rtol, atol=atol * scale, err_msg=attr)
-        elif isinstance(a, float | np.floating):
-            assert type(a) is type(b), (attr, type(a), type(b))
-            rtol, atol = TOL.get(attr, DEFAULT_TOL)
-            assert b == pytest.approx(a, rel=rtol, abs=atol), attr
-        else:
-            assert a == b, attr
-
-    # vm lives in spreg's property cache
-    np.testing.assert_allclose(ours.vm, ref.vm, rtol=2e-6, atol=1e-12)
-    for (za, pa), (zb, pb) in zip(ref.z_stat, ours.z_stat, strict=True):
-        assert zb == pytest.approx(za, rel=1e-5)
-        assert pb == pytest.approx(pa, rel=1e-4, abs=1e-12)
-
-
-def _assert_summary_close(a: str, b: str, rel=1e-5):
-    """Same text; numbers equal up to the optimizer tolerance."""
-    la, lb = a.splitlines(), b.splitlines()
-    assert len(la) == len(lb)
-    for xa, xb in zip(la, lb, strict=True):
-        ta, tb = xa.split(), xb.split()
-        assert len(ta) == len(tb), (xa, xb)
-        for u, v in zip(ta, tb, strict=True):
-            try:
-                fu, fv = float(u), float(v)
-            except ValueError:
-                assert u == v, (xa, xb)
-            else:
-                assert fv == pytest.approx(fu, rel=rel, abs=1e-6), (xa, xb)
+    # vm (spreg's cached property) and z_stat (p as |z|) included
+    assert_attribute_parity(ref, ours, TOL, skip=SKIP)
 
 
 @pytest.mark.parametrize("model", ["lag", "error"])
 @pytest.mark.parametrize("vm", [False, True])
 def test_summary_matches(request, model, vm):
     ref, ours = _fit_pair(request, model, "columbus", "graph", "full", vm=vm)
-    _assert_summary_close(ref.summary, ours.summary)
-    pd.testing.assert_frame_equal(ours.output, ref.output, rtol=1e-6)
+    assert_summary_close(ref.summary, ours.summary, rel=ITER_RTOL)
+    pd.testing.assert_frame_equal(ours.output, ref.output, rtol=ITER_RTOL)
 
 
 def test_lag_impacts_match(columbus):
@@ -126,7 +65,7 @@ def test_lag_impacts_match(columbus):
     ours = torchspreg.ML_Lag(columbus["y"], columbus["x"], columbus["w"])
     a, b = ref.sp_multipliers["simple"], ours.sp_multipliers["simple"]
     np.testing.assert_allclose(
-        np.asarray(b, dtype=float), np.asarray(a, dtype=float), rtol=1e-6
+        np.asarray(b, dtype=float), np.asarray(a, dtype=float), rtol=ITER_RTOL
     )
 
 
@@ -143,9 +82,9 @@ def test_matrix_free_methods_match_full(columbus, model):
         order=80,
     )
     assert float(getattr(ours, key)) == pytest.approx(
-        float(getattr(ref, key)), abs=1e-6
+        float(getattr(ref, key)), abs=ITER_PARAM[1]
     )
-    np.testing.assert_allclose(ours.vm, ref.vm, rtol=1e-5)
+    np.testing.assert_allclose(ours.vm, ref.vm, rtol=ITER_RTOL)
     assert "METHOD = CHEB" in ours.summary.upper()
 
 

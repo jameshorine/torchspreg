@@ -9,7 +9,15 @@ import numpy as np
 import pytest
 import spreg
 import torch
-from _parity import assert_attribute_parity, assert_close, assert_spreg_parity
+from _parity import (
+    CLOSED,
+    ITER,
+    ITER_RTOL,
+    ITER_VEC,
+    assert_attribute_parity,
+    assert_close,
+    assert_spreg_parity,
+)
 from _utils import ACCEL
 from libpysal.graph import Graph
 
@@ -18,26 +26,14 @@ from torchspreg._facade import SpregFacade
 from torchspreg.twosls import TSLSFit
 from torchspreg.twosls_sp import BaseGM_Lag, GM_Lag, set_endog, sp_att
 
-#: issue #8 acceptance: betas, vm, ak_test, cfh_test, sp_multipliers rtol 1e-8;
-#: predy_e and pr2_e rtol 1e-6
-TIGHT = (1e-8, 1e-10)
+#: 2SLS is closed form (closed=True: _parity.CLOSED). The reduced-form
+#: predictions are iterative: spreg's Neumann series for (I - rho W)^-1 stops
+#: at an increment norm of 1e-10.
 LAG = (1e-12, 1e-14)  # W X, W y: torch sparse products equal scipy's to rounding
 TOL = {
-    "betas": TIGHT,
-    "vm": TIGHT,
-    "varb": TIGHT,
-    "std_err": TIGHT,
-    "u": TIGHT,
-    "predy": TIGHT,
-    "sig2": TIGHT,
-    "rho": TIGHT,
-    "ak_test": TIGHT,
-    "cfh_test": TIGHT,
-    "z_stat": TIGHT,
-    "pr2": TIGHT,
-    "predy_e": (1e-6, 1e-8),
-    "e_pred": (1e-6, 1e-6),
-    "pr2_e": (1e-6, 0),
+    "predy_e": ITER_VEC,
+    "e_pred": ITER_VEC,
+    "pr2_e": ITER,
 } | dict.fromkeys(("x", "yend", "q", "z", "h"), LAG)
 #: spreg mixes NumPy and Python floats in sp_multipliers; compared by value
 SKIP = ("sp_multipliers",)
@@ -106,9 +102,10 @@ def _pair(name, kwargs=None, *, w_key="graph", our_kwargs=None, tol=None, **case
         our_kwargs=our_kwargs,
         tol=TOL | (tol or {}),
         skip=SKIP,
+        closed=True,
     )
     _check_multipliers(ref, ours)
-    assert_close(ref.pfora1a2, ours.pfora1a2, *TIGHT, "pfora1a2")
+    assert_close(ref.pfora1a2, ours.pfora1a2, *CLOSED, "pfora1a2")
     return ref, ours
 
 
@@ -213,6 +210,7 @@ def test_gm_lag_pandas_inputs():
         our_kwargs=dict(),
         tol=TOL,
         skip=SKIP,
+        closed=True,
     )
     assert ours.name_x == ["CONSTANT", "INC", "CRIME"]
     assert "removed for being constant" in ours.warning
@@ -319,8 +317,8 @@ def test_base_gm_lag_parity(kwargs):
     X = np.hstack([np.ones((49, 1)), x])
     ref = _quiet(lambda: spreg.twosls_sp.BaseGM_Lag(y, X, w=w, **kwargs))
     ours = BaseGM_Lag(y, X, w=g, **kwargs)
-    assert_attribute_parity(ref, ours, TOL)
-    assert_close(ref.pfora1a2, ours.pfora1a2, *TIGHT, "pfora1a2")
+    assert_attribute_parity(ref, ours, TOL, closed=True)
+    assert_close(ref.pfora1a2, ours.pfora1a2, *CLOSED, "pfora1a2")
 
 
 def test_base_gm_lag_endogenous_and_tensors():
@@ -329,7 +327,7 @@ def test_base_gm_lag_endogenous_and_tensors():
     X = np.hstack([np.ones((49, 1)), x])
     ref = _quiet(lambda: spreg.twosls_sp.BaseGM_Lag(y, X, yend, q, w=w, w_lags=2))
     ours = BaseGM_Lag(y, X, yend, q, w=g, w_lags=2)
-    assert_attribute_parity(ref, ours, TOL)
+    assert_attribute_parity(ref, ours, TOL, closed=True)
     # tensors in: z and h stay tensors, results are NumPy
     t = torch.tensor
     tens = BaseGM_Lag(t(y), t(X), t(yend), t(q), w=g, w_lags=2)
@@ -375,8 +373,8 @@ def test_sp_att_matches_spreg():
         ours = sp_att(op, reg.y, reg.predy, wy, rho)
         ref = spreg_sp_att(w, reg.y, reg.predy, wy, rho)
         # spreg's Neumann series stops at an increment norm of 1e-10
-        np.testing.assert_allclose(ours[0], ref[0], rtol=1e-6, atol=1e-8)
-        np.testing.assert_allclose(ours[1], ref[1], rtol=1e-6, atol=1e-8)
+        np.testing.assert_allclose(ours[0], ref[0], rtol=ITER_RTOL, atol=1e-8)
+        np.testing.assert_allclose(ours[1], ref[1], rtol=ITER_RTOL, atol=1e-8)
         assert ours[2] is None
     pe, ep, warn = sp_att(op, reg.y, reg.predy, wy, 1.2)
     assert "outside the boundary" in warn and not pe.any() and not ep.any()

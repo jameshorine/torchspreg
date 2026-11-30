@@ -9,20 +9,31 @@ import numpy as np
 import pandas as pd
 import pytest
 import spreg
-from _parity import assert_attribute_parity, assert_close, assert_summary_close
+from _parity import (
+    CLOSED,
+    ITER,
+    ITER_VEC,
+    assert_attribute_parity,
+    assert_close,
+    assert_summary_close,
+)
 from _utils import ACCEL, device_dtype
 from libpysal.graph import Graph
 
 from torchspreg import GM_Lag, GM_Lag_Regimes
 from torchspreg.twosls_regimes import RegimeTSLSFit
 
-#: the issue's tolerance: betas, vm, chow, ak_test
-TIGHT = (1e-8, 1e-10)
+#: 2SLS is closed form (_parity.CLOSED; closed=True for the rest)
 TOL = dict.fromkeys(
-    ("betas", "vm", "u", "predy", "predy_e", "e_pred", "varb", "ak_test", "std_err",
-     "sig2", "z_stat", "rho", "pr2_e", "cfh_test"),
-    TIGHT,
-)  # fmt: skip
+    ("betas", "vm", "u", "predy", "varb", "ak_test", "std_err", "sig2", "z_stat",
+     "rho", "cfh_test"),
+    CLOSED,
+) | {
+    # reduced form by spreg's Neumann series (stops at increment norm 1e-10)
+    "predy_e": ITER_VEC,
+    "e_pred": ITER_VEC,
+    "pr2_e": ITER,
+}  # fmt: skip
 #: compared separately: Chow objects, per-regime fits, sparse designs
 SKIP = {"chow", "multi", "x", "z", "h", "q", "yend"}
 ROBUST = [None, "white", "hac", "ogmm"]
@@ -74,9 +85,9 @@ def _check(ref, ours, skip=()):
     """Attributes, Chow, the expanded design, summary, output and per-regime fits."""
     multi = hasattr(ref, "multi")
     top = SKIP | set(skip) | ({"sig2n_k"} if multi else set())
-    assert_attribute_parity(ref, ours, TOL, top)
-    assert_close(ref.chow.joint, ours.chow.joint, *TIGHT, "chow.joint")
-    assert_close(ref.chow.regi, ours.chow.regi, *TIGHT, "chow.regi")
+    assert_attribute_parity(ref, ours, TOL, top, closed=True)
+    assert_close(ref.chow.joint, ours.chow.joint, *CLOSED, "chow.joint")
+    assert_close(ref.chow.regi, ours.chow.regi, *CLOSED, "chow.regi")
     for a in ("x", "z", "h", "q", "yend"):
         if a in vars(ref):
             np.testing.assert_allclose(
@@ -87,7 +98,9 @@ def _check(ref, ours, skip=()):
     if multi:
         assert list(ours.multi) == list(ref.multi)
         for r in ref.multi:
-            assert_attribute_parity(ref.multi[r], ours.multi[r], TOL, {"w", *skip})
+            assert_attribute_parity(
+                ref.multi[r], ours.multi[r], TOL, {"w", *skip}, closed=True
+            )
             assert ours.multi[r].w.n == ref.multi[r].w.n
 
 

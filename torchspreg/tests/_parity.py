@@ -20,30 +20,56 @@ import pandas as pd
 import pytest
 from scipy import stats
 
-#: attribute -> (rtol, atol); atol is scaled by max(1, |reference|) for arrays
+# ---------------------------------------------------------------------------
+# Tolerance policy (issue #141; CONTRIBUTING.md, "Tolerances"). CI compares
+# with spreg on Accelerate (macOS), MKL (Linux, Windows) and OpenBLAS, which
+# round differently. Parity tests use these constants, not literals.
+# (rtol, atol) pairs: assert_close scales atol by max(1, max |reference|).
+# ---------------------------------------------------------------------------
+#: closed form (OLS, 2SLS, GM given lambda, exact traces): summation order only
+CLOSED_RTOL = 1e-8
+CLOSED = (CLOSED_RTOL, 1e-10)
+#: iterative fits (bounded search at xatol 1e-7, Brent, L-BFGS-B, GM moment
+#: solvers): rounding moves the stopping point (1.4e-6 relative seen in CI)
+ITER_RTOL = 1e-5
+ITER = (ITER_RTOL, 1e-10)
+#: iterative fits on a flat likelihood (error models with SLX lags): equal
+#: logL over ~1e-6 in lambda, where coefficients move ~1e-5 relative
+FLAT_RTOL = 1e-4
+#: spatial parameters of iterative fits, absolute (|rho|, |lambda| < 1)
+ITER_PARAM = (0, ITER_RTOL)
+#: per-observation vectors (residuals, predictions) of iterative fits: an entry
+#: near 0 carries the coefficients' error times the data's scale, so atol is
+#: ITER_RTOL x max |reference| (NCOVR bigE: 3.3e-6 absolute, max 70)
+ITER_VEC = (ITER_RTOL, ITER_RTOL)
+#: log-likelihoods at an iterative optimum: flat there, so the stopping error
+#: enters squared (Panel_RE_Lag's alternating searches: 6.4e-9 on Accelerate)
+LOGLL = (1e-7, 0)
+#: p-values spreg computes as 1 - cdf: absolute, since rounding to 1 ulp of 1
+#: (1.1e-16) loses the statistic of a tiny p (otherwise see assert_p_close)
+P_ATOL = 1e-15
+#: exact data: y as given; lag columns W x on CPU float64 use SciPy's CSR
+#: kernel as spreg does (operators.spreg_matmat), other paths torch.sparse.mm,
+#: up to 2 ulp apart (1.4e-14 absolute on Columbus)
+DATA_TOL = {"y": (0, 0), "x": (0, 1e-14)}
+
+#: attribute -> (rtol, atol) for iterative fits (the default)
 DEFAULT_TOL = {
-    "y": (0, 0),
-    # lag columns W x: CPU float64 sparse weights use SciPy's CSR kernel as
-    # spreg does (operators.spreg_matmat), so they match exactly; other paths
-    # use torch.sparse.mm, up to 2 ulp apart (1.4e-14 absolute on Columbus).
-    # 1e-14 of the largest entry bounds both; original columns are exact.
-    "x": (0, 1e-14),
-    "betas": (1e-6, 1e-8),
-    "vm": (2e-6, 1e-10),
-    "vm1": (2e-6, 1e-10),
-    "std_err": (1e-6, 1e-10),
-    "logll": (1e-9, 0),
-    "aic": (1e-9, 0),
-    "schwarz": (1e-9, 0),
-    "rho": (0, 1e-6),
-    "lam": (0, 1e-6),
-    "sig2": (1e-6, 0),
-    "pr2": (1e-6, 0),
-    "pr2_e": (1e-6, 0),
-    "z_stat": (1e-4, 1e-12),
-    "sp_multipliers": (1e-6, 0),
+    **DATA_TOL,
+    **dict.fromkeys(
+        ("betas", "vm", "vm1", "std_err", "sig2", "pr2", "pr2_e", "sp_multipliers"),
+        ITER,
+    ),
+    **dict.fromkeys(("logll", "aic", "schwarz"), LOGLL),
+    "rho": ITER_PARAM,
+    "lam": ITER_PARAM,
+    # (z, p) pairs: p is compared as |z| (assert_z_stat_close); z near 0 has
+    # the coefficients' absolute error
+    "z_stat": ITER_VEC,
 }
-FALLBACK_TOL = (1e-6, 1e-6)
+FALLBACK_TOL = ITER_VEC
+#: closed-form fits (closed=True): every float attribute at CLOSED
+CLOSED_TOL = DATA_TOL
 #: spreg's cached properties (not in ``vars``)
 PROPERTIES = ("vm", "mean_y", "std_y", "utu", "sig2n", "sig2n_k")
 #: compared separately (text, table)
@@ -98,8 +124,8 @@ def assert_z_stat_close(a, b, rtol, atol, where="z_stat"):
     """``z_stat`` pairs (z, p): z within the tolerance, p on the z scale.
 
     A two-sided p = 2 Phi(-|z|) has d p / p ~ -|z| d z, so a tiny p-value
-    amplifies rounding in z: at z = 5.1 a 4e-6 relative move in z (the RE
-    moment solver's cross-platform spread, RE_TOL in test_panel_gm) moves
+    amplifies rounding in z: at z = 5.1 a 4e-6 relative move in z (the GM RE
+    moment solver's cross-platform spread in test_panel_gm) moves
     p = 3.3e-7 by 1e-4 relative. Mapping p back to |z| = isf(p / 2) checks it
     at the statistic's own tolerance.
     """
@@ -111,6 +137,20 @@ def assert_z_stat_close(a, b, rtol, atol, where="z_stat"):
         assert_close(za, zb, rtol, atol, f"{where}[{i}][0]")
         za_p, zb_p = (np.float64(stats.norm.isf(p / 2)) for p in (pa, pb))
         assert_close(za_p, zb_p, rtol, atol, f"{where}[{i}][1] as |z|")
+
+
+def p_as_stat(p, df=None):
+    """A p-value on its statistic's scale: two-sided normal ``|z|`` or chi2(df)."""
+    p = np.asarray(p, dtype=float)
+    return stats.norm.isf(p / 2) if df is None else stats.chi2.isf(p, df)
+
+
+def assert_p_close(p, p_ref, rtol=ITER_RTOL, df=None, where="p-value"):
+    """p-values compared as statistics: d log p ~ -z dz, so a tiny p amplifies
+    the statistic's rounding (z = 5: 1e-6 in z is 2.5e-5 in p)."""
+    np.testing.assert_allclose(
+        p_as_stat(p, df), p_as_stat(p_ref, df), rtol=rtol, atol=1e-10, err_msg=where
+    )
 
 
 def assert_summary_close(a: str, b: str, rel=1e-5, abs=1e-6):  # noqa: A002
@@ -139,14 +179,19 @@ def assert_summary_close(a: str, b: str, rel=1e-5, abs=1e-6):  # noqa: A002
                 assert fv == close, (xa, xb)
 
 
-def assert_attribute_parity(ref, ours, tol=None, skip=()):
-    """Compare every public attribute of ``ref`` (spreg) with ``ours``."""
-    tol = DEFAULT_TOL | (tol or {})
+def assert_attribute_parity(ref, ours, tol=None, skip=(), *, closed=False):
+    """Compare every public attribute of ``ref`` (spreg) with ``ours``.
+
+    ``closed=True`` (closed-form fits) compares every attribute without an
+    entry in ``tol`` at :data:`CLOSED`; otherwise :data:`DEFAULT_TOL` applies.
+    """
+    base, fallback = (CLOSED_TOL, CLOSED) if closed else (DEFAULT_TOL, FALLBACK_TOL)
+    tol = base | (tol or {})
     names = {a for a in vars(ref) if not a.startswith("_")}
     missing = names - set(vars(ours))
     assert not missing, f"missing spreg attributes: {sorted(missing)}"
     for attr in sorted((names | set(PROPERTIES)) - SPECIAL - set(skip)):
-        rtol, atol = tol.get(attr, FALLBACK_TOL)
+        rtol, atol = tol.get(attr, fallback)
         a, b = getattr(ref, attr), getattr(ours, attr)
         if attr == "z_stat" and isinstance(a, list):
             assert_z_stat_close(a, b, rtol, atol)
@@ -164,7 +209,8 @@ def assert_spreg_parity(
     our_kwargs=None,
     tol=None,
     skip=(),
-    summary_rel=1e-5,
+    closed=False,
+    summary_rel=ITER_RTOL,
     output_rtol=1e-4,
 ):
     """Fit both classes and compare attributes, summary and ``output``.
@@ -182,6 +228,8 @@ def assert_spreg_parity(
         ``attribute -> (rtol, atol)`` overriding :data:`DEFAULT_TOL`.
     skip : iterable of str
         Attributes not compared.
+    closed : bool
+        Closed-form fit: attributes without a ``tol`` entry at :data:`CLOSED`.
     summary_rel, output_rtol : float
         Tolerances on the summary numbers and the ``output`` table.
 
@@ -192,7 +240,7 @@ def assert_spreg_parity(
     kwargs = kwargs or {}
     ref = ref_cls(*args, **kwargs)
     ours = our_cls(*(our_args or args), **kwargs, **(our_kwargs or {}))
-    assert_attribute_parity(ref, ours, tol, skip)
+    assert_attribute_parity(ref, ours, tol, skip, closed=closed)
     if "summary" not in skip:
         assert_summary_close(ref.summary, ours.summary, rel=summary_rel)
     if "output" not in skip:

@@ -1,5 +1,6 @@
 """The shared spreg-compatible facade layer and its parity harness."""
 
+import copy
 import importlib
 import inspect
 import json
@@ -10,7 +11,15 @@ import numpy as np
 import pandas as pd
 import pytest
 import spreg
-from _parity import assert_attribute_parity, assert_spreg_parity
+from _parity import (
+    CLOSED_RTOL,
+    ITER_PARAM,
+    ITER_RTOL,
+    assert_attribute_parity,
+    assert_p_close,
+    assert_spreg_parity,
+)
+from scipy import stats
 
 import torchspreg
 from torchspreg import _spreg_compat as C  # noqa: N812
@@ -106,6 +115,35 @@ def test_harness_detects_a_mismatch(columbus):
         assert_attribute_parity(ref, ours)
 
 
+def test_policy_detects_differences(columbus):
+    """The tolerance policy still fails a result moved past it (issue #141)."""
+    args = (columbus["y"], columbus["x"], columbus["w"])
+    ref, ours = spreg.ML_Lag(*args), torchspreg.ML_Lag(*args)
+    assert_attribute_parity(ref, ours)
+    for attr, move in (
+        ("betas", lambda b: b * (1 + 3 * ITER_RTOL)),
+        ("rho", lambda r: r + 3 * ITER_PARAM[1]),
+        ("u", lambda u: u + np.eye(len(u), 1) * 3 * ITER_RTOL * np.abs(u).max()),
+    ):
+        moved = copy.copy(ours)
+        setattr(moved, attr, move(getattr(ours, attr)))
+        with pytest.raises(AssertionError, match=attr):
+            assert_attribute_parity(ref, moved)
+    # closed form: 10 x CLOSED_RTOL fails, though within the iterative policy
+    ref, ours = spreg.OLS(*args[:2]), torchspreg.OLS(*args[:2])
+    assert_attribute_parity(ref, ours, closed=True)
+    ours.betas = ours.betas * (1 + 10 * CLOSED_RTOL)
+    assert_attribute_parity(ref, ours)
+    with pytest.raises(AssertionError, match="betas"):
+        assert_attribute_parity(ref, ours, closed=True)
+    # p-values as statistics: a tiny p moved 3 x ITER_RTOL in z fails
+    z = np.array([2.0, 9.0])
+    p = 2 * stats.norm.sf(z)
+    assert_p_close(2 * stats.norm.sf(z * (1 + 0.3 * ITER_RTOL)), p)
+    with pytest.raises(AssertionError):
+        assert_p_close(2 * stats.norm.sf(z * (1 + 3 * ITER_RTOL)), p)
+
+
 class _Toy(SpregFacade):
     """A minimal facade: TSLS-style inputs, no fit."""
 
@@ -139,7 +177,7 @@ def test_weights_operator_input(columbus):
     m = torchspreg.ML_Error(columbus["y"], columbus["x"], op, name_w="queen")
     ref = spreg.ML_Error(columbus["y"], columbus["x"], columbus["w"], name_w="queen")
     assert m.name_w == "queen"
-    assert m.lam == pytest.approx(ref.lam, abs=1e-6)
+    assert m.lam == pytest.approx(ref.lam, abs=ITER_PARAM[1])
     assert m.device == op.device and m.dtype == op.dtype
 
 

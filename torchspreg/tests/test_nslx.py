@@ -6,13 +6,19 @@ import warnings
 from functools import cache
 
 import geopandas as gpd
-import libpysal
 import numpy as np
 import pytest
 import spreg
 import torch
-from _parity import assert_spreg_parity, assert_summary_close
-from _utils import ACCEL, device_dtype, needs_scipy_optim_float64
+from _parity import (
+    ITER,
+    ITER_RTOL,
+    ITER_VEC,
+    LOGLL,
+    assert_spreg_parity,
+    assert_summary_close,
+)
+from _utils import ACCEL, device_dtype, example_path, needs_scipy_optim_float64
 from spreg.utils import make_wnslx
 
 import torchspreg
@@ -48,12 +54,7 @@ def _make_wnslx(*args, **kwargs):
 
 @cache
 def _sdoh():
-    try:
-        path = libpysal.examples.get_path("Chi-SDOH.shp")
-    except Exception:  # pragma: no cover - downloaded on demand by libpysal
-        path = None
-    if path is None:
-        pytest.skip("chicagoSDOH example not installed")
+    path = example_path("chicagoSDOH", "Chi-SDOH.shp")
     dfs = gpd.read_file(path)
     return (
         dfs[["HIS_ct"]],
@@ -83,8 +84,9 @@ def test_betas_match_spreg(transform, bound):
     ref = _spreg_nslx(y, x, coords, **kw)
     ours = NSLX(y, x, coords, **kw)
     assert ours.success
-    np.testing.assert_allclose(ours.betas, ref.betas, rtol=1e-5)
-    np.testing.assert_allclose(ours.utu, ref.utu, rtol=1e-9)
+    np.testing.assert_allclose(ours.betas, ref.betas, rtol=ITER_RTOL)
+    # the objective at its minimum: flat there
+    np.testing.assert_allclose(ours.utu, ref.utu, rtol=LOGLL[0])
 
 
 def test_betas_match_spreg_test_values():
@@ -100,25 +102,18 @@ def test_betas_match_spreg_test_values():
 def test_spreg_compat_parity(transform):
     """spreg_compat=True: every attribute, the summary and the table.
 
-    spreg's BFGS stops about 1.6e-6 relative from the minimum (measured):
-    betas, vm and u, predy (3e-7 of max |u|) get 1e-5 or 3e-6 for margin.
+    spreg's BFGS stops about 1.6e-6 relative from the minimum (measured);
+    u and predy move 3e-7 of max |u| (_parity.ITER_VEC).
     """
     y, x, coords = _sdoh()
     kw = SDOH_KW | {"params": [(6, np.inf, transform)], "vm": True}
-    fit_tol = (1e-5, 3e-6)
     ref, ours = assert_spreg_parity(
         _spreg_nslx,
         NSLX,
         (y, x, coords),
         kw,
         our_kwargs={"spreg_compat": True},
-        tol={
-            "betas": (1e-5, 0),
-            "vm": (1e-5, 0),
-            "std_err": (1e-5, 0),
-            "u": fit_tol,
-            "predy": fit_tol,
-        },
+        tol={"u": ITER_VEC, "predy": ITER_VEC, "std_err": ITER},
         skip=NOT_COMPARED,
     )
     for a, b in zip(ref.w, ours.w, strict=True):

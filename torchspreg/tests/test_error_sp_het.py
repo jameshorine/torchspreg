@@ -5,7 +5,7 @@ import pytest
 import scipy.sparse as sp
 import spreg
 import torch
-from _parity import assert_spreg_parity
+from _parity import ITER_PARAM, assert_spreg_parity
 from libpysal.weights import lat2W
 from spreg.error_sp_het import get_psi_sigma, get_vc_het
 from spreg.utils import get_A1_het
@@ -22,14 +22,8 @@ from torchspreg.error_sp_het import (
 from torchspreg.operators import A1Operator
 
 SKIP = ("utu", "sig2n", "sig2n_k")
-#: issue #6 acceptance: lambda within 1e-6 absolute, betas 1e-6 relative, vm
-#: 1e-5 relative
-TOL = {
-    "betas": (1e-6, 1e-8),
-    "vm": (1e-5, 1e-10),
-    "std_err": (1e-5, 1e-10),
-    "predy_e": (1e-6, 1e-8),
-}
+#: GM moment solvers are iterative: _parity.DEFAULT_TOL
+TOL = {}
 NAMES = dict(name_y="HOVAL", name_ds="columbus", name_w="queen")
 ENDOG_NAMES = dict(name_x=["INC"], name_yend=["CRIME"], name_q=["DISCBD"], **NAMES)
 
@@ -56,7 +50,7 @@ def _parity(ref_cls, our_cls, args, kw, our_args=None, our_kw=None):
         tol=TOL,
         skip=SKIP,
     )
-    assert abs(ours.betas[-1, 0] - ref.betas[-1, 0]) < 1e-6  # lambda
+    assert abs(ours.betas[-1, 0] - ref.betas[-1, 0]) < ITER_PARAM[1]  # lambda
     return ref, ours
 
 
