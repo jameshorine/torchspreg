@@ -10,7 +10,7 @@ import pytest
 import scipy.sparse as sp
 import torch
 from _parity import assert_spreg_parity
-from _utils import ACCEL
+from _utils import ACCEL, ncovr_path
 from libpysal.graph import Graph
 from scipy import stats
 
@@ -50,9 +50,12 @@ def _quiet(build):
 @pytest.fixture
 def SB():  # noqa: N802
     """spreg.diagnostics_panel with BSK_tests (spreg >= 1.9.2); else skip."""
+    utils = pytest.importorskip("spreg.panel_utils")
     mod = pytest.importorskip("spreg.diagnostics_panel")
-    if not hasattr(mod, "BSK_tests"):
-        pytest.skip("this spreg has no BSK_tests")
+    # spreg 1.9.0 has BSK_tests, but its panel models lack time_effects, use older
+    # titles and raise UnboundLocalError (other_end) when nonspat_diag=False
+    if not (hasattr(utils, "time_inv_check") and hasattr(mod, "BSK_tests")):
+        pytest.skip("this spreg has no BSK_tests or predates time effects")
     return mod
 
 
@@ -153,11 +156,7 @@ def test_lmc_re_refit_exact_above_3000():
     All 3,085 NCOVR counties; it used the Chebyshev log-det above N = 3000
     (relative difference 1.1e-4).
     """
-    try:
-        path = libpysal.examples.get_path("NAT.shp")
-    except Exception:
-        pytest.skip("NCOVR example not available")
-    db = gpd.read_file(path)
+    db = gpd.read_file(ncovr_path())
     g = _quiet(lambda: Graph.build_contiguity(db, rook=False).transform("r"))
     y, x = db[["HR80", "HR90"]], db[["RD80", "RD90", "PS80", "PS90"]]
     res = BSK_tests(PooledOLS(y, x, g, spat_diag=False), g, "LMC_RE")

@@ -1,7 +1,10 @@
-"""Shared test helpers (device availability)."""
+"""Shared test helpers (device availability, example data)."""
 
+import libpysal
 import pytest
+import scipy
 import torch
+from packaging.version import Version
 
 
 def _mps_ok() -> bool:
@@ -34,3 +37,38 @@ DEVICES = ["cpu", *ACCEL]
 def device_dtype(device):
     """Default dtype per device without the MPS precision warning."""
     return torch.float32 if device == "mps" else torch.float64
+
+
+def ncovr_path() -> str:
+    """Path of libpysal's NCOVR ``NAT.shp``, downloading it if needed; else skip.
+
+    ``libpysal.examples.get_path`` returns None (libpysal 4.15.0) for a remote
+    example that is not downloaded yet.
+    """
+    try:
+        path = libpysal.examples.get_path("NAT.shp")
+        if path is None:
+            libpysal.examples.load_example("NCOVR")
+            path = libpysal.examples.get_path("NAT.shp")
+    except Exception:
+        path = None
+    if path is None:
+        pytest.skip("NCOVR example not available")
+    return path
+
+
+#: scipy.optimize returns the objective value as numpy.float64 from scipy 1.18
+#: (a Python float before). spreg's Probit calls ``.item()`` on fmin_bfgs /
+#: fmin_ncg's value (AttributeError before 1.18), and NSLX's ``sig2`` is a float.
+SCIPY_OPTIM_FLOAT64 = Version(scipy.__version__) >= Version("1.18")
+needs_scipy_optim_float64 = pytest.mark.skipif(
+    not SCIPY_OPTIM_FLOAT64,
+    reason="spreg reference needs scipy >= 1.18 (optimizer value as numpy.float64)",
+)
+
+#: spreg Probit's ``optim`` values, the scipy ones gated as above
+PROBIT_OPTIMS = [
+    "newton",
+    pytest.param("bfgs", marks=needs_scipy_optim_float64),
+    pytest.param("ncg", marks=needs_scipy_optim_float64),
+]

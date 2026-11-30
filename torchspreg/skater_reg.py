@@ -105,6 +105,11 @@ def _pattern(W) -> sp.csr_array:
     out.sum_duplicates()
     out.data[:] = 1.0
     out.sort_indices()
+    # scipy < 1.17's minimum_spanning_tree takes int32 indices only (a raster's
+    # to_scipy() has int64)
+    if max(out.shape[0], out.nnz) < np.iinfo(np.int32).max:
+        out.indices = out.indices.astype(np.int32, copy=False)
+        out.indptr = out.indptr.astype(np.int32, copy=False)
     return out
 
 

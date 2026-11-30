@@ -29,6 +29,9 @@ _FILTERS = (
     # spreg, libpysal and pandas still use them. Filtered by module, so the same
     # calls in torchspreg still fail the tests.
     "ignore:.* is being replaced by:DeprecationWarning:(spreg|libpysal|pandas)",
+    # spreg.output._summary_chow formats the (1, 1) array u'u with "%f" (numpy < 2.5;
+    # numpy >= 2.5 raises and spreg drops the Chow block from the summary; #133)
+    "ignore:Conversion of an array with ndim > 0 to a scalar:DeprecationWarning:spreg",
     # spreg.diagnostics.condition_index casts complex eigenvalues to float
     "ignore:Casting complex values to real:numpy.exceptions.ComplexWarning:spreg",
     # tests that build csr_matrix inputs, as libpysal does, to call spreg directly

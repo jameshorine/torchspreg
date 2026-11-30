@@ -11,7 +11,7 @@ import spreg.diagnostics_probit as SPD  # noqa: N812
 import spreg.probit as SPP  # noqa: N812
 import torch
 from _parity import assert_attribute_parity, assert_summary_close
-from _utils import ACCEL, device_dtype
+from _utils import ACCEL, PROBIT_OPTIMS, device_dtype
 from scipy import stats
 
 import torchspreg.ols as tols
@@ -97,7 +97,7 @@ def test_cdf_underflow_matches_scipy():
 # spreg parity
 # ---------------------------------------------------------------------------
 @pytest.mark.parametrize("scalem", ["phimean", "xmean"])
-@pytest.mark.parametrize("optim", ["newton", "bfgs", "ncg"])
+@pytest.mark.parametrize("optim", PROBIT_OPTIMS)
 def test_probit_parity(col, optim, scalem):
     """Acceptance: columbus CRIME > 40 ~ INC + HOVAL, every attribute."""
     kw = dict(optim=optim, scalem=scalem, vm=True, predflag=True, **NAMES)
@@ -138,7 +138,7 @@ def test_probit_with_unused_weights(col):
     _parity(ref, ours)
 
 
-@pytest.mark.parametrize("optim", ["newton", "bfgs", "ncg"])
+@pytest.mark.parametrize("optim", PROBIT_OPTIMS)
 def test_base_probit_parity(col, optim):
     x = np.hstack([np.ones((col["yb"].shape[0], 1)), col["xp"]])
     ref = _quiet(SPP.BaseProbit, col["yb"], x, optim=optim)

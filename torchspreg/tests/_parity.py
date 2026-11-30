@@ -74,6 +74,10 @@ def assert_close(a, b, rtol, atol, where):
         assert a.keys() == b.keys(), (where, a.keys(), b.keys())
         for key in a:
             assert_close(a[key], b[key], rtol, atol, f"{where}[{key!r}]")
+    elif isinstance(a, pd.DataFrame):
+        # e.g. output_chow, which spreg's summary sets only on numpy < 2.5
+        assert isinstance(b, pd.DataFrame), (where, type(b))
+        pd.testing.assert_frame_equal(b, a, rtol=max(rtol, 1e-12), atol=atol)
     elif isinstance(a, str) and isinstance(b, str):
         # formatted text (e.g. spreg's other_top): same words, numbers within
         # the attribute's tolerance up to the printed precision
@@ -112,11 +116,12 @@ def assert_z_stat_close(a, b, rtol, atol, where="z_stat"):
 def assert_summary_close(a: str, b: str, rel=1e-5, abs=1e-6):  # noqa: A002
     """Same text; numbers equal within the tolerance.
 
-    Two values within ``rel`` can still round to adjacent printed values
-    (233.40425 moved by 1e-7 relative prints 233.4042 or 233.4043), so a
-    decimal number may also differ by one unit in its last printed digit (1.5
-    units absorbs the binary representation of the difference). Integers get
-    no such slack.
+    Printed numbers are rounded: two values within ``rel`` can round to
+    adjacent printed values (233.40425 moved by 1e-7 relative prints
+    233.4042 or 233.4043; 0.58906 against 0.58907), so a decimal number may
+    also differ by one unit in its last printed digit (1.5 units absorbs the
+    binary representation of the difference). Integers get no such slack.
+    The underlying attributes are compared at full precision separately.
     """
     la, lb = a.splitlines(), b.splitlines()
     assert len(la) == len(lb), (len(la), len(lb))
