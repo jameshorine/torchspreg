@@ -1,9 +1,13 @@
 """Shared test helpers (device availability, example data)."""
 
+import tempfile
+from pathlib import Path
+
 import libpysal
 import pytest
 import scipy
 import torch
+from filelock import FileLock  # a torch dependency
 from packaging.version import Version
 
 
@@ -44,13 +48,17 @@ def example_path(example: str, filename: str) -> str:
     needed; else skip.
 
     ``libpysal.examples.get_path`` returns None (libpysal 4.15.0) for a remote
-    example that is not downloaded yet.
+    example that is not downloaded yet. A file lock serializes the download
+    across pytest-xdist workers: a worker that read the files while another
+    was unpacking them got broken geometries.
     """
+    lock = Path(tempfile.gettempdir()) / f"torchspreg-example-{example}.lock"
     try:
-        path = libpysal.examples.get_path(filename)
-        if path is None:
-            libpysal.examples.load_example(example)
+        with FileLock(lock):
             path = libpysal.examples.get_path(filename)
+            if path is None:
+                libpysal.examples.load_example(example)
+                path = libpysal.examples.get_path(filename)
     except Exception:
         path = None
     if path is None:
