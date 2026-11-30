@@ -261,10 +261,10 @@ def test_zero_dissimilarities_keep_edges():
     np.testing.assert_array_equal(kept.current_labels_, [0, 0, 0, 1])
 
 
-# libpysal's W.sparse builds a csr_matrix (SciPy 2.0 deprecation); pytest.warns
+# libpysal builds csr_matrix and coo_matrix (SciPy 2.0 deprecation); pytest.warns
 # re-emits unmatched warnings from module "warnings", so the libpysal filter in
 # conftest misses it
-@pytest.mark.filterwarnings("ignore:csr_matrix is being replaced:DeprecationWarning")
+@pytest.mark.filterwarnings("ignore:.*_matrix is being replaced:DeprecationWarning")
 def test_no_valid_cut_keeps_labels():
     y, x, _, w = _load("columbus")
     dr = _data_reg("columbus", "OLS")
