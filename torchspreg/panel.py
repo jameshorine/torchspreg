@@ -658,6 +658,10 @@ def _sumsq(U: torch.Tensor) -> float:
     return float(to_cpu64(U.detach()).square().sum())
 
 
+#: relative eigenvalue below which the between regression's X'X is singular
+_RANK_RTOL = 1e-10
+
+
 def _ols(Y: torch.Tensor, X: torch.Tensor, *, solve: bool = False) -> _OLS:
     """``spreg.ols.BaseOLS`` core: Gram on the device, ``k x k`` on the CPU.
 
@@ -665,15 +669,18 @@ def _ols(Y: torch.Tensor, X: torch.Tensor, *, solve: bool = False) -> _OLS:
     pseudo-inverse, spreg's fallback, for a rank-deficient ``X'X``. The rank
     is checked first: ``solve`` on a numerically singular ``X'X`` (the time
     dummies of a two-way model, whose unit means are constant) returns a
-    rounding-dependent answer instead of raising.
+    rounding-dependent answer instead of raising. The rank cut is 1e-10 of the
+    largest eigenvalue: ``X'X`` squares ``cond(X)``, so its null directions
+    sit ~1e-16 relative, within 10x of the default ``k * eps`` cut, where the
+    decision would follow the BLAS's rounding.
     """
     k = X.shape[1]
     G = D.gram(X, Y)
     xtx, xty = G[:k, :k], G[:k, k:]
     if solve:
         xtxi = None
-        if np.linalg.matrix_rank(xtx, hermitian=True) < k:
-            betas = np.linalg.pinv(xtx, hermitian=True) @ xty
+        if np.linalg.matrix_rank(xtx, hermitian=True, rtol=_RANK_RTOL) < k:
+            betas = np.linalg.pinv(xtx, hermitian=True, rtol=_RANK_RTOL) @ xty
         else:
             betas = np.linalg.solve(xtx, xty)
     else:

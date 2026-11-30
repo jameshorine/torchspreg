@@ -63,6 +63,9 @@ jobs:
           micromamba info
           micromamba list
           python -c "import torch; print(torch.__version__, torch.backends.mps.is_available())"
+          # CPU and BLAS kernels: parity failures follow the runner's hardware (#141)
+          lscpu | grep "Model name" || sysctl -n machdep.cpu.brand_string || true
+          python -c "import torch, numpy; print(torch.backends.cpu.get_cpu_capability()); numpy.show_runtime()"
 
       - name: run tests
         run: |

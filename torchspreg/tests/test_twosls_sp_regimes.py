@@ -295,11 +295,9 @@ def test_slx_all_names_every_instrument():
 
 
 def test_separate_w_lags_3():
-    """spreg's separate fits duplicate W^2 X for w_lags=3 (singular H'H)."""
+    """spreg's separate fits duplicate W^2 X for w_lags=3 (singular H'H):
+    whether its inverse raises depends on the BLAS, so only ours is checked."""
     d = _load("columbus")
-    with pytest.raises(Exception, match="singular"):
-        _quiet(spreg.GM_Lag_Regimes, *d["args"], w=d["w"], w_lags=3,
-               regime_lag_sep=True)  # fmt: skip
     ours = GM_Lag_Regimes(*d["args"], w=d["graph"], w_lags=3, regime_lag_sep=True)
     m = ours.multi[0]
     w_r = m.w.to_scipy()

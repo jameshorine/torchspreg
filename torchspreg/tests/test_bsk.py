@@ -16,6 +16,7 @@ from scipy import stats
 
 import torchspreg
 import torchspreg.diagnostics_panel as TD  # noqa: N812
+import torchspreg.panel as TP  # noqa: N812
 from torchspreg import (
     BSK_tests,
     ML_ErrorPooled,
@@ -319,19 +320,16 @@ def test_lmc_re_dense_reference():
 # ---------------------------------------------------------------------------
 # facades
 # ---------------------------------------------------------------------------
-#: a matrix singular in exact arithmetic keeps a rounding-sized smallest
-#: singular value: 5e-18 relative on Accelerate, above numpy's matrix_rank
-#: cut (1.1e-15 here) on MKL; regular ones here are above 3e-2
-SINGULAR_RCOND = 1e-12
-
-
 def _exact_solve(solve):
-    """``np.linalg.solve`` raising on a matrix singular in exact arithmetic."""
+    """``np.linalg.solve`` as in exact arithmetic: the pseudo-inverse for a
+    singular matrix, with torchspreg's rank cut (panel._RANK_RTOL). Its null
+    directions keep rounding-sized eigenvalues (5e-18 relative on Accelerate,
+    above numpy's default cut on some CPUs); regular ones here exceed 3e-2."""
 
     def exact(a, b):
-        s = np.linalg.svd(a, compute_uv=False)
-        if s[-1] <= SINGULAR_RCOND * s[0]:
-            raise np.linalg.LinAlgError("Singular matrix")
+        cut = dict(hermitian=True, rtol=TP._RANK_RTOL)
+        if np.linalg.matrix_rank(a, **cut) < np.shape(a)[-1]:
+            return np.linalg.pinv(a, **cut) @ b
         return solve(a, b)
 
     return exact
@@ -354,7 +352,7 @@ def test_facade_parity(monkeypatch, P, ncovr, model, kw, skip):
         # spreg's LMC_spatial refit drops time_effects but keeps the dummies:
         # its between X'X is singular (cond 1.9e17) and np.linalg.solve returns
         # a rounding-dependent answer (6.6e-7 off on MKL). Compare with spreg
-        # in exact arithmetic: solve raises, pinv fallback.
+        # in exact arithmetic: the pseudo-inverse.
         monkeypatch.setattr(np.linalg, "solve", _exact_solve(np.linalg.solve))
     ref, res = assert_spreg_parity(
         getattr(P, model),
@@ -371,9 +369,12 @@ def test_facade_parity(monkeypatch, P, ncovr, model, kw, skip):
     _assert_table(res.bsk, ref.bsk, stat_rtol=rtols)
 
 
-def test_two_way_lmc_spatial_stable(monkeypatch, ncovr):
+@pytest.mark.parametrize("ulps", [1, 64, 65536])
+def test_two_way_lmc_spatial_stable(monkeypatch, ncovr, ulps):
     """The singular between regression of the two-way RE refit takes the
-    pseudo-inverse: 1-ulp noise in X'X moved LMC_spatial up to 4e-3 with solve.
+    pseudo-inverse: 1-ulp noise in X'X moved LMC_spatial up to 4e-3 with solve,
+    and 16-64 ulp (BLAS kernels differ by CPU) flipped numpy's default rank
+    cut, moving it by up to 7e-5 (#141).
     """
     import torchspreg.diagnostics as D  # noqa: N812
 
@@ -383,13 +384,13 @@ def test_two_way_lmc_spatial_stable(monkeypatch, ncovr):
 
     def noisy(*a, **k):
         g = np.asarray(gram(*a, **k))
-        e = np.finfo(float).eps * rng.standard_normal(g.shape)
+        e = ulps * np.finfo(float).eps * rng.standard_normal(g.shape)
         return g * (1 + (e + e.T) / 2)
 
     monkeypatch.setattr(D, "gram", noisy)
     for _ in range(20):
         res = BSK_tests(reg, ncovr["graph"], "LMC_spatial")["Statistic"][0]
-        np.testing.assert_allclose(res, ref, rtol=1e-12)
+        np.testing.assert_allclose(res, ref, rtol=1e-10)
 
 
 def test_facade_off_and_compat(ncovr, ours):
