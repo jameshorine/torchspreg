@@ -75,6 +75,7 @@ jobs:
         run: |
           pytest torchspreg \
             --verbose -r a \
+            --durations=20 \
             --numprocesses logical \
             --color yes \
             --cov torchspreg --cov-append \

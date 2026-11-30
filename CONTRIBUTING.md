@@ -51,7 +51,10 @@ dedicated hardware, not by CI.
   upstream warning goes in the `_FILTERS` list in `torchspreg/tests/conftest.py`
   with a comment.
 - CI runs the test suite: correctness across operating systems and
-  dependency sets, at small n.
+  dependency sets, at small n. Budget: the "run tests" step stays under 5
+  minutes on Linux `314-latest`; each job's log ends with its 20 slowest
+  tests (`--durations=20`). A test over 20 s there gets a smaller n or fewer
+  parameters, or moves to `benchmarks/` if it is a scale check.
 - Remote `libpysal.examples` data (NCOVR, chicagoSDOH) comes from
   `_utils.example_path`: downloaded locally if needed, fetched by CI's "fetch
   example data" step, where missing data fails instead of skipping.
