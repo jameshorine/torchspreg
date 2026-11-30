@@ -13,8 +13,11 @@ from packaging.version import Version
 
 
 def _mps_ok() -> bool:
-    # GitHub macOS runners report MPS as available without a usable device,
-    # so probe with a real allocation.
+    # GitHub macOS runners report MPS as available without a usable device
+    # (a probe can pass and a later kernel hang the GPU, #161): MPS is tested
+    # locally only. Elsewhere, probe with a real allocation.
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        return False
     if not torch.backends.mps.is_available():
         return False
     try:

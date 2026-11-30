@@ -259,6 +259,7 @@ def test_re_parity(P, ncovr, kw):
         our_args=(ncovr["y"], ncovr["x"], ncovr["graph"]),
         our_kwargs=ours_kw,
         tol=RE_TOL,
+        summary_rel=FLAT_RTOL,  # sigma2_1 is flat (#161)
         skip=SKIP,
     )
     _check_re(ref, ours)
@@ -277,6 +278,7 @@ def test_re_full_weights_rebaselined(P, ncovr, monkeypatch):
         {"full_weights": True},
         our_args=(ncovr["y"], ncovr["x"], ncovr["graph"]),
         tol=RE_TOL,
+        summary_rel=FLAT_RTOL,  # sigma2_1 is flat (#161)
         skip=SKIP,
     )
     _check_re(ref, ours)
@@ -333,6 +335,7 @@ def test_kkp_parity(SPP, ncovr, kw):
         our_args=(y, x, ncovr["graph"]),
         our_kwargs=ours_kw,
         tol=RE_TOL,
+        summary_rel=FLAT_RTOL,  # sigma2_1 is flat (#161)
         skip=(*SKIP, "output"),  # the deprecated class has no output table
     )
     _check_re(ref, ours)
@@ -367,6 +370,7 @@ def test_kkp_full_weights_rebaselined(P, SPP, ncovr, monkeypatch):
         {"full_weights": True},
         our_args=(y, x, ncovr["graph"]),
         tol=RE_TOL,
+        summary_rel=FLAT_RTOL,  # sigma2_1 is flat (#161)
         skip=(*SKIP, "output"),
     )
     _check_re(ref, ours)
@@ -393,6 +397,7 @@ def test_kkp_regimes_parity(SPP, ncovr, repeat):
         kw,
         our_args=(y, x, ncovr["graph"]),
         tol=RE_TOL,
+        summary_rel=FLAT_RTOL,  # sigma2_1 is flat (#161)
         skip=(*SKIP, "output", "x", "chow"),
     )
     _check_re(ref, ours)
