@@ -104,7 +104,11 @@ html_title = f"torchspreg {version}"
 
 # linkcheck: known false positives
 linkcheck_anchors_ignore_for_url = [r"https://docs\.pytorch\.org/.*"]  # JS anchors
-linkcheck_ignore = [r"https://doi\.org/10\.1080/.*"]  # tandfonline returns 403 to bots
+# Publishers that return 403 to bots (Taylor & Francis, Chicago, Oxford, Wiley,
+# SIAM, SAGE, CRC, JSTOR); these DOIs were checked against Crossref (#114).
+linkcheck_ignore = [
+    r"https://doi\.org/10\.(1080|1086|1093|1111|1137|1177|1201|2307)/.*"
+]
 linkcheck_timeout = 60  # lib.stat.cmu.edu is slow at times
 
 
