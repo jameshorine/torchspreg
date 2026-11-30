@@ -52,13 +52,16 @@ The regression is the paper's equation (8):
 
 $$
 \begin{aligned}
-\ln(\text{median value}_i) ={}& \beta_1 + \beta_2\,\text{income}_i
-  + \beta_3\,\text{income}_i^2 + \beta_4\,\text{income}_i^3
-  + \beta_5 \ln(\text{median age}_i) \\
-&+ \beta_6 \ln\frac{\text{total rooms}_i}{\text{population}_i}
-  + \beta_7 \ln\frac{\text{bedrooms}_i}{\text{population}_i}
-  + \beta_8 \ln\frac{\text{population}_i}{\text{households}_i}
-  + \beta_9 \ln(\text{households}_i) + u_i
+\ln(\text{median value}_i) ={}& \beta_1 \\
+&+ \beta_2\,\text{income}_i \\
+&+ \beta_3\,\text{income}_i^2 \\
+&+ \beta_4\,\text{income}_i^3 \\
+&+ \beta_5 \ln(\text{median age}_i) \\
+&+ \beta_6 \ln(\text{total rooms}_i / \text{population}_i) \\
+&+ \beta_7 \ln(\text{bedrooms}_i / \text{population}_i) \\
+&+ \beta_8 \ln(\text{population}_i / \text{households}_i) \\
+&+ \beta_9 \ln(\text{households}_i) \\
+&+ u_i
 \end{aligned}
 $$
 
