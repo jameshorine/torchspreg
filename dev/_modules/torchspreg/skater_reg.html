@@ -17,7 +17,7 @@
     
     
       
-        <title>torchspreg.skater_reg - torchspreg 0.1.1.dev240</title>
+        <title>torchspreg.skater_reg - torchspreg 0.1.dev299</title>
       
     
     
@@ -76,7 +76,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../../index.html" title="torchspreg 0.1.1.dev240" class="md-header__button md-logo" aria-label="torchspreg 0.1.1.dev240" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.1.dev299" class="md-header__button md-logo" aria-label="torchspreg 0.1.dev299" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -89,7 +89,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.1.dev240
+            torchspreg 0.1.dev299
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -289,12 +289,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../../index.html" title="torchspreg 0.1.1.dev240" class="md-nav__button md-logo" aria-label="torchspreg 0.1.1.dev240" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.1.dev299" class="md-nav__button md-logo" aria-label="torchspreg 0.1.dev299" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.1.dev240
+    torchspreg 0.1.dev299
   </label>
   
     <div class="md-nav__source">
@@ -817,6 +817,11 @@
     <span class="n">out</span><span class="o">.</span><span class="n">sum_duplicates</span><span class="p">()</span>
     <span class="n">out</span><span class="o">.</span><span class="n">data</span><span class="p">[:]</span> <span class="o">=</span> <span class="mf">1.0</span>
     <span class="n">out</span><span class="o">.</span><span class="n">sort_indices</span><span class="p">()</span>
+    <span class="c1"># scipy &lt; 1.17's minimum_spanning_tree takes int32 indices only (a raster's</span>
+    <span class="c1"># to_scipy() has int64)</span>
+    <span class="k">if</span> <span class="nb">max</span><span class="p">(</span><span class="n">out</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">out</span><span class="o">.</span><span class="n">nnz</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">np</span><span class="o">.</span><span class="n">iinfo</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">:</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">indices</span> <span class="o">=</span> <span class="n">out</span><span class="o">.</span><span class="n">indices</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">indptr</span> <span class="o">=</span> <span class="n">out</span><span class="o">.</span><span class="n">indptr</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">out</span>
 
 

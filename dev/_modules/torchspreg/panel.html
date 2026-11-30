@@ -17,7 +17,7 @@
     
     
       
-        <title>torchspreg.panel - torchspreg 0.1.1.dev240</title>
+        <title>torchspreg.panel - torchspreg 0.1.dev299</title>
       
     
     
@@ -76,7 +76,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../../index.html" title="torchspreg 0.1.1.dev240" class="md-header__button md-logo" aria-label="torchspreg 0.1.1.dev240" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.1.dev299" class="md-header__button md-logo" aria-label="torchspreg 0.1.dev299" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -89,7 +89,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.1.dev240
+            torchspreg 0.1.dev299
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -289,12 +289,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../../index.html" title="torchspreg 0.1.1.dev240" class="md-nav__button md-logo" aria-label="torchspreg 0.1.1.dev240" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.1.dev299" class="md-nav__button md-logo" aria-label="torchspreg 0.1.dev299" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.1.dev240
+    torchspreg 0.1.dev299
   </label>
   
     <div class="md-nav__source">
@@ -1403,22 +1403,45 @@
     <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">to_cpu64</span><span class="p">(</span><span class="n">U</span><span class="o">.</span><span class="n">detach</span><span class="p">())</span><span class="o">.</span><span class="n">square</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
 
 
+<span class="c1">#: relative eigenvalue below which the equilibrated X'X is singular (#145)</span>
+<span class="n">_RANK_RTOL</span> <span class="o">=</span> <span class="mf">1e-10</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_gram_solve</span><span class="p">(</span><span class="n">xtx</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">xty</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">solve</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``np.linalg.solve(xtx, xty)``, or the pseudo-inverse when the Gram</span>
+<span class="sd">    matrix ``xtx`` is singular (#145).</span>
+
+<span class="sd">    The rank is decided on ``D^-1/2 X'X D^-1/2`` (D = diag X'X), so it does not</span>
+<span class="sd">    depend on the columns' scales, with a cut at 1e-10 of the largest</span>
+<span class="sd">    eigenvalue: ``X'X`` squares ``cond(X)``, so its null directions sit ~1e-16</span>
+<span class="sd">    relative, within 10x of numpy's default ``k * eps`` cut, where the decision</span>
+<span class="sd">    would follow the BLAS's rounding.</span>
+<span class="sd">    """</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">xtx</span><span class="p">)</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">d</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">d</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span> <span class="mf">0.0</span><span class="p">)</span>
+    <span class="n">xs</span> <span class="o">=</span> <span class="n">s</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">xtx</span> <span class="o">*</span> <span class="n">s</span>
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">matrix_rank</span><span class="p">(</span><span class="n">xs</span><span class="p">,</span> <span class="n">hermitian</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="n">_RANK_RTOL</span><span class="p">)</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">d</span><span class="p">):</span>
+        <span class="n">pinv</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">pinv</span><span class="p">(</span><span class="n">xs</span><span class="p">,</span> <span class="n">hermitian</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="n">_RANK_RTOL</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">s</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">pinv</span> <span class="o">@</span> <span class="p">(</span><span class="n">s</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">xty</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">solve</span><span class="p">(</span><span class="n">xtx</span><span class="p">,</span> <span class="n">xty</span><span class="p">)</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_ols</span><span class="p">(</span><span class="n">Y</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">X</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">solve</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">_OLS</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""``spreg.ols.BaseOLS`` core: Gram on the device, ``k x k`` on the CPU.</span>
 
-<span class="sd">    ``solve`` uses ``np.linalg.solve`` (spreg's between regression) and falls</span>
-<span class="sd">    back to the pseudo-inverse for a singular ``X'X``; otherwise the inverse</span>
-<span class="sd">    is formed as spreg does.</span>
+<span class="sd">    ``solve`` uses ``np.linalg.solve`` (spreg's between regression) and the</span>
+<span class="sd">    pseudo-inverse, spreg's fallback, for a rank-deficient ``X'X``</span>
+<span class="sd">    (:func:`_gram_solve`). The rank is checked first: ``solve`` on a</span>
+<span class="sd">    numerically singular ``X'X`` (the time dummies of a two-way model, whose</span>
+<span class="sd">    unit means are constant) returns a rounding-dependent answer instead of</span>
+<span class="sd">    raising.</span>
 <span class="sd">    """</span>
     <span class="n">k</span> <span class="o">=</span> <span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
     <span class="n">G</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">gram</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">Y</span><span class="p">)</span>
     <span class="n">xtx</span><span class="p">,</span> <span class="n">xty</span> <span class="o">=</span> <span class="n">G</span><span class="p">[:</span><span class="n">k</span><span class="p">,</span> <span class="p">:</span><span class="n">k</span><span class="p">],</span> <span class="n">G</span><span class="p">[:</span><span class="n">k</span><span class="p">,</span> <span class="n">k</span><span class="p">:]</span>
     <span class="k">if</span> <span class="n">solve</span><span class="p">:</span>
         <span class="n">xtxi</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">betas</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">xtx</span><span class="p">,</span> <span class="n">xty</span><span class="p">)</span>
-        <span class="k">except</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">LinAlgError</span><span class="p">:</span>
-            <span class="n">betas</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">pinv</span><span class="p">(</span><span class="n">xtx</span><span class="p">)</span> <span class="o">@</span> <span class="n">xty</span>
+        <span class="n">betas</span> <span class="o">=</span> <span class="n">_gram_solve</span><span class="p">(</span><span class="n">xtx</span><span class="p">,</span> <span class="n">xty</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">xtxi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="n">xtx</span><span class="p">)</span>
         <span class="n">betas</span> <span class="o">=</span> <span class="n">xtxi</span> <span class="o">@</span> <span class="n">xty</span>
