@@ -32,13 +32,14 @@ pre-commit install
 
 | Branch | Role | Gate |
 |---|---|---|
-| `feat/N-slug`, `fix/N-slug`, `docs/N-slug`, `ci/N-slug`, `chore/N-slug` | Work on issue N; deleted on merge | Test suite locally |
+| `feat/N-slug`, `fix/N-slug`, `docs/N-slug`, `ci/N-slug`, `chore/N-slug` | Work on issue N; deleted by hand after merge | Test suite locally |
 | `dev` | Integration | PR, branch up to date, required checks: ruff-clean code, the test suite on 6 CI jobs, the docs build |
 | `main` | Releases; promoted from `dev` by a merge commit (never squash) | Same checks; merge commits only |
 | `gh-pages` | Built docs | Written by the docs workflow |
 
 Hotfix: `fix/N-slug` from `main`, PR into `main`, tag, then merge `main` back
-into `dev`. Scale and performance claims are proved by `benchmarks/` on
+into `dev`. GitHub does not delete merged branches automatically, because
+that would delete `dev` when it is promoted (#150). Scale and performance claims are proved by `benchmarks/` on
 dedicated hardware, not by CI.
 
 ## Testing notes
