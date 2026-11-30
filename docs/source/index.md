@@ -39,7 +39,7 @@ user-guide/index
 :caption: Benchmarks
 :hidden:
 
-benchmarks
+benchmarks/index
 ```
 
 ```{toctree}

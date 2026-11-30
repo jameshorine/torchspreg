@@ -406,7 +406,8 @@ The recorded benchmark run (see {ref}`Timings <tutorial-raster-timings>`)
 holds `cheb` fits on MPS in float32 and on the CPU in float64 at each size:
 
 ```{code-cell} ipython3
-root = next(p for p in [Path.cwd(), *Path.cwd().parents] if (p / "benchmarks").is_dir())
+root = next(p for p in [Path.cwd(), *Path.cwd().parents]
+            if (p / "benchmarks" / "results").is_dir())
 rec = json.loads((root / "benchmarks/results/tutorial-raster-small-apple-m2.json").read_text())
 env = rec["environment"]
 by = {(r["n"], r["model"], r["label"]): r for r in rec["results"] if "skipped" not in r}
