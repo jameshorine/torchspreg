@@ -18,7 +18,8 @@ pre-commit install
 ## Workflow
 
 1. Open an issue describing the bug or enhancement.
-2. Work on a branch off `main`. Open a pull request against `main`.
+2. Work on a branch off `dev`, named after the issue, and open a pull request
+   into `dev` that references it.
 3. Every pull request must:
    - pass `pytest torchspreg` (CI runs Linux, macOS and Windows, oldest to
      development dependency versions);
@@ -26,6 +27,19 @@ pre-commit install
    - add or update tests for new behaviour;
    - add or update numpydoc docstrings for public functions and classes.
 4. Do not merge your own pull request; a maintainer reviews and merges it.
+
+### Branches
+
+| Branch | Role | Gate |
+|---|---|---|
+| `feat/N-slug`, `fix/N-slug`, `docs/N-slug`, `ci/N-slug`, `chore/N-slug` | Work on issue N; deleted on merge | Test suite locally |
+| `dev` | Integration | PR, branch up to date, required checks: ruff-clean code, the test suite on 6 CI jobs, the docs build |
+| `main` | Releases; promoted from `dev` by a merge commit (never squash) | Same checks; merge commits only |
+| `gh-pages` | Built docs | Written by the docs workflow |
+
+Hotfix: `fix/N-slug` from `main`, PR into `main`, tag, then merge `main` back
+into `dev`. Scale and performance claims are proved by `benchmarks/` on
+dedicated hardware, not by CI.
 
 ## Testing notes
 
@@ -125,7 +139,8 @@ pinned in `ci/313-oldest.yaml`.
 
 ## Releases
 
-Releases are cut by tagging `vX.Y.Z` on `main`. The `release.yml` workflow
+Releases are cut by tagging `vX.Y.Z` on `main` by hand, after `dev` is
+promoted and CI on `main` is green. The `release.yml` workflow
 builds the distributions, creates a GitHub release with generated notes, and
 publishes to PyPI through trusted publishing. A conda-forge recipe
 (staged-recipes) will follow the first PyPI release.
