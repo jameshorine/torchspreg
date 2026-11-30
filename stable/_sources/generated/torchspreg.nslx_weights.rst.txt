@@ -1,0 +1,6 @@
+﻿torchspreg.nslx\_weights
+========================
+
+.. currentmodule:: torchspreg
+
+.. autofunction:: nslx_weights

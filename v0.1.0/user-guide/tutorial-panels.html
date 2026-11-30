@@ -1,0 +1,2978 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="tutorial.html">
+      
+      
+        <link rel="next" href="tutorial-regimes.html">
+      
+      
+      <link rel="icon" href="">
+    
+    
+      
+        <title>Tutorial: spatial panels, county homicide 1960-90 - torchspreg 0.1.0</title>
+      
+    
+    
+      
+        
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+        <link rel="stylesheet" type="text/css" href="../_static/sphinx_immaterial_theme.6efbe22605a23fcd6.min.css?v=b2ceb110" />
+        <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+        <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#data" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../index.html" title="torchspreg 0.1.0" class="md-header__button md-logo" aria-label="torchspreg 0.1.0" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            torchspreg 0.1.0
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Tutorial: spatial panels, county homicide 1960-90
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/jameshorine/torchspreg" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    torchspreg
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+    
+  
+  
+    <li class="md-tabs__item md-tabs__item--active">
+      <a href="../installation.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Get started</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="index.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>User guide</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../benchmarks.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Benchmarks</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../api.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Reference</span>
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="torchspreg 0.1.0" class="md-nav__button md-logo" aria-label="torchspreg 0.1.0" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+    </a>
+    torchspreg 0.1.0
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/jameshorine/torchspreg" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    torchspreg
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Get started</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Get started</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Installation</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1_2" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../tutorials.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    <span>Tutorials</span>
+    
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1_2" id="__nav_1_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_1_2">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Tutorials</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorial.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Tutorial:<wbr> county homicide rates</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    <span>Tutorial:<wbr> spatial panels, county homicide 1960-<wbr>90</span>
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="#" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Tutorial:<wbr> spatial panels, county homicide 1960-<wbr>90</span>
+    
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary">
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#data" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Data</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#weights" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Weights</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pooled-ols-and-the-baltagi-song-koh-tests" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Pooled OLS and the Baltagi-<wbr>Song-<wbr>Koh tests</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#spatial-panel-models" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Spatial panel models</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pooled-vs-fixed-vs-random-effects" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Pooled vs fixed vs random effects</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#time" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Time</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#agreement-with-spreg" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Agreement with spreg</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#answer" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Answer</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-next" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Where next</span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorial-regimes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Tutorial:<wbr> spatial regimes, South vs rest of the US</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorial-raster.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Tutorial:<wbr> a raster from 10³ to 10⁷ cells</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorial-spatial-ml.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Tutorial:<wbr> the spatial likelihood as a Py<wbr>Torch loss</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="quickstart.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Quick start:<wbr> a drop-<wbr>in for spreg</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>User guide</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            <span>User guide</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>User guide</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Benchmarks</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Benchmarks</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../benchmarks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Benchmark design</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Reference</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Reference</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>API reference</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../references.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>References</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary">
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#data" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Data</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#weights" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Weights</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pooled-ols-and-the-baltagi-song-koh-tests" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Pooled OLS and the Baltagi-<wbr>Song-<wbr>Koh tests</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#spatial-panel-models" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Spatial panel models</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pooled-vs-fixed-vs-random-effects" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Pooled vs fixed vs random effects</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#time" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Time</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#agreement-with-spreg" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Agreement with spreg</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#answer" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Answer</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-next" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Where next</span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset" role="main">
+                
+                
+                  
+
+
+  
+  
+
+<h1 id="tutorial-spatial-panels-county-homicide-1960-90">Tutorial: spatial panels, county homicide 1960-90<a class="headerlink" href="#tutorial-spatial-panels-county-homicide-1960-90" title="Link to this heading">¶</a></h1>
+<p>Do county conditions explain homicide within a county over time, or only the
+differences between counties? And which spatial panel model fits? This
+tutorial answers both with four decades of county homicide rates:</p>
+<table class="docutils data align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Step</p></th>
+<th class="head"><p>Class</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Pooled OLS, tests for unit effects and spatial error</p></td>
+<td><p><a class="reference internal" href="../generated/torchspreg.PooledOLS.html#torchspreg.PooledOLS" title="torchspreg.PooledOLS (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">PooledOLS</span></code></a>, <a class="reference internal" href="../generated/torchspreg.BSK_tests.html#torchspreg.BSK_tests" title="torchspreg.BSK_tests (Python function) — Baltagi, Song and Koh (2003) LM tests for random effects and spatial error correlation in a balanced panel (spreg.diagnostics_panel.BSK_tests)."><code class="xref py py-func docutils literal notranslate"><span class="pre">BSK_tests()</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Fixed effects, spatial lag and error</p></td>
+<td><p><a class="reference internal" href="../generated/torchspreg.ML_LagFE.html#torchspreg.ML_LagFE" title="torchspreg.ML_LagFE (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">ML_LagFE</span></code></a>, <a class="reference internal" href="../generated/torchspreg.ML_ErrorFE.html#torchspreg.ML_ErrorFE" title="torchspreg.ML_ErrorFE (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">ML_ErrorFE</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Random effects, spatial lag and error</p></td>
+<td><p><a class="reference internal" href="../generated/torchspreg.ML_LagRE.html#torchspreg.ML_LagRE" title="torchspreg.ML_LagRE (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">ML_LagRE</span></code></a>, <a class="reference internal" href="../generated/torchspreg.ML_ErrorRE.html#torchspreg.ML_ErrorRE" title="torchspreg.ML_ErrorRE (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">ML_ErrorRE</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Pooled spatial error</p></td>
+<td><p><a class="reference internal" href="../generated/torchspreg.ML_ErrorPooled.html#torchspreg.ML_ErrorPooled" title="torchspreg.ML_ErrorPooled (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">ML_ErrorPooled</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p>GM alternatives to ML</p></td>
+<td><p><a class="reference internal" href="../generated/torchspreg.GM_ErrorPooled.html#torchspreg.GM_ErrorPooled" title="torchspreg.GM_ErrorPooled (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">GM_ErrorPooled</span></code></a>, <a class="reference internal" href="../generated/torchspreg.GM_ErrorRE.html#torchspreg.GM_ErrorRE" title="torchspreg.GM_ErrorRE (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">GM_ErrorRE</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Fixed or random effects</p></td>
+<td><p><code class="xref py py-func docutils literal notranslate"><span class="pre">panel_Hausman()</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>Every fit is checked against spreg at the end. Neither package has a pooled
+spatial lag model.</p>
+<h2 id="data">Data<a class="headerlink" href="#data" title="Link to this heading">¶</a></h2>
+<p>NCOVR’s <code class="docutils literal notranslate"><span class="pre">NAT.shp</span></code> <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../references.html#id11" title="Robert D. Baller, Luc Anselin, Steven F. Messner, Glenn Deane, and Darnell F. Hawkins. Structural covariates of U.S. county homicide rates: incorporating spatial effects. Criminology, 39(3):561–588, 2001. doi:10.1111/j.1745-9125.2001.tb00933.x.">Baller <em>et al.</em>, 2001</a>]</span> holds the 3,085 counties of the
+contiguous US, with each variable measured in four decades (suffixes <code class="docutils literal notranslate"><span class="pre">60</span></code>,
+<code class="docutils literal notranslate"><span class="pre">70</span></code>, <code class="docutils literal notranslate"><span class="pre">80</span></code>, <code class="docutils literal notranslate"><span class="pre">90</span></code>). <code class="docutils literal notranslate"><span class="pre">libpysal.examples.get_path</span></code> downloads it on first use:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">contextlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">libpysal</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">spreg</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">libpysal.graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">Graph</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">torchspreg</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torchspreg</span><span class="w"> </span><span class="kn">import</span> <span class="n">PanelOperator</span>
+
+<span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="ne">FutureWarning</span><span class="p">)</span>
+
+<span class="n">decades</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"60"</span><span class="p">,</span> <span class="s2">"70"</span><span class="p">,</span> <span class="s2">"80"</span><span class="p">,</span> <span class="s2">"90"</span><span class="p">]</span>
+<span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"HR"</span><span class="p">,</span> <span class="s2">"RD"</span><span class="p">,</span> <span class="s2">"PS"</span><span class="p">,</span> <span class="s2">"UE"</span><span class="p">,</span> <span class="s2">"DV"</span><span class="p">,</span> <span class="s2">"MA"</span><span class="p">]</span>
+<span class="n">nat</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">read_file</span><span class="p">(</span><span class="n">libpysal</span><span class="o">.</span><span class="n">examples</span><span class="o">.</span><span class="n">get_path</span><span class="p">(</span><span class="s2">"NAT.shp"</span><span class="p">))</span>
+<span class="n">steps</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"read NAT.shp"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">nat</span><span class="p">)}</span>
+<span class="n">nat</span> <span class="o">=</span> <span class="n">nat</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">v</span><span class="si">}{</span><span class="n">d</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">names</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">decades</span><span class="p">])</span>
+<span class="n">nat</span> <span class="o">=</span> <span class="n">nat</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">steps</span><span class="p">[</span><span class="s2">"drop missing values"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">nat</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">steps</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"counties"</span><span class="p">)</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>counties</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>read NAT.shp</th>
+      <td>3085</td>
+    </tr>
+    <tr>
+      <th>drop missing values</th>
+      <td>3085</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>No value is missing and nothing is transformed. Rows keep the file’s order in
+every decade, and every model and the spreg reference share it.</p>
+<table class="docutils data align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Variable</p></th>
+<th class="head"><p>Meaning</p></th>
+<th class="head"><p>Unit</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">HR</span></code></p></td>
+<td><p>homicides per 100,000 people, three-year average centred on the census year</p></td>
+<td><p>rate</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">RD</span></code></p></td>
+<td><p>resource deprivation: principal component of % black, log median family income, Gini of family income, % female-headed families, % families in poverty <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../references.html#id30" title="Kenneth C. Land, Patricia L. McCall, and Lawrence E. Cohen. Structural covariates of homicide rates: are there any invariances across time and social space? American Journal of Sociology, 95(4):922–963, 1990. doi:10.1086/229381.">Land <em>et al.</em>, 1990</a>]</span></p></td>
+<td><p>index, standardized within each decade</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">PS</span></code></p></td>
+<td><p>population structure: principal component of log population and log population density <span class="bibtex-citation" id="id3">[<a class="reference internal" href="../references.html#id30" title="Kenneth C. Land, Patricia L. McCall, and Lawrence E. Cohen. Structural covariates of homicide rates: are there any invariances across time and social space? American Journal of Sociology, 95(4):922–963, 1990. doi:10.1086/229381.">Land <em>et al.</em>, 1990</a>]</span></p></td>
+<td><p>index, standardized within each decade</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">UE</span></code></p></td>
+<td><p>unemployment rate</p></td>
+<td><p>%</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DV</span></code></p></td>
+<td><p>males aged 14 and over (15 and over in 1980-90) who are divorced</p></td>
+<td><p>%</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MA</span></code></p></td>
+<td><p>median age</p></td>
+<td><p>years</p></td>
+</tr>
+</tbody>
+</table>
+<p>The panel classes take the data <strong>wide</strong>: <code class="docutils literal notranslate"><span class="pre">y</span></code> has one column per decade, and
+<code class="docutils literal notranslate"><span class="pre">x</span></code> groups the <span class="math notranslate nohighlight">\(T\)</span> columns of each variable. Internally they stack it
+<strong>long</strong>, decade by decade (time-major): rows <code class="docutils literal notranslate"><span class="pre">0:N</span></code> are 1960. Names lose their
+digits (<code class="docutils literal notranslate"><span class="pre">HR60</span></code> becomes <code class="docutils literal notranslate"><span class="pre">HR</span></code>):</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">y</span> <span class="o">=</span> <span class="n">nat</span><span class="p">[[</span><span class="sa">f</span><span class="s2">"HR</span><span class="si">{</span><span class="n">d</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">decades</span><span class="p">]]</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">nat</span><span class="p">[[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">v</span><span class="si">}{</span><span class="n">d</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">names</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">decades</span><span class="p">]]</span>
+<span class="n">N</span><span class="p">,</span> <span class="n">T</span> <span class="o">=</span> <span class="n">y</span><span class="o">.</span><span class="n">shape</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"N = </span><span class="si">{</span><span class="n">N</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> counties, T = </span><span class="si">{</span><span class="n">T</span><span class="si">}</span><span class="s2"> decades, NT = </span><span class="si">{</span><span class="n">N</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">T</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> observations"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"x columns:"</span><span class="p">,</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">columns</span><span class="p">[:</span><span class="mi">6</span><span class="p">]),</span> <span class="s2">"..."</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>N = 3,085 counties, T = 4 decades, NT = 12,340 observations
+x columns: RD60, RD70, RD80, RD90, PS60, PS70 ...
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>The same data long, with the decade means:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">long</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">v</span><span class="p">:</span> <span class="n">nat</span><span class="p">[[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">v</span><span class="si">}{</span><span class="n">d</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">decades</span><span class="p">]]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+                     <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">names</span><span class="p">})</span>                    <span class="c1"># time-major</span>
+<span class="n">long</span><span class="p">[</span><span class="s2">"decade"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">([</span><span class="mi">1960</span><span class="p">,</span> <span class="mi">1970</span><span class="p">,</span> <span class="mi">1980</span><span class="p">,</span> <span class="mi">1990</span><span class="p">],</span> <span class="n">N</span><span class="p">)</span>
+<span class="n">long</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"decade"</span><span class="p">)[</span><span class="n">names</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+    <span class="o">**</span><span class="p">{</span><span class="s2">"HR = 0"</span><span class="p">:</span> <span class="n">long</span><span class="o">.</span><span class="n">HR</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">long</span><span class="o">.</span><span class="n">decade</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()})</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>HR</th>
+      <th>RD</th>
+      <th>PS</th>
+      <th>UE</th>
+      <th>DV</th>
+      <th>MA</th>
+      <th>HR = 0</th>
+    </tr>
+    <tr>
+      <th>decade</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>1960</th>
+      <td>4.50</td>
+      <td>-0.0</td>
+      <td>-0.0</td>
+      <td>5.16</td>
+      <td>1.90</td>
+      <td>29.13</td>
+      <td>882</td>
+    </tr>
+    <tr>
+      <th>1970</th>
+      <td>6.38</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>4.51</td>
+      <td>2.41</td>
+      <td>29.90</td>
+      <td>729</td>
+    </tr>
+    <tr>
+      <th>1980</th>
+      <td>6.93</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>6.78</td>
+      <td>4.61</td>
+      <td>31.06</td>
+      <td>556</td>
+    </tr>
+    <tr>
+      <th>1990</th>
+      <td>6.18</td>
+      <td>0.0</td>
+      <td>-0.0</td>
+      <td>6.65</td>
+      <td>7.16</td>
+      <td>34.41</td>
+      <td>636</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<ul class="simple">
+<li><p>Homicide rose from 1960 to 1980 and fell by 1990; divorce and median age
+rose throughout. Every model below has decade effects
+(<code class="docutils literal notranslate"><span class="pre">time_effects=True</span></code>), so these national changes do not count as effects of
+the regressors.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">RD</span></code> and <code class="docutils literal notranslate"><span class="pre">PS</span></code> have mean 0 in every decade: a change in them is a change in
+the county’s position relative to other counties that decade.</p></li>
+<li><p>Counties with no homicide in a decade keep their zero rate.</p></li>
+</ul>
+<p>Fixed effects use only the variation within counties over time. Its share of
+each variable’s variance, after removing the decade means:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">county</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">N</span><span class="p">),</span> <span class="n">T</span><span class="p">)</span>
+<span class="n">dev</span> <span class="o">=</span> <span class="n">long</span><span class="p">[</span><span class="n">names</span><span class="p">]</span> <span class="o">-</span> <span class="n">long</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"decade"</span><span class="p">)[</span><span class="n">names</span><span class="p">]</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="s2">"mean"</span><span class="p">)</span>
+<span class="n">within</span> <span class="o">=</span> <span class="n">dev</span> <span class="o">-</span> <span class="n">dev</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">county</span><span class="p">)</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="s2">"mean"</span><span class="p">)</span>
+<span class="p">(</span><span class="n">within</span><span class="o">.</span><span class="n">var</span><span class="p">()</span> <span class="o">/</span> <span class="n">dev</span><span class="o">.</span><span class="n">var</span><span class="p">())</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"within-county share"</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span><span class="o">.</span><span class="n">T</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>HR</th>
+      <th>RD</th>
+      <th>PS</th>
+      <th>UE</th>
+      <th>DV</th>
+      <th>MA</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>within-county share</th>
+      <td>0.38</td>
+      <td>0.1</td>
+      <td>0.01</td>
+      <td>0.27</td>
+      <td>0.2</td>
+      <td>0.15</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>Population structure barely moves within a county (1% of its variance), so
+fixed effects estimate its coefficient from little information.</p>
+<h2 id="weights">Weights<a class="headerlink" href="#weights" title="Link to this heading">¶</a></h2>
+<p>Queen contiguity on all 3,085 counties, row-standardized (zero diagonal):</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">w</span> <span class="o">=</span> <span class="n">Graph</span><span class="o">.</span><span class="n">build_contiguity</span><span class="p">(</span><span class="n">nat</span><span class="p">,</span> <span class="n">rook</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="s2">"r"</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">({</span>
+    <span class="s2">"counties"</span><span class="p">:</span> <span class="n">w</span><span class="o">.</span><span class="n">n</span><span class="p">,</span>
+    <span class="s2">"nonzero weights"</span><span class="p">:</span> <span class="n">w</span><span class="o">.</span><span class="n">nonzero</span><span class="p">,</span>
+    <span class="s2">"neighbours, mean"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">w</span><span class="o">.</span><span class="n">cardinalities</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+    <span class="s2">"islands"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">isolates</span><span class="p">),</span>
+    <span class="s2">"connected components"</span><span class="p">:</span> <span class="n">w</span><span class="o">.</span><span class="n">n_components</span><span class="p">,</span>
+<span class="p">},</span> <span class="n">name</span><span class="o">=</span><span class="s2">"value"</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">object</span><span class="p">)</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>counties</th>
+      <td>3085</td>
+    </tr>
+    <tr>
+      <th>nonzero weights</th>
+      <td>18168</td>
+    </tr>
+    <tr>
+      <th>neighbours, mean</th>
+      <td>5.89</td>
+    </tr>
+    <tr>
+      <th>islands</th>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>connected components</th>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>No county is an island, so no island policy is needed. The neighbour counts:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">w</span><span class="o">.</span><span class="n">cardinalities</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">sort_index</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"counties"</span><span class="p">)</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span><span class="o">.</span><span class="n">T</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>cardinalities</th>
+      <th>1</th>
+      <th>2</th>
+      <th>3</th>
+      <th>4</th>
+      <th>5</th>
+      <th>6</th>
+      <th>7</th>
+      <th>8</th>
+      <th>9</th>
+      <th>10</th>
+      <th>11</th>
+      <th>13</th>
+      <th>14</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>counties</th>
+      <td>24</td>
+      <td>36</td>
+      <td>91</td>
+      <td>281</td>
+      <td>620</td>
+      <td>1037</td>
+      <td>704</td>
+      <td>227</td>
+      <td>50</td>
+      <td>11</td>
+      <td>2</td>
+      <td>1</td>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>The same <span class="math notranslate nohighlight">\(N \times N\)</span> weights apply in every decade. The panel weights are
+<span class="math notranslate nohighlight">\(I_T \otimes W\)</span>; <a class="reference internal" href="../generated/torchspreg.PanelOperator.html#torchspreg.PanelOperator" title="torchspreg.PanelOperator (Python class) — Bases: WeightsOperator"><code class="xref py py-class docutils literal notranslate"><span class="pre">PanelOperator</span></code></a> applies them to the
+<span class="math notranslate nohighlight">\((N, T)\)</span> blocks without forming the Kronecker product:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">P</span> <span class="o">=</span> <span class="n">PanelOperator</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">T</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"I_T kron W: </span><span class="si">{</span><span class="n">P</span><span class="o">.</span><span class="n">n</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> x </span><span class="si">{</span><span class="n">P</span><span class="o">.</span><span class="n">n</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">, applied as T = </span><span class="si">{</span><span class="n">P</span><span class="o">.</span><span class="n">T</span><span class="si">}</span><span class="s2"> products with W"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>I_T kron W: 12,340 x 12,340, applied as T = 4 products with W
+</code></pre></div>
+</div>
+</div>
+</div>
+<h2 id="pooled-ols-and-the-baltagi-song-koh-tests">Pooled OLS and the Baltagi-Song-Koh tests<a class="headerlink" href="#pooled-ols-and-the-baltagi-song-koh-tests" title="Link to this heading">¶</a></h2>
+<p>Pooled OLS ignores the panel: all counties share one intercept (plus decade
+effects). A small helper fits each model with the shared settings and records
+its time:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">kw</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">time_effects</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">name_ds</span><span class="o">=</span><span class="s2">"NCOVR 1960-90"</span><span class="p">,</span> <span class="n">name_w</span><span class="o">=</span><span class="s2">"queen"</span><span class="p">)</span>
+<span class="n">seconds</span> <span class="o">=</span> <span class="p">{}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="bp">cls</span><span class="p">,</span> <span class="o">**</span><span class="n">extra</span><span class="p">):</span>
+    <span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="bp">cls</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">,</span> <span class="o">**</span><span class="n">extra</span><span class="p">)</span>
+    <span class="n">seconds</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">t0</span>
+    <span class="k">return</span> <span class="n">m</span>
+
+
+<span class="n">pooled</span> <span class="o">=</span> <span class="n">fit</span><span class="p">(</span><span class="s2">"PooledOLS"</span><span class="p">,</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">PooledOLS</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pooled</span><span class="o">.</span><span class="n">summary</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>REGRESSION RESULTS
+------------------
+
+SUMMARY OF OUTPUT: POOLED OLS PANEL WITH TIME DUMMIES
+------------------------------------------------------------------------------------
+Data set            :NCOVR 1960-90
+Weights matrix      :       queen
+Dependent Variable  :          HR                Number of Observations:       12340
+Mean dependent var  :      5.9997                Number of Variables   :           9
+S.D. dependent var  :      6.7067                Degrees of Freedom    :       12331
+R-squared           :      0.3572
+Adjusted R-squared  :      0.3568
+Sum squared residual:      356776                F-statistic           :    856.4186
+Sigma-square        :      28.933                Prob(F-statistic)     :           0
+S.E. of regression  :       5.379                Log likelihood        :  -38267.206
+Sigma-square ML     :      28.912                Akaike info criterion :   76552.413
+S.E of regression ML:      5.3770                Schwarz criterion     :   76619.198
+
+------------------------------------------------------------------------------------
+            Variable     Coefficient       Std.Error     t-Statistic     Probability
+------------------------------------------------------------------------------------
+            CONSTANT         9.75070         0.37538        25.97524         0.00000
+                  RD         3.74620         0.05258        71.24919         0.00000
+                  PS         1.02110         0.05106        19.99696         0.00000
+                  UE        -0.22698         0.01863       -12.18188         0.00000
+                  DV         1.05482         0.03736        28.23156         0.00000
+                  MA        -0.20867         0.01175       -17.76042         0.00000
+              time_2         1.35520         0.13929         9.72952         0.00000
+              time_3         0.33746         0.16916         1.99495         0.04607
+              time_4        -2.43090         0.23931       -10.15809         0.00000
+------------------------------------------------------------------------------------
+Warning: Assuming panel is in wide format.
+y[:, 0] refers to T0, y[:, 1] refers to T1, etc.
+x[:, 0:T] refers to T periods of k1, x[:, T+1:2T] refers to k2, etc.
+
+SPATIAL DIAGNOSTIC TESTS
+------------------------------------------------------------------------------------
+TEST                             DF        VALUE           PROB
+LM Marginal RE (LM1)             1        25.5080        0.00000
+LM Marginal Spatial (LM2)        1        32.9150        0.00000
+LM Joint (LMJ)                   2      1734.0556        0.00000
+================================ END OF REPORT =====================================
+</code></pre></div>
+</div>
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>
+</code></pre></div>
+</div>
+</div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">time_2</span></code> to <code class="docutils literal notranslate"><span class="pre">time_4</span></code> are the decade effects (1970-90 against 1960).</p>
+<p>The Baltagi-Song-Koh tests <span class="bibtex-citation" id="id4">[<a class="reference internal" href="../references.html#id12" title="Badi H. Baltagi, Seuck Heun Song, and Won Koh. Testing panel data regression models with spatial error correlation. Journal of Econometrics, 117(1):123–150, 2003. doi:10.1016/S0304-4076(03)00120-9.">Baltagi <em>et al.</em>, 2003</a>]</span> ask whether the pooled
+residuals hide county effects (random effects), spatial error correlation, or
+both. The conditional tests allow for the other effect:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+<span class="n">bsk</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">BSK_tests</span><span class="p">(</span><span class="n">pooled</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span>  <span class="c1"># refits RE and the pooled SEM as needed</span>
+<span class="n">seconds</span><span class="p">[</span><span class="s2">"BSK_tests"</span><span class="p">]</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">t0</span>
+<span class="n">bsk</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Test</th>
+      <th>Statistic</th>
+      <th>df</th>
+      <th>p-value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>LM Marginal RE (LM1)</td>
+      <td>25.507995</td>
+      <td>1</td>
+      <td>8.035679e-144</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>LM Marginal Spatial (LM2)</td>
+      <td>32.915009</td>
+      <td>1</td>
+      <td>6.702985e-238</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>LM Joint (LMJ)</td>
+      <td>1734.055623</td>
+      <td>2</td>
+      <td>0.000000e+00</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>LM Conditional Spatial</td>
+      <td>21.674620</td>
+      <td>1</td>
+      <td>1.780821e-104</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>LM Conditional RE</td>
+      <td>15.117839</td>
+      <td>1</td>
+      <td>6.176512e-52</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>LM1, LM2 and the two conditional tests are standard normal with one-sided
+p-values (the <code class="docutils literal notranslate"><span class="pre">df</span></code> column is spreg’s layout); LMJ’s p-value is a mixture of
+<span class="math notranslate nohighlight">\(\chi^2_1\)</span> and <span class="math notranslate nohighlight">\(\chi^2_2\)</span>.</p>
+<p>All five reject (<span class="math notranslate nohighlight">\(p &lt; 10^{-50}\)</span>): the panel has county effects and spatial
+error correlation, and each remains given the other. Pooled OLS is
+misspecified.</p>
+<h2 id="spatial-panel-models">Spatial panel models<a class="headerlink" href="#spatial-panel-models" title="Link to this heading">¶</a></h2>
+<p>Fixed effects (FE) give each county its own intercept and use only changes
+within counties. Random effects (RE) treat the county intercepts as draws
+uncorrelated with the regressors and use both kinds of variation
+<span class="bibtex-citation" id="id5">[<a class="reference internal" href="../references.html#id17" title="J. Paul Elhorst. Specification and estimation of spatial panel data models. International Regional Science Review, 26(3):244–268, 2003. doi:10.1177/0160017603253791.">Elhorst, 2003</a>, <a class="reference internal" href="../references.html#id18" title="J. Paul Elhorst. Spatial Econometrics: From Cross-Sectional Data to Spatial Panels. Springer, Berlin, 2014. doi:10.1007/978-3-642-40340-8.">Elhorst, 2014</a>]</span>. Both come with a spatial lag
+(<span class="math notranslate nohighlight">\(\rho W y\)</span>) or a spatial error (<span class="math notranslate nohighlight">\(\lambda W u\)</span>):</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">models</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"pooled OLS"</span><span class="p">:</span> <span class="n">pooled</span><span class="p">,</span>
+    <span class="s2">"pooled error"</span><span class="p">:</span> <span class="n">fit</span><span class="p">(</span><span class="s2">"ML_ErrorPooled"</span><span class="p">,</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">ML_ErrorPooled</span><span class="p">),</span>
+    <span class="s2">"pooled error GM"</span><span class="p">:</span> <span class="n">fit</span><span class="p">(</span><span class="s2">"GM_ErrorPooled"</span><span class="p">,</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">GM_ErrorPooled</span><span class="p">),</span>
+    <span class="s2">"FE lag"</span><span class="p">:</span> <span class="n">fit</span><span class="p">(</span><span class="s2">"ML_LagFE"</span><span class="p">,</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">ML_LagFE</span><span class="p">),</span>
+    <span class="s2">"FE error"</span><span class="p">:</span> <span class="n">fit</span><span class="p">(</span><span class="s2">"ML_ErrorFE"</span><span class="p">,</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">ML_ErrorFE</span><span class="p">),</span>
+    <span class="s2">"RE lag"</span><span class="p">:</span> <span class="n">fit</span><span class="p">(</span><span class="s2">"ML_LagRE"</span><span class="p">,</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">ML_LagRE</span><span class="p">),</span>
+    <span class="s2">"RE error"</span><span class="p">:</span> <span class="n">fit</span><span class="p">(</span><span class="s2">"ML_ErrorRE"</span><span class="p">,</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">ML_ErrorRE</span><span class="p">),</span>
+    <span class="s2">"RE error GM"</span><span class="p">:</span> <span class="n">fit</span><span class="p">(</span><span class="s2">"GM_ErrorRE"</span><span class="p">,</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">GM_ErrorRE</span><span class="p">),</span>
+<span class="p">}</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">models</span><span class="p">[</span><span class="s2">"FE error"</span><span class="p">]</span><span class="o">.</span><span class="n">summary</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>REGRESSION RESULTS
+------------------
+
+SUMMARY OF OUTPUT: ML SPATIAL ERROR PANEL MODEL - FIXED EFFECTS WITH TIME EFFECTS
+------------------------------------------------------------------------------------
+Data set            :NCOVR 1960-90
+Weights matrix      :       queen
+Dependent Variable  :          HR                Number of Observations:       12340
+Mean dependent var  :     -0.0000                Number of Variables   :           8
+S.D. dependent var  :      4.2154                Degrees of Freedom    :       12332
+Pseudo R-squared    :      0.0603
+Log likelihood      : -34811.6213
+Sigma-square ML     :     16.4340                Akaike info criterion :   69639.243
+S.E of regression   :      4.0539                Schwarz criterion     :   69698.607
+Individual FE mean  :      6.9822
+
+------------------------------------------------------------------------------------
+            Variable     Coefficient       Std.Error     z-Statistic     Probability
+------------------------------------------------------------------------------------
+                  RD         1.23803         0.13332         9.28628         0.00000
+                  PS        -2.56021         0.36884        -6.94117         0.00000
+                  UE        -0.06213         0.02665        -2.33153         0.01973
+                  DV         0.31272         0.06438         4.85716         0.00000
+                  MA        -0.09461         0.02347        -4.03147         0.00006
+              time_2         1.76300         0.13016        13.54454         0.00000
+              time_3         1.86360         0.21961         8.48595         0.00000
+              time_4         0.63151         0.37623         1.67851         0.09325
+              lambda         0.16476         0.01409        11.69525         0.00000
+------------------------------------------------------------------------------------
+Warning: Assuming panel is in wide format.
+y[:, 0] refers to T0, y[:, 1] refers to T1, etc.
+x[:, 0:T] refers to T periods of k1, x[:, T+1:2T] refers to k2, etc.
+================================ END OF REPORT =====================================
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>The GM models <span class="bibtex-citation" id="id6">[<a class="reference internal" href="../references.html#id9" title="Irani Arraiz, David M. Drukker, Harry H. Kelejian, and Ingmar R. Prucha. A spatial Cliff-Ord-type model with heteroskedastic innovations: small and large sample results. Journal of Regional Science, 50(2):592–614, 2010. doi:10.1111/j.1467-9787.2009.00618.x.">Arraiz <em>et al.</em>, 2010</a>, <a class="reference internal" href="../references.html#id24" title="Mudit Kapoor, Harry H. Kelejian, and Ingmar R. Prucha. Panel data models with spatially correlated error components. Journal of Econometrics, 140(1):97–130, 2007. doi:10.1016/j.jeconom.2006.09.004.">Kapoor <em>et al.</em>, 2007</a>]</span> estimate <span class="math notranslate nohighlight">\(\lambda\)</span> from moment
+conditions instead of the likelihood, so they have no log-likelihood.</p>
+<h2 id="pooled-vs-fixed-vs-random-effects">Pooled vs fixed vs random effects<a class="headerlink" href="#pooled-vs-fixed-vs-random-effects" title="Link to this heading">¶</a></h2>
+<p>Coefficients (standard errors) of the five regressors and the spatial
+parameter; decade effects are left out:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">column</span><span class="p">(</span><span class="n">m</span><span class="p">):</span>
+    <span class="n">b</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ravel</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">betas</span><span class="p">),</span> <span class="n">index</span><span class="o">=</span><span class="n">m</span><span class="o">.</span><span class="n">name_x</span><span class="p">)</span>
+    <span class="n">se</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ravel</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">std_err</span><span class="p">),</span> <span class="n">index</span><span class="o">=</span><span class="n">m</span><span class="o">.</span><span class="n">name_x</span><span class="p">[:</span><span class="nb">len</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ravel</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">std_err</span><span class="p">))])</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">{</span><span class="n">v</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">b</span><span class="p">[</span><span class="n">v</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">se</span><span class="p">[</span><span class="n">v</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">)"</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">names</span><span class="p">[</span><span class="mi">1</span><span class="p">:]}</span>
+    <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"rho"</span><span class="p">,</span> <span class="s2">"W_HR"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"lambda"</span><span class="p">,</span> <span class="s2">"lambda"</span><span class="p">)]:</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">b</span><span class="p">:</span>
+            <span class="n">rows</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">b</span><span class="p">[</span><span class="n">key</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span> <span class="o">+</span> <span class="p">(</span><span class="sa">f</span><span class="s2">" (</span><span class="si">{</span><span class="n">se</span><span class="p">[</span><span class="n">key</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">)"</span> <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">se</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span>
+    <span class="n">rows</span><span class="p">[</span><span class="s2">"log L"</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ravel</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">logll</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="s2">"logll"</span><span class="p">)</span> <span class="k">else</span> <span class="s2">""</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+
+
+<span class="n">order</span> <span class="o">=</span> <span class="p">[</span><span class="o">*</span><span class="n">names</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="s2">"rho"</span><span class="p">,</span> <span class="s2">"lambda"</span><span class="p">,</span> <span class="s2">"log L"</span><span class="p">]</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="n">column</span><span class="p">(</span><span class="n">m</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">models</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">order</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>RD</th>
+      <th>PS</th>
+      <th>UE</th>
+      <th>DV</th>
+      <th>MA</th>
+      <th>rho</th>
+      <th>lambda</th>
+      <th>log L</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>pooled OLS</th>
+      <td>3.746 (0.053)</td>
+      <td>1.021 (0.051)</td>
+      <td>-0.227 (0.019)</td>
+      <td>1.055 (0.037)</td>
+      <td>-0.209 (0.012)</td>
+      <td></td>
+      <td></td>
+      <td>-38267.2</td>
+    </tr>
+    <tr>
+      <th>pooled error</th>
+      <td>3.504 (0.067)</td>
+      <td>0.887 (0.062)</td>
+      <td>-0.096 (0.022)</td>
+      <td>0.915 (0.043)</td>
+      <td>-0.169 (0.013)</td>
+      <td></td>
+      <td>0.380 (0.012)</td>
+      <td>-37826.7</td>
+    </tr>
+    <tr>
+      <th>pooled error GM</th>
+      <td>3.520 (0.099)</td>
+      <td>0.895 (0.099)</td>
+      <td>-0.104 (0.028)</td>
+      <td>0.922 (0.067)</td>
+      <td>-0.172 (0.016)</td>
+      <td></td>
+      <td>0.426 (0.014)</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>FE lag</th>
+      <td>1.138 (0.125)</td>
+      <td>-2.244 (0.340)</td>
+      <td>-0.060 (0.025)</td>
+      <td>0.308 (0.062)</td>
+      <td>-0.080 (0.022)</td>
+      <td>0.152 (0.014)</td>
+      <td></td>
+      <td>-34820.8</td>
+    </tr>
+    <tr>
+      <th>FE error</th>
+      <td>1.238 (0.133)</td>
+      <td>-2.560 (0.369)</td>
+      <td>-0.062 (0.027)</td>
+      <td>0.313 (0.064)</td>
+      <td>-0.095 (0.023)</td>
+      <td></td>
+      <td>0.165 (0.014)</td>
+      <td>-34811.6</td>
+    </tr>
+    <tr>
+      <th>RE lag</th>
+      <td>2.729 (0.066)</td>
+      <td>0.786 (0.059)</td>
+      <td>-0.120 (0.019)</td>
+      <td>0.775 (0.040)</td>
+      <td>-0.146 (0.013)</td>
+      <td>0.308 (0.012)</td>
+      <td></td>
+      <td>-37641.4</td>
+    </tr>
+    <tr>
+      <th>RE error</th>
+      <td>3.455 (0.070)</td>
+      <td>0.905 (0.067)</td>
+      <td>-0.117 (0.022)</td>
+      <td>0.868 (0.045)</td>
+      <td>-0.177 (0.014)</td>
+      <td></td>
+      <td>0.364 (0.013)</td>
+      <td>-37718.8</td>
+    </tr>
+    <tr>
+      <th>RE error GM</th>
+      <td>3.351 (0.075)</td>
+      <td>0.865 (0.072)</td>
+      <td>-0.088 (0.023)</td>
+      <td>0.815 (0.047)</td>
+      <td>-0.166 (0.015)</td>
+      <td></td>
+      <td>0.354</td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>log L compares only models fitted to the same data: the FE models’ is
+computed on county-demeaned data.</p>
+<p>In the lag models <span class="math notranslate nohighlight">\(\beta\)</span> is not the effect of a regressor (the feedback
+through <span class="math notranslate nohighlight">\(\rho W y\)</span> adds to it), so compare the error models. The fixed-effects
+estimates relative to the random-effects ones:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">est</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">what</span><span class="p">):</span>
+    <span class="n">v</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ravel</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">what</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">m</span><span class="o">.</span><span class="n">name_x</span><span class="p">[:</span><span class="nb">len</span><span class="p">(</span><span class="n">v</span><span class="p">)])[</span><span class="n">names</span><span class="p">[</span><span class="mi">1</span><span class="p">:]]</span>
+
+
+<span class="n">fe</span><span class="p">,</span> <span class="n">re</span> <span class="o">=</span> <span class="n">models</span><span class="p">[</span><span class="s2">"FE error"</span><span class="p">],</span> <span class="n">models</span><span class="p">[</span><span class="s2">"RE error"</span><span class="p">]</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">what</span><span class="si">}</span><span class="s2">, FE / RE"</span><span class="p">:</span> <span class="n">est</span><span class="p">(</span><span class="n">fe</span><span class="p">,</span> <span class="n">what</span><span class="p">)</span> <span class="o">/</span> <span class="n">est</span><span class="p">(</span><span class="n">re</span><span class="p">,</span> <span class="n">what</span><span class="p">)</span>
+              <span class="k">for</span> <span class="n">what</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"betas"</span><span class="p">,</span> <span class="s2">"std_err"</span><span class="p">)})</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>RD</th>
+      <th>PS</th>
+      <th>UE</th>
+      <th>DV</th>
+      <th>MA</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>betas, FE / RE</th>
+      <td>0.36</td>
+      <td>-2.83</td>
+      <td>0.53</td>
+      <td>0.36</td>
+      <td>0.53</td>
+    </tr>
+    <tr>
+      <th>std_err, FE / RE</th>
+      <td>1.90</td>
+      <td>5.47</td>
+      <td>1.19</td>
+      <td>1.43</td>
+      <td>1.62</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<ul class="simple">
+<li><p><strong>Within vs between.</strong> Pooled-error and RE-error estimates are close; FE
+estimates differ. Resource deprivation’s and divorce’s are about a third of
+RE’s, unemployment’s and median age’s about half. Population structure’s changes
+sign, with a standard error 5.5 times RE’s (1% of its variance is within
+counties). Most of the pooled association comes from stable differences
+between counties.</p></li>
+<li><p><strong>Spatial dependence shrinks with fixed effects</strong>: <span class="math notranslate nohighlight">\(\lambda\)</span> falls from
+0.380 (pooled) to 0.165. RE’s (0.364) barely moves: RE assumes its county
+effects are spatially uncorrelated, so their clustering stays in
+<span class="math notranslate nohighlight">\(\lambda\)</span>. Much of the spatial correlation of the pooled residuals is
+persistent county effects that cluster in space.</p></li>
+<li><p><strong>GM and ML give similar coefficients.</strong> GM’s <span class="math notranslate nohighlight">\(\lambda\)</span> is higher in the
+pooled model and slightly lower in the RE model.</p></li>
+</ul>
+<p>The spatial Hausman test <span class="bibtex-citation" id="id7">[<a class="reference internal" href="../references.html#id18" title="J. Paul Elhorst. Spatial Econometrics: From Cross-Sectional Data to Spatial Panels. Springer, Berlin, 2014. doi:10.1007/978-3-642-40340-8.">Elhorst, 2014</a>, <a class="reference internal" href="../references.html#id22" title="Jerry A. Hausman. Specification tests in econometrics. Econometrica, 46(6):1251–1271, 1978. doi:10.2307/1913827.">Hausman, 1978</a>]</span> asks whether the
+county effects are uncorrelated with the regressors, as RE assumes:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">stats</span>
+
+<span class="n">haus</span><span class="p">,</span> <span class="n">rows</span> <span class="o">=</span> <span class="p">{},</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">kind</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"lag"</span><span class="p">,</span> <span class="s2">"error"</span><span class="p">):</span>
+    <span class="n">fe_m</span><span class="p">,</span> <span class="n">re_m</span> <span class="o">=</span> <span class="n">models</span><span class="p">[</span><span class="sa">f</span><span class="s2">"FE </span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2">"</span><span class="p">],</span> <span class="n">models</span><span class="p">[</span><span class="sa">f</span><span class="s2">"RE </span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span>
+    <span class="n">haus</span><span class="p">[</span><span class="n">kind</span><span class="p">]</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">panel_Hausman</span><span class="p">(</span><span class="n">fe_m</span><span class="p">,</span> <span class="n">re_m</span><span class="p">)</span>
+    <span class="c1"># the coefficients panel_Hausman compares (spreg's layout)</span>
+    <span class="n">b_fe</span><span class="p">,</span> <span class="n">b_re</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ravel</span><span class="p">(</span><span class="n">fe_m</span><span class="o">.</span><span class="n">betas</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">ravel</span><span class="p">(</span><span class="n">re_m</span><span class="o">.</span><span class="n">betas</span><span class="p">)</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="n">b_fe</span> <span class="o">-</span> <span class="n">b_re</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"lag"</span> <span class="k">else</span> <span class="n">b_fe</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">b_re</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span>
+    <span class="n">V</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">fe_m</span><span class="o">.</span><span class="n">varb</span><span class="p">)</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">re_m</span><span class="o">.</span><span class="n">varb</span><span class="p">)[</span><span class="mi">1</span><span class="p">:,</span> <span class="mi">1</span><span class="p">:]</span>   <span class="c1"># V_FE - V_RE</span>
+    <span class="n">rows</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2">, all"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="o">*</span><span class="n">haus</span><span class="p">[</span><span class="n">kind</span><span class="p">],</span> <span class="nb">len</span><span class="p">(</span><span class="n">d</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigvalsh</span><span class="p">(</span><span class="n">V</span><span class="p">)</span><span class="o">.</span><span class="n">min</span><span class="p">())</span>
+    <span class="n">d5</span><span class="p">,</span> <span class="n">V5</span> <span class="o">=</span> <span class="n">d</span><span class="p">[:</span><span class="mi">5</span><span class="p">],</span> <span class="n">V</span><span class="p">[:</span><span class="mi">5</span><span class="p">,</span> <span class="p">:</span><span class="mi">5</span><span class="p">]</span>                                    <span class="c1"># the regressors</span>
+    <span class="n">H5</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">d5</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">V5</span><span class="p">,</span> <span class="n">d5</span><span class="p">))</span>
+    <span class="n">rows</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2">, 5 regressors"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">H5</span><span class="p">,</span> <span class="n">stats</span><span class="o">.</span><span class="n">chi2</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="n">H5</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="mi">5</span><span class="p">,</span>
+                                     <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigvalsh</span><span class="p">(</span><span class="n">V5</span><span class="p">)</span><span class="o">.</span><span class="n">min</span><span class="p">())</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"H"</span><span class="p">,</span> <span class="s2">"p-value"</span><span class="p">,</span> <span class="s2">"df"</span><span class="p">,</span> <span class="s2">"min. eigenvalue of V_FE - V_RE"</span><span class="p">]</span>
+             <span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="s2">"</span><span class="si">{:.3g}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><style type="text/css">
+</style>
+<table id="T_73baa">
+  <thead>
+    <tr>
+      <th class="blank level0" >&nbsp;</th>
+      <th id="T_73baa_level0_col0" class="col_heading level0 col0" >H</th>
+      <th id="T_73baa_level0_col1" class="col_heading level0 col1" >p-value</th>
+      <th id="T_73baa_level0_col2" class="col_heading level0 col2" >df</th>
+      <th id="T_73baa_level0_col3" class="col_heading level0 col3" >min. eigenvalue of V_FE - V_RE</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th id="T_73baa_level0_row0" class="row_heading level0 row0" >lag, all</th>
+      <td id="T_73baa_row0_col0" class="data row0 col0" >635</td>
+      <td id="T_73baa_row0_col1" class="data row0 col1" >5.29e-131</td>
+      <td id="T_73baa_row0_col2" class="data row0 col2" >9</td>
+      <td id="T_73baa_row0_col3" class="data row0 col3" >-0.0036</td>
+    </tr>
+    <tr>
+      <th id="T_73baa_level0_row1" class="row_heading level0 row1" >lag, 5 regressors</th>
+      <td id="T_73baa_row1_col0" class="data row1 col0" >483</td>
+      <td id="T_73baa_row1_col1" class="data row1 col1" >3.19e-102</td>
+      <td id="T_73baa_row1_col2" class="data row1 col2" >5</td>
+      <td id="T_73baa_row1_col3" class="data row1 col3" >0.00024</td>
+    </tr>
+    <tr>
+      <th id="T_73baa_level0_row2" class="row_heading level0 row2" >error, all</th>
+      <td id="T_73baa_row2_col0" class="data row2 col0" >709</td>
+      <td id="T_73baa_row2_col1" class="data row2 col1" >6.63e-148</td>
+      <td id="T_73baa_row2_col2" class="data row2 col2" >8</td>
+      <td id="T_73baa_row2_col3" class="data row2 col3" >-0.0249</td>
+    </tr>
+    <tr>
+      <th id="T_73baa_level0_row3" class="row_heading level0 row3" >error, 5 regressors</th>
+      <td id="T_73baa_row3_col0" class="data row3 col0" >709</td>
+      <td id="T_73baa_row3_col1" class="data row3 col1" >4.42e-151</td>
+      <td id="T_73baa_row3_col2" class="data row3 col2" >5</td>
+      <td id="T_73baa_row3_col3" class="data row3 col3" >0.000193</td>
+    </tr>
+  </tbody>
+</table>
+</div></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">all</span></code>: what <code class="docutils literal notranslate"><span class="pre">panel_Hausman</span></code> compares, as spreg: the regressors, decade
+effects and <span class="math notranslate nohighlight">\(\rho\)</span> (lag), or the same without <span class="math notranslate nohighlight">\(\lambda\)</span> (error).</p></li>
+<li><p>With all of them, <span class="math notranslate nohighlight">\(V_{FE} - V_{RE}\)</span> has a negative eigenvalue, so <span class="math notranslate nohighlight">\(H\)</span> is
+not a valid <span class="math notranslate nohighlight">\(\chi^2\)</span> statistic. On the five regressors it is positive
+definite, and <span class="math notranslate nohighlight">\(H\)</span> still rejects.</p></li>
+</ul>
+<p>RE is inconsistent, so fixed effects it is. Between the two FE models, which
+have the same number of parameters:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="p">{</span><span class="s2">"log L"</span><span class="p">:</span> <span class="n">models</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">logll</span><span class="p">,</span> <span class="s2">"AIC"</span><span class="p">:</span> <span class="n">models</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">aic</span><span class="p">}</span>
+              <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"FE lag"</span><span class="p">,</span> <span class="s2">"FE error"</span><span class="p">)})</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>log L</th>
+      <th>AIC</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>FE lag</th>
+      <td>-34820.8</td>
+      <td>69659.5</td>
+    </tr>
+    <tr>
+      <th>FE error</th>
+      <td>-34811.6</td>
+      <td>69639.2</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>The error model has the higher log-likelihood.</p>
+<h2 id="time">Time<a class="headerlink" href="#time" title="Link to this heading">¶</a></h2>
+<p>The fits of this build, in seconds:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"torchspreg, all models and the BSK tests: </span><span class="si">{</span><span class="nb">sum</span><span class="p">(</span><span class="n">seconds</span><span class="o">.</span><span class="n">values</span><span class="p">())</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> s"</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">seconds</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"seconds"</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span><span class="o">.</span><span class="n">T</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>torchspreg, all models and the BSK tests: 10.5 s
+</code></pre></div>
+</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>PooledOLS</th>
+      <th>BSK_tests</th>
+      <th>ML_ErrorPooled</th>
+      <th>GM_ErrorPooled</th>
+      <th>ML_LagFE</th>
+      <th>ML_ErrorFE</th>
+      <th>ML_LagRE</th>
+      <th>ML_ErrorRE</th>
+      <th>GM_ErrorRE</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>seconds</th>
+      <td>0.02</td>
+      <td>0.93</td>
+      <td>0.92</td>
+      <td>0.82</td>
+      <td>0.89</td>
+      <td>0.89</td>
+      <td>1.47</td>
+      <td>4.56</td>
+      <td>0.02</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>spreg fits the same models too, but three of its steps take far longer.
+<code class="docutils literal notranslate"><span class="pre">benchmarks/panel_ncovr.py</span></code> times both packages on one machine and records
+spreg’s estimates; the median of its timed fits:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">rec</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">((</span><span class="n">Path</span><span class="p">(</span><span class="n">torchspreg</span><span class="o">.</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="s2">"benchmarks"</span> <span class="o">/</span> <span class="s2">"results"</span>
+                  <span class="o">/</span> <span class="s2">"panel-ncovr-apple-m2.json"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">())</span>
+<span class="n">env</span> <span class="o">=</span> <span class="n">rec</span><span class="p">[</span><span class="s2">"environment"</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">env</span><span class="p">[</span><span class="s1">'cpu'</span><span class="p">]</span><span class="si">}</span><span class="s2">, spreg </span><span class="si">{</span><span class="n">env</span><span class="p">[</span><span class="s1">'packages'</span><span class="p">][</span><span class="s1">'spreg'</span><span class="p">]</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">rec</span><span class="p">[</span><span class="s1">'design'</span><span class="p">][</span><span class="s1">'timing'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">timing</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">r</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]:</span> <span class="p">{</span><span class="s2">"torchspreg (s)"</span><span class="p">:</span> <span class="n">r</span><span class="p">[</span><span class="s2">"torchspreg"</span><span class="p">][</span><span class="s2">"stats"</span><span class="p">][</span><span class="s2">"median"</span><span class="p">],</span>
+                                    <span class="s2">"spreg (s)"</span><span class="p">:</span> <span class="n">r</span><span class="p">[</span><span class="s2">"spreg"</span><span class="p">][</span><span class="s2">"stats"</span><span class="p">][</span><span class="s2">"median"</span><span class="p">]}</span>
+                       <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rec</span><span class="p">[</span><span class="s2">"results"</span><span class="p">]})</span><span class="o">.</span><span class="n">T</span>
+<span class="n">timing</span><span class="p">[</span><span class="s2">"spreg / torchspreg"</span><span class="p">]</span> <span class="o">=</span> <span class="n">timing</span><span class="p">[</span><span class="s2">"spreg (s)"</span><span class="p">]</span> <span class="o">/</span> <span class="n">timing</span><span class="p">[</span><span class="s2">"torchspreg (s)"</span><span class="p">]</span>
+<span class="n">timing</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>Apple M2, spreg 1.9.2, cold fit + 2 timed fits, no warm-up
+</code></pre></div>
+</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>torchspreg (s)</th>
+      <th>spreg (s)</th>
+      <th>spreg / torchspreg</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>PooledOLS</th>
+      <td>0.01</td>
+      <td>0.00</td>
+      <td>0.59</td>
+    </tr>
+    <tr>
+      <th>ML_LagFE</th>
+      <td>0.75</td>
+      <td>1.78</td>
+      <td>2.36</td>
+    </tr>
+    <tr>
+      <th>ML_ErrorFE</th>
+      <td>0.76</td>
+      <td>1.07</td>
+      <td>1.41</td>
+    </tr>
+    <tr>
+      <th>ML_ErrorPooled</th>
+      <td>0.77</td>
+      <td>27.88</td>
+      <td>36.26</td>
+    </tr>
+    <tr>
+      <th>ML_LagRE</th>
+      <td>1.11</td>
+      <td>2.43</td>
+      <td>2.18</td>
+    </tr>
+    <tr>
+      <th>ML_ErrorRE</th>
+      <td>3.03</td>
+      <td>24.06</td>
+      <td>7.93</td>
+    </tr>
+    <tr>
+      <th>GM_ErrorPooled</th>
+      <td>0.71</td>
+      <td>2.25</td>
+      <td>3.16</td>
+    </tr>
+    <tr>
+      <th>GM_ErrorRE</th>
+      <td>0.01</td>
+      <td>0.01</td>
+      <td>1.07</td>
+    </tr>
+    <tr>
+      <th>BSK_tests</th>
+      <td>0.78</td>
+      <td>27.93</td>
+      <td>35.73</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>Where spreg is slow:</p>
+<table class="docutils data align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>spreg step</p></th>
+<th class="head"><p>what it does</p></th>
+<th class="head"><p>torchspreg</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ML_ErrorPooled</span></code></p></td>
+<td><p>sparse LU of the <span class="math notranslate nohighlight">\(NT \times NT\)</span> matrix <span class="math notranslate nohighlight">\(I - \lambda (I_T \otimes W)\)</span> at every trial <span class="math notranslate nohighlight">\(\lambda\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(T \log\lvert I_N - \lambda W\rvert\)</span> from one <span class="math notranslate nohighlight">\(N \times N\)</span> LU per trial</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ML_ErrorRE</span></code></p></td>
+<td><p>dense <span class="math notranslate nohighlight">\(N \times N\)</span> <span class="math notranslate nohighlight">\(W\)</span>, inverse of <span class="math notranslate nohighlight">\(B'B\)</span> and Cholesky factors</p></td>
+<td><p>sparse LU of <span class="math notranslate nohighlight">\(M = I_N + T\phi BB'\)</span> (<span class="math notranslate nohighlight">\(B = I_N - \lambda W\)</span>, <span class="math notranslate nohighlight">\(\phi = \sigma^2_\mu / \sigma^2_\varepsilon\)</span>, the county-effect to idiosyncratic variance ratio)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">BSK_tests</span></code></p></td>
+<td><p>refits <code class="docutils literal notranslate"><span class="pre">ML_ErrorPooled</span></code> for the conditional RE test</p></td>
+<td><p>the same refit, as above</p></td>
+</tr>
+</tbody>
+</table>
+<h2 id="agreement-with-spreg">Agreement with spreg<a class="headerlink" href="#agreement-with-spreg" title="Link to this heading">¶</a></h2>
+<p>spreg fits the same specifications with the weights from <code class="docutils literal notranslate"><span class="pre">Graph.to_W()</span></code>,
+whose transform is set to <code class="docutils literal notranslate"><span class="pre">&quot;r&quot;</span></code> as the <code class="docutils literal notranslate"><span class="pre">Graph</span></code> says. spreg 1.9.2 prints class
+names while building its summaries; the cell discards them. The cell refits
+the models spreg fits in a few seconds; for the slow three it takes spreg’s
+estimates recorded by <code class="docutils literal notranslate"><span class="pre">benchmarks/panel_ncovr.py</span></code>:</p>
+<table class="docutils data align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>defect in spreg 1.9.2</p></th>
+<th class="head"><p>here</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>models with z-statistics print their class name: a leftover <code class="docutils literal notranslate"><span class="pre">print</span></code> in <code class="docutils literal notranslate"><span class="pre">spreg.output.out_part_top</span></code> (<a class="reference external" href="https://github.com/jameshorine/torchspreg/issues/117">#117</a>)</p></td>
+<td><p>the output is discarded</p></td>
+</tr>
+</tbody>
+</table>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">wW</span> <span class="o">=</span> <span class="n">w</span><span class="o">.</span><span class="n">to_W</span><span class="p">()</span>
+<span class="n">wW</span><span class="o">.</span><span class="n">transform</span> <span class="o">=</span> <span class="s2">"r"</span>
+<span class="n">live</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"PooledOLS"</span><span class="p">,</span> <span class="s2">"ML_LagFE"</span><span class="p">,</span> <span class="s2">"ML_ErrorFE"</span><span class="p">,</span> <span class="s2">"ML_LagRE"</span><span class="p">,</span> <span class="s2">"GM_ErrorPooled"</span><span class="p">,</span>
+        <span class="s2">"GM_ErrorRE"</span><span class="p">]</span>
+<span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+<span class="k">with</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">redirect_stdout</span><span class="p">(</span><span class="n">io</span><span class="o">.</span><span class="n">StringIO</span><span class="p">()),</span> <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">():</span>
+    <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">)</span>  <span class="c1"># spreg's pandas/NumPy warnings</span>
+    <span class="n">ref</span> <span class="o">=</span> <span class="p">{</span><span class="n">c</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">spreg</span><span class="p">,</span> <span class="n">c</span><span class="p">)(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">wW</span><span class="p">,</span> <span class="n">time_effects</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">live</span><span class="p">}</span>
+    <span class="n">ref_haus</span> <span class="o">=</span> <span class="n">spreg</span><span class="o">.</span><span class="n">panel_Hausman</span><span class="p">(</span><span class="n">ref</span><span class="p">[</span><span class="s2">"ML_LagFE"</span><span class="p">],</span> <span class="n">ref</span><span class="p">[</span><span class="s2">"ML_LagRE"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"spreg, </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">live</span><span class="p">)</span><span class="si">}</span><span class="s2"> models: </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">t0</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> s"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>spreg, 6 models: 12.5 s
+</code></pre></div>
+</div>
+</div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">ML_LagRE</span></code>’s standard errors are checked against its <code class="docutils literal notranslate"><span class="pre">spreg_compat=True</span></code> fit
+(spreg PR 215, table below); only that of <code class="docutils literal notranslate"><span class="pre">phi</span></code> (<code class="docutils literal notranslate"><span class="pre">ML_LagRE</span></code>’s quasi-demeaning
+parameter) moves materially:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">compat</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">ML_LagRE</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">spreg_compat</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"torchspreg"</span><span class="p">:</span> <span class="n">models</span><span class="p">[</span><span class="s2">"RE lag"</span><span class="p">]</span><span class="o">.</span><span class="n">std_err</span><span class="p">,</span>
+              <span class="s2">"spreg_compat=True"</span><span class="p">:</span> <span class="n">compat</span><span class="o">.</span><span class="n">std_err</span><span class="p">,</span>
+              <span class="s2">"spreg"</span><span class="p">:</span> <span class="n">ref</span><span class="p">[</span><span class="s2">"ML_LagRE"</span><span class="p">]</span><span class="o">.</span><span class="n">std_err</span><span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="n">compat</span><span class="o">.</span><span class="n">name_x</span><span class="p">)</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>torchspreg</th>
+      <th>spreg_compat=True</th>
+      <th>spreg</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>W_HR</th>
+      <td>0.011752</td>
+      <td>0.011753</td>
+      <td>0.011753</td>
+    </tr>
+    <tr>
+      <th>phi</th>
+      <td>0.011220</td>
+      <td>0.010969</td>
+      <td>0.010969</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">ours</span> <span class="o">=</span> <span class="p">{</span><span class="nb">type</span><span class="p">(</span><span class="n">m</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">:</span> <span class="n">m</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">models</span><span class="o">.</span><span class="n">values</span><span class="p">()}</span>
+<span class="n">recorded</span> <span class="o">=</span> <span class="p">{</span><span class="n">r</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]:</span> <span class="n">r</span><span class="p">[</span><span class="s2">"spreg_estimates"</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rec</span><span class="p">[</span><span class="s2">"results"</span><span class="p">]}</span>
+<span class="c1"># (rtol, atol) of the parity issues: #33 FE and pooled ML (s.e. at vm's rtol),</span>
+<span class="c1"># #41 RE ML, #42 GM (s.e. as test_panel_gm); PooledOLS is closed form</span>
+<span class="n">issue</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"PooledOLS"</span><span class="p">:</span> <span class="s2">"OLS"</span><span class="p">,</span> <span class="s2">"ML_LagFE"</span><span class="p">:</span> <span class="s2">"#33"</span><span class="p">,</span> <span class="s2">"ML_ErrorFE"</span><span class="p">:</span> <span class="s2">"#33"</span><span class="p">,</span>
+         <span class="s2">"ML_ErrorPooled"</span><span class="p">:</span> <span class="s2">"#33"</span><span class="p">,</span> <span class="s2">"ML_LagRE"</span><span class="p">:</span> <span class="s2">"#41"</span><span class="p">,</span> <span class="s2">"ML_ErrorRE"</span><span class="p">:</span> <span class="s2">"#41"</span><span class="p">,</span>
+         <span class="s2">"GM_ErrorPooled"</span><span class="p">:</span> <span class="s2">"#42"</span><span class="p">,</span> <span class="s2">"GM_ErrorRE"</span><span class="p">:</span> <span class="s2">"#42"</span><span class="p">}</span>
+<span class="n">TOL</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"OLS"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"betas"</span><span class="p">:</span> <span class="p">(</span><span class="mf">1e-8</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="s2">"std. errors"</span><span class="p">:</span> <span class="p">(</span><span class="mf">1e-8</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="s2">"log L"</span><span class="p">:</span> <span class="p">(</span><span class="mf">1e-8</span><span class="p">,</span> <span class="mi">0</span><span class="p">)},</span>
+       <span class="s2">"#33"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"betas"</span><span class="p">:</span> <span class="p">(</span><span class="mf">1e-6</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="s2">"std. errors"</span><span class="p">:</span> <span class="p">(</span><span class="mf">2e-6</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="s2">"log L"</span><span class="p">:</span> <span class="p">(</span><span class="mf">1e-9</span><span class="p">,</span> <span class="mi">0</span><span class="p">)},</span>
+       <span class="s2">"#41"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"betas"</span><span class="p">:</span> <span class="p">(</span><span class="mf">1e-6</span><span class="p">,</span> <span class="mf">1e-8</span><span class="p">),</span> <span class="s2">"std. errors"</span><span class="p">:</span> <span class="p">(</span><span class="mf">1e-5</span><span class="p">,</span> <span class="mf">1e-10</span><span class="p">),</span>
+               <span class="s2">"log L"</span><span class="p">:</span> <span class="p">(</span><span class="mf">1e-8</span><span class="p">,</span> <span class="mi">0</span><span class="p">)},</span>
+       <span class="s2">"#42"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"betas"</span><span class="p">:</span> <span class="p">(</span><span class="mf">1e-6</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="s2">"std. errors"</span><span class="p">:</span> <span class="p">(</span><span class="mf">1e-5</span><span class="p">,</span> <span class="mf">1e-10</span><span class="p">)}}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">check</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">what</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">tol</span><span class="p">,</span> <span class="n">names</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ravel</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="nb">float</span><span class="p">)),</span> <span class="n">np</span><span class="o">.</span><span class="n">ravel</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span>
+    <span class="n">rtol</span><span class="p">,</span> <span class="n">atol</span> <span class="o">=</span> <span class="n">tol</span>
+    <span class="n">diff</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">a</span> <span class="o">-</span> <span class="n">b</span><span class="p">)</span>
+    <span class="n">rel</span> <span class="o">=</span> <span class="n">diff</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"model"</span><span class="p">:</span> <span class="n">model</span><span class="p">,</span> <span class="s2">"quantity"</span><span class="p">:</span> <span class="n">what</span><span class="p">,</span> <span class="s2">"spreg"</span><span class="p">:</span> <span class="n">source</span><span class="p">,</span>
+            <span class="s2">"max abs. diff."</span><span class="p">:</span> <span class="n">diff</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span> <span class="s2">"max rel. diff."</span><span class="p">:</span> <span class="n">rel</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span>
+            <span class="s2">"at"</span><span class="p">:</span> <span class="s2">""</span> <span class="k">if</span> <span class="n">names</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">names</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">rel</span><span class="o">.</span><span class="n">argmax</span><span class="p">())],</span>
+            <span class="s2">"rtol"</span><span class="p">:</span> <span class="n">rtol</span><span class="p">,</span> <span class="s2">"atol"</span><span class="p">:</span> <span class="n">atol</span><span class="p">,</span>
+            <span class="s2">"ok"</span><span class="p">:</span> <span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">diff</span> <span class="o">&lt;=</span> <span class="n">atol</span> <span class="o">+</span> <span class="n">rtol</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">b</span><span class="p">)))}</span>
+
+
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">ours</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">if</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">ref</span><span class="p">:</span>
+        <span class="n">b</span><span class="p">,</span> <span class="n">se</span> <span class="o">=</span> <span class="n">ref</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">betas</span><span class="p">,</span> <span class="n">ref</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">std_err</span>
+        <span class="n">logll</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">ref</span><span class="p">[</span><span class="n">c</span><span class="p">],</span> <span class="s2">"logll"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="n">source</span> <span class="o">=</span> <span class="s2">"refit here"</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">b</span><span class="p">,</span> <span class="n">se</span><span class="p">,</span> <span class="n">logll</span> <span class="o">=</span> <span class="p">(</span><span class="n">recorded</span><span class="p">[</span><span class="n">c</span><span class="p">][</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"betas"</span><span class="p">,</span> <span class="s2">"std_err"</span><span class="p">,</span> <span class="s2">"logll"</span><span class="p">))</span>
+        <span class="n">source</span> <span class="o">=</span> <span class="s2">"recorded"</span>
+    <span class="n">tol</span> <span class="o">=</span> <span class="n">TOL</span><span class="p">[</span><span class="n">issue</span><span class="p">[</span><span class="n">c</span><span class="p">]]</span>
+    <span class="n">m_se</span><span class="p">,</span> <span class="n">what</span> <span class="o">=</span> <span class="p">(</span><span class="n">compat</span><span class="o">.</span><span class="n">std_err</span><span class="p">,</span> <span class="s2">"std. errors (compat)"</span><span class="p">)</span> <span class="k">if</span> <span class="n">c</span> <span class="o">==</span> <span class="s2">"ML_LagRE"</span> \
+        <span class="k">else</span> <span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">std_err</span><span class="p">,</span> <span class="s2">"std. errors"</span><span class="p">)</span>
+    <span class="n">rows</span> <span class="o">+=</span> <span class="p">[</span><span class="n">check</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="s2">"betas"</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">betas</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">tol</span><span class="p">[</span><span class="s2">"betas"</span><span class="p">],</span> <span class="n">m</span><span class="o">.</span><span class="n">name_x</span><span class="p">),</span>
+             <span class="n">check</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">what</span><span class="p">,</span> <span class="n">m_se</span><span class="p">,</span> <span class="n">se</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">tol</span><span class="p">[</span><span class="s2">"std. errors"</span><span class="p">],</span> <span class="n">m</span><span class="o">.</span><span class="n">name_x</span><span class="p">)]</span>
+    <span class="k">if</span> <span class="n">logll</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">check</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="s2">"log L"</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">logll</span><span class="p">,</span> <span class="n">logll</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">tol</span><span class="p">[</span><span class="s2">"log L"</span><span class="p">]))</span>
+<span class="n">stat</span><span class="p">,</span> <span class="n">ref_stat</span> <span class="o">=</span> <span class="n">bsk</span><span class="p">[</span><span class="s2">"Statistic"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">recorded</span><span class="p">[</span><span class="s2">"BSK_tests"</span><span class="p">][</span><span class="s2">"statistic"</span><span class="p">]</span>
+<span class="n">rows</span> <span class="o">+=</span> <span class="p">[</span>  <span class="c1"># BSK: #34 (closed form), LMC RE after two ML fits as test_bsk; Hausman: #41</span>
+    <span class="n">check</span><span class="p">(</span><span class="s2">"BSK_tests"</span><span class="p">,</span> <span class="s2">"LM1, LM2, LMJ, LMC spatial"</span><span class="p">,</span> <span class="n">stat</span><span class="p">[:</span><span class="mi">4</span><span class="p">],</span> <span class="n">ref_stat</span><span class="p">[:</span><span class="mi">4</span><span class="p">],</span>
+          <span class="s2">"recorded"</span><span class="p">,</span> <span class="p">(</span><span class="mf">1e-8</span><span class="p">,</span> <span class="mi">0</span><span class="p">)),</span>
+    <span class="n">check</span><span class="p">(</span><span class="s2">"BSK_tests"</span><span class="p">,</span> <span class="s2">"LMC RE"</span><span class="p">,</span> <span class="n">stat</span><span class="p">[</span><span class="mi">4</span><span class="p">],</span> <span class="n">ref_stat</span><span class="p">[</span><span class="mi">4</span><span class="p">],</span> <span class="s2">"recorded"</span><span class="p">,</span> <span class="p">(</span><span class="mf">1e-5</span><span class="p">,</span> <span class="mi">0</span><span class="p">)),</span>
+    <span class="n">check</span><span class="p">(</span><span class="s2">"panel_Hausman"</span><span class="p">,</span> <span class="s2">"lag H"</span><span class="p">,</span> <span class="n">haus</span><span class="p">[</span><span class="s2">"lag"</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="n">ref_haus</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"refit here"</span><span class="p">,</span>
+          <span class="p">(</span><span class="mf">1e-6</span><span class="p">,</span> <span class="mi">0</span><span class="p">)),</span>
+    <span class="n">check</span><span class="p">(</span><span class="s2">"panel_Hausman"</span><span class="p">,</span> <span class="s2">"error H"</span><span class="p">,</span> <span class="n">haus</span><span class="p">[</span><span class="s2">"error"</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span>
+          <span class="n">rec</span><span class="p">[</span><span class="s2">"hausman"</span><span class="p">][</span><span class="s2">"error"</span><span class="p">][</span><span class="s2">"spreg"</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"recorded"</span><span class="p">,</span> <span class="p">(</span><span class="mf">1e-6</span><span class="p">,</span> <span class="mi">0</span><span class="p">)),</span>
+<span class="p">]</span>
+<span class="n">checks</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"all </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">checks</span><span class="p">)</span><span class="si">}</span><span class="s2"> checks pass: </span><span class="si">{</span><span class="n">checks</span><span class="o">.</span><span class="n">ok</span><span class="o">.</span><span class="n">all</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">checks</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">format</span><span class="p">({</span><span class="s2">"max abs. diff."</span><span class="p">:</span> <span class="s2">"</span><span class="si">{:.1e}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"max rel. diff."</span><span class="p">:</span> <span class="s2">"</span><span class="si">{:.1e}</span><span class="s2">"</span><span class="p">,</span>
+                     <span class="s2">"rtol"</span><span class="p">:</span> <span class="s2">"</span><span class="si">{:.0e}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"atol"</span><span class="p">:</span> <span class="s2">"</span><span class="si">{:.0e}</span><span class="s2">"</span><span class="p">})</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>all 26 checks pass: False
+</code></pre></div>
+</div>
+<div class="output text_html"><style type="text/css">
+</style>
+<table id="T_db188">
+  <thead>
+    <tr>
+      <th class="blank level0" >&nbsp;</th>
+      <th id="T_db188_level0_col0" class="col_heading level0 col0" >model</th>
+      <th id="T_db188_level0_col1" class="col_heading level0 col1" >quantity</th>
+      <th id="T_db188_level0_col2" class="col_heading level0 col2" >spreg</th>
+      <th id="T_db188_level0_col3" class="col_heading level0 col3" >max abs. diff.</th>
+      <th id="T_db188_level0_col4" class="col_heading level0 col4" >max rel. diff.</th>
+      <th id="T_db188_level0_col5" class="col_heading level0 col5" >at</th>
+      <th id="T_db188_level0_col6" class="col_heading level0 col6" >rtol</th>
+      <th id="T_db188_level0_col7" class="col_heading level0 col7" >atol</th>
+      <th id="T_db188_level0_col8" class="col_heading level0 col8" >ok</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th id="T_db188_level0_row0" class="row_heading level0 row0" >0</th>
+      <td id="T_db188_row0_col0" class="data row0 col0" >PooledOLS</td>
+      <td id="T_db188_row0_col1" class="data row0 col1" >betas</td>
+      <td id="T_db188_row0_col2" class="data row0 col2" >refit here</td>
+      <td id="T_db188_row0_col3" class="data row0 col3" >4.1e-13</td>
+      <td id="T_db188_row0_col4" class="data row0 col4" >1.9e-13</td>
+      <td id="T_db188_row0_col5" class="data row0 col5" >time_3</td>
+      <td id="T_db188_row0_col6" class="data row0 col6" >1e-08</td>
+      <td id="T_db188_row0_col7" class="data row0 col7" >0e+00</td>
+      <td id="T_db188_row0_col8" class="data row0 col8" >True</td>
+    </tr>
+    <tr>
+      <th id="T_db188_level0_row1" class="row_heading level0 row1" >1</th>
+      <td id="T_db188_row1_col0" class="data row1 col0" >PooledOLS</td>
+      <td id="T_db188_row1_col1" class="data row1 col1" >std. errors</td>
+      <td id="T_db188_row1_col2" class="data row1 col2" >refit here</td>
+      <td id="T_db188_row1_col3" class="data row1 col3" >3.3e-15</td>
+      <td id="T_db188_row1_col4" class="data row1 col4" >9.2e-15</td>
+      <td id="T_db188_row1_col5" class="data row1 col5" >MA</td>
+      <td id="T_db188_row1_col6" class="data row1 col6" >1e-08</td>
+      <td id="T_db188_row1_col7" class="data row1 col7" >0e+00</td>
+      <td id="T_db188_row1_col8" class="data row1 col8" >True</td>
+    </tr>
+    <tr>
+      <th id="T_db188_level0_row2" class="row_heading level0 row2" >2</th>
+      <td id="T_db188_row2_col0" class="data row2 col0" >PooledOLS</td>
+      <td id="T_db188_row2_col1" class="data row2 col1" >log L</td>
+      <td id="T_db188_row2_col2" class="data row2 col2" >refit here</td>
+      <td id="T_db188_row2_col3" class="data row2 col3" >0.0e+00</td>
+      <td id="T_db188_row2_col4" class="data row2 col4" >0.0e+00</td>
+      <td id="T_db188_row2_col5" class="data row2 col5" ></td>
+      <td id="T_db188_row2_col6" class="data row2 col6" >1e-08</td>
+      <td id="T_db188_row2_col7" class="data row2 col7" >0e+00</td>
+      <td id="T_db188_row2_col8" class="data row2 col8" >True</td>
+    </tr>
+    <tr>
+      <th id="T_db188_level0_row3" class="row_heading level0 row3" >3</th>
+      <td id="T_db188_row3_col0" class="data row3 col0" >ML_ErrorPooled</td>
+      <td id="T_db188_row3_col1" class="data row3 col1" >betas</td>
+      <td id="T_db188_row3_col2" class="data row3 col2" >recorded</td>
+      <td id="T_db188_row3_col3" class="data row3 col3" >1.3e-09</td>
+      <td id="T_db188_row3_col4" class="data row3 col4" >1.1e-09</td>
+      <td id="T_db188_row3_col5" class="data row3 col5" >UE</td>
+      <td id="T_db188_row3_col6" class="data row3 col6" >1e-06</td>
+      <td id="T_db188_row3_col7" class="data row3 col7" >0e+00</td>
+      <td id="T_db188_row3_col8" class="data row3 col8" >True</td>
+    </tr>
+    <tr>
+      <th id="T_db188_level0_row4" class="row_heading level0 row4" >4</th>
+      <td id="T_db188_row4_col0" class="data row4 col0" >ML_ErrorPooled</td>
+      <td id="T_db188_row4_col1" class="data row4 col1" >std. errors</td>
+      <td id="T_db188_row4_col2" class="data row4 col2" >recorded</td>
+      <td id="T_db188_row4_col3" class="data row4 col3" >8.0e-11</td>
+      <td id="T_db188_row4_col4" class="data row4 col4" >3.8e-10</td>
+      <td id="T_db188_row4_col5" class="data row4 col5" >time_2</td>
+      <td id="T_db188_row4_col6" class="data row4 col6" >2e-06</td>
+      <td id="T_db188_row4_col7" class="data row4 col7" >0e+00</td>
+      <td id="T_db188_row4_col8" class="data row4 col8" >True</td>
+    </tr>
+    <tr>
+      <th id="T_db188_level0_row5" class="row_heading level0 row5" >5</th>
+      <td id="T_db188_row5_col0" class="data row5 col0" >ML_ErrorPooled</td>
+      <td id="T_db188_row5_col1" class="data row5 col1" >log L</td>
+      <td id="T_db188_row5_col2" class="data row5 col2" >recorded</td>
+      <td id="T_db188_row5_col3" class="data row5 col3" >2.2e-11</td>
+      <td id="T_db188_row5_col4" class="data row5 col4" >5.8e-16</td>
+      <td id="T_db188_row5_col5" class="data row5 col5" ></td>
+      <td id="T_db188_row5_col6" class="data row5 col6" >1e-09</td>
+      <td id="T_db188_row5_col7" class="data row5 col7" >0e+00</td>
+      <td id="T_db188_row5_col8" class="data row5 col8" >True</td>
+    </tr>
+    <tr>
+      <th id="T_db188_level0_row6" class="row_heading level0 row6" >6</th>
+      <td id="T_db188_row6_col0" class="data row6 col0" >GM_ErrorPooled</td>
+      <td id="T_db188_row6_col1" class="data row6 col1" >betas</td>
+      <td id="T_db188_row6_col2" class="data row6 col2" >refit here</td>
+      <td id="T_db188_row6_col3" class="data row6 col3" >1.4e-09</td>
+      <td id="T_db188_row6_col4" class="data row6 col4" >3.3e-09</td>
+      <td id="T_db188_row6_col5" class="data row6 col5" >lambda</td>
+      <td id="T_db188_row6_col6" class="data row6 col6" >1e-06</td>
+      <td id="T_db188_row6_col7" class="data row6 col7" >0e+00</td>
+      <td id="T_db188_row6_col8" class="data row6 col8" >True</td>
+    </tr>
+    <tr>
+      <th id="T_db188_level0_row7" class="row_heading level0 row7" >7</th>
+      <td id="T_db188_row7_col0" class="data row7 col0" >GM_ErrorPooled</td>
+      <td id="T_db188_row7_col1" class="data row7 col1" >std. errors</td>
+      <td id="T_db188_row7_col2" class="data row7 col2" >refit here</td>
+      <td id="T_db188_row7_col3" class="data row7 col3" >5.5e-10</td>
+      <td id="T_db188_row7_col4" class="data row7 col4" >2.4e-09</td>
+      <td id="T_db188_row7_col5" class="data row7 col5" >time_2</td>
+      <td id="T_db188_row7_col6" class="data row7 col6" >1e-05</td>
+      <td id="T_db188_row7_col7" class="data row7 col7" >1e-10</td>
+      <td id="T_db188_row7_col8" class="data row7 col8" >True</td>
+    </tr>
+    <tr>
+      <th id="T_db188_level0_row8" class="row_heading level0 row8" >8</th>
+      <td id="T_db188_row8_col0" class="data row8 col0" >ML_LagFE</td>
+      <td id="T_db188_row8_col1" class="data row8 col1" >betas</td>
+      <td id="T_db188_row8_col2" class="data row8 col2" >refit here</td>
+      <td id="T_db188_row8_col3" class="data row8 col3" >2.8e-11</td>
+      <td id="T_db188_row8_col4" class="data row8 col4" >7.7e-11</td>
+      <td id="T_db188_row8_col5" class="data row8 col5" >W_HR</td>
+      <td id="T_db188_row8_col6" class="data row8 col6" >1e-06</td>
+      <td id="T_db188_row8_col7" class="data row8 col7" >0e+00</td>
+      <td id="T_db188_row8_col8" class="data row8 col8" >True</td>
+    </tr>
+    <tr>
+      <th id="T_db188_level0_row9" class="row_heading level0 row9" >9</th>
+      <td id="T_db188_row9_col0" class="data row9 col0" >ML_LagFE</td>
+      <td id="T_db188_row9_col1" class="data row9 col1" >std. errors</td>
+      <td id="T_db188_row9_col2" class="data row9 col2" >refit here</td>
+      <td id="T_db188_row9_col3" class="data row9 col3" >1.2e-13</td>
+      <td id="T_db188_row9_col4" class="data row9 col4" >5.6e-12</td>
+      <td id="T_db188_row9_col5" class="data row9 col5" >W_HR</td>
+      <td id="T_db188_row9_col6" class="data row9 col6" >2e-06</td>
+      <td id="T_db188_row9_col7" class="data row9 col7" >0e+00</td>
+      <td id="T_db188_row9_col8" class="data row9 col8" >True</td>
+    </tr>
+    <tr>
+      <th id="T_db188_level0_row10" class="row_heading level0 row10" >10</th>
+      <td id="T_db188_row10_col0" class="data row10 col0" >ML_LagFE</td>
+      <td id="T_db188_row10_col1" class="data row10 col1" >log L</td>
+      <td id="T_db188_row10_col2" class="data row10 col2" >refit here</td>
+      <td id="T_db188_row10_col3" class="data row10 col3" >0.0e+00</td>
+      <td id="T_db188_row10_col4" class="data row10 col4" >0.0e+00</td>
+      <td id="T_db188_row10_col5" class="data row10 col5" ></td>
+      <td id="T_db188_row10_col6" class="data row10 col6" >1e-09</td>
+      <td id="T_db188_row10_col7" class="data row10 col7" >0e+00</td>
+      <td id="T_db188_row10_col8" class="data row10 col8" >True</td>
+    </tr>
+    <tr>
+      <th id="T_db188_level0_row11" class="row_heading level0 row11" >11</th>
+      <td id="T_db188_row11_col0" class="data row11 col0" >ML_ErrorFE</td>
+      <td id="T_db188_row11_col1" class="data row11 col1" >betas</td>
+      <td id="T_db188_row11_col2" class="data row11 col2" >refit here</td>
+      <td id="T_db188_row11_col3" class="data row11 col3" >8.3e-08</td>
+      <td id="T_db188_row11_col4" class="data row11 col4" >2.2e-07</td>
+      <td id="T_db188_row11_col5" class="data row11 col5" >lambda</td>
+      <td id="T_db188_row11_col6" class="data row11 col6" >1e-06</td>
+      <td id="T_db188_row11_col7" class="data row11 col7" >0e+00</td>
+      <td id="T_db188_row11_col8" class="data row11 col8" >True</td>
+    </tr>
+    <tr>
+      <th id="T_db188_level0_row12" class="row_heading level0 row12" >12</th>
+      <td id="T_db188_row12_col0" class="data row12 col0" >ML_ErrorFE</td>
+      <td id="T_db188_row12_col1" class="data row12 col1" >std. errors</td>
+      <td id="T_db188_row12_col2" class="data row12 col2" >refit here</td>
+      <td id="T_db188_row12_col3" class="data row12 col3" >6.1e-09</td>
+      <td id="T_db188_row12_col4" class="data row12 col4" >3.9e-08</td>
+      <td id="T_db188_row12_col5" class="data row12 col5" >time_2</td>
+      <td id="T_db188_row12_col6" class="data row12 col6" >2e-06</td>
+      <td id="T_db188_row12_col7" class="data row12 col7" >0e+00</td>
+      <td id="T_db188_row12_col8" class="data row12 col8" >True</td>
+    </tr>
+    <tr>
+      <th id="T_db188_level0_row13" class="row_heading level0 row13" >13</th>
+      <td id="T_db188_row13_col0" class="data row13 col0" >ML_ErrorFE</td>
+      <td id="T_db188_row13_col1" class="data row13 col1" >log L</td>
+      <td id="T_db188_row13_col2" class="data row13 col2" >refit here</td>
+      <td id="T_db188_row13_col3" class="data row13 col3" >0.0e+00</td>
+      <td id="T_db188_row13_col4" class="data row13 col4" >0.0e+00</td>
+      <td id="T_db188_row13_col5" class="data row13 col5" ></td>
+      <td id="T_db188_row13_col6" class="data row13 col6" >1e-09</td>
+      <td id="T_db188_row13_col7" class="data row13 col7" >0e+00</td>
+      <td id="T_db188_row13_col8" class="data row13 col8" >True</td>
+    </tr>
+    <tr>
+      <th id="T_db188_level0_row14" class="row_heading level0 row14" >14</th>
+      <td id="T_db188_row14_col0" class="data row14 col0" >ML_LagRE</td>
+      <td id="T_db188_row14_col1" class="data row14 col1" >betas</td>
+      <td id="T_db188_row14_col2" class="data row14 col2" >refit here</td>
+      <td id="T_db188_row14_col3" class="data row14 col3" >2.3e-07</td>
+      <td id="T_db188_row14_col4" class="data row14 col4" >2.1e-06</td>
+      <td id="T_db188_row14_col5" class="data row14 col5" >time_3</td>
+      <td id="T_db188_row14_col6" class="data row14 col6" >1e-06</td>
+      <td id="T_db188_row14_col7" class="data row14 col7" >1e-08</td>
+      <td id="T_db188_row14_col8" class="data row14 col8" >False</td>
+    </tr>
+    <tr>
+      <th id="T_db188_level0_row15" class="row_heading level0 row15" >15</th>
+      <td id="T_db188_row15_col0" class="data row15 col0" >ML_LagRE</td>
+      <td id="T_db188_row15_col1" class="data row15 col1" >std. errors (compat)</td>
+      <td id="T_db188_row15_col2" class="data row15 col2" >refit here</td>
+      <td id="T_db188_row15_col3" class="data row15 col3" >2.1e-08</td>
+      <td id="T_db188_row15_col4" class="data row15 col4" >8.5e-08</td>
+      <td id="T_db188_row15_col5" class="data row15 col5" >PS</td>
+      <td id="T_db188_row15_col6" class="data row15 col6" >1e-05</td>
+      <td id="T_db188_row15_col7" class="data row15 col7" >1e-10</td>
+      <td id="T_db188_row15_col8" class="data row15 col8" >True</td>
+    </tr>
+    <tr>
+      <th id="T_db188_level0_row16" class="row_heading level0 row16" >16</th>
+      <td id="T_db188_row16_col0" class="data row16 col0" >ML_LagRE</td>
+      <td id="T_db188_row16_col1" class="data row16 col1" >log L</td>
+      <td id="T_db188_row16_col2" class="data row16 col2" >refit here</td>
+      <td id="T_db188_row16_col3" class="data row16 col3" >6.5e-11</td>
+      <td id="T_db188_row16_col4" class="data row16 col4" >1.7e-15</td>
+      <td id="T_db188_row16_col5" class="data row16 col5" ></td>
+      <td id="T_db188_row16_col6" class="data row16 col6" >1e-08</td>
+      <td id="T_db188_row16_col7" class="data row16 col7" >0e+00</td>
+      <td id="T_db188_row16_col8" class="data row16 col8" >True</td>
+    </tr>
+    <tr>
+      <th id="T_db188_level0_row17" class="row_heading level0 row17" >17</th>
+      <td id="T_db188_row17_col0" class="data row17 col0" >ML_ErrorRE</td>
+      <td id="T_db188_row17_col1" class="data row17 col1" >betas</td>
+      <td id="T_db188_row17_col2" class="data row17 col2" >recorded</td>
+      <td id="T_db188_row17_col3" class="data row17 col3" >8.4e-10</td>
+      <td id="T_db188_row17_col4" class="data row17 col4" >2.7e-10</td>
+      <td id="T_db188_row17_col5" class="data row17 col5" >sigma2_u</td>
+      <td id="T_db188_row17_col6" class="data row17 col6" >1e-06</td>
+      <td id="T_db188_row17_col7" class="data row17 col7" >1e-08</td>
+      <td id="T_db188_row17_col8" class="data row17 col8" >True</td>
+    </tr>
+    <tr>
+      <th id="T_db188_level0_row18" class="row_heading level0 row18" >18</th>
+      <td id="T_db188_row18_col0" class="data row18 col0" >ML_ErrorRE</td>
+      <td id="T_db188_row18_col1" class="data row18 col1" >std. errors</td>
+      <td id="T_db188_row18_col2" class="data row18 col2" >recorded</td>
+      <td id="T_db188_row18_col3" class="data row18 col3" >1.9e-11</td>
+      <td id="T_db188_row18_col4" class="data row18 col4" >8.2e-11</td>
+      <td id="T_db188_row18_col5" class="data row18 col5" >sigma2_u</td>
+      <td id="T_db188_row18_col6" class="data row18 col6" >1e-05</td>
+      <td id="T_db188_row18_col7" class="data row18 col7" >1e-10</td>
+      <td id="T_db188_row18_col8" class="data row18 col8" >True</td>
+    </tr>
+    <tr>
+      <th id="T_db188_level0_row19" class="row_heading level0 row19" >19</th>
+      <td id="T_db188_row19_col0" class="data row19 col0" >ML_ErrorRE</td>
+      <td id="T_db188_row19_col1" class="data row19 col1" >log L</td>
+      <td id="T_db188_row19_col2" class="data row19 col2" >recorded</td>
+      <td id="T_db188_row19_col3" class="data row19 col3" >7.3e-12</td>
+      <td id="T_db188_row19_col4" class="data row19 col4" >1.9e-16</td>
+      <td id="T_db188_row19_col5" class="data row19 col5" ></td>
+      <td id="T_db188_row19_col6" class="data row19 col6" >1e-08</td>
+      <td id="T_db188_row19_col7" class="data row19 col7" >0e+00</td>
+      <td id="T_db188_row19_col8" class="data row19 col8" >True</td>
+    </tr>
+    <tr>
+      <th id="T_db188_level0_row20" class="row_heading level0 row20" >20</th>
+      <td id="T_db188_row20_col0" class="data row20 col0" >GM_ErrorRE</td>
+      <td id="T_db188_row20_col1" class="data row20 col1" >betas</td>
+      <td id="T_db188_row20_col2" class="data row20 col2" >refit here</td>
+      <td id="T_db188_row20_col3" class="data row20 col3" >1.5e-13</td>
+      <td id="T_db188_row20_col4" class="data row20 col4" >2.7e-14</td>
+      <td id="T_db188_row20_col5" class="data row20 col5" >UE</td>
+      <td id="T_db188_row20_col6" class="data row20 col6" >1e-06</td>
+      <td id="T_db188_row20_col7" class="data row20 col7" >0e+00</td>
+      <td id="T_db188_row20_col8" class="data row20 col8" >True</td>
+    </tr>
+    <tr>
+      <th id="T_db188_level0_row21" class="row_heading level0 row21" >21</th>
+      <td id="T_db188_row21_col0" class="data row21 col0" >GM_ErrorRE</td>
+      <td id="T_db188_row21_col1" class="data row21 col1" >std. errors</td>
+      <td id="T_db188_row21_col2" class="data row21 col2" >refit here</td>
+      <td id="T_db188_row21_col3" class="data row21 col3" >5.3e-15</td>
+      <td id="T_db188_row21_col4" class="data row21 col4" >1.1e-14</td>
+      <td id="T_db188_row21_col5" class="data row21 col5" >CONSTANT</td>
+      <td id="T_db188_row21_col6" class="data row21 col6" >1e-05</td>
+      <td id="T_db188_row21_col7" class="data row21 col7" >1e-10</td>
+      <td id="T_db188_row21_col8" class="data row21 col8" >True</td>
+    </tr>
+    <tr>
+      <th id="T_db188_level0_row22" class="row_heading level0 row22" >22</th>
+      <td id="T_db188_row22_col0" class="data row22 col0" >BSK_tests</td>
+      <td id="T_db188_row22_col1" class="data row22 col1" >LM1, LM2, LMJ, LMC spatial</td>
+      <td id="T_db188_row22_col2" class="data row22 col2" >recorded</td>
+      <td id="T_db188_row22_col3" class="data row22 col3" >1.4e-10</td>
+      <td id="T_db188_row22_col4" class="data row22 col4" >9.7e-14</td>
+      <td id="T_db188_row22_col5" class="data row22 col5" ></td>
+      <td id="T_db188_row22_col6" class="data row22 col6" >1e-08</td>
+      <td id="T_db188_row22_col7" class="data row22 col7" >0e+00</td>
+      <td id="T_db188_row22_col8" class="data row22 col8" >True</td>
+    </tr>
+    <tr>
+      <th id="T_db188_level0_row23" class="row_heading level0 row23" >23</th>
+      <td id="T_db188_row23_col0" class="data row23 col0" >BSK_tests</td>
+      <td id="T_db188_row23_col1" class="data row23 col1" >LMC RE</td>
+      <td id="T_db188_row23_col2" class="data row23 col2" >recorded</td>
+      <td id="T_db188_row23_col3" class="data row23 col3" >5.2e-10</td>
+      <td id="T_db188_row23_col4" class="data row23 col4" >3.4e-11</td>
+      <td id="T_db188_row23_col5" class="data row23 col5" ></td>
+      <td id="T_db188_row23_col6" class="data row23 col6" >1e-05</td>
+      <td id="T_db188_row23_col7" class="data row23 col7" >0e+00</td>
+      <td id="T_db188_row23_col8" class="data row23 col8" >True</td>
+    </tr>
+    <tr>
+      <th id="T_db188_level0_row24" class="row_heading level0 row24" >24</th>
+      <td id="T_db188_row24_col0" class="data row24 col0" >panel_Hausman</td>
+      <td id="T_db188_row24_col1" class="data row24 col1" >lag H</td>
+      <td id="T_db188_row24_col2" class="data row24 col2" >refit here</td>
+      <td id="T_db188_row24_col3" class="data row24 col3" >3.2e-05</td>
+      <td id="T_db188_row24_col4" class="data row24 col4" >5.0e-08</td>
+      <td id="T_db188_row24_col5" class="data row24 col5" ></td>
+      <td id="T_db188_row24_col6" class="data row24 col6" >1e-06</td>
+      <td id="T_db188_row24_col7" class="data row24 col7" >0e+00</td>
+      <td id="T_db188_row24_col8" class="data row24 col8" >True</td>
+    </tr>
+    <tr>
+      <th id="T_db188_level0_row25" class="row_heading level0 row25" >25</th>
+      <td id="T_db188_row25_col0" class="data row25 col0" >panel_Hausman</td>
+      <td id="T_db188_row25_col1" class="data row25 col1" >error H</td>
+      <td id="T_db188_row25_col2" class="data row25 col2" >recorded</td>
+      <td id="T_db188_row25_col3" class="data row25 col3" >4.6e-08</td>
+      <td id="T_db188_row25_col4" class="data row25 col4" >6.6e-11</td>
+      <td id="T_db188_row25_col5" class="data row25 col5" ></td>
+      <td id="T_db188_row25_col6" class="data row25 col6" >1e-06</td>
+      <td id="T_db188_row25_col7" class="data row25 col7" >0e+00</td>
+      <td id="T_db188_row25_col8" class="data row25 col8" >True</td>
+    </tr>
+  </tbody>
+</table>
+</div></div>
+</div>
+<p>A check passes when every element meets <span class="math notranslate nohighlight">\(|a - b| \le \mathrm{atol} +
+\mathrm{rtol}\,|b|\)</span>, as in <code class="docutils literal notranslate"><span class="pre">numpy.testing.assert_allclose</span></code>. <code class="docutils literal notranslate"><span class="pre">ML_LagRE</span></code>’s
+betas pass only with #41’s atol: their largest relative difference, at
+<code class="docutils literal notranslate"><span class="pre">time_3</span></code>, exceeds the rtol.</p>
+<table class="docutils data align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>defect in spreg (fixed by default)</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">spreg_compat=True</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ML_LagRE</span></code>: asymmetric <code class="docutils literal notranslate"><span class="pre">phi</span></code> entries of the information matrix (spreg PR 215)</p></td>
+<td><p>keeps spreg’s</p></td>
+</tr>
+</tbody>
+</table>
+<p>Writing this page found one torchspreg defect, fixed in the same change:
+<code class="docutils literal notranslate"><span class="pre">BSK_tests</span></code> refitted the pooled spatial error model with an approximate
+log-determinant for <span class="math notranslate nohighlight">\(N\)</span> above 3,000, so here its conditional RE test missed
+spreg’s by more than the tolerance
+(<a class="reference external" href="https://github.com/jameshorine/torchspreg/issues/121">#121</a>).</p>
+<h2 id="answer">Answer<a class="headerlink" href="#answer" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>Within counties, the links are weaker.</strong> Fixed effects cut resource
+deprivation’s and divorce’s coefficients to about a third and reverse
+population structure’s (from the 1% of its variance within counties); most
+of the pooled association is stable differences between counties.</p></li>
+<li><p><strong>Fixed effects, spatial error.</strong> The BSK tests find county effects and
+spatial error correlation; the Hausman test rejects random effects (also on
+the five regressors alone); the FE
+error model has the higher log-likelihood of the two FE models.</p></li>
+<li><p><strong>Much spatial correlation is persistent.</strong> <span class="math notranslate nohighlight">\(\lambda\)</span> falls from 0.380
+(pooled) to 0.165 with fixed county effects.</p></li>
+<li><p><strong>Same results as spreg</strong>, in a fraction of spreg’s time for the pooled and
+RE error models and the BSK tests.</p></li>
+</ul>
+<h2 id="where-next">Where next<a class="headerlink" href="#where-next" title="Link to this heading">¶</a></h2>
+<table class="docutils data align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Topic</p></th>
+<th class="head"><p>Page</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Panel classes, layouts, and panels on rasters</p></td>
+<td><p><a class="reference internal" href="panels.html"><span class="doc">Spatial panels</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Lag or error model, and impacts, on one cross-section</p></td>
+<td><p><a class="reference internal" href="tutorial.html"><span class="doc">Tutorial: county homicide rates</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>GMM estimators</p></td>
+<td><p><a class="reference internal" href="gmm.html"><span class="doc">GMM spatial models</span></a></p></td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="tutorial.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Tutorial: county homicide rates">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Tutorial: county homicide rates
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="tutorial-regimes.html" class="md-footer__link md-footer__link--next" aria-label="Next: Tutorial: spatial regimes, South vs rest of the US">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Tutorial: spatial regimes, South vs rest of the US
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  
+  
+  <div class="md-footer-meta md-typeset">
+    
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-footer-copyright__highlight">
+        &#169; Copyright 2026, James Horine.
+        
+    </div>
+  
+    Created using
+    <a href="https://www.sphinx-doc.org/" target="_blank" rel="noopener">Sphinx</a>
+    9.2.0.
+     and
+    <a href="https://github.com/jbms/sphinx-immaterial/" target="_blank" rel="noopener">Sphinx-Immaterial</a>
+  
+</div>
+      
+    </div>
+    
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.footer", "toc.follow", "toc.sticky", "search.highlight"], "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+      
+        <script src="../_static/sphinx_immaterial_theme.ce3f826234c1e494c.min.js?v=6917d573"></script>
+        <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../_static/copybutton.js?v=f281be69"></script>
+        <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+        <script id="MathJax-script" src="../_static/mathjax/tex-mml-chtml.js"></script>
+    
+  </body>
+</html>

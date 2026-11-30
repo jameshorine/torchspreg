@@ -1,0 +1,8 @@
+﻿torchspreg.TaylorLogDet
+=======================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: TaylorLogDet
+   :members:
+   :show-inheritance:

@@ -1,0 +1,6 @@
+﻿torchspreg.diagnostics\_sp.moran\_i
+===================================
+
+.. currentmodule:: torchspreg.diagnostics_sp
+
+.. autofunction:: moran_i

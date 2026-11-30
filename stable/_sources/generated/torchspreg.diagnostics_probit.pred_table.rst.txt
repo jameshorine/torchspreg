@@ -1,0 +1,6 @@
+﻿torchspreg.diagnostics\_probit.pred\_table
+==========================================
+
+.. currentmodule:: torchspreg.diagnostics_probit
+
+.. autofunction:: pred_table

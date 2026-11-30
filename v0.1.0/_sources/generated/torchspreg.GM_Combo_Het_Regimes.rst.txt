@@ -1,0 +1,8 @@
+﻿torchspreg.GM\_Combo\_Het\_Regimes
+==================================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: GM_Combo_Het_Regimes
+   :members:
+   :show-inheritance:

@@ -1,0 +1,6 @@
+﻿torchspreg.sur\_utils.sur\_predict
+==================================
+
+.. currentmodule:: torchspreg.sur_utils
+
+.. autofunction:: sur_predict

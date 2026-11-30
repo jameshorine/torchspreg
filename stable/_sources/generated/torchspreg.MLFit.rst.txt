@@ -1,0 +1,8 @@
+﻿torchspreg.MLFit
+================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: MLFit
+   :members:
+   :show-inheritance:

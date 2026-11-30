@@ -1,0 +1,1632 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+      
+      
+      <link rel="icon" href="">
+    
+    
+      
+        <title>torchspreg.error_sp_het - torchspreg 0.1.0</title>
+      
+    
+    
+      
+        
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+        <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.6efbe22605a23fcd6.min.css?v=b2ceb110" />
+        <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+        <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../index.html" title="torchspreg 0.1.0" class="md-header__button md-logo" aria-label="torchspreg 0.1.0" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            torchspreg 0.1.0
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              torchspreg.error_sp_het
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/jameshorine/torchspreg" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    torchspreg
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../installation.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Get started</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../user-guide/index.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>User guide</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../benchmarks.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Benchmarks</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../api.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Reference</span>
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../index.html" title="torchspreg 0.1.0" class="md-nav__button md-logo" aria-label="torchspreg 0.1.0" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+    </a>
+    torchspreg 0.1.0
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/jameshorine/torchspreg" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    torchspreg
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Get started</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Get started</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Installation</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Tutorials</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/quickstart.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Quick start:<wbr> a drop-<wbr>in for spreg</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>User guide</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            <span>User guide</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>User guide</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Benchmarks</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Benchmarks</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmarks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Benchmark design</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Reference</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Reference</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>API reference</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../references.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>References</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary">
+  
+  
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset" role="main">
+                
+                
+                  
+
+
+  
+  
+
+<h1>Source code for torchspreg.error_sp_het</h1><div class="highlight"><pre>
+<span></span><code><span class="sa">r</span><span class="sd">"""Heteroskedasticity-robust GM/GS2SLS spatial models.</span>
+
+<span class="sd">The estimators of Arraiz, Drukker, Kelejian and Prucha (2010) for the spatial</span>
+<span class="sd">error, endogenous-error and SARAR (combo) models, mirroring</span>
+<span class="sd">``spreg.error_sp_het``. :math:`\lambda` solves the two moment equations</span>
+<span class="sd">:math:`E[\varepsilon' A_1 \varepsilon] = E[\varepsilon' W \varepsilon] = 0`</span>
+<span class="sd">with :math:`A_1 = W'W - \operatorname{diag}(W'W)`, weighted by the inverse of</span>
+<span class="sd">their heteroskedasticity-robust covariance :math:`\Psi`.</span>
+
+<span class="sd">spreg forms ``A1`` and products such as ``(2 A1 E)(2 A1 E)`` only to read</span>
+<span class="sd">their diagonals, and the residual variances as an ``n x n`` diagonal matrix.</span>
+<span class="sd">Here nothing ``n x n`` is formed:</span>
+
+<span class="sd">* ``A1 v = W'(W v) - diag(W'W) v`` (:class:`~torchspreg.operators.A1Operator`);</span>
+<span class="sd">* the entries of :math:`\Psi` are Hadamard quadratic forms</span>
+<span class="sd">  :math:`e'(P \circ Q)e` of the squared filtered residuals, computed exactly in</span>
+<span class="sd">  O(nnz) (:meth:`~torchspreg.operators.WeightsOperator.hadamard_form`) or, with</span>
+<span class="sd">  ``psi="hutchinson"``, by Rademacher probes that use only products with ``W``;</span>
+<span class="sd">* :math:`\Sigma` is a length-n vector, and :math:`Z_s'\Sigma Z_s`,</span>
+<span class="sd">  :math:`H'\Sigma H` and :math:`H'\Sigma [a_1, a_2]` are ``n x k`` Grams on</span>
+<span class="sd">  the device;</span>
+<span class="sd">* ``step1c`` needs :math:`a'(I - \lambda W)^{-1}`, which is the transposed</span>
+<span class="sd">  resolvent :math:`(I - \lambda W')^{-1} a`</span>
+<span class="sd">  (:func:`~torchspreg.solve.resolvent`); ``inv_method="true_inv"`` is a sparse</span>
+<span class="sd">  LU, never a dense inverse.</span>
+
+<span class="sd">spreg's ``BaseGM_Endog_Error_Het`` clips the last 2SLS coefficient to</span>
+<span class="sd">``[-0.9, 0.9]`` in both 2SLS steps. That guards rho in the combo model, but in</span>
+<span class="sd">:class:`GM_Endog_Error_Het` it clips an ordinary endogenous coefficient. Here</span>
+<span class="sd">only rho is clipped (in :class:`GM_Combo_Het`); ``spreg_compat=True``</span>
+<span class="sd">reproduces spreg's clipping in :class:`GM_Endog_Error_Het`.</span>
+
+<span class="sd">References</span>
+<span class="sd">----------</span>
+<span class="sd">Arraiz, I., Drukker, D. M., Kelejian, H. H. and Prucha, I. R. (2010). A</span>
+<span class="sd">spatial Cliff-Ord-type model with heteroskedastic innovations: small and large</span>
+<span class="sd">sample results. *Journal of Regional Science* 50(2), 592-614.</span>
+
+<span class="sd">Kelejian, H. H. and Prucha, I. R. (2010). Specification and estimation of</span>
+<span class="sd">spatial autoregressive models with autoregressive and heteroskedastic</span>
+<span class="sd">disturbances. *Journal of Econometrics* 157(1), 53-67.</span>
+
+<span class="sd">Anselin, L. (2011). GMM estimation of spatial error autocorrelation with and</span>
+<span class="sd">without heteroskedasticity. GeoDa Center technical note.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">linalg</span> <span class="k">as</span> <span class="n">la</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">_spreg_compat</span> <span class="k">as</span> <span class="n">C</span>  <span class="c1"># noqa: N812</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._config</span><span class="w"> </span><span class="kn">import</span> <span class="n">as_cpu64</span><span class="p">,</span> <span class="n">to_cpu64</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.error_sp</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">GMFit</span><span class="p">,</span>
+    <span class="n">_cross</span><span class="p">,</span>
+    <span class="n">_dev</span><span class="p">,</span>
+    <span class="n">_finish</span><span class="p">,</span>
+    <span class="n">_GMFacade</span><span class="p">,</span>
+    <span class="n">_ols</span><span class="p">,</span>
+    <span class="n">_times</span><span class="p">,</span>
+    <span class="n">_tsls</span><span class="p">,</span>
+    <span class="n">moments_2eqs</span><span class="p">,</span>
+    <span class="n">optim_moments</span><span class="p">,</span>
+    <span class="n">spatial_filter</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.operators</span><span class="w"> </span><span class="kn">import</span> <span class="n">A1Operator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.solve</span><span class="w"> </span><span class="kn">import</span> <span class="n">resolvent</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"GM_Combo_Het"</span><span class="p">,</span>
+    <span class="s2">"GM_Endog_Error_Het"</span><span class="p">,</span>
+    <span class="s2">"GM_Error_Het"</span><span class="p">,</span>
+    <span class="s2">"psi_het"</span><span class="p">,</span>
+<span class="p">]</span>
+
+<span class="c1">#: spreg helpers this module reimplements: spreg name -&gt; how torchspreg does</span>
+<span class="c1">#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.</span>
+<span class="n">_REIMPLEMENTED</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"spreg.error_sp_het.get_vc_het"</span><span class="p">:</span> <span class="p">(</span>
+        <span class="s2">"error_sp_het.psi_het: Hadamard forms of W, no A1 E A1 product"</span>
+    <span class="p">),</span>
+    <span class="s2">"spreg.error_sp_het.get_vm_het"</span><span class="p">:</span> <span class="p">(</span>
+        <span class="s2">"error_sp_het._vm_het: Sigma as a vector, Grams on the device"</span>
+    <span class="p">),</span>
+    <span class="s2">"spreg.error_sp_het.get_a1a2"</span><span class="p">:</span> <span class="p">(</span>
+        <span class="s2">"error_sp_het._Het.a1a2: transposed resolvent instead of inverse_prod"</span>
+    <span class="p">),</span>
+    <span class="s2">"spreg.error_sp_het.get_Omega_GS2SLS"</span><span class="p">:</span> <span class="p">(</span>
+        <span class="s2">"error_sp_het._omega_gs2sls: H'Sigma H and H'Sigma [a1 a2] as Grams"</span>
+    <span class="p">),</span>
+<span class="p">}</span>
+
+<span class="n">_PSI_METHODS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"exact"</span><span class="p">,</span> <span class="s2">"hutchinson"</span><span class="p">)</span>
+<span class="n">_LAM_WARN</span> <span class="o">=</span> <span class="s2">"Spatial error parameter was outside the bounds of -0.99 and 0.99"</span>
+<span class="n">_RHO_WARN</span> <span class="o">=</span> <span class="s2">"Spatial lag parameter was outside the bounds of -0.99 and 0.99"</span>
+
+
+<span class="c1"># ---------------------------------------------------------------------------</span>
+<span class="c1"># Psi and the variance matrices</span>
+<span class="c1"># ---------------------------------------------------------------------------</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">psi_het</span><span class="p">(</span><span class="n">a1</span><span class="p">:</span> <span class="n">A1Operator</span><span class="p">,</span> <span class="n">e</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"exact"</span><span class="p">,</span> <span class="n">probes</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""Heteroskedastic covariance :math:`\Psi` of the two GM moments.</span>
+
+<span class="sd">    Equal to ``spreg.error_sp_het.get_vc_het(W, A1, diags(e))``:</span>
+
+<span class="sd">    .. math::</span>
+
+<span class="sd">        \Psi = \frac{1}{2n}\begin{bmatrix}</span>
+<span class="sd">            4\,e'(A_1 \circ A_1)e &amp; 2\,e'(A_1 \circ (W + W'))e \\</span>
+<span class="sd">            \cdot &amp; e'((W + W') \circ (W + W'))e</span>
+<span class="sd">        \end{bmatrix}.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    a1 : A1Operator</span>
+<span class="sd">        ``A1`` of kind ``"het"`` (or ``"hom"``/``"hom_sc"``).</span>
+<span class="sd">    e : array-like or torch.Tensor, shape (n,) or (n, 1)</span>
+<span class="sd">        Squared filtered residuals (the diagonal of :math:`\Sigma`).</span>
+<span class="sd">    method : {"exact", "hutchinson"}</span>
+<span class="sd">        ``"exact"`` uses the stored weights (O(nnz) for sparse weights, a</span>
+<span class="sd">        stencil for rasters); ``"hutchinson"`` estimates each Hadamard form</span>
+<span class="sd">        from ``probes`` Rademacher probes with products by ``W`` and ``W'``.</span>
+<span class="sd">    probes : int</span>
+<span class="sd">        Number of probes for ``"hutchinson"``.</span>
+<span class="sd">    seed : int</span>
+<span class="sd">        Seed of the probes.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    psi : numpy.ndarray, shape (2, 2)</span>
+<span class="sd">        float64.</span>
+<span class="sd">    se : numpy.ndarray, shape (2, 2) or None</span>
+<span class="sd">        Standard errors of the entries for ``"hutchinson"`` (the sum of the</span>
+<span class="sd">        standard errors of the forms each entry adds), None for ``"exact"``.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">method</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_PSI_METHODS</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"psi must be one of </span><span class="si">{</span><span class="n">_PSI_METHODS</span><span class="si">}</span><span class="s2">, got </span><span class="si">{</span><span class="n">method</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"exact"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">a1</span><span class="o">.</span><span class="n">psi_het</span><span class="p">(</span><span class="n">e</span><span class="p">),</span> <span class="kc">None</span>
+    <span class="n">op</span> <span class="o">=</span> <span class="n">a1</span><span class="o">.</span><span class="n">op</span>
+    <span class="n">e</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">e64</span> <span class="o">=</span> <span class="n">to_cpu64</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">form</span><span class="p">(</span><span class="n">kind</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">op</span><span class="o">.</span><span class="n">estimate</span><span class="p">(</span><span class="n">kind</span><span class="p">,</span> <span class="n">e</span><span class="o">=</span><span class="n">e</span><span class="p">,</span> <span class="n">probes</span><span class="o">=</span><span class="n">probes</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">)</span>
+
+    <span class="n">d</span><span class="p">,</span> <span class="n">dw</span> <span class="o">=</span> <span class="n">a1</span><span class="o">.</span><span class="n">_d64</span><span class="p">,</span> <span class="n">op</span><span class="o">.</span><span class="n">_diag_wtw64</span><span class="p">()</span>
+    <span class="n">f11</span><span class="p">,</span> <span class="n">s11</span> <span class="o">=</span> <span class="n">form</span><span class="p">(</span><span class="s2">"wtw*wtw"</span><span class="p">)</span>
+    <span class="n">f12</span><span class="p">,</span> <span class="n">s12</span> <span class="o">=</span> <span class="n">form</span><span class="p">(</span><span class="s2">"wtw*w"</span><span class="p">)</span>
+    <span class="n">fa</span><span class="p">,</span> <span class="n">sa</span> <span class="o">=</span> <span class="n">form</span><span class="p">(</span><span class="s2">"w*w"</span><span class="p">)</span>
+    <span class="n">fb</span><span class="p">,</span> <span class="n">sb</span> <span class="o">=</span> <span class="n">form</span><span class="p">(</span><span class="s2">"w*wt"</span><span class="p">)</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="n">a1</span><span class="o">.</span><span class="n">c</span>
+    <span class="n">p11</span> <span class="o">=</span> <span class="mf">4.0</span> <span class="o">*</span> <span class="n">c</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">f11</span> <span class="o">-</span> <span class="nb">float</span><span class="p">((</span><span class="n">d</span> <span class="o">*</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">dw</span> <span class="o">-</span> <span class="n">d</span><span class="p">))</span> <span class="o">@</span> <span class="n">e64</span><span class="o">**</span><span class="mi">2</span><span class="p">))</span>
+    <span class="n">p12</span> <span class="o">=</span> <span class="mf">4.0</span> <span class="o">*</span> <span class="n">c</span> <span class="o">*</span> <span class="n">f12</span>
+    <span class="n">p22</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="p">(</span><span class="n">fa</span> <span class="o">+</span> <span class="n">fb</span><span class="p">)</span>
+    <span class="n">scale</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">op</span><span class="o">.</span><span class="n">n</span>
+    <span class="n">psi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="n">p11</span><span class="p">,</span> <span class="n">p12</span><span class="p">],</span> <span class="p">[</span><span class="n">p12</span><span class="p">,</span> <span class="n">p22</span><span class="p">]])</span> <span class="o">/</span> <span class="n">scale</span>
+    <span class="n">se</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">4</span> <span class="o">*</span> <span class="n">c</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">s11</span><span class="p">,</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">c</span> <span class="o">*</span> <span class="n">s12</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span> <span class="o">*</span> <span class="n">c</span> <span class="o">*</span> <span class="n">s12</span><span class="p">,</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">sa</span> <span class="o">+</span> <span class="n">sb</span><span class="p">)]])</span>
+    <span class="k">return</span> <span class="n">psi</span><span class="p">,</span> <span class="n">se</span> <span class="o">/</span> <span class="n">scale</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_Het</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Psi settings and the squared filtered residuals of a het fit."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">op</span><span class="p">,</span> <span class="n">psi</span><span class="p">,</span> <span class="n">psi_probes</span><span class="p">,</span> <span class="n">seed</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">psi</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_PSI_METHODS</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"psi must be one of </span><span class="si">{</span><span class="n">_PSI_METHODS</span><span class="si">}</span><span class="s2">, got </span><span class="si">{</span><span class="n">psi</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">op</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">a1</span> <span class="o">=</span> <span class="n">op</span><span class="p">,</span> <span class="n">A1Operator</span><span class="p">(</span><span class="n">op</span><span class="p">,</span> <span class="s2">"het"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">method</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">probes</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">seed</span> <span class="o">=</span> <span class="n">psi</span><span class="p">,</span> <span class="n">psi_probes</span><span class="p">,</span> <span class="n">seed</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">psi_se</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">sigma</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">u</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">lam</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Squared filtered residuals (spreg ``get_psi_sigma``), shape (n, 1)."""</span>
+        <span class="k">return</span> <span class="n">spatial_filter</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">op</span><span class="p">,</span> <span class="n">lam</span><span class="p">,</span> <span class="n">u</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">vc</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">e</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">""":math:`\\Psi` (spreg ``get_vc_het``)."""</span>
+        <span class="n">psi</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">psi_se</span> <span class="o">=</span> <span class="n">psi_het</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">a1</span><span class="p">,</span> <span class="n">e</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">method</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">probes</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">seed</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">psi</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">a1a2</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">u</span><span class="p">,</span> <span class="n">lam</span><span class="p">,</span> <span class="n">P</span><span class="p">,</span> <span class="n">zs</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">inv_method</span><span class="p">,</span> <span class="n">filt</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""``[a1, a2]`` of the 2SLS moment covariance (spreg ``get_a1a2``)."""</span>
+        <span class="n">op</span><span class="p">,</span> <span class="n">n</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">op</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">op</span><span class="o">.</span><span class="n">n</span>
+        <span class="n">us</span> <span class="o">=</span> <span class="n">spatial_filter</span><span class="p">(</span><span class="n">op</span><span class="p">,</span> <span class="n">lam</span><span class="p">,</span> <span class="n">u</span><span class="p">)</span>
+        <span class="n">A</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">([</span><span class="bp">self</span><span class="o">.</span><span class="n">a1</span><span class="o">.</span><span class="n">matmat</span><span class="p">(</span><span class="n">us</span><span class="p">),</span> <span class="n">op</span><span class="o">.</span><span class="n">matmat</span><span class="p">(</span><span class="n">us</span><span class="p">)</span> <span class="o">+</span> <span class="n">op</span><span class="o">.</span><span class="n">rmatmat</span><span class="p">(</span><span class="n">us</span><span class="p">)],</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">alpha</span> <span class="o">=</span> <span class="n">_cross</span><span class="p">(</span><span class="n">zs</span><span class="p">,</span> <span class="n">A</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="o">-</span><span class="mf">2.0</span> <span class="o">/</span> <span class="n">n</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span> <span class="o">/</span> <span class="n">n</span><span class="p">]])</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="n">_times</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">P</span> <span class="o">@</span> <span class="n">alpha</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">filt</span><span class="p">:</span>
+            <span class="n">a</span> <span class="o">=</span> <span class="n">resolvent</span><span class="p">(</span><span class="n">op</span><span class="p">,</span> <span class="n">lam</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">inv_method</span><span class="p">,</span> <span class="n">transpose</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">a</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">vc_tsls</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">u</span><span class="p">,</span> <span class="n">lam</span><span class="p">,</span> <span class="n">P</span><span class="p">,</span> <span class="n">zs</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">inv_method</span><span class="p">,</span> <span class="n">filt</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">""":math:`\\Psi` of the 2SLS model and ``[a1, a2]`` (``get_vc_het_tsls``)."""</span>
+        <span class="n">e</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sigma</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">lam</span><span class="p">)</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">a1a2</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">lam</span><span class="p">,</span> <span class="n">P</span><span class="p">,</span> <span class="n">zs</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">inv_method</span><span class="p">,</span> <span class="n">filt</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">vc</span><span class="p">(</span><span class="n">e</span><span class="p">)</span> <span class="o">+</span> <span class="n">_cross</span><span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="n">e</span><span class="p">,</span> <span class="n">a</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">op</span><span class="o">.</span><span class="n">n</span><span class="p">,</span> <span class="n">a</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_j</span><span class="p">(</span><span class="n">G</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">lam</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">G</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">lam</span><span class="p">]])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_vm_het</span><span class="p">(</span><span class="n">het</span><span class="p">:</span> <span class="n">_Het</span><span class="p">,</span> <span class="n">G</span><span class="p">,</span> <span class="n">lam</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">u</span><span class="p">,</span> <span class="n">psi</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Block-diagonal VC of the betas and lambda (spreg ``get_vm_het``)."""</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="n">het</span><span class="o">.</span><span class="n">op</span><span class="o">.</span><span class="n">n</span>
+    <span class="n">J</span> <span class="o">=</span> <span class="n">_j</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">lam</span><span class="p">)</span>
+    <span class="n">Zs</span> <span class="o">=</span> <span class="n">spatial_filter</span><span class="p">(</span><span class="n">het</span><span class="o">.</span><span class="n">op</span><span class="p">,</span> <span class="n">lam</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
+    <span class="n">e</span> <span class="o">=</span> <span class="n">het</span><span class="o">.</span><span class="n">sigma</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">lam</span><span class="p">)</span>
+    <span class="n">ZsZsi</span> <span class="o">=</span> <span class="n">la</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="n">_cross</span><span class="p">(</span><span class="n">Zs</span><span class="p">,</span> <span class="n">Zs</span><span class="p">))</span>
+    <span class="n">omega11</span> <span class="o">=</span> <span class="n">n</span> <span class="o">*</span> <span class="p">(</span><span class="n">ZsZsi</span> <span class="o">@</span> <span class="n">_cross</span><span class="p">(</span><span class="n">Zs</span> <span class="o">*</span> <span class="n">e</span><span class="p">,</span> <span class="n">Zs</span><span class="p">)</span> <span class="o">@</span> <span class="n">ZsZsi</span><span class="p">)</span>
+    <span class="n">omega22</span> <span class="o">=</span> <span class="n">la</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="n">J</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">la</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="n">psi</span><span class="p">)</span> <span class="o">@</span> <span class="n">J</span><span class="p">)</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="n">omega11</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">zero</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">k</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">((</span><span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">((</span><span class="n">omega11</span><span class="p">,</span> <span class="n">zero</span><span class="p">)),</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">((</span><span class="n">zero</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">omega22</span><span class="p">))))</span> <span class="o">/</span> <span class="n">n</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_P_hat</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">hthi</span><span class="p">,</span> <span class="n">zf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""spreg ``get_P_hat``: ``n (H'H)^-1 H'Z_f [Z_f'H (H'H)^-1 H'Z_f]^-1``."""</span>
+    <span class="n">htzf</span> <span class="o">=</span> <span class="n">_cross</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">zf</span><span class="p">)</span>
+    <span class="n">P1</span> <span class="o">=</span> <span class="n">hthi</span> <span class="o">@</span> <span class="n">htzf</span>
+    <span class="k">return</span> <span class="n">h</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">P1</span> <span class="o">@</span> <span class="n">la</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="n">htzf</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">P1</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_omega_gs2sls</span><span class="p">(</span><span class="n">het</span><span class="p">:</span> <span class="n">_Het</span><span class="p">,</span> <span class="n">lam</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">u</span><span class="p">,</span> <span class="n">G</span><span class="p">,</span> <span class="n">psi</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">P</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Joint VC of the betas and lambda (spreg ``get_Omega_GS2SLS``)."""</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="n">het</span><span class="o">.</span><span class="n">op</span><span class="o">.</span><span class="n">n</span>
+    <span class="n">e</span> <span class="o">=</span> <span class="n">het</span><span class="o">.</span><span class="n">sigma</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">lam</span><span class="p">)</span>
+    <span class="n">he</span> <span class="o">=</span> <span class="n">h</span> <span class="o">*</span> <span class="n">e</span>
+    <span class="n">psi_dd</span> <span class="o">=</span> <span class="n">_cross</span><span class="p">(</span><span class="n">he</span><span class="p">,</span> <span class="n">h</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span>
+    <span class="n">psi_dl</span> <span class="o">=</span> <span class="n">_cross</span><span class="p">(</span><span class="n">he</span><span class="p">,</span> <span class="n">a</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span>
+    <span class="n">psi_o</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">block</span><span class="p">([[</span><span class="n">psi_dd</span><span class="p">,</span> <span class="n">psi_dl</span><span class="p">],</span> <span class="p">[</span><span class="n">psi_dl</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">psi</span><span class="p">]])</span>
+    <span class="n">psii</span> <span class="o">=</span> <span class="n">la</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="n">psi</span><span class="p">)</span>
+    <span class="n">j</span> <span class="o">=</span> <span class="n">_j</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">lam</span><span class="p">)</span>
+    <span class="n">jtpsii</span> <span class="o">=</span> <span class="n">j</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">psii</span>
+    <span class="n">jtpsiiji</span> <span class="o">=</span> <span class="n">la</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="n">jtpsii</span> <span class="o">@</span> <span class="n">j</span><span class="p">)</span>
+    <span class="n">omega_1</span> <span class="o">=</span> <span class="n">jtpsiiji</span> <span class="o">@</span> <span class="n">jtpsii</span>
+    <span class="n">omega_2</span> <span class="o">=</span> <span class="n">psii</span> <span class="o">@</span> <span class="n">j</span> <span class="o">@</span> <span class="n">jtpsiiji</span>
+    <span class="n">left</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">block</span><span class="p">(</span>
+        <span class="p">[</span>
+            <span class="p">[</span><span class="n">P</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">P</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">omega_1</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]))],</span>
+            <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">omega_1</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">P</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])),</span> <span class="n">omega_1</span><span class="p">],</span>
+        <span class="p">]</span>
+    <span class="p">)</span>
+    <span class="n">right</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">block</span><span class="p">(</span>
+        <span class="p">[</span>
+            <span class="p">[</span><span class="n">P</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">P</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">omega_2</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]))],</span>
+            <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">omega_2</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">P</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])),</span> <span class="n">omega_2</span><span class="p">],</span>
+        <span class="p">]</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">left</span> <span class="o">@</span> <span class="n">psi_o</span> <span class="o">@</span> <span class="n">right</span> <span class="o">/</span> <span class="n">n</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_iter</span><span class="p">(</span><span class="n">max_iter</span><span class="p">,</span> <span class="n">epsilon</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">max_iter</span><span class="p">,</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">integer</span><span class="p">)</span> <span class="ow">or</span> <span class="n">max_iter</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"max_iter must be a positive int, got </span><span class="si">{</span><span class="n">max_iter</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">epsilon</span><span class="p">)</span> <span class="ow">or</span> <span class="n">epsilon</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"epsilon must be finite and non-negative, got </span><span class="si">{</span><span class="n">epsilon</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_bound_check</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">hard_bound</span><span class="p">,</span> <span class="n">msg</span><span class="p">,</span> <span class="n">warns</span><span class="p">):</span>
+    <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mf">0.99</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">hard_bound</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="n">warns</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+
+<span class="c1"># ---------------------------------------------------------------------------</span>
+<span class="c1"># fits</span>
+<span class="c1"># ---------------------------------------------------------------------------</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_fit_gm_error_het</span><span class="p">(</span>
+    <span class="n">op</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">max_iter</span><span class="p">,</span> <span class="n">epsilon</span><span class="p">,</span> <span class="n">step1c</span><span class="p">,</span> <span class="n">hard_bound</span><span class="p">,</span> <span class="n">psi</span><span class="p">,</span> <span class="n">psi_probes</span><span class="p">,</span> <span class="n">seed</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">GMFit</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Arraiz et al. (2010) GM error model (spreg ``BaseGM_Error_Het``)."""</span>
+    <span class="n">_check_iter</span><span class="p">(</span><span class="n">max_iter</span><span class="p">,</span> <span class="n">epsilon</span><span class="p">)</span>
+    <span class="n">het</span> <span class="o">=</span> <span class="n">_Het</span><span class="p">(</span><span class="n">op</span><span class="p">,</span> <span class="n">psi</span><span class="p">,</span> <span class="n">psi_probes</span><span class="p">,</span> <span class="n">seed</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+        <span class="n">ols</span> <span class="o">=</span> <span class="n">_ols</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
+        <span class="n">moments</span> <span class="o">=</span> <span class="n">moments_2eqs</span><span class="p">(</span><span class="n">het</span><span class="o">.</span><span class="n">a1</span><span class="p">,</span> <span class="n">op</span><span class="p">,</span> <span class="n">ols</span><span class="o">.</span><span class="n">u</span><span class="p">)</span>
+        <span class="n">lam</span> <span class="o">=</span> <span class="n">optim_moments</span><span class="p">(</span><span class="n">moments</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">step1c</span><span class="p">:</span>
+            <span class="n">lam</span> <span class="o">=</span> <span class="n">optim_moments</span><span class="p">(</span><span class="n">moments</span><span class="p">,</span> <span class="n">het</span><span class="o">.</span><span class="n">vc</span><span class="p">(</span><span class="n">het</span><span class="o">.</span><span class="n">sigma</span><span class="p">(</span><span class="n">ols</span><span class="o">.</span><span class="n">u</span><span class="p">,</span> <span class="n">lam</span><span class="p">)))</span>
+        <span class="n">iteration</span><span class="p">,</span> <span class="n">eps</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span>  <span class="c1"># at least one pass of steps 2a/2b</span>
+        <span class="k">while</span> <span class="n">iteration</span> <span class="o">&lt;</span> <span class="n">max_iter</span> <span class="ow">and</span> <span class="n">eps</span> <span class="o">&gt;</span> <span class="n">epsilon</span><span class="p">:</span>
+            <span class="n">ols_s</span> <span class="o">=</span> <span class="n">_ols</span><span class="p">(</span><span class="n">spatial_filter</span><span class="p">(</span><span class="n">op</span><span class="p">,</span> <span class="n">lam</span><span class="p">,</span> <span class="n">y</span><span class="p">),</span> <span class="n">spatial_filter</span><span class="p">(</span><span class="n">op</span><span class="p">,</span> <span class="n">lam</span><span class="p">,</span> <span class="n">x</span><span class="p">))</span>
+            <span class="n">u</span> <span class="o">=</span> <span class="n">y</span> <span class="o">-</span> <span class="n">_times</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">ols_s</span><span class="o">.</span><span class="n">betas</span><span class="p">)</span>
+            <span class="n">vc_i</span> <span class="o">=</span> <span class="n">het</span><span class="o">.</span><span class="n">vc</span><span class="p">(</span><span class="n">het</span><span class="o">.</span><span class="n">sigma</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">lam</span><span class="p">))</span>
+            <span class="n">moments_i</span> <span class="o">=</span> <span class="n">moments_2eqs</span><span class="p">(</span><span class="n">het</span><span class="o">.</span><span class="n">a1</span><span class="p">,</span> <span class="n">op</span><span class="p">,</span> <span class="n">u</span><span class="p">)</span>
+            <span class="n">lam3</span> <span class="o">=</span> <span class="n">optim_moments</span><span class="p">(</span><span class="n">moments_i</span><span class="p">,</span> <span class="n">vc_i</span><span class="p">)</span>
+            <span class="n">eps</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">lam3</span> <span class="o">-</span> <span class="n">lam</span><span class="p">)</span>
+            <span class="n">lam</span> <span class="o">=</span> <span class="n">lam3</span>
+            <span class="n">iteration</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">warns</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">_bound_check</span><span class="p">(</span><span class="n">lam</span><span class="p">,</span> <span class="n">hard_bound</span><span class="p">,</span> <span class="n">_LAM_WARN</span><span class="p">,</span> <span class="n">warns</span><span class="p">)</span>
+        <span class="n">vc3</span> <span class="o">=</span> <span class="n">het</span><span class="o">.</span><span class="n">vc</span><span class="p">(</span><span class="n">het</span><span class="o">.</span><span class="n">sigma</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">lam</span><span class="p">))</span>
+        <span class="n">vm</span> <span class="o">=</span> <span class="n">_vm_het</span><span class="p">(</span><span class="n">het</span><span class="p">,</span> <span class="n">moments_i</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">lam</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">u</span><span class="p">,</span> <span class="n">vc3</span><span class="p">)</span>
+        <span class="n">fit</span> <span class="o">=</span> <span class="n">_finish</span><span class="p">(</span><span class="n">op</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">ols_s</span><span class="o">.</span><span class="n">betas</span><span class="p">,</span> <span class="n">lam</span><span class="p">,</span> <span class="n">vm</span><span class="p">,</span> <span class="n">xtx</span><span class="o">=</span><span class="n">ols</span><span class="o">.</span><span class="n">xtx</span><span class="p">,</span> <span class="n">warns</span><span class="o">=</span><span class="n">warns</span><span class="p">)</span>
+    <span class="n">fit</span><span class="o">.</span><span class="n">iteration</span> <span class="o">=</span> <span class="n">iteration</span>
+    <span class="n">fit</span><span class="o">.</span><span class="n">extra</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">psi</span><span class="o">=</span><span class="n">vc3</span><span class="p">,</span> <span class="n">psi_se</span><span class="o">=</span><span class="n">het</span><span class="o">.</span><span class="n">psi_se</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">fit</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_clip</span><span class="p">(</span><span class="n">ls</span><span class="p">,</span> <span class="n">clip</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""spreg's clipping of the last 2SLS coefficient to [-0.9, 0.9].</span>
+
+<span class="sd">    The residuals are recomputed when ``y`` is given (only the first step uses</span>
+<span class="sd">    them).</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">clip</span> <span class="ow">and</span> <span class="nb">abs</span><span class="p">(</span><span class="n">ls</span><span class="o">.</span><span class="n">betas</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span> <span class="o">&gt;</span> <span class="mf">0.9</span><span class="p">:</span>
+        <span class="n">ls</span><span class="o">.</span><span class="n">betas</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.9</span> <span class="k">if</span> <span class="n">ls</span><span class="o">.</span><span class="n">betas</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">&lt;</span> <span class="o">-</span><span class="mf">0.9</span> <span class="k">else</span> <span class="mf">0.9</span>
+        <span class="k">if</span> <span class="n">y</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">ls</span><span class="o">.</span><span class="n">u</span> <span class="o">=</span> <span class="n">y</span> <span class="o">-</span> <span class="n">_times</span><span class="p">(</span><span class="n">ls</span><span class="o">.</span><span class="n">z</span><span class="p">,</span> <span class="n">ls</span><span class="o">.</span><span class="n">betas</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_fit_gm_endog_error_het</span><span class="p">(</span>
+    <span class="n">op</span><span class="p">,</span>
+    <span class="n">y</span><span class="p">,</span>
+    <span class="n">x</span><span class="p">,</span>
+    <span class="n">yend</span><span class="p">,</span>
+    <span class="n">h</span><span class="p">,</span>
+    <span class="n">max_iter</span><span class="p">,</span>
+    <span class="n">epsilon</span><span class="p">,</span>
+    <span class="n">step1c</span><span class="p">,</span>
+    <span class="n">inv_method</span><span class="p">,</span>
+    <span class="n">hard_bound</span><span class="p">,</span>
+    <span class="n">clip</span><span class="p">,</span>
+    <span class="n">psi</span><span class="p">,</span>
+    <span class="n">psi_probes</span><span class="p">,</span>
+    <span class="n">seed</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">GMFit</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Arraiz et al. (2010) GS2SLS (spreg ``BaseGM_Endog_Error_Het``)."""</span>
+    <span class="n">_check_iter</span><span class="p">(</span><span class="n">max_iter</span><span class="p">,</span> <span class="n">epsilon</span><span class="p">)</span>
+    <span class="n">het</span> <span class="o">=</span> <span class="n">_Het</span><span class="p">(</span><span class="n">op</span><span class="p">,</span> <span class="n">psi</span><span class="p">,</span> <span class="n">psi_probes</span><span class="p">,</span> <span class="n">seed</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+        <span class="n">tsls</span> <span class="o">=</span> <span class="n">_tsls</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">yend</span><span class="p">,</span> <span class="n">h</span><span class="p">)</span>
+        <span class="n">_clip</span><span class="p">(</span><span class="n">tsls</span><span class="p">,</span> <span class="n">clip</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+        <span class="n">z</span> <span class="o">=</span> <span class="n">tsls</span><span class="o">.</span><span class="n">z</span>
+        <span class="n">moments</span> <span class="o">=</span> <span class="n">moments_2eqs</span><span class="p">(</span><span class="n">het</span><span class="o">.</span><span class="n">a1</span><span class="p">,</span> <span class="n">op</span><span class="p">,</span> <span class="n">tsls</span><span class="o">.</span><span class="n">u</span><span class="p">)</span>
+        <span class="n">lam</span> <span class="o">=</span> <span class="n">optim_moments</span><span class="p">(</span><span class="n">moments</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">step1c</span><span class="p">:</span>
+            <span class="n">zs</span> <span class="o">=</span> <span class="n">spatial_filter</span><span class="p">(</span><span class="n">op</span><span class="p">,</span> <span class="n">lam</span><span class="p">,</span> <span class="n">z</span><span class="p">)</span>
+            <span class="n">vc1</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">het</span><span class="o">.</span><span class="n">vc_tsls</span><span class="p">(</span>
+                <span class="n">tsls</span><span class="o">.</span><span class="n">u</span><span class="p">,</span> <span class="n">lam</span><span class="p">,</span> <span class="n">tsls</span><span class="o">.</span><span class="n">pfora1a2</span><span class="p">,</span> <span class="n">zs</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">inv_method</span><span class="p">,</span> <span class="n">filt</span><span class="o">=</span><span class="kc">False</span>
+            <span class="p">)</span>
+            <span class="n">lam</span> <span class="o">=</span> <span class="n">optim_moments</span><span class="p">(</span><span class="n">moments</span><span class="p">,</span> <span class="n">vc1</span><span class="p">)</span>
+        <span class="n">iteration</span><span class="p">,</span> <span class="n">eps</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span>  <span class="c1"># at least one pass of steps 2a/2b</span>
+        <span class="k">while</span> <span class="n">iteration</span> <span class="o">&lt;</span> <span class="n">max_iter</span> <span class="ow">and</span> <span class="n">eps</span> <span class="o">&gt;</span> <span class="n">epsilon</span><span class="p">:</span>
+            <span class="n">f</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">B</span><span class="p">,</span> <span class="n">lam</span><span class="o">=</span><span class="n">lam</span><span class="p">:</span> <span class="n">spatial_filter</span><span class="p">(</span><span class="n">op</span><span class="p">,</span> <span class="n">lam</span><span class="p">,</span> <span class="n">B</span><span class="p">)</span>  <span class="c1"># noqa: E731</span>
+            <span class="n">xs</span><span class="p">,</span> <span class="n">yend_s</span> <span class="o">=</span> <span class="n">f</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="n">f</span><span class="p">(</span><span class="n">yend</span><span class="p">)</span>
+            <span class="n">tsls_s</span> <span class="o">=</span> <span class="n">_tsls</span><span class="p">(</span><span class="n">f</span><span class="p">(</span><span class="n">y</span><span class="p">),</span> <span class="n">xs</span><span class="p">,</span> <span class="n">yend_s</span><span class="p">,</span> <span class="n">h</span><span class="p">)</span>
+            <span class="n">_clip</span><span class="p">(</span><span class="n">tsls_s</span><span class="p">,</span> <span class="n">clip</span><span class="p">)</span>
+            <span class="n">u</span> <span class="o">=</span> <span class="n">y</span> <span class="o">-</span> <span class="n">_times</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">tsls_s</span><span class="o">.</span><span class="n">betas</span><span class="p">)</span>
+            <span class="n">vc2</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">het</span><span class="o">.</span><span class="n">vc_tsls</span><span class="p">(</span>
+                <span class="n">u</span><span class="p">,</span> <span class="n">lam</span><span class="p">,</span> <span class="n">tsls_s</span><span class="o">.</span><span class="n">pfora1a2</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">([</span><span class="n">xs</span><span class="p">,</span> <span class="n">yend_s</span><span class="p">],</span> <span class="mi">1</span><span class="p">),</span> <span class="n">h</span><span class="p">,</span> <span class="n">inv_method</span>
+            <span class="p">)</span>
+            <span class="n">moments_i</span> <span class="o">=</span> <span class="n">moments_2eqs</span><span class="p">(</span><span class="n">het</span><span class="o">.</span><span class="n">a1</span><span class="p">,</span> <span class="n">op</span><span class="p">,</span> <span class="n">u</span><span class="p">)</span>
+            <span class="n">lam3</span> <span class="o">=</span> <span class="n">optim_moments</span><span class="p">(</span><span class="n">moments_i</span><span class="p">,</span> <span class="n">vc2</span><span class="p">)</span>
+            <span class="n">eps</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">lam3</span> <span class="o">-</span> <span class="n">lam</span><span class="p">)</span>
+            <span class="n">lam</span> <span class="o">=</span> <span class="n">lam3</span>
+            <span class="n">iteration</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">warns</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">_bound_check</span><span class="p">(</span><span class="n">lam</span><span class="p">,</span> <span class="n">hard_bound</span><span class="p">,</span> <span class="n">_LAM_WARN</span><span class="p">,</span> <span class="n">warns</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">clip</span><span class="p">:</span>
+            <span class="n">_bound_check</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">tsls_s</span><span class="o">.</span><span class="n">betas</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]),</span> <span class="n">hard_bound</span><span class="p">,</span> <span class="n">_RHO_WARN</span><span class="p">,</span> <span class="n">warns</span><span class="p">)</span>
+        <span class="n">zs</span> <span class="o">=</span> <span class="n">spatial_filter</span><span class="p">(</span><span class="n">op</span><span class="p">,</span> <span class="n">lam</span><span class="p">,</span> <span class="n">z</span><span class="p">)</span>
+        <span class="n">P</span> <span class="o">=</span> <span class="n">_get_P_hat</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">tsls</span><span class="o">.</span><span class="n">hthi</span><span class="p">,</span> <span class="n">zs</span><span class="p">)</span>
+        <span class="n">vc3</span><span class="p">,</span> <span class="n">a</span> <span class="o">=</span> <span class="n">het</span><span class="o">.</span><span class="n">vc_tsls</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">lam</span><span class="p">,</span> <span class="n">P</span><span class="p">,</span> <span class="n">zs</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">inv_method</span><span class="p">)</span>
+        <span class="n">vm</span> <span class="o">=</span> <span class="n">_omega_gs2sls</span><span class="p">(</span><span class="n">het</span><span class="p">,</span> <span class="n">lam</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">u</span><span class="p">,</span> <span class="n">moments_i</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">vc3</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">P</span><span class="p">)</span>
+        <span class="n">fit</span> <span class="o">=</span> <span class="n">_finish</span><span class="p">(</span><span class="n">op</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="n">tsls_s</span><span class="o">.</span><span class="n">betas</span><span class="p">,</span> <span class="n">lam</span><span class="p">,</span> <span class="n">vm</span><span class="p">,</span> <span class="n">hth</span><span class="o">=</span><span class="n">tsls</span><span class="o">.</span><span class="n">hth</span><span class="p">,</span> <span class="n">warns</span><span class="o">=</span><span class="n">warns</span><span class="p">)</span>
+    <span class="n">fit</span><span class="o">.</span><span class="n">iteration</span> <span class="o">=</span> <span class="n">iteration</span>
+    <span class="n">fit</span><span class="o">.</span><span class="n">extra</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">psi</span><span class="o">=</span><span class="n">vc3</span><span class="p">,</span> <span class="n">psi_se</span><span class="o">=</span><span class="n">het</span><span class="o">.</span><span class="n">psi_se</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">fit</span>
+
+
+<span class="c1"># ---------------------------------------------------------------------------</span>
+<span class="c1"># facades</span>
+<span class="c1"># ---------------------------------------------------------------------------</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">_HetFacade</span><span class="p">(</span><span class="n">_GMFacade</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_het_finish</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fit</span><span class="p">,</span> <span class="n">max_iter</span><span class="p">,</span> <span class="n">step1c</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">step1c</span> <span class="o">=</span> <span class="n">step1c</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">iteration</span> <span class="o">=</span> <span class="n">fit</span><span class="o">.</span><span class="n">iteration</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">iter_stop</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">iter_msg</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">iteration</span><span class="p">,</span> <span class="n">max_iter</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">msg</span> <span class="ow">in</span> <span class="n">fit</span><span class="o">.</span><span class="n">extra</span><span class="p">[</span><span class="s2">"warns"</span><span class="p">]:</span>
+            <span class="n">C</span><span class="o">.</span><span class="n">set_warn</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">msg</span><span class="p">)</span>
+
+
+<span class="n">_HET_PARAMS</span> <span class="o">=</span> <span class="s2">"""</span>
+<span class="s2">    max_iter : int</span>
+<span class="s2">        Maximum number of iterations of steps 2a and 2b.</span>
+<span class="s2">    epsilon : float</span>
+<span class="s2">        Convergence tolerance on lambda between iterations.</span>
+<span class="s2">    step1c : bool</span>
+<span class="s2">        Re-estimate the first-step lambda with the efficient weighting</span>
+<span class="s2">        (Arraiz et al. 2010, step 1c).</span>
+<span class="s2">    psi : {"exact", "hutchinson"}</span>
+<span class="s2">        How the moment covariance :math:`</span><span class="se">\\</span><span class="s2">Psi` is computed (see</span>
+<span class="s2">        :func:`psi_het`). ``"exact"`` reproduces spreg.</span>
+<span class="s2">    psi_probes : int</span>
+<span class="s2">        Probes for ``psi="hutchinson"``.</span>
+<span class="s2">    seed : int</span>
+<span class="s2">        Seed of the Hutchinson probes."""</span>
+
+
+<div class="viewcode-block" id="GM_Error_Het">
+<a class="viewcode-back" href="../../generated/torchspreg.GM_Error_Het.html#torchspreg.GM_Error_Het">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">GM_Error_Het</span><span class="p">(</span><span class="n">_HetFacade</span><span class="p">):</span>
+    <span class="vm">__doc__</span> <span class="o">=</span> <span class="p">(</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""GM spatial error model with heteroskedasticity, spreg's interface.</span>
+
+<span class="sd">    A drop-in counterpart of :class:`spreg.GM_Error_Het` (Arraiz et al. 2010):</span>
+<span class="sd">    OLS, GM :math:`\lambda`, then iterated filtered OLS and efficiently</span>
+<span class="sd">    weighted GM. The variance matrix is block diagonal in the betas and</span>
+<span class="sd">    :math:`\lambda`, as spreg.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    y : array, shape (n, 1)</span>
+<span class="sd">        Dependent variable.</span>
+<span class="sd">    x : array, shape (n, k)</span>
+<span class="sd">        Independent variables, excluding the constant.</span>
+<span class="sd">    w : libpysal.graph.Graph, libpysal.weights.W, sparse matrix, or WeightsOperator</span>
+<span class="sd">        Spatial weights (row-standardized).</span>
+<span class="sd">    slx_lags : int</span>
+<span class="sd">        Number of spatial lags of ``x`` to include (SLX-Error).</span>
+<span class="sd">    slx_vars : "All" or list of bool</span>
+<span class="sd">        Which columns of ``x`` get SLX lags."""</span>
+        <span class="o">+</span> <span class="n">_HET_PARAMS</span>
+        <span class="o">+</span> <span class="sa">r</span><span class="s2">"""</span>
+<span class="s2">    vm : bool</span>
+<span class="s2">        Include the variance-covariance matrix in the summary.</span>
+<span class="s2">    name_y, name_x, name_w, name_ds : str or list, optional</span>
+<span class="s2">        Names for the summary.</span>
+<span class="s2">    latex : bool</span>
+<span class="s2">        LaTeX summary tables.</span>
+<span class="s2">    hard_bound : bool</span>
+<span class="s2">        Raise if :math:`\lambda` reaches :math:`\pm 0.99` (otherwise warn).</span>
+<span class="s2">    device : str or torch.device, optional</span>
+<span class="s2">        Device for the n-length work.</span>
+<span class="s2">    dtype : torch.dtype, optional</span>
+<span class="s2">        Floating dtype (float64 by default; float32 on MPS).</span>
+
+<span class="s2">    Attributes</span>
+<span class="s2">    ----------</span>
+<span class="s2">    betas : array, shape (k + 1, 1)</span>
+<span class="s2">        Coefficients; lambda is last.</span>
+<span class="s2">    u, predy, e_filtered : array, shape (n, 1)</span>
+<span class="s2">        Residuals, predicted values and filtered residuals.</span>
+<span class="s2">    vm : array, shape (k + 1, k + 1)</span>
+<span class="s2">        Variance-covariance matrix of the betas and lambda.</span>
+<span class="s2">    iteration : int</span>
+<span class="s2">        Number of iterations performed.</span>
+<span class="s2">    iter_stop : str</span>
+<span class="s2">        Why the iteration stopped.</span>
+<span class="s2">    xtx : array, shape (k, k)</span>
+<span class="s2">        ``X'X`` of the first-step OLS.</span>
+<span class="s2">    torch_fit : GMFit</span>
+<span class="s2">        The underlying result (``extra["psi"]``, ``extra["psi_se"]``).</span>
+
+<span class="s2">    Examples</span>
+<span class="s2">    --------</span>
+<span class="s2">    &gt;&gt;&gt; import geopandas as gpd, libpysal, torchspreg</span>
+<span class="s2">    &gt;&gt;&gt; from libpysal.graph import Graph</span>
+<span class="s2">    &gt;&gt;&gt; gdf = gpd.read_file(libpysal.examples.get_path("columbus.shp"))</span>
+<span class="s2">    &gt;&gt;&gt; w = Graph.build_contiguity(gdf, rook=False).transform("r")</span>
+<span class="s2">    &gt;&gt;&gt; y, x = gdf[["HOVAL"]].to_numpy(), gdf[["INC", "CRIME"]].to_numpy()</span>
+<span class="s2">    &gt;&gt;&gt; m = torchspreg.GM_Error_Het(y, x, w)</span>
+<span class="s2">    &gt;&gt;&gt; m.iteration</span>
+<span class="s2">    1</span>
+<span class="s2">    """</span>
+    <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">y</span><span class="p">,</span>
+        <span class="n">x</span><span class="p">,</span>
+        <span class="n">w</span><span class="p">,</span>
+        <span class="n">slx_lags</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+        <span class="n">slx_vars</span><span class="o">=</span><span class="s2">"All"</span><span class="p">,</span>
+        <span class="n">max_iter</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+        <span class="n">epsilon</span><span class="o">=</span><span class="mf">0.00001</span><span class="p">,</span>
+        <span class="n">step1c</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">vm</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">name_y</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">name_x</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">name_w</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">name_ds</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">latex</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">hard_bound</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">dtype</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">psi</span><span class="o">=</span><span class="s2">"exact"</span><span class="p">,</span>
+        <span class="n">psi_probes</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span>
+        <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">title</span> <span class="o">=</span> <span class="s2">"GM SPATIALLY WEIGHTED LEAST SQUARES (HET)"</span>
+        <span class="n">names</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">name_y</span><span class="o">=</span><span class="n">name_y</span><span class="p">,</span> <span class="n">name_x</span><span class="o">=</span><span class="n">name_x</span><span class="p">,</span> <span class="n">name_ds</span><span class="o">=</span><span class="n">name_ds</span><span class="p">)</span>
+        <span class="n">op</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">xt</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_inputs</span><span class="p">(</span>
+            <span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">name_w</span><span class="p">,</span> <span class="n">device</span><span class="p">,</span> <span class="n">dtype</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="n">slx_lags</span><span class="p">,</span> <span class="n">slx_vars</span>
+        <span class="p">)</span>
+        <span class="n">fit</span> <span class="o">=</span> <span class="n">_fit_gm_error_het</span><span class="p">(</span>
+            <span class="n">op</span><span class="p">,</span>
+            <span class="n">_dev</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">op</span><span class="p">),</span>
+            <span class="n">xt</span><span class="p">,</span>
+            <span class="n">max_iter</span><span class="p">,</span>
+            <span class="n">epsilon</span><span class="p">,</span>
+            <span class="n">step1c</span><span class="p">,</span>
+            <span class="n">hard_bound</span><span class="p">,</span>
+            <span class="n">psi</span><span class="p">,</span>
+            <span class="n">psi_probes</span><span class="p">,</span>
+            <span class="n">seed</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_set_fit</span><span class="p">(</span>
+            <span class="n">fit</span><span class="p">,</span>
+            <span class="n">op</span><span class="p">,</span>
+            <span class="n">y</span><span class="o">=</span><span class="n">y</span><span class="p">,</span>
+            <span class="n">x</span><span class="o">=</span><span class="n">x</span><span class="p">,</span>
+            <span class="n">xtx</span><span class="o">=</span><span class="n">fit</span><span class="o">.</span><span class="n">extra</span><span class="p">[</span><span class="s2">"xtx"</span><span class="p">],</span>
+            <span class="n">betas</span><span class="o">=</span><span class="n">fit</span><span class="o">.</span><span class="n">betas</span><span class="p">,</span>
+            <span class="n">u</span><span class="o">=</span><span class="n">fit</span><span class="o">.</span><span class="n">u</span><span class="p">,</span>
+            <span class="n">predy</span><span class="o">=</span><span class="n">fit</span><span class="o">.</span><span class="n">predy</span><span class="p">,</span>
+            <span class="n">e_filtered</span><span class="o">=</span><span class="n">fit</span><span class="o">.</span><span class="n">e_filtered</span><span class="p">,</span>
+            <span class="n">vm</span><span class="o">=</span><span class="n">fit</span><span class="o">.</span><span class="n">vm</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_het_finish</span><span class="p">(</span><span class="n">fit</span><span class="p">,</span> <span class="n">max_iter</span><span class="p">,</span> <span class="n">step1c</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">name_x</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"lambda"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_set_output</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">name_x</span><span class="p">,</span> <span class="p">[</span><span class="s2">"o"</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"x"</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">name_x</span><span class="p">)</span> <span class="o">-</span> <span class="mi">2</span><span class="p">)</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"lambda"</span><span class="p">]</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">other_top</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">_summary_iteration</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_summarize</span><span class="p">(</span><span class="n">vm</span><span class="o">=</span><span class="n">vm</span><span class="p">,</span> <span class="n">latex</span><span class="o">=</span><span class="n">latex</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="GM_Endog_Error_Het">
+<a class="viewcode-back" href="../../generated/torchspreg.GM_Endog_Error_Het.html#torchspreg.GM_Endog_Error_Het">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">GM_Endog_Error_Het</span><span class="p">(</span><span class="n">_HetFacade</span><span class="p">):</span>
+    <span class="vm">__doc__</span> <span class="o">=</span> <span class="p">(</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""GS2SLS spatial error model with heteroskedasticity, spreg's interface.</span>
+
+<span class="sd">    A drop-in counterpart of :class:`spreg.GM_Endog_Error_Het` (Arraiz et al.</span>
+<span class="sd">    2010) with the joint variance matrix of the betas and :math:`\lambda`.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    y : array, shape (n, 1)</span>
+<span class="sd">        Dependent variable.</span>
+<span class="sd">    x : array, shape (n, k)</span>
+<span class="sd">        Exogenous variables, excluding the constant.</span>
+<span class="sd">    yend : array, shape (n, p)</span>
+<span class="sd">        Endogenous variables.</span>
+<span class="sd">    q : array, shape (n, m)</span>
+<span class="sd">        External instruments.</span>
+<span class="sd">    w : libpysal.graph.Graph, libpysal.weights.W, sparse matrix, or WeightsOperator</span>
+<span class="sd">        Spatial weights (row-standardized).</span>
+<span class="sd">    slx_lags, slx_vars</span>
+<span class="sd">        See :class:`GM_Error_Het`."""</span>
+        <span class="o">+</span> <span class="n">_HET_PARAMS</span>
+        <span class="o">+</span> <span class="sa">r</span><span class="s2">"""</span>
+<span class="s2">    inv_method : {"power_exp", "true_inv", "cheb", "neumann", "direct", "auto"}</span>
+<span class="s2">        How :math:`(I - \lambda W')^{-1} a` is applied in step 1c</span>
+<span class="s2">        (:func:`~torchspreg.solve.resolvent`): ``"power_exp"`` is the power</span>
+<span class="s2">        series, ``"true_inv"`` a sparse LU (no dense inverse is formed).</span>
+<span class="s2">    vm, latex, hard_bound, device, dtype</span>
+<span class="s2">        See :class:`GM_Error_Het`.</span>
+<span class="s2">    name_y, name_x, name_yend, name_q, name_w, name_ds : str or list, optional</span>
+<span class="s2">        Names for the summary.</span>
+<span class="s2">    spreg_compat : bool</span>
+<span class="s2">        Reproduce spreg's clipping of the last 2SLS coefficient to</span>
+<span class="s2">        ``[-0.9, 0.9]``. spreg means it for rho in the combo model; here it</span>
+<span class="s2">        would clip an ordinary endogenous coefficient, so it is off by default.</span>
+
+<span class="s2">    Attributes</span>
+<span class="s2">    ----------</span>
+<span class="s2">    betas : array, shape (k + p + 1, 1)</span>
+<span class="s2">        Coefficients of ``z = [x, yend]``; lambda is last.</span>
+<span class="s2">    vm : array, shape (k + p + 1, k + p + 1)</span>
+<span class="s2">        Joint variance-covariance matrix of the betas and lambda.</span>
+<span class="s2">    z, h, q, hth : array</span>
+<span class="s2">        Regressors, instruments ``[x, q]``, external instruments and ``H'H``.</span>
+<span class="s2">    iteration, iter_stop, step1c</span>
+<span class="s2">        Iteration count, stop reason and the step-1c flag.</span>
+<span class="s2">    torch_fit : GMFit</span>
+<span class="s2">        The underlying result.</span>
+<span class="s2">    """</span>
+    <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">y</span><span class="p">,</span>
+        <span class="n">x</span><span class="p">,</span>
+        <span class="n">yend</span><span class="p">,</span>
+        <span class="n">q</span><span class="p">,</span>
+        <span class="n">w</span><span class="p">,</span>
+        <span class="n">slx_lags</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+        <span class="n">slx_vars</span><span class="o">=</span><span class="s2">"All"</span><span class="p">,</span>
+        <span class="n">max_iter</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+        <span class="n">epsilon</span><span class="o">=</span><span class="mf">0.00001</span><span class="p">,</span>
+        <span class="n">step1c</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">inv_method</span><span class="o">=</span><span class="s2">"power_exp"</span><span class="p">,</span>
+        <span class="n">vm</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">name_y</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">name_x</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">name_yend</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">name_q</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">name_w</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">name_ds</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">latex</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">hard_bound</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">dtype</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">psi</span><span class="o">=</span><span class="s2">"exact"</span><span class="p">,</span>
+        <span class="n">psi_probes</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span>
+        <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+        <span class="n">spreg_compat</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">title</span> <span class="o">=</span> <span class="s2">"GM SPATIALLY WEIGHTED TWO STAGE LEAST SQUARES (HET)"</span>
+        <span class="n">names</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
+            <span class="n">name_y</span><span class="o">=</span><span class="n">name_y</span><span class="p">,</span>
+            <span class="n">name_x</span><span class="o">=</span><span class="n">name_x</span><span class="p">,</span>
+            <span class="n">name_yend</span><span class="o">=</span><span class="n">name_yend</span><span class="p">,</span>
+            <span class="n">name_q</span><span class="o">=</span><span class="n">name_q</span><span class="p">,</span>
+            <span class="n">name_ds</span><span class="o">=</span><span class="n">name_ds</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">op</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">yend</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">xt</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_inputs</span><span class="p">(</span>
+            <span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">yend</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">name_w</span><span class="p">,</span> <span class="n">device</span><span class="p">,</span> <span class="n">dtype</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="n">slx_lags</span><span class="p">,</span> <span class="n">slx_vars</span>
+        <span class="p">)</span>
+        <span class="n">h</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">([</span><span class="n">xt</span><span class="p">,</span> <span class="n">_dev</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">op</span><span class="p">)],</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">fit</span> <span class="o">=</span> <span class="n">_fit_gm_endog_error_het</span><span class="p">(</span>
+            <span class="n">op</span><span class="p">,</span>
+            <span class="n">_dev</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">op</span><span class="p">),</span>
+            <span class="n">xt</span><span class="p">,</span>
+            <span class="n">_dev</span><span class="p">(</span><span class="n">yend</span><span class="p">,</span> <span class="n">op</span><span class="p">),</span>
+            <span class="n">h</span><span class="p">,</span>
+            <span class="n">max_iter</span><span class="p">,</span>
+            <span class="n">epsilon</span><span class="p">,</span>
+            <span class="n">step1c</span><span class="p">,</span>
+            <span class="n">inv_method</span><span class="p">,</span>
+            <span class="n">hard_bound</span><span class="p">,</span>
+            <span class="n">spreg_compat</span><span class="p">,</span>
+            <span class="n">psi</span><span class="p">,</span>
+            <span class="n">psi_probes</span><span class="p">,</span>
+            <span class="n">seed</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_set_fit</span><span class="p">(</span>
+            <span class="n">fit</span><span class="p">,</span>
+            <span class="n">op</span><span class="p">,</span>
+            <span class="n">y</span><span class="o">=</span><span class="n">y</span><span class="p">,</span>
+            <span class="n">x</span><span class="o">=</span><span class="n">x</span><span class="p">,</span>
+            <span class="n">yend</span><span class="o">=</span><span class="n">yend</span><span class="p">,</span>
+            <span class="n">q</span><span class="o">=</span><span class="n">q</span><span class="p">,</span>
+            <span class="n">z</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">((</span><span class="n">x</span><span class="p">,</span> <span class="n">yend</span><span class="p">)),</span>
+            <span class="n">h</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">((</span><span class="n">x</span><span class="p">,</span> <span class="n">q</span><span class="p">)),</span>
+            <span class="n">hth</span><span class="o">=</span><span class="n">fit</span><span class="o">.</span><span class="n">extra</span><span class="p">[</span><span class="s2">"hth"</span><span class="p">],</span>
+            <span class="n">k</span><span class="o">=</span><span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">yend</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+            <span class="n">betas</span><span class="o">=</span><span class="n">fit</span><span class="o">.</span><span class="n">betas</span><span class="p">,</span>
+            <span class="n">u</span><span class="o">=</span><span class="n">fit</span><span class="o">.</span><span class="n">u</span><span class="p">,</span>
+            <span class="n">predy</span><span class="o">=</span><span class="n">fit</span><span class="o">.</span><span class="n">predy</span><span class="p">,</span>
+            <span class="n">e_filtered</span><span class="o">=</span><span class="n">fit</span><span class="o">.</span><span class="n">e_filtered</span><span class="p">,</span>
+            <span class="n">vm</span><span class="o">=</span><span class="n">fit</span><span class="o">.</span><span class="n">vm</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_het_finish</span><span class="p">(</span><span class="n">fit</span><span class="p">,</span> <span class="n">max_iter</span><span class="p">,</span> <span class="n">step1c</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">name_z</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">name_x</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">name_yend</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">name_z</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"lambda"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_set_output</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">name_z</span><span class="p">,</span>
+            <span class="p">[</span><span class="s2">"o"</span><span class="p">]</span>
+            <span class="o">+</span> <span class="p">[</span><span class="s2">"x"</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">name_x</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="o">+</span> <span class="p">[</span><span class="s2">"yend"</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">name_yend</span><span class="p">)</span>
+            <span class="o">+</span> <span class="p">[</span><span class="s2">"lambda"</span><span class="p">],</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">other_top</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">_summary_iteration</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_summarize</span><span class="p">(</span><span class="n">vm</span><span class="o">=</span><span class="n">vm</span><span class="p">,</span> <span class="n">latex</span><span class="o">=</span><span class="n">latex</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="GM_Combo_Het">
+<a class="viewcode-back" href="../../generated/torchspreg.GM_Combo_Het.html#torchspreg.GM_Combo_Het">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">GM_Combo_Het</span><span class="p">(</span><span class="n">_HetFacade</span><span class="p">):</span>
+    <span class="vm">__doc__</span> <span class="o">=</span> <span class="p">(</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""GS2SLS SARAR (combo) model with heteroskedasticity, spreg's interface.</span>
+
+<span class="sd">    A drop-in counterpart of :class:`spreg.GM_Combo_Het` (Arraiz et al. 2010):</span>
+<span class="sd">    :math:`W y` instrumented by spatial lags of ``x`` (and ``q``), then</span>
+<span class="sd">    :class:`GM_Endog_Error_Het`. As spreg, rho is clipped to</span>
+<span class="sd">    ``[-0.9, 0.9]`` in the 2SLS steps. With ``slx_lags`` it is the general</span>
+<span class="sd">    nesting model.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    y : array, shape (n, 1)</span>
+<span class="sd">        Dependent variable.</span>
+<span class="sd">    x : array, shape (n, k)</span>
+<span class="sd">        Exogenous variables, excluding the constant.</span>
+<span class="sd">    yend, q : array, optional</span>
+<span class="sd">        Additional endogenous variables and their external instruments.</span>
+<span class="sd">    w : libpysal.graph.Graph, libpysal.weights.W, sparse matrix, or WeightsOperator</span>
+<span class="sd">        Spatial weights (row-standardized).</span>
+<span class="sd">    w_lags : int</span>
+<span class="sd">        Orders of spatial lags of ``x`` used as instruments.</span>
+<span class="sd">    lag_q : bool</span>
+<span class="sd">        Also lag the external instruments.</span>
+<span class="sd">    slx_lags, slx_vars</span>
+<span class="sd">        See :class:`GM_Error_Het`."""</span>
+        <span class="o">+</span> <span class="n">_HET_PARAMS</span>
+        <span class="o">+</span> <span class="sa">r</span><span class="s2">"""</span>
+<span class="s2">    inv_method : str</span>
+<span class="s2">        See :class:`GM_Endog_Error_Het`.</span>
+<span class="s2">    vm, latex, hard_bound, device, dtype</span>
+<span class="s2">        See :class:`GM_Error_Het`.</span>
+<span class="s2">    name_y, name_x, name_yend, name_q, name_w, name_ds : str or list, optional</span>
+<span class="s2">        Names for the summary.</span>
+<span class="s2">    spreg_compat : bool</span>
+<span class="s2">        With ``yend`` and ``slx_lags = s &gt; 0``, spreg's instruments start at</span>
+<span class="s2">        :math:`W^{s+2} X` while their names say :math:`W^{s+1} X`. The default</span>
+<span class="s2">        uses :math:`W^{s+1} X`; True reproduces spreg.</span>
+
+<span class="s2">    Attributes</span>
+<span class="s2">    ----------</span>
+<span class="s2">    betas : array</span>
+<span class="s2">        Coefficients of ``[x, yend, W y]``, then lambda.</span>
+<span class="s2">    rho : array, shape (1,)</span>
+<span class="s2">        Spatial lag coefficient (``betas[-2]``).</span>
+<span class="s2">    predy_e, e_pred : array, shape (n, 1)</span>
+<span class="s2">        Reduced-form predictions and their errors.</span>
+<span class="s2">    pr2, pr2_e : float</span>
+<span class="s2">        Pseudo R-squared and spatial pseudo R-squared.</span>
+<span class="s2">    vm : array</span>
+<span class="s2">        Joint variance-covariance matrix of the betas and lambda.</span>
+<span class="s2">    torch_fit : GMFit</span>
+<span class="s2">        The underlying result.</span>
+<span class="s2">    """</span>
+    <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">y</span><span class="p">,</span>
+        <span class="n">x</span><span class="p">,</span>
+        <span class="n">yend</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">q</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">w</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">w_lags</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+        <span class="n">slx_lags</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+        <span class="n">slx_vars</span><span class="o">=</span><span class="s2">"All"</span><span class="p">,</span>
+        <span class="n">lag_q</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">max_iter</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+        <span class="n">epsilon</span><span class="o">=</span><span class="mf">0.00001</span><span class="p">,</span>
+        <span class="n">step1c</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">inv_method</span><span class="o">=</span><span class="s2">"power_exp"</span><span class="p">,</span>
+        <span class="n">vm</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">name_y</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">name_x</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">name_yend</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">name_q</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">name_w</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">name_ds</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">latex</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">hard_bound</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">dtype</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">psi</span><span class="o">=</span><span class="s2">"exact"</span><span class="p">,</span>
+        <span class="n">psi_probes</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span>
+        <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+        <span class="n">spreg_compat</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="n">names</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
+            <span class="n">name_y</span><span class="o">=</span><span class="n">name_y</span><span class="p">,</span>
+            <span class="n">name_x</span><span class="o">=</span><span class="n">name_x</span><span class="p">,</span>
+            <span class="n">name_yend</span><span class="o">=</span><span class="n">name_yend</span><span class="p">,</span>
+            <span class="n">name_q</span><span class="o">=</span><span class="n">name_q</span><span class="p">,</span>
+            <span class="n">name_ds</span><span class="o">=</span><span class="n">name_ds</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">op</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">xt</span><span class="p">,</span> <span class="n">yt</span><span class="p">,</span> <span class="n">yend2</span><span class="p">,</span> <span class="n">q2</span><span class="p">,</span> <span class="n">mask</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_combo_inputs</span><span class="p">(</span>
+            <span class="n">y</span><span class="p">,</span>
+            <span class="n">x</span><span class="p">,</span>
+            <span class="n">yend</span><span class="p">,</span>
+            <span class="n">q</span><span class="p">,</span>
+            <span class="n">w</span><span class="p">,</span>
+            <span class="n">name_w</span><span class="p">,</span>
+            <span class="n">device</span><span class="p">,</span>
+            <span class="n">dtype</span><span class="p">,</span>
+            <span class="n">names</span><span class="p">,</span>
+            <span class="n">w_lags</span><span class="p">,</span>
+            <span class="n">lag_q</span><span class="p">,</span>
+            <span class="n">slx_lags</span><span class="p">,</span>
+            <span class="n">slx_vars</span><span class="p">,</span>
+            <span class="n">spreg_compat</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_op</span> <span class="o">=</span> <span class="n">op</span>
+        <span class="n">h</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">([</span><span class="n">xt</span><span class="p">,</span> <span class="n">q2</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">fit</span> <span class="o">=</span> <span class="n">_fit_gm_endog_error_het</span><span class="p">(</span>
+            <span class="n">op</span><span class="p">,</span>
+            <span class="n">yt</span><span class="p">,</span>
+            <span class="n">xt</span><span class="p">,</span>
+            <span class="n">yend2</span><span class="p">,</span>
+            <span class="n">h</span><span class="p">,</span>
+            <span class="n">max_iter</span><span class="p">,</span>
+            <span class="n">epsilon</span><span class="p">,</span>
+            <span class="n">step1c</span><span class="p">,</span>
+            <span class="n">inv_method</span><span class="p">,</span>
+            <span class="n">hard_bound</span><span class="p">,</span>
+            <span class="kc">True</span><span class="p">,</span>
+            <span class="n">psi</span><span class="p">,</span>
+            <span class="n">psi_probes</span><span class="p">,</span>
+            <span class="n">seed</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">yend_np</span><span class="p">,</span> <span class="n">q_np</span> <span class="o">=</span> <span class="n">as_cpu64</span><span class="p">(</span><span class="n">yend2</span><span class="p">),</span> <span class="n">as_cpu64</span><span class="p">(</span><span class="n">q2</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_set_fit</span><span class="p">(</span>
+            <span class="n">fit</span><span class="p">,</span>
+            <span class="n">op</span><span class="p">,</span>
+            <span class="n">y</span><span class="o">=</span><span class="n">y</span><span class="p">,</span>
+            <span class="n">x</span><span class="o">=</span><span class="n">x</span><span class="p">,</span>
+            <span class="n">yend</span><span class="o">=</span><span class="n">yend_np</span><span class="p">,</span>
+            <span class="n">q</span><span class="o">=</span><span class="n">q_np</span><span class="p">,</span>
+            <span class="n">z</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">((</span><span class="n">x</span><span class="p">,</span> <span class="n">yend_np</span><span class="p">)),</span>
+            <span class="n">h</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">((</span><span class="n">x</span><span class="p">,</span> <span class="n">q_np</span><span class="p">)),</span>
+            <span class="n">hth</span><span class="o">=</span><span class="n">fit</span><span class="o">.</span><span class="n">extra</span><span class="p">[</span><span class="s2">"hth"</span><span class="p">],</span>
+            <span class="n">k</span><span class="o">=</span><span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">yend_np</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+            <span class="n">betas</span><span class="o">=</span><span class="n">fit</span><span class="o">.</span><span class="n">betas</span><span class="p">,</span>
+            <span class="n">u</span><span class="o">=</span><span class="n">fit</span><span class="o">.</span><span class="n">u</span><span class="p">,</span>
+            <span class="n">predy</span><span class="o">=</span><span class="n">fit</span><span class="o">.</span><span class="n">predy</span><span class="p">,</span>
+            <span class="n">e_filtered</span><span class="o">=</span><span class="n">fit</span><span class="o">.</span><span class="n">e_filtered</span><span class="p">,</span>
+            <span class="n">vm</span><span class="o">=</span><span class="n">fit</span><span class="o">.</span><span class="n">vm</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_het_finish</span><span class="p">(</span><span class="n">fit</span><span class="p">,</span> <span class="n">max_iter</span><span class="p">,</span> <span class="n">step1c</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_set_rho</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">yend2</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">title</span> <span class="o">=</span> <span class="s2">"SPATIALLY WEIGHTED 2SLS- GM-COMBO MODEL (HET)"</span>
+        <span class="n">var_types</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_combo_names</span><span class="p">(</span><span class="n">slx_lags</span><span class="p">,</span> <span class="n">mask</span><span class="p">,</span> <span class="n">w_lags</span><span class="p">,</span> <span class="n">lag_q</span><span class="p">,</span> <span class="n">yend_np</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_set_output</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">name_z</span><span class="p">,</span> <span class="n">var_types</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">other_top</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_spatial_pr2</span><span class="p">()</span> <span class="o">+</span> <span class="n">C</span><span class="o">.</span><span class="n">_summary_iteration</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_summarize</span><span class="p">(</span><span class="n">vm</span><span class="o">=</span><span class="n">vm</span><span class="p">,</span> <span class="n">latex</span><span class="o">=</span><span class="n">latex</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="fm">__getattr__</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Re-export ``GMM_Error`` lazily from :mod:`torchspreg.error_sp_hom`.</span>
+
+<span class="sd">    ``GMM_Error`` dispatches to the hom models too, so it is defined after</span>
+<span class="sd">    them; importing it here at module level would be circular.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"GMM_Error"</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.error_sp_hom</span><span class="w"> </span><span class="kn">import</span> <span class="n">GMM_Error</span>
+
+        <span class="k">return</span> <span class="n">GMM_Error</span>
+    <span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"module </span><span class="si">{</span><span class="vm">__name__</span><span class="si">!r}</span><span class="s2"> has no attribute </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+  
+  
+  
+  <div class="md-footer-meta md-typeset">
+    
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-footer-copyright__highlight">
+        &#169; Copyright 2026, James Horine.
+        
+    </div>
+  
+    Created using
+    <a href="https://www.sphinx-doc.org/" target="_blank" rel="noopener">Sphinx</a>
+    9.2.0.
+     and
+    <a href="https://github.com/jbms/sphinx-immaterial/" target="_blank" rel="noopener">Sphinx-Immaterial</a>
+  
+</div>
+      
+    </div>
+    
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.footer", "toc.follow", "toc.sticky", "search.highlight"], "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+      
+        <script src="../../_static/sphinx_immaterial_theme.ce3f826234c1e494c.min.js?v=6917d573"></script>
+        <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../_static/copybutton.js?v=f281be69"></script>
+    
+  </body>
+</html>

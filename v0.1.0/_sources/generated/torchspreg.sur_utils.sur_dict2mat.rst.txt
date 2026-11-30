@@ -1,0 +1,6 @@
+﻿torchspreg.sur\_utils.sur\_dict2mat
+===================================
+
+.. currentmodule:: torchspreg.sur_utils
+
+.. autofunction:: sur_dict2mat

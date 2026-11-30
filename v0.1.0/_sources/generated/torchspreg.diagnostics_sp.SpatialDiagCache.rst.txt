@@ -1,0 +1,8 @@
+﻿torchspreg.diagnostics\_sp.SpatialDiagCache
+===========================================
+
+.. currentmodule:: torchspreg.diagnostics_sp
+
+.. autoclass:: SpatialDiagCache
+   :members:
+   :show-inheritance:

@@ -1,0 +1,8 @@
+﻿torchspreg.BaseProbit
+=====================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: BaseProbit
+   :members:
+   :show-inheritance:

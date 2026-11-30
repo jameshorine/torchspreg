@@ -1,0 +1,6 @@
+﻿torchspreg.regimes.segment\_gram
+================================
+
+.. currentmodule:: torchspreg.regimes
+
+.. autofunction:: segment_gram

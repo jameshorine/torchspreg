@@ -1,0 +1,6 @@
+﻿torchspreg.dgp.dgp\_ols
+=======================
+
+.. currentmodule:: torchspreg.dgp
+
+.. autofunction:: dgp_ols

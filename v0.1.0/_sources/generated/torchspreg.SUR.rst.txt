@@ -1,0 +1,8 @@
+﻿torchspreg.SUR
+==============
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: SUR
+   :members:
+   :show-inheritance:

@@ -1,0 +1,6 @@
+﻿torchspreg.sur\_error.surerrvm
+==============================
+
+.. currentmodule:: torchspreg.sur_error
+
+.. autofunction:: surerrvm

@@ -1,0 +1,8 @@
+﻿torchspreg.NSLXWeights
+======================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: NSLXWeights
+   :members:
+   :show-inheritance:

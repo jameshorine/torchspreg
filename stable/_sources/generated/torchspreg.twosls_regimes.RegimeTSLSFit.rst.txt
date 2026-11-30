@@ -1,0 +1,8 @@
+﻿torchspreg.twosls\_regimes.RegimeTSLSFit
+========================================
+
+.. currentmodule:: torchspreg.twosls_regimes
+
+.. autoclass:: RegimeTSLSFit
+   :members:
+   :show-inheritance:

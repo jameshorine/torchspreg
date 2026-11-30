@@ -1,0 +1,6 @@
+﻿torchspreg.dgp.make\_bin
+========================
+
+.. currentmodule:: torchspreg.dgp
+
+.. autofunction:: make_bin

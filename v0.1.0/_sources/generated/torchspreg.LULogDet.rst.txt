@@ -1,0 +1,8 @@
+﻿torchspreg.LULogDet
+===================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: LULogDet
+   :members:
+   :show-inheritance:
