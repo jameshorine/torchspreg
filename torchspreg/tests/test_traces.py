@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 import scipy.sparse as sp
 import torch
-from _utils import ACCEL
+from _utils import ACCEL, ncovr_path
 from libpysal.graph import Graph
 from spreg.error_sp_het import get_vc_het
 from spreg.utils import get_A1_het, get_A1_hom, get_A2_hom
@@ -51,12 +51,7 @@ def _libpysal_w(case, transform):
     elif case == "baltim_knn4":
         w = _quiet_W(lambda: _shp_graph("baltim.shp", k=4).to_W())
     else:  # NCOVR is downloaded on demand by libpysal; skip when absent
-        try:
-            path = libpysal.examples.get_path("NAT.shp")
-        except Exception:
-            path = None
-        if path is None:
-            pytest.skip("NCOVR example not installed")
+        path = ncovr_path()
         gdf = gpd.read_file(path)
         w = _quiet_W(lambda: Graph.build_contiguity(gdf, rook=False).to_W())
     _quiet_W(lambda: setattr(w, "transform", transform))
@@ -207,11 +202,12 @@ def test_raster_matches_sparse(contiguity):
 
 @pytest.mark.parametrize("holes", [False, True])
 @pytest.mark.parametrize("contiguity", ["rook", "queen"])
-def test_raster_million_cells_without_csr(monkeypatch, contiguity, holes):
-    shape = (1000, 1000)
+def test_raster_without_csr(monkeypatch, contiguity, holes):
+    # 10^6 cells: benchmarks/scale/test_operators.py
+    shape = (100, 100)
     mask = _holes(shape, seed=3) if holes else np.ones(shape, dtype=bool)
     r = RasterWeights(mask, contiguity=contiguity)
-    assert r.n > 800_000
+    assert r.n > 8_000
     # any CSR construction (or SciPy at all) from here on fails
     monkeypatch.setattr(operators, "sp", None)
     monkeypatch.setattr(RasterWeights, "to_scipy", None)

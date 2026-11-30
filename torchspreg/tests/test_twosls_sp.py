@@ -1,6 +1,5 @@
 """Spatial two-stage least squares: GM_Lag and BaseGM_Lag against spreg (#8)."""
 
-import time
 import warnings
 from functools import cache
 
@@ -10,36 +9,26 @@ import numpy as np
 import pytest
 import spreg
 import torch
-from _parity import assert_attribute_parity, assert_close, assert_spreg_parity
-from _utils import ACCEL, device_dtype
+from _parity import (
+    CLOSED,
+    CLOSED_RTOL,
+    assert_attribute_parity,
+    assert_close,
+    assert_spreg_parity,
+)
+from _utils import ACCEL
 from libpysal.graph import Graph
 
-from torchspreg import RasterWeights, as_operator, dgp
+from torchspreg import as_operator
 from torchspreg._facade import SpregFacade
 from torchspreg.twosls import TSLSFit
 from torchspreg.twosls_sp import BaseGM_Lag, GM_Lag, set_endog, sp_att
 
-#: issue #8 acceptance: betas, vm, ak_test, cfh_test, sp_multipliers rtol 1e-8;
-#: predy_e and pr2_e rtol 1e-6
-TIGHT = (1e-8, 1e-10)
+#: 2SLS is closed form (closed=True: _parity.CLOSED), the reduced form too:
+#: spreg's Neumann series for (I - rho W)^-1 stops deterministically (7.5e-12
+#: absolute from ours)
 LAG = (1e-12, 1e-14)  # W X, W y: torch sparse products equal scipy's to rounding
-TOL = {
-    "betas": TIGHT,
-    "vm": TIGHT,
-    "varb": TIGHT,
-    "std_err": TIGHT,
-    "u": TIGHT,
-    "predy": TIGHT,
-    "sig2": TIGHT,
-    "rho": TIGHT,
-    "ak_test": TIGHT,
-    "cfh_test": TIGHT,
-    "z_stat": TIGHT,
-    "pr2": TIGHT,
-    "predy_e": (1e-6, 1e-8),
-    "e_pred": (1e-6, 1e-6),
-    "pr2_e": (1e-6, 0),
-} | dict.fromkeys(("x", "yend", "q", "z", "h"), LAG)
+TOL = dict.fromkeys(("x", "yend", "q", "z", "h"), LAG)
 #: spreg mixes NumPy and Python floats in sp_multipliers; compared by value
 SKIP = ("sp_multipliers",)
 
@@ -107,9 +96,10 @@ def _pair(name, kwargs=None, *, w_key="graph", our_kwargs=None, tol=None, **case
         our_kwargs=our_kwargs,
         tol=TOL | (tol or {}),
         skip=SKIP,
+        closed=True,
     )
     _check_multipliers(ref, ours)
-    assert_close(ref.pfora1a2, ours.pfora1a2, *TIGHT, "pfora1a2")
+    assert_close(ref.pfora1a2, ours.pfora1a2, *CLOSED, "pfora1a2")
     return ref, ours
 
 
@@ -214,6 +204,7 @@ def test_gm_lag_pandas_inputs():
         our_kwargs=dict(),
         tol=TOL,
         skip=SKIP,
+        closed=True,
     )
     assert ours.name_x == ["CONSTANT", "INC", "CRIME"]
     assert "removed for being constant" in ours.warning
@@ -320,8 +311,8 @@ def test_base_gm_lag_parity(kwargs):
     X = np.hstack([np.ones((49, 1)), x])
     ref = _quiet(lambda: spreg.twosls_sp.BaseGM_Lag(y, X, w=w, **kwargs))
     ours = BaseGM_Lag(y, X, w=g, **kwargs)
-    assert_attribute_parity(ref, ours, TOL)
-    assert_close(ref.pfora1a2, ours.pfora1a2, *TIGHT, "pfora1a2")
+    assert_attribute_parity(ref, ours, TOL, closed=True)
+    assert_close(ref.pfora1a2, ours.pfora1a2, *CLOSED, "pfora1a2")
 
 
 def test_base_gm_lag_endogenous_and_tensors():
@@ -330,7 +321,7 @@ def test_base_gm_lag_endogenous_and_tensors():
     X = np.hstack([np.ones((49, 1)), x])
     ref = _quiet(lambda: spreg.twosls_sp.BaseGM_Lag(y, X, yend, q, w=w, w_lags=2))
     ours = BaseGM_Lag(y, X, yend, q, w=g, w_lags=2)
-    assert_attribute_parity(ref, ours, TOL)
+    assert_attribute_parity(ref, ours, TOL, closed=True)
     # tensors in: z and h stay tensors, results are NumPy
     t = torch.tensor
     tens = BaseGM_Lag(t(y), t(X), t(yend), t(q), w=g, w_lags=2)
@@ -376,15 +367,15 @@ def test_sp_att_matches_spreg():
         ours = sp_att(op, reg.y, reg.predy, wy, rho)
         ref = spreg_sp_att(w, reg.y, reg.predy, wy, rho)
         # spreg's Neumann series stops at an increment norm of 1e-10
-        np.testing.assert_allclose(ours[0], ref[0], rtol=1e-6, atol=1e-8)
-        np.testing.assert_allclose(ours[1], ref[1], rtol=1e-6, atol=1e-8)
+        np.testing.assert_allclose(ours[0], ref[0], rtol=CLOSED_RTOL, atol=1e-8)
+        np.testing.assert_allclose(ours[1], ref[1], rtol=CLOSED_RTOL, atol=1e-8)
         assert ours[2] is None
     pe, ep, warn = sp_att(op, reg.y, reg.predy, wy, 1.2)
     assert "outside the boundary" in warn and not pe.any() and not ep.any()
 
 
 # ---------------------------------------------------------------------------
-# devices and scale
+# devices
 # ---------------------------------------------------------------------------
 @pytest.mark.parametrize("device", ACCEL)
 def test_float32_accelerator(device):
@@ -400,36 +391,3 @@ def test_float32_accelerator(device):
     np.testing.assert_allclose(
         ours.sp_multipliers["full"], ref.sp_multipliers["full"], rtol=1e-4
     )
-
-
-def _raster_lag(side, rho=0.5, seed=0):
-    """Spatial Durbin data on a queen raster (float64, CPU)."""
-    op = RasterWeights(np.ones((side, side), bool), "queen")
-    x = dgp.make_x(seed, op.n, mu=[0, 0], varu=[1, 1], method="normal")
-    wx = op.matmat(x)
-    xb = dgp.make_xb(x, [1.0, 2.0, -1.0]) + wx @ torch.tensor(
-        [[0.5], [-0.5]], dtype=x.dtype
-    )
-    u = dgp.make_error(seed + 1, op.n)
-    y = dgp.dgp_lag(u, xb, op, rho=rho, imethod="cheb")
-    return op, y.numpy(), x.numpy()
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale_raster(device):
-    """n = 10^6 queen raster: spatial Durbin by IV with spat_diag, no n x n object."""
-    op, y, x = _raster_lag(1000)
-    dtype = device_dtype(device)
-    t0 = time.perf_counter()
-    m = GM_Lag(y, x, w=op.to(device, dtype), slx_lags=1, spat_impacts="simple")
-    elapsed = time.perf_counter() - t0
-    assert m.n == 10**6 and m.device.type == device and m.dtype == dtype
-    assert elapsed < 120
-    np.testing.assert_allclose(m.betas[1:5, 0], [2.0, -1.0, 0.5, -0.5], atol=0.02)
-    assert m.rho[0] == pytest.approx(0.5, abs=0.02)
-    # no spatial error: the AK test should not reject; the common factor test does
-    assert np.isfinite(m.ak_test[0]) and m.ak_test[1] > 1e-4
-    assert m.cfh_test[1] < 1e-6
-    assert m.predy_e.shape == (10**6, 1) and 0 < m.pr2_e < 1
-    assert isinstance(m.x, np.ndarray) and m.h.shape == (10**6, 7)

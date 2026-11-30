@@ -4,13 +4,12 @@ deprecated GM_KKP against spreg.panel and spreg.sp_panels."""
 import warnings
 
 import geopandas as gpd
-import libpysal
 import numpy as np
 import pytest
 import scipy.sparse as sp
 import torch
-from _parity import assert_spreg_parity
-from _utils import ACCEL, device_dtype
+from _parity import FLAT_RTOL, ITER_PARAM, ITER_RTOL, P_ATOL, assert_spreg_parity
+from _utils import ACCEL, ncovr_path
 from libpysal.graph import Graph
 
 import torchspreg
@@ -29,15 +28,14 @@ from torchspreg.solve import resolvent
 EAST = [9, 10, 11, 12, 13, 23, 24, 25, 33, 34, 36, 37, 42, 44, 45, 50, 51, 54]
 #: spreg's GM classes do not derive from RegressionPropsVM
 SKIP = ("utu", "sig2n", "sig2n_k")
-#: issue #42 acceptance: lambda within 1e-6 absolute, betas rtol 1e-6
-LAM_ATOL = 1e-6
-#: the BSK LMC_RE test after both GM fits
-BSK_RTOL = 1e-6
-#: sigma2_v and sigma2_1 come from the bounded moment solver, whose stopping
-#: point moves with 1e-16 changes in the moments (spreg PR 216 sees ~1e-5
-#: across platforms): 1e-5 for them and the GLS covariance (theta), the
-#: coefficients at 1e-6 (_check_re)
-RE_TOL = {"betas": (1e-5, 1e-8), "vm": (1e-5, 1e-10), "std_err": (1e-5, 1e-10)}
+#: GM moment solvers are iterative (_parity: ITER_*): lambda, sigma2_v and
+#: sigma2_1 stop where 1e-16 changes in the moments move them (spreg PR 216
+#: sees ~1e-5 across platforms; KKP betas 1.4e-6 in CI)
+LAM_ATOL = ITER_PARAM[1]
+#: RE betas end with sigma2_v and sigma2_1, flat directions of the moment
+#: solver (1.2e-5 relative in CI): FLAT_RTOL; _check_re takes the
+#: coefficients at ITER_RTOL and lambda at LAM_ATOL
+RE_TOL = {"betas": (FLAT_RTOL, 1e-10)}
 
 
 def _quiet(build, *args, **kw):
@@ -49,9 +47,11 @@ def _quiet(build, *args, **kw):
 @pytest.fixture
 def P():
     """spreg.panel with the GM panel models (spreg >= 1.9.2); else skip."""
+    utils = pytest.importorskip("spreg.panel_utils")
     mod = pytest.importorskip("spreg.panel")
-    if not hasattr(mod, "GM_ErrorRE"):
-        pytest.skip("this spreg's panel module predates GM_ErrorRE")
+    # spreg 1.9.0 has GM_ErrorRE but not time_effects or the current titles
+    if not (hasattr(utils, "time_inv_check") and hasattr(mod, "GM_ErrorRE")):
+        pytest.skip("this spreg's panel module predates GM_ErrorRE / time effects")
     return mod
 
 
@@ -66,16 +66,7 @@ def SPP():  # noqa: N802
 @pytest.fixture(scope="module")
 def ncovr():
     """spreg's panel test data: NCOVR eastern states, HR70/80/90 ~ RD + PS."""
-    try:
-        path = libpysal.examples.get_path("NAT.shp")
-    except Exception:
-        path = None
-    if path is None:
-        try:
-            libpysal.examples.load_example("NCOVR")
-            path = libpysal.examples.get_path("NAT.shp")
-        except Exception:
-            pytest.skip("NCOVR example not available")
+    path = ncovr_path()
     db = gpd.read_file(path)
     db = db[db["STFIPS"].isin(EAST)]
     g = _quiet(lambda: Graph.build_contiguity(db, rook=False).transform("r"))
@@ -93,8 +84,8 @@ def _check_lambda(ref, ours, pos=-1):
 
 
 def _check_re(ref, ours):
-    """Issue #42: coefficients at rtol 1e-6, lambda within 1e-6."""
-    np.testing.assert_allclose(ours.betas[:-3], ref.betas[:-3], rtol=1e-6)
+    """Coefficients and lambda of the iterative GM fit."""
+    np.testing.assert_allclose(ours.betas[:-3], ref.betas[:-3], rtol=ITER_RTOL)
     _check_lambda(ref, ours, -3)
 
 
@@ -234,9 +225,11 @@ def test_pooled_parity(P, ncovr, kw):
     _check_lambda(ref, ours)
     assert list(ours.bsk["Test"]) == ["LM Conditional RE"]
     np.testing.assert_allclose(
-        ours.bsk["Statistic"], ref.bsk["Statistic"], rtol=BSK_RTOL
+        ours.bsk["Statistic"], ref.bsk["Statistic"], rtol=ITER_RTOL
     )
-    np.testing.assert_allclose(ours.bsk["p-value"], ref.bsk["p-value"], atol=1e-12)
+    np.testing.assert_allclose(
+        ours.bsk["p-value"], ref.bsk["p-value"], rtol=ITER_RTOL, atol=P_ATOL
+    )
     assert "have not been\n         established" in ours.summary
     assert ours.iteration == ref.iteration and ours.w is ncovr["graph"]
 
@@ -403,8 +396,8 @@ def test_kkp_regimes_parity(SPP, ncovr, repeat):
     )
     _check_re(ref, ours)
     np.testing.assert_array_equal(ours.x.toarray(), ref.x.toarray())
-    np.testing.assert_allclose(ours.chow.joint, ref.chow.joint, rtol=1e-6)
-    np.testing.assert_allclose(ours.chow.regi, ref.chow.regi, rtol=1e-6)
+    np.testing.assert_allclose(ours.chow.joint, ref.chow.joint, rtol=ITER_RTOL)
+    np.testing.assert_allclose(ours.chow.regi, ref.chow.regi, rtol=ITER_RTOL)
     assert ours.name_x[:2] == ["0_CONSTANT", "0_RD"] and ours.kf == 3
 
 
@@ -435,7 +428,7 @@ def test_bsk_gm_refit(P, ncovr):
     ref = SB.BSK_tests(ref_ols, ncovr["w"], ["LMC_RE"], GM_BSK=True)
     ols = PooledOLS(ncovr["y"], ncovr["x"], ncovr["graph"], spat_diag=False)
     res = BSK_tests(ols, ncovr["graph"], "LMC_RE", GM_BSK=True, spreg_compat=True)
-    np.testing.assert_allclose(res["Statistic"], ref["Statistic"], rtol=BSK_RTOL)
+    np.testing.assert_allclose(res["Statistic"], ref["Statistic"], rtol=ITER_RTOL)
     gm = PG.GM_ErrorPooled(ncovr["y"], ncovr["x"], ncovr["graph"])
     np.testing.assert_allclose(gm.bsk["Statistic"], res["Statistic"], rtol=1e-12)
     # ignored when the model is already the GM pooled SEM
@@ -444,7 +437,7 @@ def test_bsk_gm_refit(P, ncovr):
 
 
 # ---------------------------------------------------------------------------
-# weights, devices, scale
+# weights, devices
 # ---------------------------------------------------------------------------
 def _re_panel(side, T, lam, seed=0, sigma_mu=1.0):
     """KKP's model: y = 1 + 2 x1 - x2 + u, u = (I - lam W)^-1 (mu_i + e) per period."""
@@ -471,9 +464,9 @@ def test_raster_equals_sparse():
         (PG.GM_ErrorPooled, {}),
     ):
         a, b = cls(y, x, r, **kw), cls(y, x, s, **kw)
-        # different product kernels: iterative results at 1e-5
-        np.testing.assert_allclose(a.betas, b.betas, rtol=1e-5)
-        np.testing.assert_allclose(a.vm, b.vm, rtol=1e-5, atol=1e-12)
+        # different product kernels, iterative fits
+        np.testing.assert_allclose(a.betas, b.betas, rtol=ITER_RTOL)
+        np.testing.assert_allclose(a.vm, b.vm, rtol=ITER_RTOL, atol=1e-12)
 
 
 def test_never_densifies(monkeypatch, quiet_precision):
@@ -510,24 +503,3 @@ def test_exports():
     assert torchspreg.GM_ErrorRE is PG.GM_ErrorRE
     assert torchspreg.GM_ErrorPooled is PG.GM_ErrorPooled
     assert torchspreg.GM_KKP is PG.GM_KKP
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale_panel_gm(device, quiet_precision):
-    """N = 10^6 raster cells, T = 10 (10^7 rows)."""
-    side, T = 1000, 10
-    y, x = _re_panel(side, T, 0.5)
-    w = RasterWeights(
-        np.ones((side, side), bool), "queen", device, device_dtype(device)
-    )
-    re = PG.GM_ErrorRE(y, x, w, full_weights=True)
-    assert re.n == 10**7 and re.device.type == device
-    np.testing.assert_allclose(re.betas[:3, 0], [1.0, 2.0, -1.0], atol=0.01)
-    assert abs(re.lam - 0.5) < 0.01
-    assert abs(re.sig2_v - 1.0) < 0.02 and abs(re.sig2_1 - (T + 1)) < 0.2
-    assert np.all(np.isfinite(re.std_err))
-    pooled = PG.GM_ErrorPooled(y, x, w)  # with the BSK LMC_RE test
-    np.testing.assert_allclose(pooled.betas[:3, 0], [1.0, 2.0, -1.0], atol=0.01)
-    assert np.all(np.isfinite(pooled.std_err)) and pooled.device.type == device
-    assert pooled.bsk["Statistic"][0] > 10  # the unit effects

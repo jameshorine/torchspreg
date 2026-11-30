@@ -19,6 +19,7 @@ dependencies:
   - pytest-cov
   - pytest-doctestplus
   - pytest-xdist
+  - filelock
   - ruff
   # docs / notebooks
   - ipykernel

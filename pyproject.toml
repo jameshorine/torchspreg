@@ -51,6 +51,7 @@ tests = [
     "pytest-cov",
     "pytest-doctestplus",
     "pytest-xdist",
+    "filelock",
     "xarray>=2024.10",
 ]
 docs = [
@@ -94,6 +95,7 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "torchspreg/tests/*" = ["ARG"]
+"benchmarks/scale/*" = ["ARG", "N812"]
 # sorted __all__ only in the package's shared list; module lists are grouped
 "!torchspreg/__init__.py" = ["RUF022"]
 

@@ -81,4 +81,4 @@ pd.DataFrame(
   $-\infty$). torchspreg fits each equation; `spreg_compat=True` reproduces
   spreg.
 - `method="cheb"` with three equations on a $10^6$-cell raster runs in the
-  test suite (`test_scale_raster`), on the CPU and on MPS.
+  scale benchmarks (`benchmarks/scale/test_sur.py`), on the CPU and on MPS.

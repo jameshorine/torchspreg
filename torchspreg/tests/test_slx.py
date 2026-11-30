@@ -1,21 +1,19 @@
 """SLX terms: spatial_lags, the spatial Durbin / SLX-error facades, comfac_test."""
 
-import warnings
-
 import numpy as np
 import pandas as pd
 import pytest
 import spreg
 import torch
+from _parity import ITER_PARAM, ITER_RTOL, assert_attribute_parity, assert_summary_close
 from _utils import ACCEL, device_dtype
 from libpysal.weights import Kernel
 from spreg.diagnostics_sp import comfac_test as ref_comfac
 from spreg.user_output import set_name_spatial_lags
 from spreg.utils import get_lags, get_lags_split
-from test_ml_spreg import DEFAULT_TOL, NAMES, SKIP, TOL
+from test_ml_spreg import NAMES, SKIP
 
 import torchspreg
-from torchspreg import RasterWeights, resolvent
 from torchspreg.models import comfac_test, spatial_lags
 
 MODELS = {
@@ -29,23 +27,6 @@ def _np(t):
     return t.detach().cpu().numpy()
 
 
-def _assert_summary_close(a: str, b: str):
-    """Same text; numbers equal up to one unit in the last printed digit."""
-    la, lb = a.splitlines(), b.splitlines()
-    assert len(la) == len(lb)
-    for xa, xb in zip(la, lb, strict=True):
-        ta, tb = xa.split(), xb.split()
-        assert len(ta) == len(tb), (xa, xb)
-        for u, v in zip(ta, tb, strict=True):
-            try:
-                fu, fv = float(u), float(v)
-            except ValueError:
-                assert u == v, (xa, xb)
-            else:
-                ulp = 10.0 ** -(len(u.split(".")[1]) if "." in u else 0)
-                assert abs(fu - fv) <= max(1.01 * ulp, 1e-5 * abs(fu)), (xa, xb)
-
-
 def _fit_pair(data, data_name, model, method="full", **kw):
     ref_cls, our_cls = MODELS[model]
     names = NAMES[data_name]
@@ -54,35 +35,15 @@ def _fit_pair(data, data_name, model, method="full", **kw):
     return ref, ours
 
 
-SLX_BETA_RTOL = 1e-5
-
-
-def _assert_parity(ref, ours, beta_rtol=1e-6):
-    ref_attrs = {a for a in vars(ref) if not a.startswith("_")}
-    assert not ref_attrs - set(vars(ours)), ref_attrs - set(vars(ours))
-    for attr in sorted(ref_attrs - SKIP - {"cfh_test", "betas"}):
-        a, b = getattr(ref, attr), getattr(ours, attr)
-        rtol, atol = TOL.get(attr, DEFAULT_TOL)
-        if isinstance(a, np.ndarray):
-            assert a.shape == b.shape, attr
-            scale = max(1.0, float(np.abs(a).max()))
-            np.testing.assert_allclose(b, a, rtol=rtol, atol=atol * scale, err_msg=attr)
-        elif isinstance(a, float | np.floating):
-            assert b == pytest.approx(a, rel=rtol, abs=atol), attr
-        elif isinstance(a, str):  # formatted report blocks: numbers to rtol
-            _assert_summary_close(a, b)
-        else:
-            assert a == b, attr
-    np.testing.assert_allclose(ours.betas, ref.betas, rtol=beta_rtol, atol=1e-8)
-    # both optimizers stop within epsilon of rho, which moves near-zero
-    # covariances by more than rtol: atol is relative to the largest entry
-    vm_atol = 1e-10 * np.abs(ref.vm).max()
-    np.testing.assert_allclose(ours.vm, ref.vm, rtol=2e-6, atol=vm_atol)
-    pd.testing.assert_frame_equal(ours.output, ref.output, rtol=1e-5)
+def _assert_parity(ref, ours):
+    """Iterative fits (_parity.DEFAULT_TOL): both bounded searches stop within
+    xatol = 1e-7 of the spatial parameter and the W x coefficients follow it
+    (up to ~6e-6 relative across BLAS builds); near-zero covariances move by
+    more than rtol, so atol is relative to the largest entry."""
+    assert_attribute_parity(ref, ours, skip=SKIP)
+    pd.testing.assert_frame_equal(ours.output, ref.output, rtol=ITER_RTOL)
     assert hasattr(ours, "cfh_test") == hasattr(ref, "cfh_test")
-    if hasattr(ref, "cfh_test"):
-        np.testing.assert_allclose(ours.cfh_test, ref.cfh_test, rtol=1e-6)
-    _assert_summary_close(ref.summary, ours.summary)
+    assert_summary_close(ref.summary, ours.summary, rel=ITER_RTOL)
 
 
 # --- facades against spreg -----------------------------------------------------
@@ -94,11 +55,7 @@ def _assert_parity(ref, ours, beta_rtol=1e-6):
 def test_slx_parity(request, data_name, model, slx_lags, method):
     data = request.getfixturevalue(data_name)
     ref, ours = _fit_pair(data, data_name, model, method, slx_lags=slx_lags)
-    # both bounded searches stop within xatol = epsilon = 1e-7 of the spatial
-    # parameter, and the W_x coefficients follow it: across BLAS builds the
-    # coefficients differ by up to about 6e-6 relative (1e-7 on baltim's
-    # asymmetric knn W with 'ord'), so parity is checked at 1e-5
-    _assert_parity(ref, ours, SLX_BETA_RTOL)
+    _assert_parity(ref, ours)
     if model == "lag" and slx_lags == 1:
         assert "Common Factor Hypothesis Test" in ours.summary
 
@@ -108,14 +65,13 @@ def test_slx_parity(request, data_name, model, slx_lags, method):
 def test_slx_vars_list(baltim, model, slx_lags, slx_vars):
     # spreg reports the common factor test only for slx_vars="All"
     ref, ours = _fit_pair(baltim, "baltim", model, slx_lags=slx_lags, slx_vars=slx_vars)
-    # spreg stops within xatol = 1e-7 of the spatial parameter (see test_slx_parity)
-    _assert_parity(ref, ours, beta_rtol=SLX_BETA_RTOL)
+    _assert_parity(ref, ours)
     assert not hasattr(ours, "cfh_test")
 
 
 def test_sdm_summary_vm(columbus):
     ref, ours = _fit_pair(columbus, "columbus", "lag", slx_lags=1, vm=True)
-    _assert_summary_close(ref.summary, ours.summary)
+    assert_summary_close(ref.summary, ours.summary, rel=ITER_RTOL)
     assert "SPATIAL DURBIN MODEL" in ours.summary
 
 
@@ -139,7 +95,7 @@ def test_sdm_full_power_impacts(columbus, slx_lags, slx_vars):
     assert ours.sp_multipliers.keys() == ref.sp_multipliers.keys()
     for m, a in ref.sp_multipliers.items():
         # rho differs by up to epsilon between the two bounded searches
-        np.testing.assert_allclose(ours.sp_multipliers[m], a, rtol=1e-6)
+        np.testing.assert_allclose(ours.sp_multipliers[m], a, rtol=ITER_RTOL)
     assert set(ours.impacts) == {"simple", "full", "power"}
 
 
@@ -154,9 +110,9 @@ def test_sdm_cheb_matches_full(columbus):
         probes="exact",
         order=80,
     )
-    assert float(ours.rho) == pytest.approx(float(ref.rho), abs=1e-6)
-    np.testing.assert_allclose(ours.vm, ref.vm, rtol=1e-5)
-    np.testing.assert_allclose(ours.cfh_test, ref.cfh_test, rtol=1e-5)
+    assert float(ours.rho) == pytest.approx(float(ref.rho), abs=ITER_PARAM[1])
+    np.testing.assert_allclose(ours.vm, ref.vm, rtol=ITER_RTOL)
+    np.testing.assert_allclose(ours.cfh_test, ref.cfh_test, rtol=ITER_RTOL)
 
 
 def test_slx_vars_mismatch(columbus):
@@ -277,34 +233,3 @@ def test_spatial_lags_differentiable(xw):
     WX, _ = spatial_lags(w, X, 2)
     WX.sum().backward()
     assert X.grad is not None and torch.isfinite(X.grad).all()
-
-
-# --- scale ---------------------------------------------------------------------
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_sdm_cheb_raster(device):
-    """Spatial Durbin with method='cheb' at n = 10^6 on a raster."""
-    dtype = device_dtype(device)
-    op = RasterWeights(np.ones((1000, 1000), bool), "queen", device, dtype)
-    g = torch.Generator().manual_seed(0)
-    x = torch.randn(op.n, 2, generator=g, dtype=torch.float64)
-    xd = x.to(dtype).to(device)
-    WX, _ = spatial_lags(op, xd, 1)
-    eps = torch.randn(op.n, 1, generator=g, dtype=torch.float64).to(dtype).to(device)
-    b, gam = torch.tensor([[1.0], [-0.5]]), torch.tensor([[0.3], [0.2]])
-    rhs = 1.0 + xd @ b.to(dtype).to(device) + WX @ gam.to(dtype).to(device) + eps
-    y = resolvent(op, 0.6, rhs)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", torchspreg.PrecisionWarning)
-        m = torchspreg.ML_Lag(
-            _np(y).astype(float), x.numpy(), op, slx_lags=1, method="cheb"
-        )
-    assert m.betas.shape == (6, 1) and m.vm.shape == (6, 6)
-    np.testing.assert_allclose(
-        m.betas[:, 0], [1.0, 1.0, -0.5, 0.3, 0.2, 0.6], atol=0.02
-    )
-    stat, p = m.cfh_test
-    assert np.isfinite(stat) and 0.0 <= p <= 1.0
-    assert m.device.type == device

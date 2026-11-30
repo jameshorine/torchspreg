@@ -11,16 +11,21 @@ import scipy.sparse as sp
 import spreg
 import spreg.diagnostics_probit as SPD  # noqa: N812
 import torch
-from _parity import assert_attribute_parity, assert_summary_close
-from _utils import ACCEL, device_dtype
+from _parity import (
+    CLOSED_RTOL,
+    ITER_RTOL,
+    assert_attribute_parity,
+    assert_summary_close,
+)
+from _utils import ACCEL, PROBIT_OPTIMS, device_dtype
 from scipy import stats
 
 from torchspreg import RasterWeights, SparseWeights, WeightsOperator
 from torchspreg import diagnostics_probit as PD  # noqa: N812
 from torchspreg.probit import Probit, fit_probit
 
-#: issue #36 acceptance: rtol 1e-8 (closed form given the fit)
-RTOL = 1e-8
+#: closed form given the fit (_parity.CLOSED_RTOL)
+RTOL = CLOSED_RTOL
 TESTS = ("Pinkse_error", "KP_error", "PS_error")
 NAMES = dict(name_y="CRIME", name_x=["INC", "HOVAL"], name_ds="columbus")
 #: spreg's sp_tests takes obj_list (statsmodels input) in recent releases
@@ -68,15 +73,17 @@ class _ProductsOnly(WeightsOperator):
 # ---------------------------------------------------------------------------
 # spreg parity (acceptance: columbus CRIME > 40 ~ INC + HOVAL, rtol 1e-8)
 # ---------------------------------------------------------------------------
-@pytest.mark.parametrize("optim", ["newton", "bfgs", "ncg"])
+@pytest.mark.parametrize("optim", PROBIT_OPTIMS)
 def test_probit_spat_diag_parity(col, optim):
     kw = dict(optim=optim, spat_diag=True, name_w="queen", **NAMES)
     ref = _quiet(spreg.Probit, col["yb"], col["xp"], col["w"], **kw)
     ours = Probit(col["yb"], col["xp"], col["w"], **kw)
-    tol = dict.fromkeys(set(vars(ref)) | {"vm"}, (RTOL, 1e-12))
+    # BFGS and Newton-CG stop on a gradient tolerance (test_probit.RTOL)
+    rtol = RTOL if optim == "newton" else ITER_RTOL
+    tol = dict.fromkeys(set(vars(ref)) | {"vm"}, (rtol, 1e-12))
     skip = ("mean_y", "std_y", "utu", "sig2n", "sig2n_k")
     assert_attribute_parity(ref, ours, tol, skip)
-    assert_summary_close(ref.summary, ours.summary, rel=1e-8, abs=1e-12)
+    assert_summary_close(ref.summary, ours.summary, rel=rtol, abs=1e-12)
     assert "DIAGNOSTICS FOR SPATIAL DEPENDENCE" in ours.summary
 
 
@@ -85,7 +92,7 @@ def test_probit_spat_diag_graph_and_slx(col):
     ref = _quiet(spreg.Probit, col["yb"], col["xp"], col["w"], **kw)
     ours = Probit(col["yb"], col["xp"], col["graph"], **kw)
     _close([getattr(ours, t) for t in TESTS], [getattr(ref, t) for t in TESTS])
-    assert ours.summary == ref.summary
+    assert_summary_close(ours.summary, ref.summary, rel=RTOL)
 
 
 def test_sp_tests_regprob(col):
@@ -144,7 +151,11 @@ def test_unstandardized_weights_with_diagonal():
     """spreg's tests take any W; tr(WW) and tr(W'W) count the diagonal."""
     rng = np.random.default_rng(3)
     n = 40
-    W = sp.random(n, n, density=0.15, random_state=4, format="csr")
+    # a csr_matrix, as spreg takes; scipy 2.0 (dev) deprecates sparse.random and
+    # attributes the warning to scipy._lib, outside conftest's test_ filter
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", DeprecationWarning)
+        W = sp.random(n, n, density=0.15, random_state=4, format="csr")
     u, s2 = rng.standard_normal((n, 1)), rng.uniform(0.1, 0.25, (n, 1))
     np.testing.assert_allclose(PD.moran_KP(W, u, s2), SPD.moran_KP(W, u, s2), rtol=RTOL)
     xb = rng.standard_normal((n, 1))
@@ -270,32 +281,3 @@ def test_spat_diag_on_accelerator(col, device):
     for t in TESTS:  # measured 2.5e-7 on MPS
         np.testing.assert_allclose(getattr(ours, t), getattr(ref, t), rtol=1e-4)
         np.testing.assert_allclose(getattr(moved, t), getattr(ref, t), rtol=1e-4)
-
-
-# ---------------------------------------------------------------------------
-# scale (acceptance: n = 10^6 raster on the CPU and one accelerator)
-# ---------------------------------------------------------------------------
-@pytest.mark.slow
-def test_scale_cpu():
-    """n = 10^6: modest under the null, large under SAR errors."""
-    op, fit = _raster_fit((1000, 1000))
-    lm, kp, ps = PD.sp_tests(fit, w=op)
-    assert lm[0] < 25 and ps[0] < 25 and abs(kp[0]) < 5
-    op, fit = _raster_fit((1000, 1000), lam=0.5)
-    lm, kp, ps = PD.sp_tests(fit, w=op)
-    assert lm[0] > 100 and ps[0] > 100 and kp[0] > 10
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ACCEL)
-def test_scale_accelerator(device):
-    """n = 10^6 on an accelerator (float32) against the CPU float64 tests."""
-    dtype = device_dtype(device)
-    op_cpu, fit_cpu = _raster_fit((1000, 1000), lam=0.5)
-    ref = PD.sp_tests(fit_cpu, w=op_cpu)
-    op, fit = _raster_fit((1000, 1000), lam=0.5, device=device, dtype=dtype)
-    assert fit.device.type == device and op.device.type == device
-    got = PD.sp_tests(fit, w=op)
-    for a, b in zip(got, ref, strict=True):
-        # measured 5e-8 on MPS
-        np.testing.assert_allclose(a[0], b[0], rtol=1e-4)

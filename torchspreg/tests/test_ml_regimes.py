@@ -9,8 +9,8 @@ import numpy as np
 import pytest
 import spreg
 import torch
-from _parity import assert_attribute_parity, assert_spreg_parity
-from _utils import ACCEL, device_dtype
+from _parity import FLAT_RTOL, ITER_RTOL, assert_attribute_parity, assert_spreg_parity
+from _utils import device_dtype
 from libpysal.graph import Graph
 
 import torchspreg
@@ -36,6 +36,9 @@ def data():
         names=dict(name_y="HOVAL", name_x=["INC", "CRIME"], name_regimes="NSA"),
     )
     gdf = gpd.read_file(libpysal.examples.get_path("baltim.shp"))
+    # integer coordinates: 8 points tie for their 4th neighbour, and Linux and
+    # Windows CI break the ties differently from Apple silicon (a different w,
+    # logL -538.3142 vs -537.8462 for CITCOU = 1); parity holds for either
     w = Graph.build_knn(gdf, k=4).transform("r").to_W()
     w.transform = "r"
     out["baltim"] = dict(
@@ -55,10 +58,10 @@ def _quiet(f, *a, **k):
         return f(*a, **k)
 
 
-def _check(ref, ours, tol=None, chow_rtol=1e-6):
+def _check(ref, ours, tol=None, chow_rtol=ITER_RTOL):
     # atol: a Chow statistic near 0 (lambda equal across regimes) moves with
     # the 1e-7 search tolerance on lambda
-    tol_c = dict(rtol=chow_rtol, atol=1e-6)
+    tol_c = dict(rtol=chow_rtol, atol=ITER_RTOL)
     np.testing.assert_allclose(ours.chow.joint, ref.chow.joint, **tol_c)
     np.testing.assert_allclose(ours.chow.regi, ref.chow.regi, **tol_c)
     assert list(np.asarray(ours.regimes)) == list(ref.regimes)
@@ -80,7 +83,7 @@ def _check_multipliers(ref, ours):
         return
     assert ours.sp_multipliers.keys() == ref.sp_multipliers.keys()
     for m, a in ref.sp_multipliers.items():
-        np.testing.assert_allclose(ours.sp_multipliers[m], a, rtol=1e-6)
+        np.testing.assert_allclose(ours.sp_multipliers[m], a, rtol=ITER_RTOL)
 
 
 def _skip(sep):
@@ -88,14 +91,8 @@ def _skip(sep):
     return (*SKIP, "sp_multipliers", *(("sig2n_k",) if sep else ()))
 
 
-def _iter_tol(rtol):
-    """Iterative tolerance (spatial parameter found by xatol = 1e-7).
-
-    Error fits have flat likelihoods in lambda, so the two bounded searches
-    can end up to 2e-7 apart: betas differ by up to 3e-6 relative (columbus
-    separate) and 1.2e-6 (baltim pooled 'ord'), within 1e-6 standard errors.
-    """
-    return dict.fromkeys(("betas", "vm", "vm1", "std_err"), (rtol, 1e-10))
+#: error models with SLX lags: the likelihood is flat in lambda (_parity.FLAT_RTOL)
+FLAT_TOL = dict.fromkeys(("betas", "vm", "vm1", "std_err"), (FLAT_RTOL, 1e-10))
 
 
 MODELS = {
@@ -118,16 +115,14 @@ def test_parity(data, dname, model, sep, method):
     d = data[dname]
     ref_cls, our_cls, sep_kw = MODELS[model]
     kw = dict(w=d["w"], method=method, **d["names"], **{sep_kw: sep})
-    tol = _iter_tol(1e-5) if model == "error" else None
     ref, ours = assert_spreg_parity(
         lambda *a, **k: _quiet(ref_cls, *a, **k),
         our_cls,
         (d["y"], d["x"], d["regimes"]),
         kw,
         skip=_skip(sep),
-        tol=tol,
     )
-    _check(ref, ours, tol, chow_rtol=1e-5 if model == "error" else 1e-6)
+    _check(ref, ours)
 
 
 @pytest.mark.parametrize("model", ["lag", "error"])
@@ -138,7 +133,7 @@ def test_parity_slx(data, model, sep):
     kw = dict(w=d["w"], slx_lags=1, **d["names"], **{sep_kw: sep})
     if model == "lag":
         kw["spat_impacts"] = "all"
-    tol = _iter_tol(1e-4) if model == "error" else None
+    tol = FLAT_TOL if model == "error" else None
     ref, ours = assert_spreg_parity(
         lambda *a, **k: _quiet(ref_cls, *a, **k),
         our_cls,
@@ -146,11 +141,11 @@ def test_parity_slx(data, model, sep):
         kw,
         skip=_skip(sep),
         tol=tol,
-        summary_rel=1e-4,
+        summary_rel=FLAT_RTOL,
     )
-    _check(ref, ours, tol, chow_rtol=1e-4 if model == "error" else 1e-6)
+    _check(ref, ours, tol, chow_rtol=FLAT_RTOL if model == "error" else ITER_RTOL)
     if model == "lag" and not sep:
-        np.testing.assert_allclose(ours.cfh_test, ref.cfh_test, rtol=1e-6)
+        np.testing.assert_allclose(ours.cfh_test, ref.cfh_test, rtol=ITER_RTOL)
 
 
 @pytest.mark.parametrize("model", ["lag", "error"])
@@ -178,7 +173,7 @@ def test_dispatch(data):
     err = torchspreg.ML_Error(*args, regimes=d["regimes"])
     ref = torchspreg.ML_Error_Regimes(d["y"], d["x"], d["regimes"], d["w"])
     assert type(err) is torchspreg.ML_Error_Regimes
-    np.testing.assert_allclose(err.betas, ref.betas, rtol=1e-12)
+    np.testing.assert_array_equal(err.betas, ref.betas)
 
 
 def test_separate_needs_all_regimes(data):
@@ -204,11 +199,13 @@ def test_implicit_design_matches_explicit(data):
     np.testing.assert_array_equal(Xe.numpy(), design.expand(Z).toarray())
     lag = SpatialLag(d["w"], method="ord")
     a, b = lag.fit(d["y"], Z, design=design), lag.fit(d["y"], Xe)
-    np.testing.assert_allclose(a.betas, b.betas, rtol=1e-9)
-    np.testing.assert_allclose(a.vm, b.vm, rtol=1e-8)
+    # two Brent searches on differently arranged designs: rho 1.2e-7 apart on
+    # Linux/Windows CI (betas 5.3e-7 relative), 1e-12 here
+    np.testing.assert_allclose(a.betas, b.betas, rtol=ITER_RTOL)
+    np.testing.assert_allclose(a.vm, b.vm, rtol=ITER_RTOL)
     err = SpatialError(d["w"], method="ord")
     a, b = err.fit(d["y"], Z, design=design, wx="lag"), err.fit(d["y"], Xe)
-    np.testing.assert_allclose(a.betas, b.betas, rtol=1e-9)
+    np.testing.assert_allclose(a.betas, b.betas, rtol=ITER_RTOL)
     split = err.fit(d["y"], Z, design=design, wx="split")
     assert abs(split.spatial - a.spatial) > 1e-3  # (WX)_r is not W X_r
     with pytest.raises(ValueError, match="wx must be"):
@@ -268,18 +265,3 @@ def test_pooled_cheb_raster():
                                     spat_impacts="full")  # fmt: skip
     assert abs(m.rho - ref.rho) < 1e-3  # 32 Hutchinson probes
     np.testing.assert_allclose(m.betas, ref.betas, rtol=1e-3, atol=1e-3)
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_separate_cheb_scale(device):
-    """n = 10^6 raster, 4 regimes, separate fits with per-regime Chebyshev."""
-    rho = [0.3, 0.5, 0.6, 0.4]
-    op, y, x, regimes = _raster_sar(1000, rho, device)
-    m = torchspreg.ML_Lag_Regimes(
-        y, x, regimes, op, method="cheb", regime_lag_sep=True, spat_impacts=None,
-        dtype=device_dtype(device),
-    )  # fmt: skip
-    assert m.n == 10**6 and m.betas.shape == (16, 1)
-    np.testing.assert_allclose(m.betas[3::4].ravel(), rho, atol=0.01)
-    assert m.chow.joint[1] < 1e-10

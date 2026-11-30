@@ -243,31 +243,6 @@ def test_accelerator_float32(baltim, device):
     _close(D.condition_index(D.gram(Xt)), SD.condition_index(reg), 1e-4)
 
 
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale(device):
-    # n = 10^7, k = 10: the White products (55 columns) are never materialized
-    dtype = torch.float64 if device == "cpu" else torch.float32
-    n, k = 10**7, 10
-    g = torch.Generator().manual_seed(0)
-    X = torch.randn(n, k, generator=g, dtype=torch.float32)
-    X[:, 0] = 1.0
-    u = torch.randn(n, generator=g, dtype=torch.float32) * (1 + 0.5 * X[:, 1].abs())
-    X, u = X.to(dtype).to(device), u.to(dtype).to(device)
-    for test, key, df in [
-        (D.jarque_bera, "jb", 2),
-        (D.breusch_pagan, "bp", k - 1),
-        (D.koenker_bassett, "kb", k - 1),
-        (D.white, "wh", (k - 1) * (k + 2) // 2),  # x_j, x_i x_j (i <= j, no 1)
-    ]:
-        out = test(u) if key == "jb" else test(u, X)
-        assert out["df"] == df and out[key] > 1e4 and out["pvalue"] < 1e-12
-    assert D.condition_index(D.gram(X)) < 1.01
-    v = D.vif(X)
-    assert v[0] is None
-    np.testing.assert_allclose([vj for vj, _ in v[1:]], 1.0, atol=1e-3)
-
-
 def test_vif_large_means_and_singular_condition_index():
     # VIF from the inverse correlation matrix stays exact when X'X is badly
     # conditioned by large means

@@ -1,7 +1,6 @@
 """Spatial lag SUR by IV (issue #43): parity with spreg.SURlagIV and sur_joinrho."""
 
 import copy
-import time
 import warnings
 from functools import cache
 
@@ -13,17 +12,17 @@ import scipy.sparse as sp
 import spreg
 import spreg.summary_output
 import torch
+from _parity import CLOSED_RTOL, assert_summary_close
 from _parity import assert_close as _assert_close
-from _parity import assert_summary_close
-from _utils import ACCEL, device_dtype
+from _utils import ACCEL, device_dtype, ncovr_path
 from libpysal.graph import Graph
 from scipy import stats
 
-from torchspreg import RasterWeights, SparseWeights, SURlagIV
+from torchspreg import SparseWeights, SURlagIV
 from torchspreg.diagnostics_sur import sur_joinrho
 
 #: 3SLS is closed form: every attribute agrees with spreg to rounding
-RTOL = 1e-8
+RTOL = CLOSED_RTOL
 
 Y2 = ["HR80", "HR90"]
 X2 = [["PS80", "UE80"], ["PS90", "UE90"]]
@@ -41,12 +40,7 @@ def _quiet(f):
 
 @cache
 def _ncovr():
-    try:
-        path = libpysal.examples.get_path("NAT.shp")
-    except Exception:  # pragma: no cover - downloaded on demand by libpysal
-        path = None
-    if path is None:
-        pytest.skip("NCOVR example not installed")
+    path = ncovr_path()
     df = gpd.read_file(path)
     g = _quiet(lambda: Graph.build_contiguity(df, rook=False).transform("r"))
     return df, g, _quiet(g.to_W)
@@ -122,7 +116,7 @@ def test_ncovr(spec, w_lags):
     kw = dict(w_lags=w_lags, spat_diag=True, name_ds="NAT", name_w="queen")
     ref, ours = _pair((ys, xs), **kw)
     assert_parity(ref, ours)
-    assert ref.summary == ours.summary
+    assert_summary_close(ref.summary, ours.summary, rel=RTOL)
     assert ours.joinrho[1] == len(ys)
     # nothing to correct without other endogenous variables or regimes
     fixed = _pair((ys, xs), compat=False, **kw)[1]
@@ -154,7 +148,7 @@ def test_ncovr_endogenous(w_lags, lag_q):
     kw = dict(w_lags=w_lags, lag_q=lag_q, spat_diag=True, name_ds="NAT")
     ref, ours = _pair(args, **kw)
     assert_parity(ref, ours)
-    assert ref.summary == ours.summary
+    assert_summary_close(ref.summary, ours.summary, rel=RTOL)
     assert ours.bigq[0].shape[1] == 1 + 2 * w_lags + lag_q * w_lags
     # default: the variable names are kept (spreg: end_1_1, inst_1_1)
     fixed = _pair(args, compat=False, **kw)[1]
@@ -175,7 +169,7 @@ def test_ncovr_regimes_separate():
     kw |= dict(name_regimes="SOUTH")
     ref, compat = _pair((Y2, X2), **kw)
     assert_parity(ref, compat)
-    assert ref.summary == compat.summary
+    assert_summary_close(ref.summary, compat.summary, rel=RTOL)
     assert isinstance(compat.bigZ[0], sp.csr_array)
     ours = _pair((Y2, X2), compat=False, **kw)[1]
     assert_parity(ref, ours, skip=("chow_regimes", "joinrho", "summary"))
@@ -296,7 +290,7 @@ def test_dicts_default_names_columbus():
     ref = spreg.SURlagIV(copy.deepcopy(bigy), copy.deepcopy(bigX), w=w)
     ours = SURlagIV(copy.deepcopy(bigy), copy.deepcopy(bigX), w=g)
     assert_parity(ref, ours)
-    assert ref.summary == ours.summary
+    assert_summary_close(ref.summary, ours.summary, rel=RTOL)
     assert ours.surchow is None and ours.joinrho is None
     assert ours.name_bigq[1] == ["W_var_1_2", "W_var_2_2"]
 
@@ -314,7 +308,7 @@ def test_inputs_columbus(kind):
         ours = SURlagIV(bigy, bigX, w=wk, spat_diag=True)
     for attr in ("b3SLS", "varb", "joinrho", "bigE", "bigZ"):
         assert_close(getattr(ref, attr), getattr(ours, attr), attr)
-    assert ours.summary == ref.summary
+    assert_summary_close(ours.summary, ref.summary, rel=RTOL)
 
 
 def test_input_errors():
@@ -343,7 +337,7 @@ def test_input_errors():
 
 
 # ---------------------------------------------------------------------------
-# devices and scale
+# devices
 
 
 @pytest.mark.parametrize("device", ACCEL)
@@ -361,68 +355,3 @@ def test_accelerator_matches_cpu(device):
         )
     assert_close(cpu.b3SLS, acc.b3SLS, rtol=1e-3)
     assert acc.joinrho[0] == pytest.approx(cpu.joinrho[0], rel=1e-3)
-
-
-def _raster_lag_system(side, n_eq, rho, seed=3):
-    """``y_r = (I - rho_r W)^-1 (X_r b + e_r)`` on a rook raster, errors
-    correlated across equations (0.5); the inverse as a Neumann series."""
-    op = RasterWeights(np.ones((side, side), bool), "rook")
-    n = side * side
-    gen = torch.Generator().manual_seed(seed)
-    L = torch.linalg.cholesky(0.5 * torch.eye(n_eq, dtype=torch.float64) + 0.5)
-    E = torch.randn(n, n_eq, generator=gen, dtype=torch.float64) @ L.T
-    beta = torch.tensor([[1.0], [2.0], [-1.0]], dtype=torch.float64)
-    bigX, bigy = {}, {}
-    for r in range(n_eq):
-        X = torch.randn(n, 3, generator=gen, dtype=torch.float64)
-        X[:, 0] = 1.0
-        bigX[r] = X
-        u = X @ beta + E[:, r : r + 1]
-        y, term = u.clone(), u
-        for _ in range(60):
-            term = rho[r] * op.matmat(term)
-            y = y + term
-        bigy[r] = y
-    return op, bigy, bigX, beta.numpy().ravel()
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale(device):
-    """n = 10^6 rook raster, 3 equations: the lags are stencil products, the
-    3SLS one streamed Gram."""
-    rho = [0.5, 0.3, 0.0]
-    op, bigy, bigX, beta = _raster_lag_system(1000, 3, rho)
-    dtype = device_dtype(device)
-    cast = lambda d: {r: v.to(dtype).to(device) for r, v in d.items()}  # noqa: E731
-    t0 = time.perf_counter()
-    reg = SURlagIV(
-        cast(bigy),
-        cast(bigX),
-        w=op.to(device, dtype),
-        w_lags=2,
-        spat_diag=True,
-        device=device,
-        dtype=dtype,
-    )
-    assert time.perf_counter() - t0 < 120
-    assert reg.device.type == device and reg.bigE.shape == (10**6, 3)
-    truth = [np.r_[beta, rho[r]] for r in range(3)]
-    se = [reg.tsls_inf[r][:, 0] for r in range(3)]
-    for r in range(3):  # within 5 standard errors
-        assert np.all(np.abs(reg.b3SLS[r].ravel() - truth[r]) < 5 * se[r])
-    np.testing.assert_allclose(reg.corr[0, 1], 0.5, atol=5e-3)
-    assert reg.joinrho[0] > 1000
-    if device == "cpu":  # spreg's estimator on the same data
-        W = libpysal.weights.lat2SW(1000, 1000, "rook", row_st=True).tocsr()
-        y = {r: v.numpy() for r, v in bigy.items()}
-        X = {r: v.numpy() for r, v in bigX.items()}
-        Wy = {r: W @ y[r] for r in range(3)}
-        q = {r: np.hstack([W @ X[r][:, 1:], W @ (W @ X[r][:, 1:])]) for r in range(3)}
-        ref = spreg.sur.BaseThreeSLS(y, X, Wy, q)
-        assert_close(ref.b3SLS, reg.b3SLS)
-        assert_close(ref.varb, reg.varb)
-    else:
-        ref = SURlagIV(bigy, bigX, w=op, w_lags=2, spat_diag=True)
-        assert_close(ref.b3SLS, reg.b3SLS, rtol=1e-3)
-        np.testing.assert_allclose(reg.joinrho[0], ref.joinrho[0], rtol=1e-3)

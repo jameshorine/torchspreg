@@ -9,6 +9,7 @@ import pandas as pd
 import pytest
 import spreg
 import torch
+from _parity import ITER_RTOL, assert_summary_close
 from _utils import ACCEL
 from spreg.sputils import _sp_effects
 from spreg.sputils import spmultiplier as ref_multiplier
@@ -122,12 +123,12 @@ def test_ml_lag_impacts_parity(request, data, w_key, method):
     )
     assert set(ours.sp_multipliers) == {"simple", "full", "power"}
     # both searches stop within xatol = 1e-7 of rho, and the multipliers scale
-    # with 1/(1 - rho): 1.7e-7 relative was measured on 313-oldest
+    # with 1/(1 - rho) (1.7e-7 relative on 313-oldest): iterative
     for key, a in ref.sp_multipliers.items():
         np.testing.assert_allclose(
-            ours.sp_multipliers[key], np.asarray(a, float), rtol=5e-7
+            ours.sp_multipliers[key], np.asarray(a, float), rtol=ITER_RTOL
         )
-    assert _impacts_text(ours.summary) == _impacts_text(ref.summary)
+    assert_summary_close(_impacts_text(ref.summary), _impacts_text(ours.summary))
     imp = ours.impacts["full"]
     assert isinstance(imp, Impacts) and imp.se is None
     np.testing.assert_allclose(imp.total, ours.betas[1:-1, 0] / (1 - ours.rho))
@@ -137,7 +138,7 @@ def test_ml_lag_impact_options(columbus):
     y, x, w = columbus["y"], columbus["x"], columbus["w"]
     ref = _quiet(spreg.ML_Lag, y, x, w, spat_impacts=["Full", "bogus"])
     ours = torchspreg.ML_Lag(y, x, w, spat_impacts=["Full", "bogus"])
-    assert _impacts_text(ours.summary) == _impacts_text(ref.summary)
+    assert_summary_close(_impacts_text(ref.summary), _impacts_text(ours.summary))
     assert "Method 'bogus' not supported" in ours.summary
     m = torchspreg.ML_Lag(
         y,
@@ -333,7 +334,7 @@ def test_errors(raster):
     assert mult is None and imps == {} and "Omitted" in text
 
 
-# -- devices and scale ---------------------------------------------------------------
+# -- devices -------------------------------------------------------------------------
 @pytest.mark.parametrize("device", ACCEL)
 def test_accelerator_matches_cpu(device):
     mask = np.random.default_rng(0).random((40, 40)) > 0.1
@@ -344,26 +345,3 @@ def test_accelerator_matches_cpu(device):
         b = spmultiplier(acc, 0.7, method, slx_lags=1, how="stochastic")
         assert b.adi == pytest.approx(a.adi, rel=1e-5)
         assert b.durbin[0] == pytest.approx(a.durbin[0], rel=1e-4)
-
-
-_SCALE = {}
-
-
-def _scale_reference():
-    if "ref" not in _SCALE:  # high-probe reference, CPU float64
-        op = RasterWeights(np.ones((1000, 1000), bool), "queen")
-        ld = ChebLogDet(op, order=30, probes=64, probe_batch=16, seed=11)
-        _SCALE["ref"] = spmultiplier(op, 0.5, "full", logdet=ld)
-    return _SCALE["ref"]
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_full_scale_raster(device):
-    dtype = torch.float64 if device == "cpu" else torch.float32
-    op = RasterWeights(np.ones((1000, 1000), bool), "queen", device, dtype)
-    ld = ChebLogDet(op, order=30, probes=16, probe_batch=16, seed=3)
-    m = spmultiplier(op, 0.5, "full", logdet=ld)
-    ref = _scale_reference()
-    assert m.how == "stochastic" and m.adi_se > 0
-    assert abs(m.adi - ref.adi) < 3 * np.hypot(m.adi_se, ref.adi_se)

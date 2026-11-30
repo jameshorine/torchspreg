@@ -10,9 +10,7 @@ import numpy as np
 import pytest
 import scipy.sparse as sp
 import spreg
-import torch
-from _parity import assert_summary_close
-from _utils import ACCEL, device_dtype
+from _parity import ITER_RTOL, assert_summary_close
 from libpysal.graph import Graph
 from libpysal.weights import lat2W
 from scipy.sparse.linalg import spsolve
@@ -74,7 +72,7 @@ def _check(f, ref_args, our_args, label=None, **kw):
         assert la == label
     assert type(rb).__name__ == type(ra).__name__
     if ra is not False:
-        np.testing.assert_allclose(rb.betas, ra.betas, rtol=1e-6, atol=1e-10)
+        np.testing.assert_allclose(rb.betas, ra.betas, rtol=ITER_RTOL, atol=1e-10)
     outa = "".join(
         line for line in outa.splitlines(True) if line.strip() not in _SPREG_DEBUG
     )
@@ -256,13 +254,3 @@ def _recovers(op, ys, x, atol):
 def test_raster_small():
     op, ys, x = _raster(60)
     _recovers(op, ys, x, atol=0.05)
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale_raster(device):
-    """stge_classic recovers SAR, SEM and SARAR at n = 10^6 (rook raster)."""
-    op, ys, x = _raster(1000)
-    acc = op.to(device, device_dtype(device))
-    assert acc.n == 10**6 and acc.dtype in (torch.float32, torch.float64)
-    _recovers(acc, ys, x, atol=0.01)

@@ -5,8 +5,7 @@ import pytest
 import scipy.sparse as sp
 import spreg
 import torch
-from _parity import assert_spreg_parity
-from _utils import ACCEL, device_dtype
+from _parity import ITER_PARAM, assert_spreg_parity
 from libpysal.weights import lat2W
 from spreg.error_sp import _momentsGM_Error
 from spreg.ols import BaseOLS
@@ -28,16 +27,13 @@ from torchspreg.operators import A1Operator
 
 #: spreg's GM classes do not derive from RegressionPropsVM
 SKIP = ("utu", "sig2n", "sig2n_k")
-#: issue #7 acceptance: lambda within 1e-6 absolute, betas 1e-6 relative, vm
-#: 1e-5 relative, predy_e 1e-6 relative. (L-BFGS-B with numerical gradients
-#: can turn a 1e-14 change in the moments into 1e-6 in lambda, so on CPU
-#: float64 the products follow spreg's rounding; see error_sp._cross.)
-TOL = {
-    "betas": (1e-6, 1e-8),
-    "vm": (1e-5, 1e-10),
-    "std_err": (1e-5, 1e-10),
-    "predy_e": (1e-6, 1e-8),
-}
+#: GM moment solvers are iterative: _parity.DEFAULT_TOL. (L-BFGS-B with
+#: numerical gradients can turn a 1e-14 change in the moments into 1e-6 in
+#: lambda, so on CPU float64 the products follow spreg's rounding; see
+#: error_sp._cross.)
+TOL = {}
+#: lambda from the moment solver (iterative, absolute)
+LAM = ITER_PARAM[1]
 NAMES = dict(name_y="HOVAL", name_ds="columbus", name_w="queen")
 
 
@@ -62,9 +58,8 @@ def _parity(ref_cls, our_cls, args, kw, our_args=None, our_kw=None, tol=None):
         our_kwargs=our_kw,
         tol=TOL | (tol or {}),
         skip=SKIP,
-        summary_rel=1e-4,
     )
-    assert abs(ours.betas[-1, 0] - ref.betas[-1, 0]) < 1e-6  # lambda
+    assert abs(ours.betas[-1, 0] - ref.betas[-1, 0]) < LAM
     return ref, ours
 
 
@@ -299,35 +294,3 @@ def test_hard_bound(col):
     assert m.betas[-1, 0] == pytest.approx(-0.99)
     with pytest.raises(ValueError, match="outside the bounds"):
         GM_Combo(y, x, w=w, w_lags=2, slx_lags=1, hard_bound=True)
-
-
-def _raster_data(side, device, dtype, lam=0.4, rho=None, seed=0):
-    from torchspreg import dgp
-
-    op = RasterWeights(np.ones((side, side), bool), "queen")
-    x = dgp.make_x(seed, op.n, mu=[0, 0], varu=[1, 1], method="normal")
-    xb = dgp.make_xb(x, [1.0, 2.0, -1.0])
-    u = dgp.make_error(seed + 1, op.n)
-    if rho is None:
-        y = dgp.dgp_sperror(u, xb, op, lam=lam, imethod="cheb")
-    else:
-        y = dgp.dgp_lagerr(u, xb, op, rho=rho, lam=lam, imethod="cheb")
-    acc = op.to(device, dtype)
-    return acc, y.numpy(), x.numpy()
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale_raster(device):
-    """GM_Error and GM_Combo at n = 10^6 (queen raster)."""
-    dtype = device_dtype(device)
-    op, y, x = _raster_data(1000, device, dtype)
-    m = GM_Error(y, x, op)
-    assert m.n == 10**6 and m.device.type == device
-    assert m.betas[-1, 0] == pytest.approx(0.4, abs=0.01)
-    np.testing.assert_allclose(m.betas[:3, 0], [1.0, 2.0, -1.0], atol=0.01)
-    op, y, x = _raster_data(1000, device, dtype, lam=0.3, rho=0.5)
-    m = GM_Combo(y, x, w=op)
-    assert m.rho[0] == pytest.approx(0.5, abs=0.02)
-    assert m.betas[-1, 0] == pytest.approx(0.3, abs=0.03)
-    assert m.predy_e.shape == (10**6, 1) and np.isfinite(m.pr2_e)

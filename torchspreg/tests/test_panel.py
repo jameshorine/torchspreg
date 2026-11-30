@@ -4,14 +4,13 @@ PanelFE and PanelRE against spreg.panel."""
 import warnings
 
 import geopandas as gpd
-import libpysal
 import numpy as np
 import pandas as pd
 import pytest
 import scipy.sparse as sp
 import torch
-from _parity import assert_attribute_parity, assert_summary_close
-from _utils import ACCEL, device_dtype
+from _parity import CLOSED_RTOL, assert_attribute_parity, assert_summary_close
+from _utils import ACCEL, ncovr_path
 from libpysal.graph import Graph
 
 import torchspreg.panel as TP  # noqa: N812
@@ -19,11 +18,9 @@ from torchspreg import RasterWeights, SparseWeights, WeightsOperator, as_operato
 from torchspreg.models import spatial_lags
 
 MODELS = ("PooledOLS", "PanelFE", "PanelRE")
-#: issue #30: betas, vm and the Hausman statistic at rtol 1e-8
+#: closed form (_parity.CLOSED); overrides:
 TOL = {
-    "betas": (1e-8, 0),
-    "vm": (1e-8, 1e-13),
-    "hausman_stat": (1e-8, 0),
+    "vm": (CLOSED_RTOL, 1e-13),
     "x": (1e-12, 1e-14),  # spatial lags: sparse sums in another order
 }
 EAST = [9, 10, 11, 12, 13, 23, 24, 25, 33, 34, 36, 37, 42, 44, 45, 50, 51, 54]
@@ -69,16 +66,7 @@ def PU():
 @pytest.fixture(scope="module")
 def ncovr():
     """spreg's panel test data: NCOVR eastern states, HR70/80/90 ~ RD + PS."""
-    try:
-        path = libpysal.examples.get_path("NAT.shp")
-    except Exception:
-        path = None
-    if path is None:
-        try:
-            libpysal.examples.load_example("NCOVR")
-            path = libpysal.examples.get_path("NAT.shp")
-        except Exception:
-            pytest.skip("NCOVR example not available")
+    path = ncovr_path()
     db = gpd.read_file(path)
     db = db[db["STFIPS"].isin(EAST)]
     g = _quiet(lambda: Graph.build_contiguity(db, rook=False).transform("r"))
@@ -123,9 +111,9 @@ def _fit_pair(P, model, data, kw=None, ref_data=None, **names):
 
 
 def _assert_parity(ref, ours, tol=None):
-    assert_attribute_parity(ref, ours, TOL | (tol or {}))
+    assert_attribute_parity(ref, ours, TOL | (tol or {}), closed=True)
     assert_summary_close(ref.summary, ours.summary)
-    pd.testing.assert_frame_equal(ours.output, ref.output, rtol=1e-8)
+    pd.testing.assert_frame_equal(ours.output, ref.output, rtol=CLOSED_RTOL)
 
 
 # ---------------------------------------------------------------------------
@@ -379,6 +367,16 @@ def test_ncovr_parity(P, ncovr, model, time_effects):
         )
 
 
+def test_panel_re_unscaled_columns(P, ncovr):
+    """#145: the between regression's rank does not depend on the columns'
+    scales: RD as 1e5 + 1e4 RD (cond(X) ~ 1e5) is closed form as spreg."""
+    x = ncovr["x"].copy()
+    for c in ("RD70", "RD80", "RD90"):
+        x[c] = 1e5 + 1e4 * x[c]
+    ref, ours = _fit_pair(P, "PanelRE", dict(ncovr, x=x), dict(vm=True))
+    _assert_parity(ref, ours)
+
+
 @pytest.mark.parametrize(
     ("model", "kw"),
     [
@@ -502,7 +500,7 @@ def test_non_row_standardized_weights(cpanel):
 
 
 # ---------------------------------------------------------------------------
-# devices and scale
+# devices
 # ---------------------------------------------------------------------------
 @pytest.mark.parametrize("device", ["cpu", *ACCEL])
 @pytest.mark.parametrize("model", MODELS)
@@ -522,41 +520,3 @@ def test_float32_devices(cpanel, model, device):
     np.testing.assert_allclose(m.vm, ref.vm, rtol=1e-3, atol=1e-6)
     if model == "PanelRE":
         assert m.hausman_stat == pytest.approx(ref.hausman_stat, rel=1e-3)
-
-
-def _scale_panel(N_side, T, device, seed=0):
-    """y = 1 + 2 x1 - x2 + mu_i + e, x1 correlated with mu_i (FE consistent)."""
-    g = torch.Generator().manual_seed(seed)
-    N = N_side * N_side
-    mu = torch.randn(1, N, 1, generator=g, dtype=torch.float64)
-    x1 = torch.randn(T, N, 1, generator=g, dtype=torch.float64) + 0.5 * mu
-    x2 = torch.randn(T, N, 1, generator=g, dtype=torch.float64)
-    e = torch.randn(T, N, 1, generator=g, dtype=torch.float64)
-    y = 1.0 + 2.0 * x1 - x2 + mu + e
-    X = torch.cat([x1, x2], dim=2).reshape(N * T, 2)
-    return y.reshape(N * T, 1).numpy(), X.numpy()
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale_panel(device):
-    """N = 10^6 units (a raster), T = 10: FE, RE and pooled OLS with SLX."""
-    N_side, T = 1000, 10
-    y, x = _scale_panel(N_side, T, device)
-    dtype = device_dtype(device)
-    op = RasterWeights(np.ones((N_side, N_side), bool), "queen", device, dtype)
-    # no wall-clock bound: shared CI runners vary too much (376 s on macOS)
-    fe = TP.PanelFE(y, x, op, slx_lags=1, time_effects=True)
-    re = TP.PanelRE(y, x, op)
-    po = TP.PooledOLS(y, x, op, robust="white")
-    assert fe.n == re.n == po.n == 10**7 and fe.mu_i.shape == (10**6, 1)
-    assert fe.device.type == re.device.type == device
-    # x1, x2, time dummies (zero), W_x1, W_x2 (zero): within 5 standard errors
-    true = np.array([2.0, -1.0] + [0.0] * (T - 1) + [0.0, 0.0])
-    assert np.all(np.abs(fe.betas[:, 0] - true) < 5 * fe.std_err)
-    assert re.sigma2_epsilon == pytest.approx(1.0, rel=5e-3)
-    assert 0.0 < re.theta < 1.0
-    # x1 is correlated with the unit effects, so RE is badly inconsistent and
-    # V_FE - V_RE is indefinite: spreg's statistic is large and negative here
-    assert np.isfinite(re.hausman_stat) and abs(re.hausman_stat) > 100
-    assert np.all(np.isfinite(po.std_err))

@@ -1,6 +1,5 @@
 """S2SLS lag model with regimes (#25)."""
 
-import time
 import warnings
 from functools import cache
 
@@ -10,21 +9,23 @@ import numpy as np
 import pandas as pd
 import pytest
 import spreg
-import torch
-from _parity import assert_attribute_parity, assert_close, assert_summary_close
+from _parity import (
+    CLOSED,
+    assert_attribute_parity,
+    assert_close,
+    assert_summary_close,
+)
 from _utils import ACCEL, device_dtype
 from libpysal.graph import Graph
 
-from torchspreg import GM_Lag, GM_Lag_Regimes, RasterWeights
-from torchspreg import regimes as R  # noqa: N812
+from torchspreg import GM_Lag, GM_Lag_Regimes
 from torchspreg.twosls_regimes import RegimeTSLSFit
 
-#: the issue's tolerance: betas, vm, chow, ak_test
-TIGHT = (1e-8, 1e-10)
+#: 2SLS is closed form (_parity.CLOSED; closed=True for the rest)
 TOL = dict.fromkeys(
     ("betas", "vm", "u", "predy", "predy_e", "e_pred", "varb", "ak_test", "std_err",
      "sig2", "z_stat", "rho", "pr2_e", "cfh_test"),
-    TIGHT,
+    CLOSED,
 )  # fmt: skip
 #: compared separately: Chow objects, per-regime fits, sparse designs
 SKIP = {"chow", "multi", "x", "z", "h", "q", "yend"}
@@ -77,9 +78,9 @@ def _check(ref, ours, skip=()):
     """Attributes, Chow, the expanded design, summary, output and per-regime fits."""
     multi = hasattr(ref, "multi")
     top = SKIP | set(skip) | ({"sig2n_k"} if multi else set())
-    assert_attribute_parity(ref, ours, TOL, top)
-    assert_close(ref.chow.joint, ours.chow.joint, *TIGHT, "chow.joint")
-    assert_close(ref.chow.regi, ours.chow.regi, *TIGHT, "chow.regi")
+    assert_attribute_parity(ref, ours, TOL, top, closed=True)
+    assert_close(ref.chow.joint, ours.chow.joint, *CLOSED, "chow.joint")
+    assert_close(ref.chow.regi, ours.chow.regi, *CLOSED, "chow.regi")
     for a in ("x", "z", "h", "q", "yend"):
         if a in vars(ref):
             np.testing.assert_allclose(
@@ -90,7 +91,9 @@ def _check(ref, ours, skip=()):
     if multi:
         assert list(ours.multi) == list(ref.multi)
         for r in ref.multi:
-            assert_attribute_parity(ref.multi[r], ours.multi[r], TOL, {"w", *skip})
+            assert_attribute_parity(
+                ref.multi[r], ours.multi[r], TOL, {"w", *skip}, closed=True
+            )
             assert ours.multi[r].w.n == ref.multi[r].w.n
 
 
@@ -285,12 +288,11 @@ def test_slx_all_names_every_instrument():
 
 
 def test_separate_w_lags_3():
-    """spreg's separate fits duplicate W^2 X for w_lags=3 (singular H'H)."""
+    """spreg's separate fits duplicate W^2 X for w_lags=3 (singular H'H):
+    whether its inverse raises depends on the BLAS, so only ours is checked."""
     d = _load("columbus")
-    with pytest.raises(Exception, match="singular"):
-        _quiet(spreg.GM_Lag_Regimes, *d["args"], w=d["w"], w_lags=3,
-               regime_lag_sep=True)  # fmt: skip
     ours = GM_Lag_Regimes(*d["args"], w=d["graph"], w_lags=3, regime_lag_sep=True)
+    assert np.all(np.isfinite(ours.betas)) and np.all(np.isfinite(ours.vm))
     m = ours.multi[0]
     w_r = m.w.to_scipy()
     x = m.x[:, 1:]
@@ -338,45 +340,6 @@ def test_device_matches_cpu(device, lag_sep):
     np.testing.assert_allclose(dev.betas, cpu.betas, rtol=1e-3, atol=1e-4)
     np.testing.assert_allclose(dev.predy_e, cpu.predy_e, rtol=1e-3, atol=1e-3)
     assert dev.chow.joint[0] == pytest.approx(cpu.chow.joint[0], rel=1e-3)
-
-
-# ---------------------------------------------------------------------------
-# scale: n = 10^6 raster, 4 regimes
-# ---------------------------------------------------------------------------
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale(device):
-    """n = 10^6 raster with 4 regimes (quadrants); no n x n object."""
-    side, rho = 1000, 0.4
-    n = side * side
-    dtype = device_dtype(device)
-    op64 = RasterWeights(np.ones((side, side), bool), "rook")
-    quad = (np.arange(side)[:, None] >= side // 2) * 2 + (
-        np.arange(side)[None, :] >= side // 2
-    )
-    reg = quad.ravel()
-    rng = np.random.default_rng(0)
-    x = rng.normal(size=(n, 2))
-    slope = 1.0 + 0.25 * reg
-    xb = 1.0 + slope * x[:, 0] - x[:, 1] + rng.normal(size=n)
-    # y = (I - rho W_r)^-1 xb on the regime-restricted W (block diagonal)
-    union = R.restrict(op64, reg)
-    from torchspreg import resolvent
-
-    y = resolvent(union, rho, torch.from_numpy(xb)).numpy()[:, None]
-    op = op64.to(device, dtype)
-    t0 = time.perf_counter()
-    sep = GM_Lag_Regimes(y, x, reg, w=op, regime_lag_sep=True, device=device,
-                         dtype=dtype)  # fmt: skip
-    pooled = GM_Lag_Regimes(y, x, reg, w=op, device=device, dtype=dtype,
-                            spat_impacts=None)  # fmt: skip
-    elapsed = time.perf_counter() - t0
-    rhos = [float(sep.multi[r].rho[0]) for r in sep.regimes_set]
-    np.testing.assert_allclose(rhos, rho, atol=0.03)
-    np.testing.assert_allclose(sep.betas[1::4, 0], 1.0 + 0.25 * np.arange(4), atol=0.02)
-    assert pooled.z.shape == (n, 13) and abs(float(pooled.rho[0]) - rho) < 0.05
-    assert all(0 <= m.ak_test[1] <= 1 for m in sep.multi.values())
-    assert elapsed < 300
 
 
 def test_slx_vars_list_separate():

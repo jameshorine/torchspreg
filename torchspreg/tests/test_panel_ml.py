@@ -6,32 +6,26 @@ import math
 import warnings
 
 import geopandas as gpd
-import libpysal
 import numpy as np
 import pytest
 import scipy.sparse as sp
 import torch
-from _parity import assert_spreg_parity
-from _utils import ACCEL, device_dtype
+from _parity import DATA_TOL, ITER_RTOL, LOGLL, assert_spreg_parity
+from _utils import ACCEL, ncovr_path
 from libpysal.graph import Graph
 
 import torchspreg
 import torchspreg.panel_ml as PM  # noqa: N812
-from torchspreg import PanelOperator, RasterWeights, as_operator, make_logdet
-from torchspreg.solve import resolvent
+from torchspreg import PanelOperator, as_operator, make_logdet
 
 EAST = [9, 10, 11, 12, 13, 23, 24, 25, 33, 34, 36, 37, 42, 44, 45, 50, 51, 54]
-#: issue #33 acceptance: betas rtol 1e-6, vm 2e-6, logll 1e-9 (_parity
-#: defaults). FE data are demeaned (spreg by a sparse kron(J_T, I_N) product,
-#: here by unit means), so y and x agree to rounding.
-FE_TOL = {"y": (0, 1e-14), "x": (0, 1e-14)}
+#: iterative fits (_parity.DEFAULT_TOL). FE data are demeaned (spreg by a
+#: sparse kron(J_T, I_N) product, here by unit means): y and x agree to
+#: rounding (DATA_TOL's 1e-14).
+FE_TOL = {**DATA_TOL, "y": DATA_TOL["x"]}
 #: compared separately: spreg's 'full' multipliers are np.float64, ours float
 SKIP = ("sp_multipliers",)
 FE_MODELS = ("ML_LagFE", "ML_ErrorFE")
-#: two of our fits with different log-dets or bounds: the bounded search can
-#: take another path and stop up to ~1e-7 away (3e-7 relative seen), so
-#: iterative results are compared at 1e-5
-ITER_RTOL = 1e-5
 
 
 def _quiet(build):
@@ -58,16 +52,7 @@ def PFE(P):
 @pytest.fixture(scope="module")
 def ncovr():
     """spreg's panel test data: NCOVR eastern states, HR70/80/90 ~ RD + PS."""
-    try:
-        path = libpysal.examples.get_path("NAT.shp")
-    except Exception:
-        path = None
-    if path is None:
-        try:
-            libpysal.examples.load_example("NCOVR")
-            path = libpysal.examples.get_path("NAT.shp")
-        except Exception:
-            pytest.skip("NCOVR example not available")
+    path = ncovr_path()
     db = gpd.read_file(path)
     db = db[db["STFIPS"].isin(EAST)]
     g = _quiet(lambda: Graph.build_contiguity(db, rook=False).transform("r"))
@@ -115,7 +100,7 @@ def _parity(P, model, data, kw=None, ours_kw=None, skip=(), **names):
     if hasattr(ref, "sp_multipliers"):
         assert ours.sp_multipliers.keys() == ref.sp_multipliers.keys()
         for m, a in ref.sp_multipliers.items():
-            np.testing.assert_allclose(ours.sp_multipliers[m], a, rtol=1e-6)
+            np.testing.assert_allclose(ours.sp_multipliers[m], a, rtol=ITER_RTOL)
     return ref, ours
 
 
@@ -218,7 +203,7 @@ def test_methods_agree(ncovr, model, quiet_precision):
     ords = cls(*args, method="ord")
     np.testing.assert_allclose(ords.betas, ref.betas, rtol=ITER_RTOL)
     np.testing.assert_allclose(ords.vm, ref.vm, rtol=ITER_RTOL)
-    assert ords.logll == pytest.approx(ref.logll, rel=1e-9)
+    assert ords.logll == pytest.approx(ref.logll, rel=LOGLL[0])
     for method in ("cheb", "mc"):
         m = cls(*args, method=method, probes="exact", order=200)
         np.testing.assert_allclose(m.betas, ref.betas, rtol=1e-4, atol=1e-6)
@@ -262,7 +247,7 @@ def test_panel_core_matches_stacked(columbus):
         np.testing.assert_allclose(a.betas, b.betas, rtol=ITER_RTOL)
         vm_atol = 1e-8 * np.abs(b.vm).max()
         np.testing.assert_allclose(a.vm, b.vm, rtol=ITER_RTOL, atol=vm_atol)
-        assert a.logll == pytest.approx(b.logll, rel=1e-10)
+        assert a.logll == pytest.approx(b.logll, rel=LOGLL[0])
     m = PM.PanelSpatialLag(PanelOperator(columbus["graph"], T))
     assert m.T == T and m.method == "ord" and m.tr3 == "exact"
     assert PM.PanelSpatialLag(columbus["graph"], T, tr3="symmetrized").tr3 == (
@@ -296,7 +281,7 @@ def test_long_format(cpanel):
 
 
 # ---------------------------------------------------------------------------
-# devices and scale
+# devices
 # ---------------------------------------------------------------------------
 @pytest.mark.parametrize("device", ["cpu", *ACCEL])
 @pytest.mark.parametrize("model", ["ML_LagFE", "ML_ErrorFE", "ML_ErrorPooled"])
@@ -309,41 +294,3 @@ def test_float32_devices(cpanel, model, device, quiet_precision):
     assert m.u.dtype == np.float64 and m.betas.dtype == np.float64
     np.testing.assert_allclose(m.betas, ref.betas, rtol=1e-4, atol=1e-4)
     np.testing.assert_allclose(m.vm, ref.vm, rtol=1e-3, atol=1e-6)
-
-
-def _scale_panel(side, T, rho, lam, device):
-    """y = (I - rho W)^-1 (2 x1 - x2 + mu_i + u), u = (I - lam W)^-1 e, per period."""
-    g = torch.Generator().manual_seed(0)
-    N = side * side
-    op = PanelOperator(RasterWeights(np.ones((side, side), bool), "queen"), T)
-    f64 = dict(generator=g, dtype=torch.float64)
-    mu = torch.randn(1, N, 1, **f64)
-    x1 = torch.randn(T, N, 1, **f64) + 0.5 * mu
-    x2 = torch.randn(T, N, 1, **f64)
-    e = torch.randn(T, N, 1, **f64).reshape(N * T, 1)
-    u = resolvent(op, lam, e) if lam else e
-    xb = (2.0 * x1 - x2 + mu).reshape(N * T, 1)
-    y = resolvent(op, rho, xb + u) if rho else xb + u
-    X = torch.cat([x1, x2], dim=2).reshape(N * T, 2)
-    w = RasterWeights(
-        np.ones((side, side), bool), "queen", device, device_dtype(device)
-    )
-    return y.numpy(), X.numpy(), w
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale_panel_ml(device, quiet_precision):
-    """N = 10^6 raster cells, T = 10 (10^7 rows), method='cheb'."""
-    side, T = 1000, 10
-    y, x, w = _scale_panel(side, T, 0.5, 0.0, device)
-    lag = PM.ML_LagFE(y, x, w, method="cheb")
-    assert lag.n == 10**7 and lag.mu_i.shape == (10**6, 1)
-    assert lag.device.type == device
-    np.testing.assert_allclose(lag.betas.ravel(), [2.0, -1.0, 0.5], atol=0.01)
-    assert np.all(np.isfinite(lag.std_err)) and lag.std_err[-1] < 0.01
-    assert "SPATIAL LAG MODEL IMPACTS" in lag.summary
-    y, x, w = _scale_panel(side, T, 0.0, 0.5, device)
-    err = PM.ML_ErrorFE(y, x, w, method="cheb")
-    np.testing.assert_allclose(err.betas.ravel(), [2.0, -1.0, 0.5], atol=0.01)
-    assert np.all(np.isfinite(err.std_err))

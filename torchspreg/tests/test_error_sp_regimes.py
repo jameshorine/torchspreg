@@ -1,6 +1,5 @@
 """GM error models with regimes: KP98, het (#31), hom and GMM_Error_Regimes (#32)."""
 
-import time
 import warnings
 from functools import cache
 
@@ -9,9 +8,16 @@ import libpysal
 import numpy as np
 import pandas as pd
 import pytest
+import scipy.sparse
 import spreg
 import torch
-from _parity import assert_attribute_parity, assert_close, assert_summary_close
+from _parity import (
+    ITER_PARAM,
+    ITER_RTOL,
+    assert_attribute_parity,
+    assert_close,
+    assert_summary_close,
+)
 from _utils import ACCEL, device_dtype
 from libpysal.graph import Graph
 
@@ -20,17 +26,8 @@ from torchspreg import RasterWeights, resolvent
 from torchspreg import error_sp_regimes as M  # noqa: N812
 from torchspreg import regimes as R  # noqa: N812
 
-#: the issue's tolerances: lambda 1e-6 absolute, betas and chow 1e-6 relative
-TOL = {
-    "betas": (1e-6, 1e-8),
-    "vm": (1e-5, 1e-10),
-    "std_err": (1e-5, 1e-10),
-    "z_stat": (1e-4, 1e-10),
-}
-#: iterative options away from the issue's grid (L-BFGS-B steps): 1e-5
-LOOSE = dict.fromkeys(
-    ("betas", "vm", "std_err", "predy", "u", "e_filtered"), (1e-5, 1e-6)
-)
+#: GM moment solvers are iterative: _parity.DEFAULT_TOL
+TOL = {}
 #: compared separately (objects, sparse designs) or not spreg attributes
 SKIP = {"x", "z", "h", "yend", "chow", "multi", "regimes", "utu", "sig2n", "sig2n_k"}
 SUB_SKIP = {"w", "utu", "sig2n", "sig2n_k"}
@@ -44,7 +41,14 @@ COMBO = ("GM_Combo_Regimes", "GM_Combo_Het_Regimes", "GM_Combo_Hom_Regimes")
 def _quiet(f, *args, **kw):
     with warnings.catch_warnings():  # spreg / libpysal / pandas deprecations
         warnings.simplefilter("ignore")
-        return f(*args, **kw)
+        try:
+            return f(*args, **kw)
+        except AttributeError as err:
+            # upstream: spreg.error_sp_hom.get_vc_hom tests scipy.sparse.csr.csr_matrix,
+            # a namespace scipy 2.0 (dev) removes (#137)
+            if "'csr'" in str(err) and not hasattr(scipy.sparse, "csr"):
+                pytest.xfail("spreg uses scipy.sparse.csr, removed in scipy 2.0")
+            raise
 
 
 @cache
@@ -78,12 +82,12 @@ def _fit(name, args=None, our_kw=None, **kw):
     return ref, ours
 
 
-def _check(ref, ours, tol=TOL, chow_rtol=1e-6):
+def _check(ref, ours, tol=TOL, chow_rtol=ITER_RTOL):
     assert_attribute_parity(ref, ours, tol, SKIP)
     assert type(ours).__name__ == type(ref).__name__
     lam_r = ref.betas[-1, 0] if not hasattr(ref, "multi") else ref.betas[:, 0]
     lam_o = ours.betas[-1, 0] if not hasattr(ref, "multi") else ours.betas[:, 0]
-    np.testing.assert_allclose(lam_o, lam_r, rtol=tol["betas"][0], atol=1e-6)
+    np.testing.assert_allclose(lam_o, lam_r, rtol=ITER_RTOL, atol=ITER_PARAM[1])
     assert_close(ref.chow.joint, ours.chow.joint, chow_rtol, 1e-8, "chow.joint")
     assert_close(ref.chow.regi, ours.chow.regi, chow_rtol, 1e-8, "chow.regi")
     for a in ("x", "z", "h", "yend"):
@@ -97,7 +101,8 @@ def _check(ref, ours, tol=TOL, chow_rtol=1e-6):
             if "w" in vars(ref.multi[r]):
                 assert ours.multi[r].w.n == ref.multi[r].w.n
             # every regime's lambda
-            assert abs(ours.multi[r].betas[-1, 0] - ref.multi[r].betas[-1, 0]) < 1e-6
+            lam = ours.multi[r].betas[-1, 0] - ref.multi[r].betas[-1, 0]
+            assert abs(lam) < ITER_PARAM[1]
     assert_summary_close(ref.summary, ours.summary)
     pd.testing.assert_frame_equal(ours.output, ref.output, rtol=1e-4)
 
@@ -135,7 +140,7 @@ def test_parity(name, sep, it):
     _check(ref, ours)
     assert hasattr(ours, "multi") == sep
     if name in COMBO and not sep:
-        assert ours.rho == pytest.approx(ref.rho, abs=1e-6)
+        assert ours.rho == pytest.approx(ref.rho, abs=ITER_PARAM[1])
 
 
 @pytest.mark.parametrize(
@@ -215,7 +220,7 @@ OPTIONS = (
 @pytest.mark.parametrize(("name", "kw"), OPTIONS)
 def test_options_parity(name, kw):
     ref, ours = _fit(name, our_kw=dict(spreg_compat=True), **kw)
-    _check(ref, ours, tol=TOL | LOOSE, chow_rtol=1e-5)
+    _check(ref, ours)
 
 
 @pytest.mark.parametrize("name", COMBO)
@@ -226,7 +231,7 @@ def test_combo_without_yend_parity(name, kw):
     d = _data()
     args = (d["y"], d["x"], d["regimes"])
     ref, ours = _fit(name, args, our_kw=dict(spreg_compat=True), **kw)
-    _check(ref, ours, tol=TOL | LOOSE, chow_rtol=1e-5)
+    _check(ref, ours)
 
 
 # ---------------------------------------------------------------------------
@@ -320,7 +325,7 @@ def test_gmm_error_regimes_dispatch(estimator, model):
             *args, w=d["graph"], estimator=estimator, regime_err_sep=True,
             regime_lag_sep=True, spreg_compat=True, **kw, **kw2,
         )  # fmt: skip
-        _check(ref, ours, tol=TOL | LOOSE, chow_rtol=1e-5)
+        _check(ref, ours)
 
 
 def test_gmm_error_regimes_fallback():
@@ -387,7 +392,7 @@ def test_combo_het_clips_rho():
     ref = _quiet(spreg.GM_Combo_Het_Regimes, *args, w=d["w"])
     compat = torchspreg.GM_Combo_Het_Regimes(*args, w=d["graph"], spreg_compat=True)
     assert abs(ref.rho[0]) > 0.9 and ours.rho[0] == 0.9
-    np.testing.assert_allclose(compat.betas, ref.betas, rtol=1e-6)
+    np.testing.assert_allclose(compat.betas, ref.betas, rtol=ITER_RTOL)
 
 
 def test_separate_endog_het_names_and_clipping():
@@ -396,7 +401,7 @@ def test_separate_endog_het_names_and_clipping():
     _, compat = _fit(name, our_kw=dict(spreg_compat=True), regime_err_sep=True)
     assert ref.multi[0].name_z[-1] == compat.multi[0].name_z[-1] == "0lambda"
     assert ours.multi[0].name_z[-1] == "0_lambda"
-    np.testing.assert_allclose(ours.betas, ref.betas, rtol=1e-6)  # |b| < 0.9
+    np.testing.assert_allclose(ours.betas, ref.betas, rtol=ITER_RTOL)  # |b| < 0.9
 
 
 def test_combo_cols2regi_warning():
@@ -406,7 +411,7 @@ def test_combo_cols2regi_warning():
     _, compat = _fit("GM_Combo_Regimes", our_kw=dict(spreg_compat=True), **kw)
     assert M._C2R_WARN in ref.warning and M._C2R_WARN in compat.warning
     assert M._C2R_WARN not in ours.warning
-    np.testing.assert_allclose(ours.betas, ref.betas, rtol=1e-6, atol=1e-6)
+    np.testing.assert_allclose(ours.betas, ref.betas, rtol=ITER_RTOL, atol=1e-6)
     _, flagged = _fit("GM_Combo_Regimes", cols2regi=[True, False], **kw)
     assert M._C2R_WARN in flagged.warning
 
@@ -511,11 +516,11 @@ def test_raster_separate_matches_sparse():
     for name in ERROR:
         a = getattr(torchspreg, name)(y, x, reg, ras, regime_err_sep=True)
         b = getattr(torchspreg, name)(y, x, reg, sp_op, regime_err_sep=True)
-        np.testing.assert_allclose(a.betas, b.betas, rtol=1e-6, atol=1e-8)
+        np.testing.assert_allclose(a.betas, b.betas, rtol=ITER_RTOL, atol=1e-8)
 
 
 # ---------------------------------------------------------------------------
-# devices and scale
+# devices
 # ---------------------------------------------------------------------------
 @pytest.mark.parametrize("device", ACCEL)
 @pytest.mark.parametrize("name", list(M.__all__))
@@ -526,71 +531,3 @@ def test_device_matches_cpu(device, name):
                                     dtype=device_dtype(device))  # fmt: skip
     assert dev.device.type == device
     np.testing.assert_allclose(dev.betas, cpu.betas, rtol=1e-3, atol=1e-3)
-
-
-def _raster(side, seed=0):
-    n = side * side
-    op = RasterWeights(np.ones((side, side), bool), "rook")
-    quad = (np.arange(side)[:, None] >= side // 2) * 2 + (
-        np.arange(side)[None, :] >= side // 2
-    )
-    reg = quad.ravel()
-    rng = np.random.default_rng(seed)
-    x = rng.normal(size=(n, 2))
-    u = resolvent(op, 0.4, torch.from_numpy(rng.normal(size=n))).numpy()
-    xb = 1.0 + (1.0 + 0.25 * reg) * x[:, 0] - x[:, 1] + u
-    y_sarar = resolvent(op, 0.3, torch.from_numpy(xb)).numpy()[:, None]
-    return op, reg, x, xb[:, None], y_sarar
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale(device):
-    """n = 10^6 raster with 4 regimes (quadrants); nothing n x n."""
-    op64, reg, x, y, ys = _raster(1000)
-    dtype = device_dtype(device)
-    op = op64.to(device, dtype)
-    kw = dict(device=device, dtype=dtype)
-    slopes = 1.0 + 0.25 * np.arange(4)
-    t0 = time.perf_counter()
-    for cls in (M.GM_Error_Regimes, M.GM_Error_Het_Regimes):
-        pooled = cls(y, x, reg, op, **kw)
-        sep = cls(y, x, reg, op, regime_err_sep=True, **kw)
-        np.testing.assert_allclose(pooled.betas[1:12:3, 0], slopes, atol=0.01)
-        assert abs(pooled.betas[-1, 0] - 0.4) < 0.02
-        kb = sep.betas.shape[0] // 4
-        np.testing.assert_allclose(sep.betas[kb - 1 :: kb, 0], 0.4, atol=0.03)
-        assert pooled.x.shape == (op.n, 12)
-    combo = M.GM_Combo_Het_Regimes(ys, x, reg, w=op, **kw)
-    assert abs(float(combo.rho[0]) - 0.3) < 0.02
-    assert abs(combo.betas[-1, 0] - 0.4) < 0.03
-    sep = M.GM_Combo_Regimes(ys, x, reg, w=op, regime_lag_sep=True, **kw)
-    assert len(sep.multi) == 4 and sep.predy_e.shape == (op.n, 1)
-    assert time.perf_counter() - t0 < 240
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale_hom(device):
-    """Hom variants: n = 10^6 raster with 4 regimes (quadrants); nothing n x n."""
-    op64, reg, x, y, ys = _raster(1000)
-    dtype = device_dtype(device)
-    op = op64.to(device, dtype)
-    kw = dict(device=device, dtype=dtype)
-    slopes = 1.0 + 0.25 * np.arange(4)
-    t0 = time.perf_counter()
-    pooled = M.GM_Error_Hom_Regimes(y, x, reg, op, **kw)
-    sep = M.GM_Error_Hom_Regimes(y, x, reg, op, regime_err_sep=True, **kw)
-    np.testing.assert_allclose(pooled.betas[1:12:3, 0], slopes, atol=0.01)
-    assert abs(pooled.betas[-1, 0] - 0.4) < 0.02
-    assert pooled.vm.shape == (13, 13)
-    np.testing.assert_allclose(sep.betas[3::4, 0], 0.4, atol=0.03)
-    combo = M.GM_Combo_Hom_Regimes(ys, x, reg, w=op, **kw)
-    assert abs(float(combo.rho[0]) - 0.3) < 0.02
-    assert abs(combo.betas[-1, 0] - 0.4) < 0.03
-    # x2 treated as endogenous, instrumented by a noisy copy
-    q = x[:, 1:] + np.random.default_rng(3).normal(scale=0.5, size=(op.n, 1))
-    endog = M.GMM_Error_Regimes(y, x[:, :1], reg, op, yend=x[:, 1:], q=q,
-                                estimator="hom", **kw)  # fmt: skip
-    assert abs(endog.betas[-1, 0] - 0.4) < 0.03
-    assert time.perf_counter() - t0 < 240

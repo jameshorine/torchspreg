@@ -1,7 +1,6 @@
 """Two-stage least squares (#14), the Durbin-Wu-Hausman test and the
 Anselin-Kelejian test for IV residuals (#9)."""
 
-import time
 import warnings
 from functools import cache
 
@@ -11,28 +10,26 @@ import numpy as np
 import pytest
 import spreg
 import torch
-from _parity import assert_attribute_parity, assert_close, assert_spreg_parity
+from _parity import CLOSED, assert_attribute_parity, assert_close, assert_spreg_parity
 from _utils import ACCEL, device_dtype
 from libpysal.graph import Graph
 
-from torchspreg import RasterWeights, dgp
 from torchspreg import diagnostics as D  # noqa: N812
 from torchspreg._facade import SpregFacade
 from torchspreg.diagnostics_sp import AKtest, SpatialDiagCache, ak_test, akTest
 from torchspreg.twosls import TSLS, BaseTSLS, TSLSFit, tsls_fit
 
-#: the issue's tolerance for betas, vm, u, pfora1a2, dwh (and the AK test)
-TIGHT = (1e-8, 1e-10)
+#: 2SLS is closed form (_parity.CLOSED; closed=True for the rest)
 TOL = {
-    "betas": TIGHT,
-    "vm": TIGHT,
-    "u": TIGHT,
-    "predy": TIGHT,
-    "varb": TIGHT,
-    "dwh": TIGHT,
-    "ak_test": TIGHT,
-    "std_err": TIGHT,
-    "sig2": TIGHT,
+    "betas": CLOSED,
+    "vm": CLOSED,
+    "u": CLOSED,
+    "predy": CLOSED,
+    "varb": CLOSED,
+    "dwh": CLOSED,
+    "ak_test": CLOSED,
+    "std_err": CLOSED,
+    "sig2": CLOSED,
 }
 INSTRUMENTS = {"discbd": ["DISCBD"], "discbd_plumb": ["DISCBD", "PLUMB"]}
 
@@ -85,11 +82,12 @@ def _pair(d, kwargs=None, w_key="graph", tol=None, **kw):
         our_args=our_args,
         tol=TOL | (tol or {}),
         **kw,
+        closed=True,
     )
 
 
 def _check_pfora1a2(ref, ours):
-    assert_close(ref.pfora1a2, ours.pfora1a2, *TIGHT, "pfora1a2")
+    assert_close(ref.pfora1a2, ours.pfora1a2, *CLOSED, "pfora1a2")
 
 
 # ---------------------------------------------------------------------------
@@ -142,7 +140,7 @@ def test_tsls_without_weights_and_pandas_inputs():
     d = _data()
     gdf = d["gdf"].assign(ONE=1.0)
     args = (gdf["CRIME"], gdf[["INC", "ONE"]], gdf[["HOVAL"]], gdf[["DISCBD"]])
-    ref, ours = assert_spreg_parity(spreg.TSLS, TSLS, args, tol=TOL)
+    ref, ours = assert_spreg_parity(spreg.TSLS, TSLS, args, tol=TOL, closed=True)
     assert ours.name_w is None and "removed for being constant" in ours.warning
     assert not hasattr(ours, "ak_test") and ours.name_q == ["DISCBD"]
 
@@ -184,7 +182,7 @@ def test_base_tsls_parity(use_h, robust):
         kw["q"] = d["q"]
     ref = spreg.twosls.BaseTSLS(d["y"], x, d["yend"], **kw)
     ours = BaseTSLS(d["y"], x, d["yend"], **kw)
-    assert_attribute_parity(ref, ours, TOL)
+    assert_attribute_parity(ref, ours, TOL, closed=True)
     _check_pfora1a2(ref, ours)
     # tensors in, tensors kept for z and h, NumPy results
     t = lambda a: torch.tensor(a)  # noqa: E731
@@ -308,7 +306,7 @@ def test_ak_invalid_case():
 
 
 # ---------------------------------------------------------------------------
-# devices and scale
+# devices
 # ---------------------------------------------------------------------------
 @pytest.mark.parametrize("device", ACCEL)
 def test_float32_accelerator(device):
@@ -322,88 +320,3 @@ def test_float32_accelerator(device):
         a, b = np.asarray(getattr(ref, attr)), np.asarray(getattr(ours, attr))
         scale = np.abs(a).max()
         np.testing.assert_allclose(b, a, rtol=1e-4, atol=1e-5 * scale, err_msg=attr)
-
-
-def _iv_data(n, kx, kstar, kq, seed=0):
-    """Instruments Q, endogenous E correlated with the error through V."""
-    g = torch.Generator().manual_seed(seed)
-    r = lambda *s: torch.randn(*s, generator=g, dtype=torch.float32)  # noqa: E731
-    X, Q, V = r(n, kx), r(n, kq), r(n, kstar)
-    X[:, 0] = 1.0
-    E = Q[:, :kstar] + 0.5 * Q[:, kstar : 2 * kstar] + V
-    bx = torch.linspace(1.0, -1.0, kx)
-    be = torch.linspace(0.5, -0.5, kstar)
-    y = X @ bx[:, None] + E @ be[:, None] + V.sum(1, keepdim=True) + r(n, 1)
-    return (y, X, E, Q), np.concatenate([bx.numpy(), be.numpy()])
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale(device):
-    """n = 10^7, k + l = 20: one streamed Gram, no n x n and no host copies of Z."""
-    n = 10**7
-    data, truth = _iv_data(n, kx=6, kstar=2, kq=6)  # k = 8, l = 12
-    dtype = device_dtype(device)
-    # no wall-clock bound: shared CI runners vary too much (273 s on macOS)
-    reg = BaseTSLS(
-        *[a.to(dtype).to(device) for a in data[:3]], q=data[3].to(dtype).to(device)
-    )
-    assert reg.k + reg.h.shape[1] == 20 and reg.u.shape == (n, 1)
-    assert reg.z.device.type == device and reg.device.type == device
-    np.testing.assert_allclose(reg.betas.ravel(), truth, atol=5e-3)
-    assert reg.torch_fit.dwh()[0] > 1e4  # E is endogenous
-    if device != "cpu":
-        ref = BaseTSLS(*[a.double() for a in data[:3]], q=data[3].double())
-        np.testing.assert_allclose(reg.betas, ref.betas, rtol=1e-4, atol=1e-6)
-        vmax = np.abs(ref.vm).max()
-        np.testing.assert_allclose(reg.vm, ref.vm, rtol=1e-4, atol=1e-4 * vmax)
-        np.testing.assert_allclose(reg.torch_fit.dwh(), ref.torch_fit.dwh(), rtol=1e-4)
-
-
-def _s2sls_raster(side, device, dtype, seed=0):
-    """Spatial 2SLS residuals of a SARAR process on a rook raster."""
-    op = RasterWeights(np.ones((side, side), bool), "rook")
-    x = dgp.make_x(seed, op.n, mu=[0, 0], varu=[1, 1], method="normal")
-    e = dgp.make_error(seed + 1, op.n)
-    y = dgp.dgp_lagerr(e, dgp.make_xb(x, [1.0, 2.0, -1.0]), op, rho=0.4, lam=0.3)
-    wx = op.matmat(x)
-    q = torch.cat([wx, op.matmat(wx)], dim=1)
-    X = torch.cat([torch.ones_like(y), x], dim=1)
-    cast = lambda t: t.to(dtype).to(device)  # noqa: E731
-    reg = BaseTSLS(cast(y), cast(X), cast(op.matmat(y)), q=cast(q))
-    return op.to(device, dtype), reg
-
-
-def _ak_scipy(u, z, varb, W):
-    """spreg's akTest formula with SciPy sparse products (float64)."""
-    n, s0 = W.shape[0], W.sum()
-    wu = W @ u
-    T = ((W.T + W) @ W).diagonal().sum()
-    utu = (u.T @ u).item()
-    mi = n * (u.T @ wu).item() / (s0 * utu)
-    etwz = u.T @ (W @ z)
-    a = (etwz @ varb @ etwz.T).item()
-    phi2 = (T + 4.0 / (utu / n) * a) / ((s0 / n) ** 2 * n)
-    return mi, n * mi**2 / phi2
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_ak_scale_raster(device):
-    """S2SLS residuals at n = 10^6 on a raster."""
-    op, reg = _s2sls_raster(1000, "cpu", torch.float64)
-    ref = ak_test(reg.u, reg.z, reg.varb, op)
-    assert op.n == 10**6 and ref["ak"] > 100 and ref["p"] < 1e-12  # lambda = 0.3
-    if device == "cpu":
-        z = reg.z.numpy()
-        mi, ak = _ak_scipy(reg.u, z, reg.varb, op.to_scipy())
-        np.testing.assert_allclose([ref["mi"], ref["ak"]], [mi, ak], rtol=1e-8)
-        return
-    op32, reg32 = _s2sls_raster(1000, device, torch.float32)
-    t0 = time.perf_counter()
-    got = ak_test(
-        torch.from_numpy(reg32.u).float().to(device), reg32.z, reg32.varb, op32
-    )
-    assert time.perf_counter() - t0 < 60
-    for key in ("mi", "ak"):
-        np.testing.assert_allclose(got[key], ref[key], rtol=1e-3, err_msg=key)

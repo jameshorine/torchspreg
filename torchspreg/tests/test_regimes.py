@@ -210,19 +210,6 @@ def test_raster_restrict_device(device):
     )
 
 
-@pytest.mark.slow
-@pytest.mark.parametrize("contiguity", ["queen", "rook"])
-def test_raster_restrict_1000(contiguity):
-    lab = np.zeros((1000, 1000), dtype=int)
-    lab[:500, 500:], lab[500:, :500], lab[500:, 500:] = 1, 2, 3
-    op = RasterWeights(np.ones((1000, 1000), bool), contiguity).restrict(lab)
-    sw = SparseWeights(op.to_scipy())
-    for key in STRUCT:
-        assert getattr(op, key) == getattr(sw, key), key
-    assert op.n_unit == 4 and op.n_isolates == 0
-    assert op.trace_w2 == pytest.approx(sw.trace_w2, rel=1e-12)
-
-
 # ===========================================================================
 # #27: the implicit regime design
 # ===========================================================================
@@ -493,28 +480,3 @@ def test_regime_ols_device(device):
     )
     np.testing.assert_allclose(dev.betas, cpu.betas, rtol=1e-3)
     assert R.Chow(dev).joint[0] == pytest.approx(R.Chow(cpu).joint[0], rel=1e-3)
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", DEVICES)
-def test_segment_gram_1e7(device):
-    n, nr = 10**7, 1000
-    g = torch.Generator().manual_seed(0)
-    idx = torch.randint(0, nr, (n,), generator=g)
-    X = torch.randn(n, 3, generator=g, dtype=torch.float64)
-    y = X.sum(1)
-    dtype = device_dtype(device)
-    seg = R.segment_gram(X.to(device, dtype), idx.to(device), nr, y.to(device, dtype))
-    Xn, ix = X.numpy(), idx.numpy()
-    ref = np.stack(
-        [
-            np.stack([np.bincount(ix, Xn[:, a] * Xn[:, b], nr) for b in range(3)], 1)
-            for a in range(3)
-        ],
-        1,
-    )
-    tol = 1e-12 if dtype == torch.float64 else 1e-5
-    assert np.abs(seg.xtx - ref).max() <= tol * np.abs(ref).max()
-    atol = 3 * tol * np.abs(ref).max()  # y = X.sum(1)
-    np.testing.assert_allclose(seg.xty, ref.sum(2), rtol=0, atol=atol)
-    np.testing.assert_array_equal(seg.counts, np.bincount(ix, minlength=nr))

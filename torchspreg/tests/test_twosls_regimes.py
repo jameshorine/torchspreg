@@ -1,6 +1,5 @@
 """TSLS with regimes and optimal GMM (#29)."""
 
-import time
 import warnings
 from functools import cache
 
@@ -10,8 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
 import spreg
-import torch
-from _parity import assert_attribute_parity, assert_close, assert_summary_close
+from _parity import CLOSED, assert_attribute_parity, assert_close, assert_summary_close
 from _utils import ACCEL, device_dtype
 from libpysal.graph import Graph
 
@@ -19,11 +17,10 @@ from torchspreg import TSLS, KernelWeights, TSLS_Regimes, twosls_regimes
 from torchspreg import regimes as R  # noqa: N812
 from torchspreg.twosls_regimes import RegimeTSLSFit, regime_tsls
 
-#: the issue's tolerance: betas, vm, chow, ak_test
-TIGHT = (1e-8, 1e-10)
+#: 2SLS is closed form (_parity.CLOSED; closed=True for the rest)
 TOL = dict.fromkeys(
     ("betas", "vm", "u", "predy", "varb", "ak_test", "std_err", "sig2", "z_stat"),
-    TIGHT,
+    CLOSED,
 )
 #: compared separately: Chow objects, per-regime fits, sparse designs
 SKIP = {"chow", "multi", "x", "z", "h", "q", "yend"}
@@ -82,9 +79,9 @@ def _check(ref, ours, tol=None, skip=()):
     skip = set(skip)
     top = SKIP | skip | ({"vm", "sig2n_k"} if multi else set())
     tol = TOL | (tol or {})
-    assert_attribute_parity(ref, ours, tol, top)
-    assert_close(ref.chow.joint, ours.chow.joint, *TIGHT, "chow.joint")
-    assert_close(ref.chow.regi, ours.chow.regi, *TIGHT, "chow.regi")
+    assert_attribute_parity(ref, ours, tol, top, closed=True)
+    assert_close(ref.chow.joint, ours.chow.joint, *CLOSED, "chow.joint")
+    assert_close(ref.chow.regi, ours.chow.regi, *CLOSED, "chow.regi")
     for a in ("x", "z", "h", "q", "yend"):
         if a in vars(ref):
             np.testing.assert_allclose(
@@ -95,7 +92,9 @@ def _check(ref, ours, tol=None, skip=()):
     if multi:
         assert list(ours.multi) == list(ref.multi)
         for r in ref.multi:
-            assert_attribute_parity(ref.multi[r], ours.multi[r], tol, {"w", *skip})
+            assert_attribute_parity(
+                ref.multi[r], ours.multi[r], tol, {"w", *skip}, closed=True
+            )
             if "w" in vars(ref.multi[r]):
                 assert ours.multi[r].w.n == ref.multi[r].w.n
 
@@ -123,7 +122,7 @@ def test_parity(sep, robust):
             spreg.TSLS_Regimes, *d["args"], d["regimes"], regime_err_sep=True,
             robust=robust,
         )  # fmt: skip
-        assert_close(ref2.vm, ours.vm, *TIGHT, "vm")
+        assert_close(ref2.vm, ours.vm, *CLOSED, "vm")
 
 
 @pytest.mark.parametrize("robust", ROBUST)
@@ -180,7 +179,7 @@ def test_inputs_pandas_and_operator():
     assert ours.name_regimes == ref.name_regimes == "NSA"
     assert ours.name_x == ref.name_x and ours.name_q == ref.name_q
     np.testing.assert_allclose(ours.betas, ref.betas, rtol=1e-10)
-    assert_close(ref.ak_test, ours.ak_test, *TIGHT, "ak_test")
+    assert_close(ref.ak_test, ours.ak_test, *CLOSED, "ak_test")
 
 
 # ---------------------------------------------------------------------------
@@ -210,7 +209,7 @@ def test_chow_with_global_exogenous():
     ref, ours = _fit(d, constant_regi="one")
     assert ours.kryd == 1 and ours.kf == 1
     joint, regi = _chow_by_names(ours)
-    assert_close(joint, ours.chow.joint, *TIGHT, "joint")
+    assert_close(joint, ours.chow.joint, *CLOSED, "joint")
     np.testing.assert_allclose(ours.chow.regi, np.array(regi), rtol=1e-10)
     assert abs(ours.chow.regi[1, 0] - ref.chow.regi[1, 0]) > 1.0  # spreg's is wrong
     np.testing.assert_allclose(ours.chow.regi[0], ref.chow.regi[0], rtol=1e-10)
@@ -221,7 +220,7 @@ def test_chow_with_global_exogenous():
     # every regime: both agree (kf = 0)
     _, all_regi = _fit(d)
     joint, _ = _chow_by_names(all_regi)
-    assert_close(joint, all_regi.chow.joint, *TIGHT, "joint")
+    assert_close(joint, all_regi.chow.joint, *CLOSED, "joint")
 
 
 def test_ogmm_uses_its_residuals():
@@ -235,7 +234,7 @@ def test_ogmm_uses_its_residuals():
     np.testing.assert_allclose(ours.vm, ref.vm, rtol=1e-8)
     # pooled and separate fits coincide when everything varies by regime
     _, sep = _fit(d, robust="ogmm", spat_diag=True, regime_err_sep=True)
-    assert_close(sep.ak_test, ours.ak_test, *TIGHT, "ak_test")
+    assert_close(sep.ak_test, ours.ak_test, *CLOSED, "ak_test")
     order = [ours.name_z.index(nm) for nm in sep.name_z]
     np.testing.assert_allclose(sep.betas, ours.betas[order], rtol=1e-10)
 
@@ -338,53 +337,3 @@ def test_device_matches_cpu(device, robust, sep):
     np.testing.assert_allclose(dev.betas, cpu.betas, rtol=1e-3)
     np.testing.assert_allclose(dev.ak_test[0], cpu.ak_test[0], rtol=1e-3)
     assert dev.chow.joint[0] == pytest.approx(cpu.chow.joint[0], rel=1e-3)
-
-
-# ---------------------------------------------------------------------------
-# scale: n = 10^6, R = 100
-# ---------------------------------------------------------------------------
-def _scale_data(n, nr, seed=0):
-    g = torch.Generator().manual_seed(seed)
-    r = lambda *s: torch.randn(*s, generator=g, dtype=torch.float64)  # noqa: E731
-    reg = torch.randint(0, nr, (n,), generator=g)
-    x, q, v = r(n, 2), r(n, 2), r(n, 1)
-    yend = q[:, :1] + 0.5 * q[:, 1:] + v
-    slope = -1.0 + reg[:, None].double() / nr
-    y = 1.0 + x @ torch.tensor([[1.0], [-1.0]], dtype=torch.float64)
-    y = y + slope * yend + v + r(n, 1)
-    return y.numpy(), x.numpy(), yend.numpy(), q.numpy(), reg.numpy(), slope
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("device", ["cpu", *ACCEL])
-def test_scale(device):
-    """n = 10^6, R = 100 (K = 400 coefficients); no n x n or n x K dense array."""
-    n, nr = 10**6, 100
-    y, x, yend, q, reg, slope = _scale_data(n, nr)
-    dtype = device_dtype(device)
-    side = 1000
-    from torchspreg import RasterWeights
-
-    op = RasterWeights(np.ones((side, side), bool), "rook").to(device, dtype)
-    t0 = time.perf_counter()
-    pooled = TSLS_Regimes(
-        y, x, yend, q, reg, w=op, robust="ogmm", spat_diag=True, device=device,
-        dtype=dtype,
-    )  # fmt: skip
-    sep = TSLS_Regimes(
-        y, x, yend, q, reg, w=op, regime_err_sep=True, robust="white",
-        spat_diag=True, device=device, dtype=dtype,
-    )  # fmt: skip
-    elapsed = time.perf_counter() - t0
-    assert pooled.k == 4 * nr and pooled.z.shape == (n, 4 * nr)
-    truth = slope.numpy()[np.unique(reg, return_index=True)[1], 0]
-    yend_b = pooled.betas[3 * nr :, 0]
-    np.testing.assert_allclose(yend_b, truth, atol=0.05)
-    np.testing.assert_allclose(sep.betas[3::4, 0], truth, atol=0.05)
-    assert 0 <= pooled.ak_test[1] <= 1 and pooled.chow.joint[1] < 1e-12
-    if device != "cpu":
-        ref = TSLS_Regimes(y, x, yend, q, reg, w=op.to("cpu", torch.float64),
-                           robust="ogmm", spat_diag=True)  # fmt: skip
-        np.testing.assert_allclose(pooled.betas, ref.betas, rtol=1e-3, atol=1e-4)
-        np.testing.assert_allclose(pooled.ak_test[0], ref.ak_test[0], rtol=1e-2)
-    assert elapsed < 600

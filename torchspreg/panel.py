@@ -658,22 +658,45 @@ def _sumsq(U: torch.Tensor) -> float:
     return float(to_cpu64(U.detach()).square().sum())
 
 
+#: relative eigenvalue below which the equilibrated X'X is singular (#145)
+_RANK_RTOL = 1e-10
+
+
+def _gram_solve(xtx: np.ndarray, xty: np.ndarray, solve=np.linalg.solve) -> np.ndarray:
+    """``np.linalg.solve(xtx, xty)``, or the pseudo-inverse when the Gram
+    matrix ``xtx`` is singular (#145).
+
+    The rank is decided on ``D^-1/2 X'X D^-1/2`` (D = diag X'X), so it does not
+    depend on the columns' scales, with a cut at 1e-10 of the largest
+    eigenvalue: ``X'X`` squares ``cond(X)``, so its null directions sit ~1e-16
+    relative, within 10x of numpy's default ``k * eps`` cut, where the decision
+    would follow the BLAS's rounding.
+    """
+    d = np.diag(xtx)
+    s = np.where(d > 0, 1 / np.sqrt(np.where(d > 0, d, 1)), 0.0)
+    xs = s[:, None] * xtx * s
+    if np.linalg.matrix_rank(xs, hermitian=True, rtol=_RANK_RTOL) < len(d):
+        pinv = np.linalg.pinv(xs, hermitian=True, rtol=_RANK_RTOL)
+        return s[:, None] * (pinv @ (s[:, None] * xty))
+    return solve(xtx, xty)
+
+
 def _ols(Y: torch.Tensor, X: torch.Tensor, *, solve: bool = False) -> _OLS:
     """``spreg.ols.BaseOLS`` core: Gram on the device, ``k x k`` on the CPU.
 
-    ``solve`` uses ``np.linalg.solve`` (spreg's between regression) and falls
-    back to the pseudo-inverse for a singular ``X'X``; otherwise the inverse
-    is formed as spreg does.
+    ``solve`` uses ``np.linalg.solve`` (spreg's between regression) and the
+    pseudo-inverse, spreg's fallback, for a rank-deficient ``X'X``
+    (:func:`_gram_solve`). The rank is checked first: ``solve`` on a
+    numerically singular ``X'X`` (the time dummies of a two-way model, whose
+    unit means are constant) returns a rounding-dependent answer instead of
+    raising.
     """
     k = X.shape[1]
     G = D.gram(X, Y)
     xtx, xty = G[:k, :k], G[:k, k:]
     if solve:
         xtxi = None
-        try:
-            betas = np.linalg.solve(xtx, xty)
-        except np.linalg.LinAlgError:
-            betas = np.linalg.pinv(xtx) @ xty
+        betas = _gram_solve(xtx, xty)
     else:
         xtxi = np.linalg.inv(xtx)
         betas = xtxi @ xty

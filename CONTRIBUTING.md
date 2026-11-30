@@ -18,7 +18,8 @@ pre-commit install
 ## Workflow
 
 1. Open an issue describing the bug or enhancement.
-2. Work on a branch off `main`. Open a pull request against `main`.
+2. Work on a branch off `dev`, named after the issue, and open a pull request
+   into `dev` that references it.
 3. Every pull request must:
    - pass `pytest torchspreg` (CI runs Linux, macOS and Windows, oldest to
      development dependency versions);
@@ -26,6 +27,19 @@ pre-commit install
    - add or update tests for new behaviour;
    - add or update numpydoc docstrings for public functions and classes.
 4. Do not merge your own pull request; a maintainer reviews and merges it.
+
+### Branches
+
+| Branch | Role | Gate |
+|---|---|---|
+| `feat/N-slug`, `fix/N-slug`, `docs/N-slug`, `ci/N-slug`, `chore/N-slug` | Work on issue N; deleted on merge | Test suite locally |
+| `dev` | Integration | PR, branch up to date, required checks: ruff-clean code, the test suite on 6 CI jobs, the docs build |
+| `main` | Releases; promoted from `dev` by a merge commit (never squash) | Same checks; merge commits only |
+| `gh-pages` | Built docs | Written by the docs workflow |
+
+Hotfix: `fix/N-slug` from `main`, PR into `main`, tag, then merge `main` back
+into `dev`. Scale and performance claims are proved by `benchmarks/` on
+dedicated hardware, not by CI.
 
 ## Testing notes
 
@@ -35,13 +49,41 @@ pre-commit install
 - Tests run with `-W error`. A warning from torchspreg is a failure; a known
   upstream warning goes in the `_FILTERS` list in `torchspreg/tests/conftest.py`
   with a comment.
-- Scale tests (for example n = 10^6) are marked `slow` and skipped by default,
-  so `pytest torchspreg` stays fast. Run them with `pytest --runslow` (or
-  `-m slow`). CI runs them; run a new estimator's own slow tests locally
-  before opening its PR.
+- CI runs the test suite: correctness across operating systems and
+  dependency sets, at small n.
+- Remote `libpysal.examples` data (NCOVR, chicagoSDOH) comes from
+  `_utils.example_path`: downloaded locally if needed, fetched by CI's "fetch
+  example data" step, where missing data fails instead of skipping.
+- Scale checks (n = 10^6 and up: no n x n object, memory bounds, recovery)
+  are benchmarks in `benchmarks/scale` (`pytest benchmarks/scale`), never
+  tests. Run them on dedicated hardware (protocol #2) before a release and
+  when operators, log-determinant methods or solvers change; post the results
+  on the release issue. GitHub CI never runs them.
 - Accelerator tests are marked `mps` or `cuda` and skip without the hardware.
   GitHub-hosted runners have no usable MPS or CUDA device, so run
   `pytest -m "mps or cuda"` locally before submitting device-specific changes.
+
+### Tolerances
+
+CI compares with spreg on Accelerate (macOS), MKL (Linux, Windows) and
+OpenBLAS, which round differently. Comparisons with spreg use the constants
+in `torchspreg/tests/_parity.py`, not literals (internal identities, float32
+devices, stochastic estimators and published values keep their own, with a
+reason):
+
+| Result | Tolerance | Constant |
+|---|---|---|
+| Closed form (OLS, 2SLS, exact traces) | rtol 1e-8 | `CLOSED_RTOL`, `CLOSED`, `closed=True` |
+| Iterative (bounded search, Brent, L-BFGS-B, GM moments) | rtol 1e-5 (a coefficient near 0: 1e-5 standard errors); rho, lambda 1e-5 absolute | `ITER_RTOL`, `ITER`, `ITER_PARAM` |
+| Flat directions (error models with SLX lags, GM RE variance components) | rtol 1e-4 | `FLAT_RTOL` |
+| Per-observation vectors from iterative fits | atol 1e-5 x max \|reference\| | `ITER_VEC` |
+| Other attributes of iterative fits | arrays as per-observation vectors; (statistic, p) tests with p as the statistic | `FALLBACK_TOL` |
+| Log-likelihood at an iterative optimum | rtol 1e-7 | `LOGLL` |
+| Tiny p-values | compare the statistic, not p | `assert_p_close`, `P_ATOL` for spreg's `1 - cdf` |
+| spreg exceptions on near-singular matrices | never asserted (platform dependent) | |
+
+A wider tolerance needs a measured reason in a comment next to it; never widen
+one to hide a real difference.
 
 ## Adding an estimator
 
@@ -103,7 +145,8 @@ pinned in `ci/313-oldest.yaml`.
 
 ## Releases
 
-Releases are cut by tagging `vX.Y.Z` on `main`. The `release.yml` workflow
+Releases are cut by tagging `vX.Y.Z` on `main` by hand, after `dev` is
+promoted and CI on `main` is green. The `release.yml` workflow
 builds the distributions, creates a GitHub release with generated notes, and
 publishes to PyPI through trusted publishing. A conda-forge recipe
 (staged-recipes) will follow the first PyPI release.
