@@ -37,6 +37,17 @@ pre-commit install
 | `main` | Releases; promoted from `dev` by a merge commit (never squash) | Same checks; merge commits only |
 | `gh-pages` | Built docs | Written by the docs workflow |
 
+### Docs site
+
+| URL | Shows | Updates |
+|---|---|---|
+| `/` | redirects to `/stable/` | — |
+| `/stable/` | the latest release | when a `vX.Y.Z` tag is pushed |
+| `/vX.Y.Z/` | that release, frozen | when that tag is pushed |
+| `/dev/` | the `dev` branch | about 6 minutes after a merge into `dev` |
+
+Pull requests build the docs as a check but publish nothing (#163).
+
 Hotfix: `fix/N-slug` from `main`, PR into `main`, tag, then merge `main` back
 into `dev`. GitHub does not delete merged branches automatically, because
 that would delete `dev` when it is promoted (#150). Scale and performance claims are proved by `benchmarks/` on
