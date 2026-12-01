@@ -2,7 +2,8 @@ name: Build Docs
 
 on:
   push:
-    branches: [main]
+    # dev/ follows the dev branch; tags build vX.Y.Z/ and stable/ (#163)
+    branches: [dev]
     tags:
       - "v*"
   pull_request:
@@ -38,7 +39,7 @@ jobs:
       - name: install package
         run: pip install -e . --no-deps
 
-      - name: target folder (dev for main, version for tags)
+      - name: target folder (dev for the dev branch, version for tags)
         id: target
         env:
           REF_TYPE: ${{ github.ref_type }}
@@ -89,7 +90,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write # pushes to gh-pages
-    # one deploy at a time: main and tag runs would otherwise race on gh-pages
+    # one deploy at a time: dev and tag runs would otherwise race on gh-pages
     concurrency:
       group: gh-pages-deploy
       cancel-in-progress: false
