@@ -21,7 +21,7 @@
     
     
       
-        <title>Spatial error model: California housing - torchspreg 0.1.0</title>
+        <title>Spatial error model: California housing - torchspreg 0.1.1</title>
       
     
     
@@ -85,7 +85,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.0" class="md-header__button md-logo" aria-label="torchspreg 0.1.0" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.1" class="md-header__button md-logo" aria-label="torchspreg 0.1.1" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -98,7 +98,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.0
+            torchspreg 0.1.1
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -249,7 +249,7 @@
   
   
     <li class="md-tabs__item">
-      <a href="../benchmarks.html" class="md-tabs__link">
+      <a href="../benchmarks/index.html" class="md-tabs__link">
         
   
     
@@ -300,12 +300,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.0" class="md-nav__button md-logo" aria-label="torchspreg 0.1.0" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.1" class="md-nav__button md-logo" aria-label="torchspreg 0.1.1" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.0
+    torchspreg 0.1.1
   </label>
   
     <div class="md-nav__source">
@@ -1030,12 +1030,12 @@
   
   
     <li class="md-nav__item">
-      <a href="../benchmarks.html" class="md-nav__link">
+      <a href="../benchmarks/index.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    <span>Benchmark design</span>
+    <span>Benchmarks</span>
     
   </span>
   
@@ -1419,13 +1419,16 @@ Central Valley and the north are not.</p>
 <p>The regression is the paper’s equation (8):</p>
 <div class="math notranslate nohighlight">
 \[\begin{split}\begin{aligned}
-\ln(\text{median value}_i) ={}&amp; \beta_1 + \beta_2\,\text{income}_i
-  + \beta_3\,\text{income}_i^2 + \beta_4\,\text{income}_i^3
-  + \beta_5 \ln(\text{median age}_i) \\
-&amp;+ \beta_6 \ln\frac{\text{total rooms}_i}{\text{population}_i}
-  + \beta_7 \ln\frac{\text{bedrooms}_i}{\text{population}_i}
-  + \beta_8 \ln\frac{\text{population}_i}{\text{households}_i}
-  + \beta_9 \ln(\text{households}_i) + u_i
+\ln(\text{median value}_i) ={}&amp; \beta_1 \\
+&amp;+ \beta_2\,\text{income}_i \\
+&amp;+ \beta_3\,\text{income}_i^2 \\
+&amp;+ \beta_4\,\text{income}_i^3 \\
+&amp;+ \beta_5 \ln(\text{median age}_i) \\
+&amp;+ \beta_6 \ln(\text{total rooms}_i / \text{population}_i) \\
+&amp;+ \beta_7 \ln(\text{bedrooms}_i / \text{population}_i) \\
+&amp;+ \beta_8 \ln(\text{population}_i / \text{households}_i) \\
+&amp;+ \beta_9 \ln(\text{households}_i) \\
+&amp;+ u_i
 \end{aligned}\end{split}\]</div>
 <p>Neighbouring block groups share unmeasured location effects, so their errors
 are correlated. The spatial error model makes each error depend on its
@@ -1574,7 +1577,7 @@ LU factorization as in the paper:</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>1.1 s
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>0.9 s
 
 REGRESSION RESULTS
 ------------------
@@ -1603,7 +1606,7 @@ ln(rooms/population)         0.30789         0.01265        24.34470         0.0
 ln(bedrooms/population)        -0.19140         0.01638       -11.68745         0.00000
 ln(population/households)        -0.03789         0.01458        -2.59875         0.00936
       ln(households)         0.00369         0.00221         1.66597         0.09572
-              lambda         0.85729         0.00266       321.95314         0.00000
+              lambda         0.85729         0.00266       321.95319         0.00000
 ------------------------------------------------------------------------------------
 ================================ END OF REPORT =====================================
 </code></pre></div>
@@ -1728,7 +1731,7 @@ ln(population/households)        -0.03789         0.01458        -2.59875       
 </div></div></div>
 </div>
 <p><span class="math notranslate nohighlight">\(\hat\lambda = 0.857\)</span> (paper: 0.854); tie order alone moves it between 0.845
-and 0.857 (<a class="reference external" href="https://github.com/jameshorine/torchspreg/tree/main/benchmarks#california-housing">benchmarks</a>).
+and 0.857 (<a class="reference internal" href="../benchmarks/results.html#results-california"><span class="std std-ref">benchmarks</span></a>).
 As in the paper, housing age changes sign, from positive under OLS
 (<span class="math notranslate nohighlight">\(t = 33.6\)</span>) to negative (<span class="math notranslate nohighlight">\(t = -11.1\)</span>), and the spatial prediction
 <span class="math notranslate nohighlight">\(\hat y = X\hat\beta + \hat\lambda W(y - X\hat\beta)\)</span> (the paper’s equation 4)
@@ -1796,14 +1799,14 @@ needs a symmetric neighbour relation, which nearest neighbours are not.</p>
   <tbody>
     <tr>
       <th>lu</th>
-      <td>1.03787</td>
+      <td>0.84558</td>
       <td>0.85729</td>
       <td>0.00266</td>
       <td>346.56254</td>
     </tr>
     <tr>
       <th>mc</th>
-      <td>0.36058</td>
+      <td>0.22734</td>
       <td>0.85746</td>
       <td>0.00266</td>
       <td>348.96098</td>

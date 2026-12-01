@@ -1,0 +1,6 @@
+﻿torchspreg.fit\_nslx
+====================
+
+.. currentmodule:: torchspreg
+
+.. autofunction:: fit_nslx

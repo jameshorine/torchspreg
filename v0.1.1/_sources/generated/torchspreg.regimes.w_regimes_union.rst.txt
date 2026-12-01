@@ -1,0 +1,6 @@
+﻿torchspreg.regimes.w\_regimes\_union
+====================================
+
+.. currentmodule:: torchspreg.regimes
+
+.. autofunction:: w_regimes_union

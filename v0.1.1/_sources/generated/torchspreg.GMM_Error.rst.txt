@@ -1,0 +1,8 @@
+﻿torchspreg.GMM\_Error
+=====================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: GMM_Error
+   :members:
+   :show-inheritance:

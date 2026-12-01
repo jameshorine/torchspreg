@@ -1,0 +1,6 @@
+﻿torchspreg.dgp.dgp\_spdurbin
+============================
+
+.. currentmodule:: torchspreg.dgp
+
+.. autofunction:: dgp_spdurbin

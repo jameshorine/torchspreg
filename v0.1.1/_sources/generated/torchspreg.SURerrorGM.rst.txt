@@ -1,0 +1,8 @@
+﻿torchspreg.SURerrorGM
+=====================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: SURerrorGM
+   :members:
+   :show-inheritance:

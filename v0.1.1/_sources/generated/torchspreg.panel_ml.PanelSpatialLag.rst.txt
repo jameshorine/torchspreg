@@ -1,0 +1,8 @@
+﻿torchspreg.panel\_ml.PanelSpatialLag
+====================================
+
+.. currentmodule:: torchspreg.panel_ml
+
+.. autoclass:: PanelSpatialLag
+   :members:
+   :show-inheritance:

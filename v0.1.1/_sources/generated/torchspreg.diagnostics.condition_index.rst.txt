@@ -1,0 +1,6 @@
+﻿torchspreg.diagnostics.condition\_index
+=======================================
+
+.. currentmodule:: torchspreg.diagnostics
+
+.. autofunction:: condition_index

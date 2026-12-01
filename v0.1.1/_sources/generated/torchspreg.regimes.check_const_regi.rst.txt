@@ -1,0 +1,6 @@
+﻿torchspreg.regimes.check\_const\_regi
+=====================================
+
+.. currentmodule:: torchspreg.regimes
+
+.. autofunction:: check_const_regi

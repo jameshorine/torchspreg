@@ -1,0 +1,8 @@
+﻿torchspreg.TSLSFit
+==================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: TSLSFit
+   :members:
+   :show-inheritance:

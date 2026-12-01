@@ -1,0 +1,6 @@
+﻿torchspreg.sur\_utils.check\_k
+==============================
+
+.. currentmodule:: torchspreg.sur_utils
+
+.. autofunction:: check_k

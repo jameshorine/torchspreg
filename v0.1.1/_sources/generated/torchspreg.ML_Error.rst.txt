@@ -1,0 +1,8 @@
+﻿torchspreg.ML\_Error
+====================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: ML_Error
+   :members:
+   :show-inheritance:

@@ -1,0 +1,6 @@
+﻿torchspreg.diagnostics.koenker\_bassett
+=======================================
+
+.. currentmodule:: torchspreg.diagnostics
+
+.. autofunction:: koenker_bassett

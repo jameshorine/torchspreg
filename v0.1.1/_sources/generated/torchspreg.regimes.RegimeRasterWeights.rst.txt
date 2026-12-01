@@ -1,0 +1,8 @@
+﻿torchspreg.regimes.RegimeRasterWeights
+======================================
+
+.. currentmodule:: torchspreg.regimes
+
+.. autoclass:: RegimeRasterWeights
+   :members:
+   :show-inheritance:
