@@ -1625,7 +1625,7 @@ specification as the reference. Every model on this page uses
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>check: max |gradient descent - ML_Lag| = 4.0e-10, max |ML_Lag - spreg| = 7.1e-12, both &lt; 1e-05; max |estimate - true| / SE = 1.46 &lt; 3: True
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>check: max |gradient descent - ML_Lag| = 4.1e-10, max |ML_Lag - spreg| = 4.9e-12, both &lt; 1e-05; max |estimate - true| / SE = 1.46 &lt; 3: True
 </code></pre></div>
 </div>
 </div>
@@ -1801,8 +1801,8 @@ true basis <span class="math notranslate nohighlight">\([\sin(2x_1), x_2^2]\)</s
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>MLP + rho: loss change over the last 100 steps -7.7
-MLP, no rho: loss change over the last 100 steps -7.2
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>MLP + rho: loss change over the last 100 steps -11.3
+MLP, no rho: loss change over the last 100 steps -7.0
 </code></pre></div>
 </div>
 </div>
@@ -1873,7 +1873,7 @@ from <span class="math notranslate nohighlight">\(x\)</span> and <span class="ma
       <th>MLP + rho</th>
       <td>0.497</td>
       <td>NaN</td>
-      <td>0.216</td>
+      <td>0.213</td>
       <td>0.601</td>
     </tr>
     <tr>
@@ -1887,7 +1887,7 @@ from <span class="math notranslate nohighlight">\(x\)</span> and <span class="ma
       <th>MLP, no rho</th>
       <td>0.000</td>
       <td>NaN</td>
-      <td>1.068</td>
+      <td>1.057</td>
       <td>0.700</td>
     </tr>
     <tr>
@@ -1927,7 +1927,7 @@ can be estimated from this sample. The check for MLP + <span class="math notrans
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>check: |rho - 0.5| = 0.003 &lt; 0.034; RMSE of f = 0.216 &lt; 0.242: True
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>check: |rho - 0.5| = 0.003 &lt; 0.034; RMSE of f = 0.213 &lt; 0.242: True
 ML_Lag (linear): rho is 6.8 SE from the true value
 </code></pre></div>
 </div>
@@ -1960,7 +1960,7 @@ linear model, but worse than MLP + <span class="math notranslate nohighlight">\(
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/18a61c1839da62942289922b84df40a2f2f9a725606f9d201bee9db2cb7dcb90.png" src="../_images/18a61c1839da62942289922b84df40a2f2f9a725606f9d201bee9db2cb7dcb90.png" />
+<img alt="../_images/d0018a1bc9cff1b040238ddae55a17664efcb0284174e089eab168790e6e201f.png" src="../_images/d0018a1bc9cff1b040238ddae55a17664efcb0284174e089eab168790e6e201f.png" />
 </div>
 </div>
 <div class="cell docutils container">
@@ -1981,7 +1981,7 @@ linear model, but worse than MLP + <span class="math notranslate nohighlight">\(
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/a53240328abd862714e7447581d06544d74bb4e7b1f2f827005d542e3bcb9bda.png" src="../_images/a53240328abd862714e7447581d06544d74bb4e7b1f2f827005d542e3bcb9bda.png" />
+<img alt="../_images/22cc67380e4b4fddac2bb81cf1dec254c7a96e6057739b5975429b83bef5b132.png" src="../_images/22cc67380e4b4fddac2bb81cf1dec254c7a96e6057739b5975429b83bef5b132.png" />
 <div class="output text_html"><div>
 <style scoped>
     .dataframe tbody tr th:only-of-type {
@@ -2008,9 +2008,9 @@ linear model, but worse than MLP + <span class="math notranslate nohighlight">\(
   <tbody>
     <tr>
       <th>MLP + rho</th>
-      <td>0.98</td>
+      <td>0.99</td>
       <td>0.01</td>
-      <td>-0.00</td>
+      <td>0.00</td>
     </tr>
     <tr>
       <th>ML_Lag (linear)</th>
@@ -2022,7 +2022,7 @@ linear model, but worse than MLP + <span class="math notranslate nohighlight">\(
       <th>MLP, no rho</th>
       <td>1.12</td>
       <td>0.90</td>
-      <td>1.02</td>
+      <td>1.01</td>
     </tr>
   </tbody>
 </table>
@@ -2392,7 +2392,7 @@ stray output (#117, part 1) is discarded again.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>check: max |GD - ML_Lag| = 4.2e-08, max |ML_Lag - spreg| = 1.1e-10, |log L difference| = 0.0e+00, all &lt; 1e-05: True
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>check: max |GD - ML_Lag| = 4.3e-08, max |ML_Lag - spreg| = 2.3e-10, |log L difference| = 1.8e-12, all &lt; 1e-05: True
 </code></pre></div>
 </div>
 </div>
@@ -2420,8 +2420,8 @@ stray output (#117, part 1) is discarded again.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>lambda: gradient descent 0.326136696, ML_Error 0.326136697, spreg 0.326136737
-check: max |GD - ML_Error| = 5.9e-09, max |ML_Error - spreg| = 3.5e-07, both &lt; 1e-05: True
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>lambda: gradient descent 0.326136696, ML_Error 0.326136696, spreg 0.326136698
+check: max |GD - ML_Error| = 5.4e-09, max |ML_Error - spreg| = 1.6e-08, both &lt; 1e-05: True
 </code></pre></div>
 </div>
 </div>
@@ -2549,43 +2549,43 @@ is not what drives the spatial dependence.</p></li>
       <th>1. linear, simulated</th>
       <td>900</td>
       <td>600</td>
-      <td>0.183</td>
-      <td>0.306</td>
+      <td>0.229</td>
+      <td>0.382</td>
     </tr>
     <tr>
       <th>2. MLP + rho, simulated</th>
       <td>1600</td>
       <td>1500</td>
-      <td>1.268</td>
-      <td>0.846</td>
+      <td>1.847</td>
+      <td>1.232</td>
     </tr>
     <tr>
       <th>2. MLP, no rho, simulated</th>
       <td>1600</td>
       <td>1500</td>
+      <td>1.754</td>
       <td>1.170</td>
-      <td>0.780</td>
     </tr>
     <tr>
       <th>3. linear, NCOVR</th>
       <td>3085</td>
       <td>1000</td>
-      <td>0.341</td>
-      <td>0.341</td>
+      <td>0.373</td>
+      <td>0.373</td>
     </tr>
     <tr>
       <th>3. linear error, NCOVR</th>
       <td>3085</td>
       <td>1000</td>
-      <td>0.401</td>
-      <td>0.401</td>
+      <td>0.447</td>
+      <td>0.447</td>
     </tr>
     <tr>
       <th>3. MLP + rho, NCOVR</th>
       <td>3085</td>
       <td>800</td>
-      <td>0.453</td>
-      <td>0.566</td>
+      <td>0.506</td>
+      <td>0.633</td>
     </tr>
   </tbody>
 </table>
