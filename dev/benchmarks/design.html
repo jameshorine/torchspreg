@@ -21,7 +21,7 @@
     
     
       
-        <title>Design - torchspreg 0.1.1.dev7</title>
+        <title>Design - torchspreg 0.1.1.dev22</title>
       
     
     
@@ -85,7 +85,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.1.dev7" class="md-header__button md-logo" aria-label="torchspreg 0.1.1.dev7" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.1.dev22" class="md-header__button md-logo" aria-label="torchspreg 0.1.1.dev22" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -98,7 +98,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.1.dev7
+            torchspreg 0.1.1.dev22
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -300,12 +300,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.1.dev7" class="md-nav__button md-logo" aria-label="torchspreg 0.1.1.dev7" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.1.dev22" class="md-nav__button md-logo" aria-label="torchspreg 0.1.1.dev22" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.1.dev7
+    torchspreg 0.1.1.dev22
   </label>
   
     <div class="md-nav__source">
@@ -1164,13 +1164,16 @@ not say how it broke them, and the script uses row order.</p></li>
 </ul>
 <div class="math notranslate nohighlight">
 \[\begin{split}\begin{aligned}
-\ln(\text{median value}_i) ={}&amp; \beta_1 + \beta_2\,\text{income}_i
-  + \beta_3\,\text{income}_i^2 + \beta_4\,\text{income}_i^3
-  + \beta_5 \ln(\text{median age}_i) \\
-&amp;+ \beta_6 \ln\frac{\text{total rooms}_i}{\text{population}_i}
-  + \beta_7 \ln\frac{\text{bedrooms}_i}{\text{population}_i}
-  + \beta_8 \ln\frac{\text{population}_i}{\text{households}_i}
-  + \beta_9 \ln(\text{households}_i) + u_i
+\ln(\text{median value}_i) ={}&amp; \beta_1 \\
+&amp;+ \beta_2\,\text{income}_i \\
+&amp;+ \beta_3\,\text{income}_i^2 \\
+&amp;+ \beta_4\,\text{income}_i^3 \\
+&amp;+ \beta_5 \ln(\text{median age}_i) \\
+&amp;+ \beta_6 \ln(\text{total rooms}_i / \text{population}_i) \\
+&amp;+ \beta_7 \ln(\text{bedrooms}_i / \text{population}_i) \\
+&amp;+ \beta_8 \ln(\text{population}_i / \text{households}_i) \\
+&amp;+ \beta_9 \ln(\text{households}_i) \\
+&amp;+ u_i
 \end{aligned}\end{split}\]</div>
 <h2 id="log-determinant-methods">Log-determinant methods<a class="headerlink" href="#log-determinant-methods" title="Link to this heading">¶</a></h2>
 <p>Every method evaluates log|I − ρW| at each trial ρ:</p>
