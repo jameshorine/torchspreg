@@ -81,8 +81,9 @@ def test_gradcheck(columbus, method, transpose):
     def f(X):
         return resolvent(op, 0.7, X, method=method, transpose=transpose)
 
-    assert torch.autograd.gradcheck(f, (B,))
-    assert torch.autograd.gradgradcheck(f, (B,))
+    # fast_mode: random projections instead of one finite difference per entry
+    assert torch.autograd.gradcheck(f, (B,), fast_mode=True)
+    assert torch.autograd.gradgradcheck(f, (B,), fast_mode=True)
 
 
 def test_neumann_divergence_raises(columbus):

@@ -33,9 +33,10 @@ SKIP = ("utu", "sig2n", "sig2n_k")
 #: sees ~1e-5 across platforms; KKP betas 1.4e-6 in CI)
 LAM_ATOL = ITER_PARAM[1]
 #: RE betas end with sigma2_v and sigma2_1, flat directions of the moment
-#: solver (1.2e-5 relative in CI): FLAT_RTOL; _check_re takes the
-#: coefficients at ITER_RTOL and lambda at LAM_ATOL
-RE_TOL = {"betas": (FLAT_RTOL, 1e-10)}
+#: solver (1.2e-5 relative in CI), and vm and std_err are built from them
+#: (KKP vm 1.07e-5 on SciPy 2.0 nightly, #153): FLAT_RTOL; _check_re takes
+#: the coefficients at ITER_RTOL and lambda at LAM_ATOL
+RE_TOL = dict.fromkeys(("betas", "vm", "std_err"), (FLAT_RTOL, 1e-10))
 
 
 def _quiet(build, *args, **kw):
@@ -258,6 +259,7 @@ def test_re_parity(P, ncovr, kw):
         our_args=(ncovr["y"], ncovr["x"], ncovr["graph"]),
         our_kwargs=ours_kw,
         tol=RE_TOL,
+        summary_rel=FLAT_RTOL,  # sigma2_1 is flat (#161)
         skip=SKIP,
     )
     _check_re(ref, ours)
@@ -276,6 +278,7 @@ def test_re_full_weights_rebaselined(P, ncovr, monkeypatch):
         {"full_weights": True},
         our_args=(ncovr["y"], ncovr["x"], ncovr["graph"]),
         tol=RE_TOL,
+        summary_rel=FLAT_RTOL,  # sigma2_1 is flat (#161)
         skip=SKIP,
     )
     _check_re(ref, ours)
@@ -332,6 +335,7 @@ def test_kkp_parity(SPP, ncovr, kw):
         our_args=(y, x, ncovr["graph"]),
         our_kwargs=ours_kw,
         tol=RE_TOL,
+        summary_rel=FLAT_RTOL,  # sigma2_1 is flat (#161)
         skip=(*SKIP, "output"),  # the deprecated class has no output table
     )
     _check_re(ref, ours)
@@ -366,6 +370,7 @@ def test_kkp_full_weights_rebaselined(P, SPP, ncovr, monkeypatch):
         {"full_weights": True},
         our_args=(y, x, ncovr["graph"]),
         tol=RE_TOL,
+        summary_rel=FLAT_RTOL,  # sigma2_1 is flat (#161)
         skip=(*SKIP, "output"),
     )
     _check_re(ref, ours)
@@ -392,6 +397,7 @@ def test_kkp_regimes_parity(SPP, ncovr, repeat):
         kw,
         our_args=(y, x, ncovr["graph"]),
         tol=RE_TOL,
+        summary_rel=FLAT_RTOL,  # sigma2_1 is flat (#161)
         skip=(*SKIP, "output", "x", "chow"),
     )
     _check_re(ref, ours)
