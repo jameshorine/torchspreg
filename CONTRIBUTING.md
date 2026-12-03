@@ -166,3 +166,14 @@ promoted and CI on `main` is green. The `release.yml` workflow
 builds the distributions, creates a GitHub release with generated notes, and
 publishes to PyPI through trusted publishing. A conda-forge recipe
 (staged-recipes) will follow the first PyPI release.
+
+After a release (or hotfix), sync `main` into `dev` from a work branch, not
+with a PR from `main` itself (which "Update branch" can only refresh by
+pushing `dev` into `main`, #172):
+
+```bash
+git switch -c chore/N-sync-main origin/dev
+git merge --no-ff origin/main
+```
+
+then open a PR into `dev`.
