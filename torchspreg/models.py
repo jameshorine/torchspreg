@@ -133,18 +133,38 @@ def _as_column_tensor(a, device, dtype, name):
     return to_device(t, device, dtype).contiguous()
 
 
+#: rows per block of a float32 Gram (see ``_gram``)
+_GRAM_BLOCK = 1 << 12
+
+
 def _gram(Z: torch.Tensor) -> np.ndarray:
     """``Z.T @ Z`` as float64 on the CPU, accumulated from centred columns.
 
     Centring first keeps the products well conditioned in float32 (MPS); the
-    uncentred Gram is reassembled in float64.
+    uncentred Gram is reassembled in float64. Below float64, the products are
+    also summed over blocks of ``_GRAM_BLOCK`` rows on the device and the
+    blocks in float64 on the CPU: MPS's float32 matmul over 10^5 rows lost
+    enough to move the error model's lambda by 1.2 standard errors at k = 128
+    (its concentrated likelihood subtracts two Gram terms, #167).
     """
-    n = Z.shape[0]
+    n, p = Z.shape
     mean = Z.mean(0, keepdim=True)
     Zc = Z - mean
-    Gc = as_cpu64(Zc.T @ Zc)
     m = as_cpu64(mean)
-    return Gc + n * (m.T @ m)
+    if Z.dtype == torch.float64:
+        Gc, s = as_cpu64(Zc.T @ Zc), np.zeros((1, p))
+    else:
+        nb, b = divmod(n, _GRAM_BLOCK)
+        head = Zc[: nb * _GRAM_BLOCK].reshape(nb, _GRAM_BLOCK, p)
+        Gc = as_cpu64(head.transpose(1, 2) @ head).sum(0)
+        s = as_cpu64(head.sum(1)).sum(0, keepdims=True)
+        if b:
+            tail = Zc[nb * _GRAM_BLOCK :]
+            Gc += as_cpu64(tail.T @ tail)
+            s += as_cpu64(tail.sum(0, keepdim=True))
+    # Z = Zc + 1 m exactly for the rounded mean m, so the cross terms with the
+    # column sums s of Zc (zero up to rounding) keep the reassembly exact
+    return Gc + s.T @ m + m.T @ s + n * (m.T @ m)
 
 
 def _sum_sq(v: torch.Tensor) -> float:
