@@ -166,3 +166,6 @@ promoted and CI on `main` is green. The `release.yml` workflow
 builds the distributions, creates a GitHub release with generated notes, and
 publishes to PyPI through trusted publishing. A conda-forge recipe
 (staged-recipes) will follow the first PyPI release.
+
+After tagging, merge `main` into `dev` (a PR from a branch off `dev`), so
+`dev`'s version counts from the new tag.
