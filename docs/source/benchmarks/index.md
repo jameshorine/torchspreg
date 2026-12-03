@@ -69,6 +69,7 @@ full run on dedicated hardware and CUDA
 | {doc}`design` | what is measured, and why this way |
 | {doc}`setup` | how it is measured, on what, and how to reproduce it |
 | {doc}`results` | what happened, on which machine, at which commit |
+| {doc}`study` | planned: speed against accuracy by method, precision and device ([#169](https://github.com/jameshorine/torchspreg/issues/169)) |
 
 ```{toctree}
 :hidden:
@@ -76,4 +77,5 @@ full run on dedicated hardware and CUDA
 design
 setup
 results
+study
 ```
