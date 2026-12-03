@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 import torch
-from _utils import ACCEL
+from _utils import ACCEL, DEVICES
 
 from torchspreg import (
     RasterWeights,
@@ -84,6 +84,37 @@ def test_float32_accelerator_matches_cpu(columbus, device, cls):
     assert np.all(np.abs(acc.betas[:, 0] - cpu.betas[:, 0]) < 1e-3 * se)
     assert acc.logll == pytest.approx(cpu.logll, rel=1e-6)
     np.testing.assert_allclose(acc.std_err, se, rtol=1e-4)
+
+
+@pytest.mark.parametrize("device", DEVICES)
+@pytest.mark.parametrize("n", [100_000, 100_003])  # whole blocks; a tail block
+def test_float32_gram_accuracy(device, n):
+    # #167: MPS's float32 matmul over 10^5 rows had relative errors of 1.6e-5;
+    # summing row blocks in float64 keeps every device near CPU's 3e-7
+    from torchspreg.models import _gram
+
+    g = torch.Generator().manual_seed(0)
+    Z = (torch.randn(n, 66, generator=g, dtype=torch.float64) + 1.0).float()
+    ref = (Z.double().T @ Z.double()).numpy()
+    scale = np.sqrt(np.outer(np.diag(ref), np.diag(ref)))
+    assert np.max(np.abs(_gram(Z.to(device)) - ref) / scale) < 2e-6
+
+
+@pytest.mark.parametrize("device", ACCEL)
+def test_float32_error_model_many_regressors(device):
+    # #167: at k = 32 the error model's lambda on MPS was 0.32 SE off float64
+    side, k = 316, 32
+    rng = np.random.default_rng(0)
+    op = RasterWeights(np.ones((side, side), dtype=bool), contiguity="rook")
+    X = np.column_stack([np.ones(op.n), rng.standard_normal((op.n, k))])
+    beta = np.resize([2.0, -1.0], k + 1)
+    eps = torch.from_numpy(rng.standard_normal(op.n))
+    y = (torch.from_numpy(X @ beta) + resolvent(op, 0.7, eps)).numpy()
+    cpu = SpatialError(op, method="cheb").fit(y, X)
+    acc = SpatialError(op, method="cheb", device=device, dtype=torch.float32).fit(y, X)
+    se = cpu.std_err
+    assert abs(acc.spatial - cpu.spatial) < 0.05 * se[-1]
+    assert np.all(np.abs(acc.betas[:, 0] - cpu.betas[:, 0]) < 0.05 * se)
 
 
 def test_mps_default_dtype_warns():
