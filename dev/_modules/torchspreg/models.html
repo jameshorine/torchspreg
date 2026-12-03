@@ -17,7 +17,7 @@
     
     
       
-        <title>torchspreg.models - torchspreg 0.1.1.dev24</title>
+        <title>torchspreg.models - torchspreg 0.1.1.dev27</title>
       
     
     
@@ -76,7 +76,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../../index.html" title="torchspreg 0.1.1.dev24" class="md-header__button md-logo" aria-label="torchspreg 0.1.1.dev24" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.1.1.dev27" class="md-header__button md-logo" aria-label="torchspreg 0.1.1.dev27" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -89,7 +89,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.1.dev24
+            torchspreg 0.1.1.dev27
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -289,12 +289,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../../index.html" title="torchspreg 0.1.1.dev24" class="md-nav__button md-logo" aria-label="torchspreg 0.1.1.dev24" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.1.1.dev27" class="md-nav__button md-logo" aria-label="torchspreg 0.1.1.dev27" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.1.dev24
+    torchspreg 0.1.1.dev27
   </label>
   
     <div class="md-nav__source">
@@ -848,18 +848,38 @@
     <span class="k">return</span> <span class="n">to_device</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">device</span><span class="p">,</span> <span class="n">dtype</span><span class="p">)</span><span class="o">.</span><span class="n">contiguous</span><span class="p">()</span>
 
 
+<span class="c1">#: rows per block of a float32 Gram (see ``_gram``)</span>
+<span class="n">_GRAM_BLOCK</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">12</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_gram</span><span class="p">(</span><span class="n">Z</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""``Z.T @ Z`` as float64 on the CPU, accumulated from centred columns.</span>
 
 <span class="sd">    Centring first keeps the products well conditioned in float32 (MPS); the</span>
-<span class="sd">    uncentred Gram is reassembled in float64.</span>
+<span class="sd">    uncentred Gram is reassembled in float64. Below float64, the products are</span>
+<span class="sd">    also summed over blocks of ``_GRAM_BLOCK`` rows on the device and the</span>
+<span class="sd">    blocks in float64 on the CPU: MPS's float32 matmul over 10^5 rows lost</span>
+<span class="sd">    enough to move the error model's lambda by 1.2 standard errors at k = 128</span>
+<span class="sd">    (its concentrated likelihood subtracts two Gram terms, #167).</span>
 <span class="sd">    """</span>
-    <span class="n">n</span> <span class="o">=</span> <span class="n">Z</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">n</span><span class="p">,</span> <span class="n">p</span> <span class="o">=</span> <span class="n">Z</span><span class="o">.</span><span class="n">shape</span>
     <span class="n">mean</span> <span class="o">=</span> <span class="n">Z</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">keepdim</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">Zc</span> <span class="o">=</span> <span class="n">Z</span> <span class="o">-</span> <span class="n">mean</span>
-    <span class="n">Gc</span> <span class="o">=</span> <span class="n">as_cpu64</span><span class="p">(</span><span class="n">Zc</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">Zc</span><span class="p">)</span>
     <span class="n">m</span> <span class="o">=</span> <span class="n">as_cpu64</span><span class="p">(</span><span class="n">mean</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">Gc</span> <span class="o">+</span> <span class="n">n</span> <span class="o">*</span> <span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">m</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">Z</span><span class="o">.</span><span class="n">dtype</span> <span class="o">==</span> <span class="n">torch</span><span class="o">.</span><span class="n">float64</span><span class="p">:</span>
+        <span class="n">Gc</span><span class="p">,</span> <span class="n">s</span> <span class="o">=</span> <span class="n">as_cpu64</span><span class="p">(</span><span class="n">Zc</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">Zc</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="n">p</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">nb</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="nb">divmod</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">_GRAM_BLOCK</span><span class="p">)</span>
+        <span class="n">head</span> <span class="o">=</span> <span class="n">Zc</span><span class="p">[:</span> <span class="n">nb</span> <span class="o">*</span> <span class="n">_GRAM_BLOCK</span><span class="p">]</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">nb</span><span class="p">,</span> <span class="n">_GRAM_BLOCK</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span>
+        <span class="n">Gc</span> <span class="o">=</span> <span class="n">as_cpu64</span><span class="p">(</span><span class="n">head</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="o">@</span> <span class="n">head</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+        <span class="n">s</span> <span class="o">=</span> <span class="n">as_cpu64</span><span class="p">(</span><span class="n">head</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">b</span><span class="p">:</span>
+            <span class="n">tail</span> <span class="o">=</span> <span class="n">Zc</span><span class="p">[</span><span class="n">nb</span> <span class="o">*</span> <span class="n">_GRAM_BLOCK</span> <span class="p">:]</span>
+            <span class="n">Gc</span> <span class="o">+=</span> <span class="n">as_cpu64</span><span class="p">(</span><span class="n">tail</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">tail</span><span class="p">)</span>
+            <span class="n">s</span> <span class="o">+=</span> <span class="n">as_cpu64</span><span class="p">(</span><span class="n">tail</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">keepdim</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+    <span class="c1"># Z = Zc + 1 m exactly for the rounded mean m, so the cross terms with the</span>
+    <span class="c1"># column sums s of Zc (zero up to rounding) keep the reassembly exact</span>
+    <span class="k">return</span> <span class="n">Gc</span> <span class="o">+</span> <span class="n">s</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">m</span> <span class="o">+</span> <span class="n">m</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">s</span> <span class="o">+</span> <span class="n">n</span> <span class="o">*</span> <span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">m</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_sum_sq</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
