@@ -114,9 +114,10 @@ err_vs_lag = max(abs(med["error", n, k, lab] / t - 1)
 sp = sc["speedup"]
 at_1e4 = [x["ratio"] for x in sp["ratios"] if x["n"] == 10_000]
 k_side = sc["design"]["k_sweep"]["side"] ** 2
-k8 = {lab: max(abs(med[m, k_side, 8, lab] / med[m, k_side, 2, lab] - 1)
-               for m in ("lag", "error"))
-      for lab in ("lu cpu", "cheb cpu", "cheb mps")}
+ks = sc["design"]["k_sweep"]["ks"]
+k_up = {lab: max(med[m, k_side, k, lab] / med[m, k_side, ks[0], lab]
+                 for m in ("lag", "error") for k in ks)
+        for lab in ("lu cpu", "cheb cpu", "cheb mps")}
 mps_small = min(med[m, ns[0], 2, "cheb mps"] for m in ("lag", "error"))
 Markdown(
     "Lag model, k = 2: median time, peak memory.\n\n"
@@ -124,11 +125,14 @@ Markdown(
     + f"\n\n* Error-model times are within {err_vs_lag:.0%} of the lag model's."
     + f"\n* Speedup over spreg, geometric mean over n ≤ 10⁴: {sp['geometric_mean']:.0f}×; "
     f"at n = 10⁴, {min(at_1e4):.0f}–{max(at_1e4):.0f}×."
-    + f"\n* k = 8 costs the same as k = 2: within {k8['lu cpu']:.0%} for `\"lu\"`, "
-    f"{max(k8['cheb cpu'], k8['cheb mps']):.0%} for `\"cheb\"`."
+    + f"\n* k barely matters: up to k = {ks[-1]}, a fit takes at most "
+    f"{k_up['lu cpu']:.1f}× its k = {ks[0]} time with `\"lu\"`, "
+    f"{max(k_up['cheb cpu'], k_up['cheb mps']):.1f}× with `\"cheb\"`."
     + f"\n* MPS has a fixed cost of about {mps_small:.1f} s, so it leads only from n ≈ 10⁴."
     + "\n* Equivalence checks (spreg `\"LU\"` and `\"cheb\"` against `\"lu\"`): "
-    + ("all passed." if sc["equivalence"]["passed"] else "**failed**.")
+    + ("all passed." if sc["equivalence"]["passed"] else
+       "**failed** for " + "; ".join(sc["equivalence"]["failed"])
+       + f" (float32 error model, [#167]({REPO}/issues/167)).")
 )
 ```
 
