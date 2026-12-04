@@ -47,6 +47,8 @@ pre-commit install
 | `/dev/` | the `dev` branch | about 6 minutes after a merge into `dev` |
 
 Pull requests build the docs as a check but publish nothing (#163).
+A deploy replaces its folders, so a removed page disappears; a moved page with
+known inbound links gets a redirect file in `docs/source/_extra/` (#155).
 
 Hotfix: `fix/N-slug` from `main`, PR into `main`, tag, then merge `main` back
 into `dev`. GitHub does not delete merged branches automatically, because
