@@ -52,6 +52,7 @@ bibtex_reference_style = "author_year"
 nb_execution_mode = "cache"
 nb_execution_timeout = 600
 nb_execution_raise_on_error = True
+nb_execution_show_tb = "CI" in os.environ  # tracebacks in CI logs
 myst_enable_extensions = ["dollarmath", "amsmath", "colon_fence"]
 
 # numpydoc "shape (n, k)" types make napoleon emit ambiguous references to the
