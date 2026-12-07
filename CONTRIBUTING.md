@@ -27,6 +27,8 @@ pre-commit install
    - add or update tests for new behaviour;
    - add or update numpydoc docstrings for public functions and classes.
 4. Do not merge your own pull request; a maintainer reviews and merges it.
+5. End the PR title with its issue numbers, e.g. `Docs: glossary (#186)` (checked
+   on PRs into `dev`).
 
 ### Branches
 
@@ -185,9 +187,14 @@ pinned in `ci/313-oldest.yaml`.
 
 Releases are cut by tagging `vX.Y.Z` on `main` by hand, after `dev` is
 promoted and CI on `main` is green. The `release.yml` workflow
-builds the distributions, creates a GitHub release with generated notes, and
-publishes to PyPI through trusted publishing. A conda-forge recipe
+builds the distributions, checks that `CITATION.cff` has the tag's version and
+date, publishes to PyPI through trusted publishing, and creates a GitHub
+release with generated notes (or attaches the files to a release already
+published from GitHub's Releases page, #183). A conda-forge recipe
 (staged-recipes) will follow the first PyPI release.
+
+Merge every release-prep PR (`CITATION.cff` version and date) into `dev`
+before opening the promotion PR (#184).
 
 After tagging, merge `main` into `dev` (a PR from a branch off `dev`), so
 `dev`'s version counts from the new tag.
