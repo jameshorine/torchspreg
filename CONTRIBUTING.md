@@ -27,6 +27,8 @@ pre-commit install
    - add or update tests for new behaviour;
    - add or update numpydoc docstrings for public functions and classes.
 4. Do not merge your own pull request; a maintainer reviews and merges it.
+5. End the PR title with its issue numbers, e.g. `Docs: glossary (#186)` (checked
+   on PRs into `dev`).
 
 ### Branches
 
@@ -49,6 +51,28 @@ pre-commit install
 Pull requests build the docs as a check but publish nothing (#163).
 A deploy replaces its folders, so a removed page disappears; a moved page with
 known inbound links gets a redirect file in `docs/source/_extra/` (#155).
+
+### Figures
+
+Every docs figure uses [`docs/source/figstyle.py`](docs/source/figstyle.py) (#190):
+
+```python
+import figstyle
+
+figstyle.use()  # fonts, colours, 2x output
+figstyle.choropleth(gdf, "HR90", label="Homicides per 100,000")
+```
+
+| Helper | For |
+|---|---|
+| `choropleth` | a magnitude, in classes on the blue scale (polygons or points) |
+| `diverging_map` | signed values (residuals), blue ↔ gray ↔ red |
+| `category_map` | up to 3 named categories |
+| `facet_categories` | more than 3 categories: one small map each |
+| `raster` | a grid (`signed=True` for values around zero); `colorbar_for` shares one bar |
+| `coefficients` | estimates with 95% intervals, up to 3 models |
+
+Label categories by name, never by code. Figures need no network at build time.
 
 Hotfix: `fix/N-slug` from `main`, PR into `main`, tag, then merge `main` back
 into `dev`. GitHub does not delete merged branches automatically, because
@@ -165,9 +189,14 @@ pinned in `ci/313-oldest.yaml`.
 
 Releases are cut by tagging `vX.Y.Z` on `main` by hand, after `dev` is
 promoted and CI on `main` is green. The `release.yml` workflow
-builds the distributions, creates a GitHub release with generated notes, and
-publishes to PyPI through trusted publishing. A conda-forge recipe
+builds the distributions, checks that `CITATION.cff` has the tag's version and
+date, publishes to PyPI through trusted publishing, and creates a GitHub
+release with generated notes (or attaches the files to a release already
+published from GitHub's Releases page, #183). A conda-forge recipe
 (staged-recipes) will follow the first PyPI release.
+
+Merge every release-prep PR (`CITATION.cff` version and date) into `dev`
+before opening the promotion PR (#184).
 
 After tagging, merge `main` into `dev` (a PR from a branch off `dev`), so
 `dev`'s version counts from the new tag.

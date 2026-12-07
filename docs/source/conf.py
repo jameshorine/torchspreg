@@ -15,6 +15,11 @@ import torchspreg  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 
+# notebook kernels inherit this, so docs pages can ``import figstyle`` (#190)
+os.environ["PYTHONPATH"] = os.pathsep.join(
+    filter(None, [str(HERE), os.environ.get("PYTHONPATH")])
+)
+
 project = "torchspreg"
 author = "James Horine"
 copyright = "2026, James Horine"  # noqa: A001
@@ -47,6 +52,7 @@ bibtex_reference_style = "author_year"
 nb_execution_mode = "cache"
 nb_execution_timeout = 600
 nb_execution_raise_on_error = True
+nb_execution_show_tb = "CI" in os.environ  # tracebacks in CI logs
 myst_enable_extensions = ["dollarmath", "amsmath", "colon_fence"]
 
 # numpydoc "shape (n, k)" types make napoleon emit ambiguous references to the
@@ -100,6 +106,7 @@ if "sphinx_immaterial" in extensions:
 else:  # pragma: no cover - fallback for minimal environments
     html_theme = "alabaster"
 html_static_path = ["_static"]
+html_css_files = ["outputs.css"]  # model summaries fit without scrolling (#199)
 # copied as is to the site root: redirects for moved pages (#155)
 html_extra_path = ["_extra"]
 html_title = f"torchspreg {version}"
