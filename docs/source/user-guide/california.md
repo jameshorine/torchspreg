@@ -42,6 +42,7 @@ Values cluster in space: the coast from the Bay Area south is expensive; the
 Central Valley and the north are not.
 
 ```{code-cell} ipython3
+libpysal.examples.load_example("NCOVR")  # county outlines; downloads once
 nat = gpd.read_file(libpysal.examples.get_path("NAT.shp"))
 blocks = gpd.GeoDataFrame(
     {"y": data.y[:, 0]},
