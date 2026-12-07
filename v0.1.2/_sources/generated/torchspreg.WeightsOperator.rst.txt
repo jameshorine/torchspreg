@@ -1,0 +1,8 @@
+﻿torchspreg.WeightsOperator
+==========================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: WeightsOperator
+   :members:
+   :show-inheritance:

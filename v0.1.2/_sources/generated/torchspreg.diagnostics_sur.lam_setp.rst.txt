@@ -1,0 +1,6 @@
+﻿torchspreg.diagnostics\_sur.lam\_setp
+=====================================
+
+.. currentmodule:: torchspreg.diagnostics_sur
+
+.. autofunction:: lam_setp

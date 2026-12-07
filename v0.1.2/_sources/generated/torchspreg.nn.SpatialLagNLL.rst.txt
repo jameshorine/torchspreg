@@ -1,0 +1,8 @@
+﻿torchspreg.nn.SpatialLagNLL
+===========================
+
+.. currentmodule:: torchspreg.nn
+
+.. autoclass:: SpatialLagNLL
+   :members:
+   :show-inheritance:

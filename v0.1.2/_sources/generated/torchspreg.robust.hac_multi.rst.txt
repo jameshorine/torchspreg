@@ -1,0 +1,6 @@
+﻿torchspreg.robust.hac\_multi
+============================
+
+.. currentmodule:: torchspreg.robust
+
+.. autofunction:: hac_multi

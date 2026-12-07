@@ -1,0 +1,8 @@
+﻿torchspreg.ML\_ErrorFE
+======================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: ML_ErrorFE
+   :members:
+   :show-inheritance:

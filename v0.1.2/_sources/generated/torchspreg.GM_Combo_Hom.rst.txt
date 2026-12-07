@@ -1,0 +1,8 @@
+﻿torchspreg.GM\_Combo\_Hom
+=========================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: GM_Combo_Hom
+   :members:
+   :show-inheritance:

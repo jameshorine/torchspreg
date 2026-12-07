@@ -1,0 +1,8 @@
+﻿torchspreg.EigLogDet
+====================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: EigLogDet
+   :members:
+   :show-inheritance:

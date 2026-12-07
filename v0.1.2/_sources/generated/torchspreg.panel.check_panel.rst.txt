@@ -1,0 +1,6 @@
+﻿torchspreg.panel.check\_panel
+=============================
+
+.. currentmodule:: torchspreg.panel
+
+.. autofunction:: check_panel

@@ -1,0 +1,6 @@
+﻿torchspreg.impacts.spatial\_impacts
+===================================
+
+.. currentmodule:: torchspreg.impacts
+
+.. autofunction:: spatial_impacts
