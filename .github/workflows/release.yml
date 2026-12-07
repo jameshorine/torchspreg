@@ -37,6 +37,23 @@ jobs:
         run: |
           test "$(sed -n 's/^version: //p' CITATION.cff)" = "${TAG#v}"
 
+      # a stale date-released (e.g. the promotion merged before the CITATION
+      # PR) fails here, before PyPI (#184); the day before is allowed because
+      # a tag in the evening in the Americas is the next day in UTC
+      - name: CITATION.cff date-released is the tag's date
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          released=$(sed -n 's/^date-released: "\{0,1\}\([0-9-]*\)"\{0,1\}$/\1/p' CITATION.cff)
+          tagged=$(TZ=UTC git for-each-ref --format='%(creatordate:format-local:%Y-%m-%d)' "refs/tags/$TAG")
+          before=$(date -u -d "$tagged -1 day" +%F)
+          echo "date-released: $released; tag $TAG: $tagged (UTC)"
+          if [ "$released" != "$tagged" ] && [ "$released" != "$before" ]; then
+            echo "::error::CITATION.cff date-released ($released) is not the tag's date ($tagged UTC) or the day before"
+            exit 1
+          fi
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
@@ -55,11 +72,18 @@ jobs:
           name: dist
           path: dist/
 
-      - name: create release with generated notes
+      # a release published from the web (new tag on its form) exists
+      # already: attach the distributions to it instead of failing (#183)
+      - name: create the release with generated notes, or attach to it
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
-        run: gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --generate-notes --verify-tag
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --generate-notes --verify-tag
+          fi
 
   pypi-publish:
     name: Publish to PyPI

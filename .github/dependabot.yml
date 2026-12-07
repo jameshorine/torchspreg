@@ -2,6 +2,7 @@ version: 2
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
+    target-branch: "dev" # work lands in dev, never straight in main (#108)
     schedule:
       interval: "monthly"
     groups:
