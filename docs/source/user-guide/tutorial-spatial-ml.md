@@ -65,11 +65,13 @@ import torch
 from libpysal.graph import Graph
 from scipy.sparse.csgraph import connected_components
 
+import figstyle
 import torchspreg
 from torchspreg import RasterWeights, dgp, resolvent
 from torchspreg.nn import SpatialErrorNLL, SpatialLagNLL
 
 warnings.filterwarnings("ignore", category=FutureWarning)
+figstyle.use()
 DEVICE, DTYPE = "cpu", torch.float64
 timings = {}
 print(f"torch {torch.__version__}, device {DEVICE}, dtype {DTYPE}, "
@@ -363,7 +365,7 @@ ax[0].plot(np.array(hist_ns["loss"]) / n2, label="MLP, no ρ")
 ax[0].set(xlabel="epoch", ylabel="loss / n", title="Training loss")
 ax[0].legend()
 ax[1].plot(hist_sp["rho"], label="MLP + ρ")
-ax[1].axhline(RHO2, color="k", ls="--", lw=1, label="true ρ")
+ax[1].axhline(RHO2, color=figstyle.INK, ls="--", lw=1, label="true ρ")
 ax[1].axhline(ml2.rho, color="C2", ls=":", lw=1.5, label="ML_Lag (linear)")
 ax[1].set(xlabel="epoch", ylabel="ρ", title="ρ over epochs")
 ax[1].legend();
@@ -375,7 +377,7 @@ fig, ax = plt.subplots(1, 3, figsize=(11, 3.6), sharex=True, sharey=True,
 lims = [f_h.min().item() - 0.5, f_h.max().item() + 2.5]
 for a, (m, fh) in zip(ax, f_hat.items(), strict=True):
     a.scatter(f_h, fh, s=3, alpha=0.4)
-    a.plot(lims, lims, "k--", lw=1)
+    a.plot(lims, lims, "--", color=figstyle.INK_2, lw=1)
     a.set(title=m, xlabel="true f (held out)", xlim=lims, ylim=lims)
 ax[0].set_ylabel("learned f")
 plt.show()

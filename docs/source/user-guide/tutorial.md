@@ -34,14 +34,15 @@ import warnings
 
 import geopandas as gpd
 import libpysal
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from libpysal.graph import Graph
 
+import figstyle
 import torchspreg
 
 warnings.filterwarnings("ignore", category=FutureWarning)
+figstyle.use()
 
 nat = gpd.read_file(libpysal.examples.get_path("NAT.shp"))
 south = nat[nat["SOUTH"] == 1].reset_index(drop=True)
@@ -68,10 +69,7 @@ Rates are high in the Mississippi Delta and across the Deep South, and low in
 Appalachia and west Texas. Neighbouring counties look alike:
 
 ```{code-cell} ipython3
-ax = south.plot(column="HR90", cmap="Reds", vmax=30, legend=True,
-                legend_kwds={"label": "homicides per 100,000", "shrink": 0.6},
-                figsize=(9, 5))
-ax.set_axis_off()
+figstyle.choropleth(south, "HR90", label="Homicides per 100,000 (1990)");
 ```
 
 The spatial weights say which counties are neighbours. Queen contiguity

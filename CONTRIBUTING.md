@@ -65,9 +65,11 @@ figstyle.choropleth(gdf, "HR90", label="Homicides per 100,000")
 
 | Helper | For |
 |---|---|
-| `choropleth` | a magnitude, in classes on the blue scale |
+| `choropleth` | a magnitude, in classes on the blue scale (polygons or points) |
 | `diverging_map` | signed values (residuals), blue ↔ gray ↔ red |
-| `category_map` | up to 3 named categories; facet if there are more |
+| `category_map` | up to 3 named categories |
+| `facet_categories` | more than 3 categories: one small map each |
+| `raster` | a grid (`signed=True` for values around zero); `colorbar_for` shares one bar |
 | `coefficients` | estimates with 95% intervals, up to 3 models |
 
 Label categories by name, never by code. Figures need no network at build time.

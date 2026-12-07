@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -41,24 +42,12 @@ SERIES = {
     "spreg LU": "#ec4647",
 }
 EXTRA = ["#ee7fac", "#008a17", "#f2a600"]
-TEXT = "#191919"
-MUTED = "#666666"
-GRID = "#e5e5e5"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "docs" / "source"))
+import figstyle  # noqa: E402  the docs' house style (#190)
 
-plt.rcParams.update(
-    {
-        "font.size": 9,
-        "axes.edgecolor": MUTED,
-        "axes.labelcolor": TEXT,
-        "axes.titlesize": 10,
-        "axes.titleweight": "bold",
-        "xtick.color": MUTED,
-        "ytick.color": MUTED,
-        "axes.spines.top": False,
-        "axes.spines.right": False,
-        "svg.fonttype": "none",  # text stays text in the SVG
-    }
-)
+TEXT, MUTED, GRID = figstyle.INK, figstyle.INK_2, figstyle.GRID
+figstyle.use()
+plt.rcParams.update({"font.size": 9, "svg.fonttype": "none"})  # text stays text
 
 
 def color(label: str, seen: dict) -> str:

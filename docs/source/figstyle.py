@@ -145,33 +145,46 @@ def choropleth(
     label: str,
     k: int = 5,
     scheme: str = "Quantiles",
+    fmt=None,
     title: str | None = None,
     crs: str | None = US_ALBERS,
+    basemap=None,
+    markersize: float = 2,
     ax=None,
     figsize=(10, 4.8),
 ):
     """Map ``column`` in ``k`` classes on the blue ramp.
 
+    Polygons are filled; points are drawn as dots of ``markersize``.
     ``scheme`` is a mapclassify classifier name (``Quantiles``,
     ``NaturalBreaks``, ``EqualInterval``...). The legend lists each class's
-    range. ``crs=None`` keeps the data's projection.
+    range, formatted by ``fmt`` (a function of one number). ``basemap`` is
+    an optional GeoDataFrame drawn in gray underneath. ``crs=None`` keeps the
+    data's projection.
     """
     import mapclassify
 
     if crs is not None:
         gdf = gdf.to_crs(crs)
-    values = gdf[column] if isinstance(column, str) else np.asarray(column)
+    values = np.asarray(gdf[column] if isinstance(column, str) else column, float)
     bins = getattr(mapclassify, scheme)(values, k=k)
     colors = _pick(BLUES, k)
     ax = _map_axes(ax, figsize)
-    gdf.plot(
-        color=np.array(colors)[bins.yb],
-        edgecolor=SURFACE,
-        linewidth=0.15,
+    if basemap is not None:
+        basemap = basemap.to_crs(gdf.crs)
+        basemap.plot(color=GRID, edgecolor=SURFACE, linewidth=0.4, ax=ax)
+    points = gdf.geom_type.isin(["Point", "MultiPoint"]).all()
+    order = np.argsort(bins.yb, kind="stable") if points else slice(None)
+    gdf.iloc[order].plot(
+        color=np.array(colors)[bins.yb][order],
+        edgecolor="none" if points else SURFACE,
+        linewidth=0 if points else 0.15,
+        markersize=markersize,
         ax=ax,
     )
-    lo = [float(np.min(values))] + list(bins.bins[:-1])
-    labels = [f"{_fmt(a)} to {_fmt(b)}" for a, b in zip(lo, bins.bins, strict=True)]
+    fmt = fmt or _fmt
+    lo = [float(values.min())] + list(bins.bins[:-1])
+    labels = [f"{fmt(a)} to {fmt(b)}" for a, b in zip(lo, bins.bins, strict=True)]
     _legend(ax, colors, labels, label)
     if title:
         ax.set_title(title)
@@ -288,3 +301,70 @@ def coefficients(
     if title:
         ax.set_title(title, pad=24 if m > 1 else 6)
     return ax
+
+
+def raster(
+    ax, grid, *, label: str, title: str | None = None, signed=False, colorbar=True, **kw
+):
+    """Show a 2-D array as an image; NaN cells (nodata) stay blank.
+
+    A magnitude uses the blue scale; ``signed=True`` uses the diverging
+    scale centred on zero. Extra keywords go to ``imshow`` (e.g. ``vmax``).
+    ``colorbar=False`` skips the bar, e.g. for panels that share one
+    (see :func:`colorbar_for`).
+    """
+    cmap = (diverging_cmap if signed else blues_cmap).with_extremes(bad=SURFACE)
+    if signed and "vmin" not in kw and "vmax" not in kw:
+        m = np.nanmax(np.abs(grid))
+        kw.update(vmin=-m, vmax=m)
+    im = ax.imshow(grid, cmap=cmap, interpolation="nearest", **kw)
+    ax.set_axis_off()
+    if title:
+        ax.set_title(title)
+    if colorbar:
+        colorbar_for(im, ax, label=label)
+    return im
+
+
+def colorbar_for(im, ax, *, label: str):
+    """A slim colour bar for ``im``; ``ax`` may be a list of axes sharing it."""
+    bar = plt.gcf().colorbar(im, ax=ax, shrink=0.7, aspect=25, pad=0.02)
+    bar.outline.set_visible(False)
+    bar.ax.tick_params(length=0, labelsize=8)
+    bar.set_label(label, color=INK_2)
+    return bar
+
+
+def facet_categories(
+    gdf,
+    codes,
+    *,
+    titles: dict,
+    title: str | None = None,
+    ncols: int = 3,
+    crs: str | None = US_ALBERS,
+    width: float = 12,
+):
+    """One small map per category, that category in blue and the rest gray.
+
+    For more categories than a single map can show (more than 3).
+    ``titles`` maps each code to its panel title, in panel order.
+    """
+    if crs is not None:
+        gdf = gdf.to_crs(crs)
+    codes = np.asarray(codes)
+    nrows = -(-len(titles) // ncols)
+    x0, y0, x1, y1 = gdf.total_bounds
+    h = width / ncols * (y1 - y0) / (x1 - x0) + 0.35
+    fig, axes = plt.subplots(nrows, ncols, figsize=(width, h * nrows))
+    axes = np.atleast_1d(axes).ravel()
+    for ax, (code, name) in zip(axes, titles.items(), strict=False):
+        colors = np.where(codes == code, CATEGORICAL[0], GRID)
+        gdf.plot(color=colors, edgecolor=SURFACE, linewidth=0.1, ax=ax)
+        _map_axes(ax, None)
+        ax.set_title(name, fontsize=10, fontweight="normal")
+    for ax in axes[len(titles) :]:
+        ax.set_axis_off()
+    if title:
+        fig.suptitle(title, x=0.01, ha="left", fontweight="bold", fontsize=11)
+    return fig
