@@ -6,7 +6,7 @@ authors:
   - family-names: Horine
     given-names: James
 version: 0.1.2
-date-released: "2026-12-03"
+date-released: "2026-12-07"
 license: BSD-3-Clause
 abstract: >-
   torchspreg fits spatial regression models (OLS diagnostics, ML and GMM lag
