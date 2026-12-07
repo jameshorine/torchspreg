@@ -1,0 +1,6 @@
+/* Notebook outputs: spreg's fixed-width model summaries are up to 84
+   characters wide; this size fits them in the content column at 1440 px
+   without a horizontal scrollbar (#199). Code cells keep their size. */
+.cell_output pre {
+  font-size: 0.8em;
+}
