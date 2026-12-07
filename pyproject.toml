@@ -57,6 +57,7 @@ tests = [
 docs = [
     "geopandas",
     "ipykernel",
+    "mapclassify",
     "matplotlib",
     "myst-nb",
     "sphinx",

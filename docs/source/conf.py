@@ -15,6 +15,11 @@ import torchspreg  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 
+# notebook kernels inherit this, so docs pages can ``import figstyle`` (#190)
+os.environ["PYTHONPATH"] = os.pathsep.join(
+    filter(None, [str(HERE), os.environ.get("PYTHONPATH")])
+)
+
 project = "torchspreg"
 author = "James Horine"
 copyright = "2026, James Horine"  # noqa: A001
