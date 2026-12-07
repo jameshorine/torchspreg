@@ -6,7 +6,7 @@ authors:
   - family-names: Horine
     given-names: James
     orcid: "https://orcid.org/0000-0002-7671-5358"
-version: 0.1.2
+version: 0.1.3
 date-released: "2026-12-07"
 license: BSD-3-Clause
 abstract: >-
