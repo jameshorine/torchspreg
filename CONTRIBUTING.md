@@ -52,6 +52,26 @@ Pull requests build the docs as a check but publish nothing (#163).
 A deploy replaces its folders, so a removed page disappears; a moved page with
 known inbound links gets a redirect file in `docs/source/_extra/` (#155).
 
+### Figures
+
+Every docs figure uses [`docs/source/figstyle.py`](docs/source/figstyle.py) (#190):
+
+```python
+import figstyle
+
+figstyle.use()  # fonts, colours, 2x output
+figstyle.choropleth(gdf, "HR90", label="Homicides per 100,000")
+```
+
+| Helper | For |
+|---|---|
+| `choropleth` | a magnitude, in classes on the blue scale |
+| `diverging_map` | signed values (residuals), blue ↔ gray ↔ red |
+| `category_map` | up to 3 named categories; facet if there are more |
+| `coefficients` | estimates with 95% intervals, up to 3 models |
+
+Label categories by name, never by code. Figures need no network at build time.
+
 Hotfix: `fix/N-slug` from `main`, PR into `main`, tag, then merge `main` back
 into `dev`. GitHub does not delete merged branches automatically, because
 that would delete `dev` when it is promoted (#150). Scale and performance claims are proved by `benchmarks/` on
