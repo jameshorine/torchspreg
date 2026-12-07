@@ -106,6 +106,7 @@ if "sphinx_immaterial" in extensions:
 else:  # pragma: no cover - fallback for minimal environments
     html_theme = "alabaster"
 html_static_path = ["_static"]
+html_css_files = ["outputs.css"]  # model summaries fit without scrolling (#199)
 # copied as is to the site root: redirects for moved pages (#155)
 html_extra_path = ["_extra"]
 html_title = f"torchspreg {version}"
