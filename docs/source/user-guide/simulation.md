@@ -42,14 +42,17 @@ import warnings
 
 import geopandas as gpd
 import libpysal
+import matplotlib.pyplot as plt
 import numpy as np
 import spreg.dgp
 import torch
 from libpysal.graph import Graph
 
+import figstyle
 from torchspreg import RasterWeights, SpatialLag, dgp
 
 warnings.filterwarnings("ignore", category=FutureWarning)
+figstyle.use()
 
 gdf = gpd.read_file(libpysal.examples.get_path("columbus.shp"))
 w = Graph.build_contiguity(gdf, rook=False).transform("r")
@@ -88,6 +91,20 @@ Y = dgp.dgp_lag(u, dgp.make_xb(x, beta), op, rho=rho)
 print(f"{tuple(Y.shape)} in {time.perf_counter() - t0:.2f} s")
 ```
 
+What the spatial term does: the error process $(I - \lambda W)^{-1} u$ on
+the first draw of $u$, for four values of $\lambda$, each scaled to unit
+standard deviation. The larger $\lambda$, the larger the patches of
+similar values:
+
+```{code-cell} ipython3
+fig, axes = plt.subplots(1, 4, figsize=(14, 3.4), layout="constrained")
+for ax, lam in zip(axes, [0, 0.6, 0.9, 0.99], strict=True):
+    e = dgp.dgp_errproc(u[:, :1], op, lam=lam)[:, 0].numpy()
+    im = figstyle.raster(ax, op.unflatten(e / e.std()), label="", title=f"λ = {lam}",
+                         signed=True, vmin=-3, vmax=3, colorbar=False)
+figstyle.colorbar_for(im, axes, label="standard deviations");
+```
+
 OLS on all 200 samples is one least-squares solve. It ignores $\rho$, so
 its slopes are biased:
 
@@ -95,6 +112,24 @@ its slopes are biased:
 X = torch.column_stack([torch.ones(n, dtype=x.dtype), x])
 b = torch.linalg.lstsq(X, Y).solution
 print("mean OLS slopes:", b[1:].mean(1).numpy().round(3), "  truth:", beta[1:])
+```
+
+Every one of the 200 samples misses, in the same direction:
+
+```{code-cell} ipython3
+err = {f"x{j}": (b[j] - beta[j]).numpy() for j in (1, 2)}
+edges = np.histogram_bin_edges(np.concatenate([*err.values(), [0]]), bins=40)
+fig, ax = plt.subplots(figsize=(8, 3.2))
+for name, e in err.items():
+    ax.hist(e, bins=edges, label=f"slope of {name}", edgecolor=figstyle.SURFACE,
+            linewidth=0.6)
+ax.axvline(0, color=figstyle.INK, linewidth=1.5, linestyle="--")
+ax.annotate("truth", (0, 1), xycoords=("data", "axes fraction"),
+            xytext=(4, -12), textcoords="offset points", fontsize=9)
+ax.set(title=f"OLS estimate − truth, {R} samples", xlabel="estimate − truth",
+       ylabel="samples")
+ax.grid(axis="x", visible=False)
+ax.legend(loc="upper right");
 ```
 
 The spatial lag model recovers them:

@@ -40,16 +40,17 @@ import warnings
 
 import geopandas as gpd
 import libpysal
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import spreg
 from libpysal.graph import Graph
 from scipy.sparse.csgraph import connected_components
 
+import figstyle
 import torchspreg
 
 warnings.filterwarnings("ignore", category=FutureWarning)
+figstyle.use()
 
 yname, xnames = "HR90", ["RD90", "PS90", "UE90", "DV90", "MA90"]
 nat = gpd.read_file(libpysal.examples.get_path("NAT.shp"))
@@ -278,16 +279,16 @@ pd.crosstab(endog.clusters, regime, rownames=["data-driven"],
 ```
 
 ```{code-cell} ipython3
-maps = nat.assign(regime=regime, found=endog.clusters.astype(str)).to_crs(5070)
-fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
-for ax, column, cmap, title in [
-        (axes[0], "regime", "Set2", "South vs rest"),
-        (axes[1], "found", "tab10", f"SKATER, {k} regimes")]:
-    maps.plot(column=column, categorical=True, cmap=cmap, legend=True, ax=ax,
-              legend_kwds={"loc": "upper center", "bbox_to_anchor": (0.5, 0),
-                           "ncols": 5, "frameon": False})
-    ax.set_title(title)
-    ax.set_axis_off()
+figstyle.category_map(nat, regime, names={"South": "South"}, other="Rest of US",
+                      label="Regime", title="Fixed regimes: South vs rest");
+```
+
+```{code-cell} ipython3
+largest = nat.groupby(endog.clusters).STATE_NAME.agg(
+    lambda s: ", ".join(s.value_counts().index[:2]))
+figstyle.facet_categories(
+    nat, endog.clusters, title=f"Data-driven regimes (SKATER, {k})",
+    titles={r: f"Regime {r}: {states} …" for r, states in largest.items()});
 ```
 
 Three data-driven regimes lie on one side of the line: 0 (Plains, upper
