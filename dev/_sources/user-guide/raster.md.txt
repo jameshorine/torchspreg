@@ -73,21 +73,22 @@ the edge have fewer neighbours, so they keep more of their own effect:
 ```{code-cell} ipython3
 import matplotlib.pyplot as plt
 
+import figstyle
 from torchspreg import i_multipliers
+
+figstyle.use()
 
 t0 = time.perf_counter()
 imp = i_multipliers(op, fit.spatial)
 print(f"{time.perf_counter() - t0:.2f}s, diagonal by", imp.attrs["diag"],
       f"(distance {imp.attrs['distance']})")
 
-fig, axes = plt.subplots(1, 2, figsize=(10, 4.5))
-for ax, col in zip(axes, ["Direct", "EonNbrs"]):
+fig, axes = plt.subplots(1, 2, figsize=(10, 4.2))
+for ax, col, title in zip(axes, ["Direct", "EonNbrs"],
+                          ["Direct effect", "Effect on neighbours"], strict=True):
     grid = np.full(mask.shape, np.nan)
     grid[mask] = imp[col]
-    im = ax.imshow(grid[:60, :60], cmap="viridis")
-    ax.set_title(col)
-    ax.set_axis_off()
-    fig.colorbar(im, ax=ax, shrink=0.8)
+    figstyle.raster(ax, grid[:60, :60], label="multiplier", title=title)
 ```
 
 ## From an xarray raster

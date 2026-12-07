@@ -56,10 +56,12 @@ import xarray as xr
 from libpysal.graph import Graph
 from scipy.sparse.csgraph import connected_components
 
+import figstyle
 import torchspreg
 from torchspreg import RasterWeights, SpatialError, SpatialLag, dgp, i_multipliers
 
 warnings.filterwarnings("ignore", category=FutureWarning)
+figstyle.use()
 
 
 def layers(side, seed=0):
@@ -163,19 +165,16 @@ y, X = data[STUDY, "lag"]
 WINDOW = np.s_[110:230, 250:420]  # rows, columns of the zoomed window
 
 
-def show(ax, values, title, window=WINDOW, **kw):
-    im = ax.imshow(op.unflatten(values)[window], cmap="viridis",
-                   interpolation="nearest", **kw)
-    ax.set_title(title)
-    ax.set_axis_off()
-    ax.figure.colorbar(im, ax=ax, shrink=0.7)
+def show(ax, values, title, window=WINDOW, label="value", **kw):
+    figstyle.raster(ax, op.unflatten(values)[window], label=label, title=title, **kw)
 
 
 fig, axes = plt.subplots(1, 3, figsize=(13, 3.8))
-show(axes[0], y[:, 0], "y, lag model", window=np.s_[:, :])
-axes[0].add_patch(plt.Rectangle((250, 110), 170, 120, fill=False, color="red"))
-show(axes[1], X[:, 1], "x1, window")
-show(axes[2], y[:, 0], "y, window")
+show(axes[0], y[:, 0], "y, lag model", window=np.s_[:, :], label="y", signed=True)
+axes[0].add_patch(plt.Rectangle((250, 110), 170, 120, fill=False,
+                              color=figstyle.INK, linewidth=1.2))
+show(axes[1], X[:, 1], "x1, window", label="x1", signed=True)
+show(axes[2], y[:, 0], "y, window", label="y", signed=True)
 ```
 
 ## Weights
@@ -463,8 +462,9 @@ imp = i_multipliers(op, rho_hat, diag="probing", distance=8)
 direct = b1 * imp["Direct"].to_numpy()
 
 fig, axes = plt.subplots(1, 2, figsize=(11, 3.8))
-show(axes[0], fitted_lag, r"fitted spatial lag $\hat\rho Wy$, window")
-show(axes[1], direct, "direct impact of x1, window",
+show(axes[0], fitted_lag, r"fitted spatial lag $\hat\rho Wy$, window", signed=True,
+     label=r"$\hat\rho Wy$")
+show(axes[1], direct, "direct impact of x1, window", label="impact",
      vmax=np.quantile(direct, 0.999))  # clip the islet maximum (see below)
 
 card = np.diff(op.to_scipy().indptr)
