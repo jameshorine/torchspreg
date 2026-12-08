@@ -21,7 +21,7 @@
     
     
       
-        <title>Tutorial: the spatial likelihood as a PyTorch loss - torchspreg 0.1.4.dev9</title>
+        <title>Tutorial: the spatial likelihood as a PyTorch loss - torchspreg 0.1.4.dev11</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.4.dev9" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev9" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev11" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev11" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4.dev9
+            torchspreg 0.1.4.dev11
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.4.dev9" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev9" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev11" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev11" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4.dev9
+    torchspreg 0.1.4.dev11
   </label>
   
     <div class="md-nav__source">
@@ -2397,7 +2397,7 @@ stray output (#117, part 1) is discarded again.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>check: max |GD - ML_Lag| = 4.3e-08, max |ML_Lag - spreg| = 3.4e-10, |log L difference| = 1.8e-12, all &lt; 1e-05: True
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>check: max |GD - ML_Lag| = 4.3e-08, max |ML_Lag - spreg| = 2.3e-10, |log L difference| = 1.8e-12, all &lt; 1e-05: True
 </code></pre></div>
 </div>
 </div>
@@ -2425,8 +2425,8 @@ stray output (#117, part 1) is discarded again.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>lambda: gradient descent 0.326136696, ML_Error 0.326136696, spreg 0.326136736
-check: max |GD - ML_Error| = 5.4e-09, max |ML_Error - spreg| = 3.4e-07, both &lt; 1e-05: True
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>lambda: gradient descent 0.326136696, ML_Error 0.326136696, spreg 0.326136698
+check: max |GD - ML_Error| = 5.4e-09, max |ML_Error - spreg| = 1.6e-08, both &lt; 1e-05: True
 </code></pre></div>
 </div>
 </div>
@@ -2554,43 +2554,43 @@ is not what drives the spatial dependence.</p></li>
       <th>1. linear, simulated</th>
       <td>900</td>
       <td>600</td>
-      <td>0.229</td>
-      <td>0.382</td>
+      <td>0.227</td>
+      <td>0.379</td>
     </tr>
     <tr>
       <th>2. MLP + rho, simulated</th>
       <td>1600</td>
       <td>1500</td>
-      <td>1.81</td>
-      <td>1.206</td>
+      <td>1.793</td>
+      <td>1.195</td>
     </tr>
     <tr>
       <th>2. MLP, no rho, simulated</th>
       <td>1600</td>
       <td>1500</td>
-      <td>1.74</td>
-      <td>1.16</td>
+      <td>1.694</td>
+      <td>1.129</td>
     </tr>
     <tr>
       <th>3. linear, NCOVR</th>
       <td>3085</td>
       <td>1000</td>
-      <td>0.379</td>
-      <td>0.379</td>
+      <td>0.371</td>
+      <td>0.371</td>
     </tr>
     <tr>
       <th>3. linear error, NCOVR</th>
       <td>3085</td>
       <td>1000</td>
-      <td>0.424</td>
-      <td>0.424</td>
+      <td>0.421</td>
+      <td>0.421</td>
     </tr>
     <tr>
       <th>3. MLP + rho, NCOVR</th>
       <td>3085</td>
       <td>800</td>
-      <td>0.508</td>
-      <td>0.636</td>
+      <td>0.503</td>
+      <td>0.629</td>
     </tr>
   </tbody>
 </table>
