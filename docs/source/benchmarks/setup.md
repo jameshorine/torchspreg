@@ -11,8 +11,8 @@ Full runs on dedicated hardware only, never on CI or laptops
 | Machine | Backends | Status |
 |---|---|---|
 | CPU box | spreg `"LU"`, `"lu"`, `"cheb"` on CPU | full [#2](https://github.com/jameshorine/torchspreg/issues/2) run pending |
-| Apple silicon | `"cheb"` on MPS | preliminary runs on an Apple M2 laptop ({doc}`results`) |
-| CUDA box | `"cheb"` on CUDA | pending ([#48](https://github.com/jameshorine/torchspreg/issues/48)) |
+| Apple silicon | `"cheb"` on {term}`MPS` | preliminary runs on an Apple M2 laptop ({doc}`results`) |
+| {term}`CUDA` box | `"cheb"` on CUDA | pending ([#48](https://github.com/jameshorine/torchspreg/issues/48)) |
 
 (setup-scale-checks)=
 ## Scale checks
@@ -20,9 +20,9 @@ Full runs on dedicated hardware only, never on CI or laptops
 `pytest benchmarks/scale`, on dedicated hardware:
 
 * **Checks:** fits run with no n × n object; peak memory within bounds;
-  recovery of the true parameters; float32 on MPS/CUDA agrees with float64 on
+  recovery of the true parameters; {term}`float32 <dtype>` on MPS/CUDA agrees with float64 on
   the CPU; NSLX Wald coverage (2,000 replications).
-* **When:** before each release, and when operators, log-determinant methods
+* **When:** before each release, and when operators, {term}`log-determinant` methods
   or solvers change.
 * **Hardware:** MPS and CUDA cases skip without the device; record CPU, GPU
   and RAM with the results.
@@ -47,7 +47,7 @@ From [`_common.py`](https://github.com/jameshorine/torchspreg/blob/main/benchmar
   peak memory is its own and no earlier fit affects it.
 * In that process: 1 cold fit, 2 untimed warm-up fits, then 30 timed fits
   (15 for spreg).
-* Timed: building the weights operator and the estimator, then the fit.
+* Timed: building the {term}`weights operator` and the estimator, then the fit.
   Untimed: loading or simulating the data, and spreg's libpysal W.
 * The device is synchronized before every timer start and stop.
 * Reported: median, interquartile range (IQR) and a bootstrap 95% CI of the
@@ -63,7 +63,7 @@ From [`_common.py`](https://github.com/jameshorine/torchspreg/blob/main/benchmar
   processes start; a second run uses 1 thread on the CPU backends.
 * CPU, CUDA and spreg fits run in float64.
 * MPS has no float64, so MPS fits run their n-length work (products with W,
-  trace probes) in float32.
+  trace {term}`probes <probe>`) in float32.
 * The optimizer and information matrix use float64 on the CPU on every device.
 
 ## Memory

@@ -14,7 +14,7 @@ guide:
 
 # Spatial error model: California housing
 
-The spatial error model of {cite:t}`pace1997`, fitted to the data they
+The {term}`spatial error model` of {cite:t}`pace1997`, fitted to the data they
 introduced: 20,640 California census block groups from the 1990 Census
 {cite:p}`pace1999data`.
 
@@ -90,10 +90,10 @@ $$
 - \tfrac{1}{2\sigma^2}\,\lVert (I - \lambda W)(y - X\beta) \rVert^2 .
 $$
 
-The log-determinant $\ln|I - \lambda W|$ is the expensive term; `method`
+The {term}`log-determinant` $\ln|I - \lambda W|$ is the expensive term; `method`
 chooses how to compute it.
 
-$W$ gives each block group weight $1/4$ on its 4 nearest neighbours, as the
+$W$ gives each block group weight $1/4$ on its {term}`4 nearest neighbours <k nearest neighbours>`, as the
 paper's sparsity (0.019% non-zeros) implies; its equation 6, read literally,
 would also keep every block group tied with the 4th. On the 0.01° grid such
 ties are common, mostly between block groups at different locations; the paper
@@ -143,7 +143,7 @@ table
 
 $\hat\lambda = 0.857$ (paper: 0.854); tie order alone moves it between 0.845
 and 0.857 ({ref}`benchmarks <results-california>`).
-As in the paper, housing age changes sign, from positive under OLS
+As in the paper, housing age changes sign, from positive under {term}`OLS`
 ($t = 33.6$) to negative ($t = -11.1$), and the spatial prediction
 $\hat y = X\hat\beta + \hat\lambda W(y - X\hat\beta)$ (the paper's equation 4)
 halves the median absolute error (paper: 0.2101 and 0.1084):
@@ -173,7 +173,7 @@ for method in ("lu", "mc"):
 pd.DataFrame(rows).T.round(5)
 ```
 
-`"mc"` moves $\hat\lambda$ by a small fraction of its standard error; its
+`"mc"` moves $\hat\lambda$ by a small fraction of its {term}`standard error`; its
 log-likelihood is noisier, so use an exact method for likelihood-ratio tests.
 
 ## Beyond the paper: spatial lag

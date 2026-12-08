@@ -19,14 +19,14 @@ tests, as `spreg.spsearch` does:
 
 | Function | Starts from | Decides by | Labels |
 |---|---|---|---|
-| {func}`~torchspreg.stge_classic` | OLS | LM tests, then AK test of GM_Lag {cite:p}`florax2003` | OLS, LAG, ERROR, SARSAR (+ `r`, `_BR`/`_Br`, `_Nr`) |
-| {func}`~torchspreg.stge_kb` | OLS | Koley-Bera tests {cite:p}`koley2024` | OLS, LAG, SLX, SDM |
+| {func}`~torchspreg.stge_classic` | {term}`OLS` | {term}`LM tests <LM test>`, then AK test of GM_Lag {cite:p}`florax2003` | OLS, LAG, ERROR, SARSAR (+ `r`, `_BR`/`_Br`, `_Nr`) |
+| {func}`~torchspreg.stge_kb` | OLS | Koley-Bera tests {cite:p}`koley2024` | OLS, LAG, {term}`SLX`, SDM |
 | {func}`~torchspreg.stge_pre` | OLS | Koley-Bera pre-test for SLX, then as classic | ... and SLX, SDM, SLX-ERR, GNS |
-| {func}`~torchspreg.gets_gns` | GNS (GMM) | z tests, common factor test | OLS to GNS |
+| {func}`~torchspreg.gets_gns` | GNS ({term}`GMM`) | z tests, common factor test | OLS to GNS |
 | {func}`~torchspreg.gets_sdm` | SDM (GM_Lag) | z, common factor, AK and LM error tests | OLS to GNS |
 
 Each returns spreg's label and the final model. Every fit and test is the
-matrix-free torchspreg counterpart, so a search runs at raster scale.
+{term}`matrix-free` torchspreg counterpart, so a search runs at {term}`raster` scale.
 
 ```{code-cell} ipython3
 import contextlib
@@ -79,7 +79,7 @@ result, finreg = torchspreg.stge_classic(y, x, w, **names)
 
 ## At raster scale
 
-Spatial lag (SAR), spatial error (SEM) and SARAR processes on a 300 × 300 rook
+{term}`Spatial lag <spatial lag model>` (SAR), {term}`spatial error <spatial error model>` (SEM) and SARAR processes on a 300 × 300 {term}`rook <rook contiguity>`
 raster ({doc}`simulation`), each searched by `stge_classic`:
 
 ```{code-cell} ipython3

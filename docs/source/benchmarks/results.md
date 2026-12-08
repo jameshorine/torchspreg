@@ -150,7 +150,7 @@ recorded(CA, f"time of the first fit in a fresh process ({ca[0]['settings']['rep
 ```
 
 Time and peak memory of the error / lag fit, the largest difference from
-`"lu"` over both models, in `"lu"`'s standard errors (SE), and the
+`"lu"` over both models, in `"lu"`'s {term}`standard errors <standard error>` (SE), and the
 log-likelihood difference from `"lu"`.
 
 ```{code-cell} ipython3
@@ -274,7 +274,7 @@ recorded([TR], f"`--config small`: {tr['settings']['repeat']} timed fits after "
          f"{tr['settings']['threads']['threads']} threads, a laptop")
 ```
 
-The {doc}`raster tutorial's <../user-guide/tutorial-raster>` masked raster;
+The {doc}`raster tutorial's <../user-guide/tutorial-raster>` masked {term}`raster`;
 its {ref}`Timings <tutorial-raster-timings>` section has IQR, memory and
 accuracy.
 
@@ -368,7 +368,7 @@ follow-up.
 | Run | Issue |
 |---|---|
 | full #2 protocol run, dedicated CPU box | [#2](https://github.com/jameshorine/torchspreg/issues/2) |
-| CUDA | [#48](https://github.com/jameshorine/torchspreg/issues/48) |
+| {term}`CUDA` | [#48](https://github.com/jameshorine/torchspreg/issues/48) |
 | NYC block-level earnings | [#97](https://github.com/jameshorine/torchspreg/issues/97) |
 
 New machines are added here as sections; {doc}`design` and {doc}`setup` do

@@ -14,9 +14,9 @@ guide:
 
 # Raster scale
 
-`RasterWeights` represents row-standardized rook or queen contiguity on a grid as
-a stencil, so no weights matrix is stored. Combined with the matrix-free
-Chebyshev log-determinant, ML estimation scales to millions of cells.
+`RasterWeights` represents {term}`row-standardized` {term}`rook <rook contiguity>` or {term}`queen contiguity` on a grid as
+a stencil, so no {term}`weights matrix` is stored. Combined with the {term}`matrix-free`
+{term}`Chebyshev log-determinant`, {term}`ML <maximum likelihood>` estimation scales to millions of cells.
 
 ```{code-cell} ipython3
 import time
@@ -53,7 +53,7 @@ print("log-det truncation bound:", f"{fit.logdet_error_bound:.1e}")
 print("trace method:", fit.traces.how, f"(t3 Monte Carlo s.e. {fit.traces.t3_se:.2f})")
 ```
 
-The log-determinant is estimated from random probes. Refitting with
+The {term}`log-determinant` is estimated from random {term}`probes <probe>`. Refitting with
 different probe seeds moves $\hat\rho$ by a small fraction of its standard
 error, so the Monte Carlo noise does not affect inference:
 
@@ -65,7 +65,7 @@ print(f"spread / s.e. = {np.ptp(rhos) / fit.std_err[-1]:.3f}")
 
 ## Observation-level impacts
 
-`i_multipliers` gives each cell's direct effect and its effects of and on its
+`i_multipliers` gives each cell's {term}`direct effect <direct impact>` and its effects of and on its
 neighbours (`spreg.sputils.i_multipliers`) without the dense inverse: two
 resolvent solves for the sums and a probed diagonal. Cells next to nodata or
 the edge have fewer neighbours, so they keep more of their own effect:
@@ -113,7 +113,7 @@ op_xr
 ## On a GPU
 
 Pass `device="cuda"` or `device="mps"`. On Apple silicon the `n`-length work
-runs in float32, because Metal has no float64. The likelihood search and
+runs in {term}`float32 <dtype>`, because Metal has no float64. The likelihood search and
 information matrix still use float64 on the CPU.
 
 ```python

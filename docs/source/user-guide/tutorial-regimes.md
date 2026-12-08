@@ -15,14 +15,14 @@ tutorial:
 
 Do resource deprivation, population structure, unemployment, divorce and age
 relate to homicide in the same way in the South as in the rest of the US?
-This tutorial answers that with spatial regimes {cite:p}`anselin1990`:
+This tutorial answers that with spatial {term}`regimes` {cite:p}`anselin1990`:
 regressions whose coefficients differ between groups of counties.
 
 | Step | Class |
 |---|---|
-| OLS by regime, Chow and spatial tests | {class}`~torchspreg.OLS_Regimes` |
-| Spatial lag and error by regime, one or two spatial parameters | {class}`~torchspreg.ML_Lag_Regimes`, {class}`~torchspreg.ML_Error_Regimes` |
-| Heteroskedasticity-robust error model | {class}`~torchspreg.GM_Error_Het_Regimes` |
+| {term}`OLS` by regime, {term}`Chow <Chow test>` and spatial tests | {class}`~torchspreg.OLS_Regimes` |
+| {term}`Spatial lag <spatial lag model>` and error by regime, one or two spatial parameters | {class}`~torchspreg.ML_Lag_Regimes`, {class}`~torchspreg.ML_Error_Regimes` |
+| {term}`Heteroskedasticity`-robust error model | {class}`~torchspreg.GM_Error_Het_Regimes` |
 | Regimes found by the data | {class}`~torchspreg.Skater_reg`, {class}`~torchspreg.OLS_Endog_Regimes` |
 
 Estimates and tests are checked against spreg at the end, with one
@@ -87,7 +87,7 @@ Homicide is almost three times higher in the South.
 
 ## Weights
 
-Queen contiguity on all 3,085 counties, row-standardized (zero diagonal):
+{term}`Queen contiguity` on all 3,085 counties, {term}`row-standardized` (zero diagonal):
 
 ```{code-cell} ipython3
 w = Graph.build_contiguity(nat, rook=False).transform("r")
@@ -111,7 +111,7 @@ pd.Series({
 }, name="value", dtype=object).to_frame()
 ```
 
-No county is an island, in the full weights or within a regime, so no island
+No county is an {term}`island <isolate>`, in the full weights or within a regime, so no island
 policy is needed. The neighbour counts:
 
 ```{code-cell} ipython3
@@ -159,13 +159,13 @@ pd.DataFrame({t: getattr(ols, a)[-2:] for t, a in [
     ("robust LM error", "rlm_error")]}, index=["statistic", "p"]).T.pipe(figstyle.with_p)
 ```
 
-The residuals remain spatially correlated. Robust LM error is significant and
-robust LM lag is not: the tests point to a spatial error model. (The z-value
-of Moran's I differs from spreg's; see {ref}`regimes-spreg`.)
+The residuals remain spatially correlated. Robust {term}`LM <LM test>` error is significant and
+robust LM lag is not: the tests point to a {term}`spatial error model`. (The z-value
+of {term}`Moran's I` differs from spreg's; see {ref}`regimes-spreg`.)
 
 ## Spatial lag and error by regime
 
-Both ML models take one spatial parameter for all counties (pooled, the
+Both {term}`ML <maximum likelihood>` models take one spatial parameter for all counties (pooled, the
 default) or one per regime (`regime_lag_sep=True`, `regime_err_sep=True`).
 The separate fits use each regime's own weights, without the border links,
 row-standardized again:
@@ -215,7 +215,7 @@ figstyle.with_p(kb.rename(index={0: "rest", 1: "South"}).astype(
     {"kb": float, "df": int, "pvalue": float}), "pvalue")
 ```
 
-`GM_Error_Het_Regimes` estimates the error model by GMM with standard errors
+`GM_Error_Het_Regimes` estimates the error model by {term}`GMM` with {term}`standard errors <standard error>`
 robust to heteroskedasticity {cite:p}`arraiz2010`, here with one $\lambda$
 per regime:
 
@@ -434,6 +434,6 @@ pd.DataFrame({"torchspreg": ols.moran_res, "spreg_compat=True": compat.moran_res
 
 | Topic | Page |
 |---|---|
-| Regime options, raster regimes, the error filter | {doc}`regimes` |
-| Lag or error model, and impacts | {doc}`tutorial` |
+| Regime options, {term}`raster` regimes, the error filter | {doc}`regimes` |
+| Lag or error model, and {term}`impacts <direct impact>` | {doc}`tutorial` |
 | GMM estimators | {doc}`gmm` |

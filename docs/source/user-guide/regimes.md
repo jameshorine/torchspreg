@@ -14,11 +14,11 @@ guide:
 
 # Spatial regimes
 
-With regimes, coefficients differ between groups of observations
+With {term}`regimes`, coefficients differ between groups of observations
 {cite:p}`anselin1990`. {class}`~torchspreg.ML_Lag_Regimes` and
 {class}`~torchspreg.ML_Error_Regimes` mirror spreg's classes:
 
-| Option | Coefficients | Spatial parameter | Log-determinant |
+| Option | Coefficients | Spatial parameter | {term}`Log-determinant` |
 |---|---|---|---|
 | default (pooled) | by regime (or global, `cols2regi`) | one, global | full $W$ |
 | `regime_lag_sep` / `regime_err_sep` | by regime | one per regime | per regime, on its own $W_r$ |
@@ -26,7 +26,7 @@ With regimes, coefficients differ between groups of observations
 Pooled fits keep the regime design implicit (an integer regime index and
 per-regime Grams, {class}`~torchspreg.regimes.RegimeDesign`); separate fits
 run one model per regime operator ({func}`~torchspreg.regimes.separate_ml`).
-Both accept the matrix-free `"cheb"` and `"mc"` methods.
+Both accept the {term}`matrix-free` `"cheb"` and `"mc"` methods.
 
 ```{code-cell} ipython3
 import time
@@ -56,7 +56,7 @@ names = dict(name_y="HOVAL", name_x=["INC", "CRIME"], name_regimes="NSA")
 
 ## Pooled model and Chow tests
 
-`ML_Lag(..., regimes=...)` returns the same model. The Chow tests ask whether
+`ML_Lag(..., regimes=...)` returns the same model. The {term}`Chow tests <Chow test>` ask whether
 each coefficient, and all of them jointly, are equal across regimes:
 
 ```{code-cell} ipython3
@@ -113,8 +113,8 @@ pd.DataFrame({f"spreg_compat={c}": m.betas.ravel() for c, m in fits.items()},
 
 ## At raster scale
 
-Four quadrant regimes on a 500 × 500 raster, each with its own rho. The
-separate fits use Chebyshev log-determinants on each quadrant's operator:
+Four quadrant regimes on a 500 × 500 {term}`raster`, each with its own rho. The
+separate fits use {term}`Chebyshev log-determinants <Chebyshev log-determinant>` on each quadrant's operator:
 
 ```{code-cell} ipython3
 side = 500
@@ -147,10 +147,10 @@ by attribute distances, where the regressions' SSR falls most.
 
 | Class | Objective | Model fitted on the regimes |
 |---|---|---|
-| {class}`~torchspreg.Skater_reg` | OLS, 2SLS or S2SLS lag SSR | none |
+| {class}`~torchspreg.Skater_reg` | {term}`OLS`, {term}`2SLS` or S2SLS lag SSR | none |
 | {class}`~torchspreg.OLS_Endog_Regimes` | OLS SSR | {class}`~torchspreg.OLS_Regimes` |
 | {class}`~torchspreg.TSLS_Endog_Regimes` | 2SLS SSR | {class}`~torchspreg.TSLS_Regimes` |
-| {class}`~torchspreg.GM_Lag_Endog_Regimes` | S2SLS SSR (instruments $W x$) | {class}`~torchspreg.GM_Lag_Regimes` |
+| {class}`~torchspreg.GM_Lag_Endog_Regimes` | S2SLS SSR ({term}`instruments <instrument>` $W x$) | {class}`~torchspreg.GM_Lag_Regimes` |
 
 spreg builds an $n \times n$ distance matrix and refits a regression for
 every candidate cut. Here distances are computed on the $W$ edges only, and

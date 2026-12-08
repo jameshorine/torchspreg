@@ -13,7 +13,7 @@ tutorial:
 
 # Tutorial: the spatial likelihood as a PyTorch loss
 
-The spatial lag model
+The {term}`spatial lag model`
 
 $$
 y = \rho W y + f(X) + \varepsilon, \qquad \varepsilon \sim N(0, \sigma^2 I),
@@ -31,21 +31,24 @@ trained with it by gradient descent.
 
 ## The loss
 
-With $\sigma^2$ profiled out, the loss is {cite:p}`anselin1988`
+For given $\rho$ and $f$, the $\sigma^2$ that maximizes the likelihood has a
+closed form, $\hat\sigma^2 = \tfrac{1}{n}\lVert y - \rho W y - f(X)\rVert^2$.
+Substituting it into the likelihood {term}`profiles out <concentrated likelihood>`
+$\sigma^2$, and the negative of what remains is the loss {cite:p}`anselin1988`
 
 $$
 \ell(\rho, f) = \tfrac{n}{2}\left[\log 2\pi + \log\left(\tfrac{1}{n}\lVert y - \rho W y - f(X)\rVert^2\right) + 1\right] - \log\lvert I - \rho W\rvert .
 $$
 
 - `method="ord"` computes the eigenvalues of $W$ once {cite:p}`ord1975`;
-  the log-determinant is then exact and cheap at every step.
-  `method="cheb"` is the matrix-free choice for large $n$ ({doc}`raster`).
-- $\rho$ must stay where $I - \rho W$ is invertible. For a row-standardized
+  the {term}`log-determinant` is then exact and cheap at every step.
+  `method="cheb"` is the {term}`matrix-free` choice for large $n$ ({doc}`raster`).
+- $\rho$ must stay where $I - \rho W$ is invertible. For a {term}`row-standardized`
   $W$ every eigenvalue has modulus at most 1 (real, in $[-1, 1]$, for
   contiguity weights), so $\rho = \tanh(r) \in (-1, 1)$ with an
   unconstrained $r$ always keeps $I - \rho W$ invertible.
 
-Every computation below runs on the CPU in float64 with fixed seeds:
+Every computation below runs on the CPU in {term}`float64 <dtype>` with fixed seeds:
 
 ```{code-cell} ipython3
 import contextlib
@@ -114,7 +117,7 @@ def linear(k):
 
 ### Weights
 
-A 30 × 30 raster with queen contiguity, row-standardized, zero diagonal:
+A 30 × 30 {term}`raster` with {term}`queen contiguity`, row-standardized, zero diagonal:
 
 ```{code-cell} ipython3
 op = RasterWeights(np.ones((30, 30), dtype=bool), contiguity="queen")
@@ -137,7 +140,7 @@ describe_weights(op.to_scipy())
 ```
 
 Corner cells have 3 neighbours, edge cells 5, interior cells 8. No cell is
-an island, so no island policy is needed.
+an {term}`island <isolate>`, so no island policy is needed.
 
 ### Data
 
@@ -162,8 +165,17 @@ print(tuple(X1.shape), tuple(y1.shape))
 
 ### Gradient descent against `ML_Lag`
 
-`ML_Lag` maximizes the same likelihood by a bounded one-dimensional search
-over $\rho$ ($\beta$ and $\sigma^2$ concentrated out). spreg runs the same
+`ML_Lag` maximizes the same likelihood with $f(X) = X\beta$, and also
+concentrates out $\beta$: for each $\rho$,
+$\hat\beta(\rho) = (X^\top X)^{-1} X^\top (I - \rho W) y$ and
+$\hat\sigma^2(\rho) = \tfrac{1}{n}\lVert (I - \rho W) y - X\hat\beta(\rho)\rVert^2$,
+which leaves the concentrated log-likelihood
+
+$$
+\ell_c(\rho) = -\tfrac{n}{2}\left[\log 2\pi + \log\hat\sigma^2(\rho) + 1\right] + \log\lvert I - \rho W\rvert ,
+$$
+
+maximized by a bounded one-dimensional search over $\rho$. spreg runs the same
 specification as the reference. Every model on this page uses
 `method="ord"`. The loss below starts at $\beta = 0$, $\rho = 0$.
 
@@ -202,7 +214,7 @@ assert ok1
 ```
 
 Gradient descent, torchspreg and spreg agree to well within the tolerance,
-and every estimate is within 3 standard errors of its true value. The fixed
+and every estimate is within 3 {term}`standard errors <standard error>` of its true value. The fixed
 seeds make the run reproducible: training again gives the same numbers bit
 for bit:
 
@@ -262,8 +274,8 @@ describe_weights(op2.to_scipy())
 
 | Model | Mean | Spatial term |
 |---|---|---|
-| MLP + $\rho$ | MLP, 2 → 32 → 32 → 1, tanh | $\rho = \tanh(r)$, trained |
-| `ML_Lag` | $X\beta$ | $\rho$ by ML |
+| {term}`MLP` + $\rho$ | MLP, 2 → 32 → 32 → 1, tanh | $\rho = \tanh(r)$, trained |
+| `ML_Lag` | $X\beta$ | $\rho$ by {term}`ML <maximum likelihood>` |
 | MLP, no $\rho$ | same MLP | none ($\rho = 0$) |
 
 Both networks start from the same weights (seed 0) and take 1500 Adam steps
@@ -485,7 +497,7 @@ print(f"check: max |GD - ML_Lag| = {d_gd:.1e}, max |ML_Lag - spreg| = {d_sp:.1e}
 assert ok3
 ```
 
-The spatial error counterpart, $y = X\beta + u$ with $u = \lambda W u +
+The {term}`spatial error <spatial error model>` counterpart, $y = X\beta + u$ with $u = \lambda W u +
 \varepsilon$, uses `SpatialErrorNLL` and reproduces `ML_Error` the same way:
 
 ```{code-cell} ipython3
@@ -554,7 +566,7 @@ tt.astype({"n": int, "epochs": int}).round(3)
 
 `benchmarks/spatial_ml_devices.py` times the part 2 model (with the
 matrix-free `method="cheb"`) on larger rasters, on the CPU and on the Apple
-GPU (MPS, float32 only), each configuration in a fresh process. Recorded
+GPU ({term}`MPS`, float32 only), each configuration in a fresh process. Recorded
 results:
 
 ```{code-cell} ipython3

@@ -14,7 +14,7 @@ guide:
 
 # Nonlinear SLX
 
-The nonlinear SLX model lags regressors with weights that decay with distance
+The nonlinear {term}`SLX` model lags regressors with weights that decay with distance
 at an estimated rate $\alpha$ {cite:p}`halleckvega2015`:
 
 $$
@@ -22,7 +22,7 @@ y = X\beta + \sum_i W(\alpha_i) x_i + \varepsilon, \qquad
 W(\alpha)_{ij} = e^{-\alpha d_{ij}} \ \text{or}\ (1 - d_{ij})^{\alpha},
 $$
 
-where $d_{ij}$ is the distance to each of the $k$ nearest neighbours divided
+where $d_{ij}$ is the distance to each of the $k$ {term}`nearest neighbours <k nearest neighbours>` divided
 by the largest. {class}`~torchspreg.NSLX` builds the neighbour graph once and
 recomputes the $nk$ weights on the device at each step; nothing $n \times n$
 is formed.
@@ -65,7 +65,7 @@ print(reg.summary)
 
 ## Comparison with spreg
 
-The coefficients agree with spreg's. The standard errors do not: torchspreg
+The coefficients agree with spreg's. The {term}`standard errors <standard error>` do not: torchspreg
 uses the Gauss-Newton covariance from the exact Jacobian, while spreg's
 analytic gradient is wrong. `spreg_compat=True` reproduces spreg's matrix:
 
