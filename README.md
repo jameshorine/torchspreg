@@ -3,6 +3,7 @@
 [![Continuous Integration](https://github.com/jameshorine/torchspreg/actions/workflows/testing.yml/badge.svg)](https://github.com/jameshorine/torchspreg/actions/workflows/testing.yml)
 [![PyPI](https://img.shields.io/pypi/v/torchspreg)](https://pypi.org/project/torchspreg/)
 [![Docs](https://img.shields.io/badge/docs-online-blue)](https://jameshorine.github.io/torchspreg/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24958459.svg)](https://doi.org/10.5281/zenodo.24958459)
 [![SPEC 0 — Minimum Supported Dependencies](https://img.shields.io/badge/SPEC-0-green?labelColor=%23004811&color=%235CA038)](https://scientific-python.org/specs/spec-0000/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 

@@ -8,6 +8,7 @@ authors:
     orcid: "https://orcid.org/0000-0002-7671-5358"
 version: 0.1.3
 date-released: "2026-12-07"
+doi: 10.5281/zenodo.24958459  # all versions (Zenodo concept DOI)
 license: BSD-3-Clause
 abstract: >-
   torchspreg fits spatial regression models (OLS diagnostics, ML and GMM lag
