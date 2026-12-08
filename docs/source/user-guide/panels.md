@@ -40,16 +40,21 @@ import warnings
 
 import geopandas as gpd
 import libpysal
+import mapclassify
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import spreg
 import torch
 from libpysal.graph import Graph
+from matplotlib.patches import Patch
 
+import figstyle
 import torchspreg
 from torchspreg import PanelOperator, RasterWeights
 
 warnings.filterwarnings("ignore")  # islands in the contiguity graph
+figstyle.use()
 
 libpysal.examples.load_example("NCOVR")
 gdf = gpd.read_file(libpysal.examples.get_path("NAT.shp"))
@@ -65,6 +70,30 @@ x = gdf[["RD70", "RD80", "RD90", "PS70", "PS80", "PS90"]]  # T columns per varia
 Wide input has one column per period, and `x` groups the $T$ columns of each
 variable. Long input stacks the periods: rows `0:N` are period 1. Names lose
 their digits (`HR70` becomes `HR`).
+
+The $N$ counties in each of the $T = 3$ periods, on one colour scale:
+southern counties stay high and northeastern ones low in every decade, the
+persistent unit effects that fixed and random effects model.
+
+```{code-cell} ipython3
+classes = mapclassify.Quantiles(y.to_numpy().ravel(), k=5)  # bins shared by all periods
+colors = np.array(figstyle.BLUES[::3])
+counties = gdf.to_crs(figstyle.US_ALBERS)
+fig, axes = plt.subplots(1, 3, figsize=(8.5, 4.4), gridspec_kw={"wspace": 0})
+for ax, col, cls in zip(axes, y.columns, classes.yb.reshape(y.shape).T, strict=True):
+    counties.plot(color=colors[cls], edgecolor=figstyle.SURFACE, linewidth=0.1, ax=ax)
+    ax.set_title(f"19{col[-2:]}", fontsize=10, fontweight="normal", loc="center")
+    ax.set_axis_off()
+    ax.margins(0)
+lo = [0, *classes.bins[:-1]]
+fig.legend([Patch(color=c) for c in colors],
+           [f"{a:.1f} to {b:.1f}" for a, b in zip(lo, classes.bins, strict=True)],
+           title="Homicides per 100,000", loc="center left", bbox_to_anchor=(0.9, 0.5),
+           alignment="left", handlelength=1.2, handleheight=1.2,
+           labelcolor=figstyle.INK)
+fig.suptitle("Homicide rate, eastern US counties", x=0.125, y=1.0, ha="left",
+             fontweight="bold", fontsize=11);
+```
 
 ## Fixed and random effects
 

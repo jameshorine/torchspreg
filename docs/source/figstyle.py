@@ -166,7 +166,9 @@ def choropleth(
 
     if crs is not None:
         gdf = gdf.to_crs(crs)
-    values = np.asarray(gdf[column] if isinstance(column, str) else column, float)
+    values = np.asarray(
+        gdf[column] if isinstance(column, str) else column, float
+    ).ravel()
     bins = getattr(mapclassify, scheme)(values, k=k)
     colors = _pick(BLUES, k)
     ax = _map_axes(ax, figsize)
@@ -208,7 +210,7 @@ def diverging_map(
     """
     if crs is not None:
         gdf = gdf.to_crs(crs)
-    v = np.asarray(gdf[values] if isinstance(values, str) else values, float)
+    v = np.asarray(gdf[values] if isinstance(values, str) else values, float).ravel()
     s = v.std()
     cuts = np.array([-2.5, -1.5, -0.5, 0.5, 1.5, 2.5]) * s
     idx = np.searchsorted(cuts, v)

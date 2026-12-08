@@ -39,9 +39,11 @@ import geopandas as gpd
 import libpysal
 from libpysal.graph import Graph
 
+import figstyle
 import torchspreg
 
 warnings.filterwarnings("ignore")  # islands in the contiguity graph
+figstyle.use()
 
 libpysal.examples.load_example("NCOVR")
 gdf = gpd.read_file(libpysal.examples.get_path("NAT.shp"))
@@ -60,6 +62,18 @@ reg = torchspreg.SURlagIV(
     w=w, df=gdf, spat_diag=True, name_ds="NCOVR", name_w="queen",
 )
 print(reg.summary)
+```
+
+Each year has its own $\rho_g$. Look at where each interval sits against
+zero: neighbours' homicide rates add nothing in 1980 once `RD` is in the
+model, but do in 1990:
+
+```{code-cell} ipython3
+rho = [reg.b3SLS[g][-1, 0] for g in range(2)]  # W_HR is the last coefficient
+se = [reg.tsls_inf[g][-1, 0] for g in range(2)]
+ax = figstyle.coefficients({"rho": (rho, se)}, names=["1980", "1990"],
+                           title=r"Spatial lag $\rho_g$ by year")
+ax.set_ylim(-0.6, 1.6);
 ```
 
 ## Differences from spreg

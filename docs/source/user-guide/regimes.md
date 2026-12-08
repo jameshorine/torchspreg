@@ -34,15 +34,18 @@ import warnings
 
 import geopandas as gpd
 import libpysal
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import torch
 from libpysal.graph import Graph
 
+import figstyle
 import torchspreg
 from torchspreg import RasterWeights
 
 warnings.filterwarnings("ignore", category=FutureWarning)
+figstyle.use()
 
 gdf = gpd.read_file(libpysal.examples.get_path("columbus.shp"))
 w = Graph.build_contiguity(gdf, rook=False).transform("r")
@@ -60,6 +63,26 @@ each coefficient, and all of them jointly, are equal across regimes:
 lag = torchspreg.ML_Lag_Regimes(y, x, gdf["NSA"], w, **names)
 print(lag.summary)
 pd.DataFrame(lag.chow.regi, index=lag.name_x_r[:3], columns=["chi2", "p"])
+```
+
+`NSA` splits Columbus into a southern and a northern regime; the slopes
+beside the map show CRIME lowering house values in the north but not clearly in the
+south (the Chow test above does not reject equal CRIME slopes at 5%, p = 0.08):
+
+```{code-cell} ipython3
+regime_names = {0: "South", 1: "North"}  # NSA = 1 north of the city centre
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.6), width_ratios=[1, 1.4],
+                       layout="constrained")
+figstyle.category_map(gdf, "NSA", names=regime_names, label="Regime (NSA)",
+                      crs=None, ax=ax[0])
+ax[0].set_title("Columbus regimes", pad=24)
+ax[0].get_legend().remove()  # the coefficient legend names the same colours
+# slopes only: the constants (about 4 and 52) would flatten them on one axis
+b = lag.betas.ravel()[:6].reshape(2, 3)[:, 1:]
+se = lag.std_err.ravel()[:6].reshape(2, 3)[:, 1:]
+figstyle.coefficients(
+    {name: (b[r], se[r]) for r, name in regime_names.items()},
+    names=["INC", "CRIME"], ax=ax[1], title="Slopes by regime");
 ```
 
 ## Separate models

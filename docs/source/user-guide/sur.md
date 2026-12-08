@@ -37,12 +37,15 @@ import geopandas as gpd
 import libpysal
 import numpy as np
 import pandas as pd
+import matplotlib.pyplot as plt
 import torch
 from libpysal.graph import Graph
 
+import figstyle
 import torchspreg
 
 warnings.filterwarnings("ignore")  # islands in the contiguity graph
+figstyle.use()
 
 libpysal.examples.load_example("NCOVR")
 gdf = gpd.read_file(libpysal.examples.get_path("NAT.shp"))
@@ -64,8 +67,31 @@ print(reg.summary)
 ```
 
 The LM and LR tests reject a diagonal $\Sigma$, so SUR is more efficient than
-equation-by-equation OLS. The Chow tests ask whether each coefficient is the
-same in both years.
+equation-by-equation OLS. A county that is above its predicted rate in 1980
+tends to be above it in 1990 too; that tilt is the error correlation SUR uses:
+
+```{code-cell} ipython3
+fig, ax = plt.subplots(figsize=(5, 4.5))
+ax.scatter(reg.bigE[:, 0], reg.bigE[:, 1], s=4, color=figstyle.CATEGORICAL[0],
+           alpha=0.4, linewidths=0)
+ax.axhline(0, color=figstyle.BASELINE, linewidth=1, zorder=0)
+ax.axvline(0, color=figstyle.BASELINE, linewidth=1, zorder=0)
+ax.set_xlabel("1980 residual (homicides per 100,000)")
+ax.set_ylabel("1990 residual (homicides per 100,000)")
+ax.set_title(f"One dot per county; correlation {reg.corr[0, 1]:.2f}");
+```
+
+The Chow tests ask whether each coefficient is the same in both years. Look
+for intervals that do not overlap:
+
+```{code-cell} ipython3
+se = {g: reg.sur_inf[g][:, 0] for g in range(2)}
+figstyle.coefficients(
+    {"1980": (reg.bSUR[0], se[0]), "1990": (reg.bSUR[1], se[1])},
+    names=["Constant", "Population structure (PS)", "Unemployment (UE)"],
+    title="SUR coefficients by year",
+);
+```
 
 The spatial LM tests {cite:p}`anselin1988sur,anselin1988` need $WE$, $WY$,
 $W\hat Y$ (one product with $W$) and the exact traces of $WW$ and $W'W$;
