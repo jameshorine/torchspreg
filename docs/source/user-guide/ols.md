@@ -31,10 +31,12 @@ import pandas as pd
 import spreg
 from libpysal.graph import Graph
 
+import figstyle
 import torchspreg
 from torchspreg import RasterWeights, dgp
 
 warnings.filterwarnings("ignore", category=FutureWarning)
+figstyle.use()
 
 gdf = gpd.read_file(libpysal.examples.get_path("columbus.shp"))
 w = Graph.build_contiguity(gdf, rook=False).transform("r")
@@ -52,9 +54,16 @@ reg = torchspreg.OLS(y, x, w, spat_diag=True, moran=True, **names)
 print(reg.summary)
 ```
 
-Moran's I finds residual autocorrelation ($p = 0.02$). Of the robust tests,
-only the error test comes near significance, so a spatial error model is the
-next step ({doc}`gmm`).
+Moran's I finds residual autocorrelation ($p = 0.02$). On the map, negative
+residuals (blue) cluster in the south and west, positive ones (red) in the
+north and east:
+
+```{code-cell} ipython3
+figstyle.diverging_map(gdf, reg.u.ravel(), label="OLS residual", crs=None, figsize=(6, 5));
+```
+
+Of the robust tests, only the error test comes near significance, so a
+spatial error model is the next step ({doc}`gmm`).
 
 The tests are attributes, as in spreg:
 
@@ -79,6 +88,17 @@ white = torchspreg.OLS(y, x, robust="white")
 hac = torchspreg.OLS(y, x, robust="hac", gwk=gwk)
 pd.DataFrame({"OLS": reg.std_err, "White": white.std_err, "HAC": hac.std_err},
              index=reg.name_x).round(4)
+```
+
+The three fits share their estimates and differ only in interval width, here
+by little (the constant is left out so the slopes are readable):
+
+```{code-cell} ipython3
+figstyle.coefficients(
+    {label: (fit.betas[1:], fit.std_err[1:])
+     for label, fit in {"OLS": reg, "White": white, "HAC": hac}.items()},
+    names=reg.name_x[1:],
+);
 ```
 
 ## At raster scale

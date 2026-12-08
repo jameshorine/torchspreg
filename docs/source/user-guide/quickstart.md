@@ -26,6 +26,7 @@ import pandas as pd
 import spreg
 from libpysal.graph import Graph
 
+import figstyle
 import torchspreg
 
 warnings.filterwarnings("ignore", category=FutureWarning)
@@ -35,12 +36,21 @@ warnings.filterwarnings(
     message="Method 'bounded' does not support relative tolerance",
     category=RuntimeWarning,
 )
+figstyle.use()
 
 gdf = gpd.read_file(libpysal.examples.get_path("columbus.shp"))
 w = Graph.build_contiguity(gdf, rook=False).transform("r")
 y = gdf[["HOVAL"]].to_numpy()
 x = gdf[["INC", "CRIME"]].to_numpy()
 names = dict(name_y="HOVAL", name_x=["INC", "CRIME"], name_ds="columbus", name_w="queen")
+```
+
+The data are home values in the 49 neighbourhoods of Columbus, Ohio. Low values
+cluster in the centre and high values on the east side: neighbours look alike,
+and the spatial term models that dependence.
+
+```{code-cell} ipython3
+figstyle.choropleth(gdf, "HOVAL", label=r"Home value (\$1,000)", crs=None, figsize=(6, 5));
 ```
 
 ## Spatial lag
