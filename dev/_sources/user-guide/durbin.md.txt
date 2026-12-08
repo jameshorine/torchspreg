@@ -14,8 +14,8 @@ guide:
 
 # Spatial Durbin and impacts
 
-The spatial Durbin model adds spatial lags of the regressors to the spatial
-lag model:
+The {term}`spatial Durbin model` adds spatial lags of the regressors to the
+{term}`spatial lag model`:
 
 $$
 y = \rho W y + X\beta + W X\theta + \varepsilon .
@@ -24,7 +24,7 @@ $$
 A change in regressor $r$ then moves $y$ by
 $S_r = (I - \rho W)^{-1}(\beta_r I + \theta_r W)$, an $n \times n$ matrix. Its
 average diagonal is the **direct** impact, its average row sum the **total**
-impact, and the difference the **indirect** (spillover) impact
+impact, and the difference the **indirect** ({term}`spillover <direct impact>`) impact
 {cite:p}`lesage2009`. torchspreg computes them without forming $S_r$.
 
 ```{code-cell} ipython3
@@ -65,7 +65,7 @@ print(sdm.summary)
 ```
 
 The common factor test does not reject $\theta = -\rho\beta$, under which the
-model reduces to a spatial error model.
+model reduces to a {term}`spatial error model`.
 
 ## Impact methods
 
@@ -95,7 +95,7 @@ Each method's impacts are an {class}`~torchspreg.impacts.Impacts` in `sdm.impact
 spreg counts every effect of $WX$ as indirect. LeSage and Pace also count
 the part on the diagonal, $\theta_r \operatorname{tr}\big(W(I - \rho
 W)^{-1}\big)/n$, as direct: pass `durbin="lesage-pace"`. `draws` simulates
-standard errors from the estimates' asymptotic distribution:
+{term}`standard errors <standard error>` from the estimates' asymptotic distribution:
 
 ```{code-cell} ipython3
 lp = torchspreg.ML_Lag(y, x, w, slx_lags=1, spat_impacts="full",
@@ -118,8 +118,8 @@ figstyle.coefficients(
 
 ## At raster scale
 
-A spatial Durbin process on a 200 × 200 raster ({doc}`simulation`), fitted
-with the matrix-free Chebyshev log-determinant. The impacts reuse its trace
+A spatial Durbin process on a 200 × 200 {term}`raster` ({doc}`simulation`), fitted
+with the {term}`matrix-free` {term}`Chebyshev log-determinant`. The impacts reuse its trace
 estimates:
 
 ```{code-cell} ipython3

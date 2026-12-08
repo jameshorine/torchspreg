@@ -21,7 +21,7 @@
     
     
       
-        <title>Spatial panels - torchspreg 0.1.4.dev14</title>
+        <title>Spatial panels - torchspreg 0.1.4.dev16</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.4.dev14" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev14" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev16" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev16" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4.dev14
+            torchspreg 0.1.4.dev16
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.4.dev14" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev14" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev16" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev16" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4.dev14
+    torchspreg 0.1.4.dev16
   </label>
   
     <div class="md-nav__source">
@@ -1158,6 +1158,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Glossary</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../references.html" class="md-nav__link">
         
   
@@ -1308,7 +1332,7 @@
 <p>A balanced panel observes <span class="math notranslate nohighlight">\(N\)</span> units over <span class="math notranslate nohighlight">\(T\)</span> periods. torchspreg stacks it
 period by period (time-major), as spreg does, so the panel weights are
 <span class="math notranslate nohighlight">\(I_T \otimes W\)</span>. <a class="reference internal" href="../generated/torchspreg.PanelOperator.html#torchspreg.PanelOperator" title="torchspreg.PanelOperator (Python class) — Bases: WeightsOperator"><code class="xref py py-class docutils literal notranslate"><span class="pre">PanelOperator</span></code></a> applies them to <span class="math notranslate nohighlight">\((N, T)\)</span>
-blocks without forming the Kronecker product.</p>
+blocks without forming the <a class="reference internal" href="../glossary.html#term-Kronecker-product" title="Kronecker product (glossary term)"><span class="xref std std-term">Kronecker product</span></a>.</p>
 <table class="docutils data align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Class</p></th>
@@ -1318,7 +1342,7 @@ blocks without forming the Kronecker product.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><a class="reference internal" href="../generated/torchspreg.PooledOLS.html#torchspreg.PooledOLS" title="torchspreg.PooledOLS (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">PooledOLS</span></code></a></p></td>
-<td><p>OLS on the stacked data</p></td>
+<td><p><a class="reference internal" href="../glossary.html#term-OLS" title="OLS (glossary term)"><span class="xref std std-term">OLS</span></a> on the stacked data</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">spreg.PooledOLS</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/torchspreg.PanelFE.html#torchspreg.PanelFE" title="torchspreg.PanelFE (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">PanelFE</span></code></a></p></td>
@@ -1326,15 +1350,15 @@ blocks without forming the Kronecker product.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">spreg.PanelFE</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../generated/torchspreg.PanelRE.html#torchspreg.PanelRE" title="torchspreg.PanelRE (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">PanelRE</span></code></a></p></td>
-<td><p>random effects GLS <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../references.html#id40" title="P. A. V. B. Swamy and S. S. Arora. The exact finite sample properties of the estimators of coefficients in the error components regression models. Econometrica, 40(2):261–275, 1972. doi:10.2307/1909405.">Swamy and Arora, 1972</a>]</span> and the Hausman test <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../references.html#id22" title="Jerry A. Hausman. Specification tests in econometrics. Econometrica, 46(6):1251–1271, 1978. doi:10.2307/1913827.">Hausman, 1978</a>]</span></p></td>
+<td><p><a class="reference internal" href="../glossary.html#term-random-effects" title="random effects (glossary term)"><span class="xref std std-term">random effects</span></a> GLS <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../references.html#id40" title="P. A. V. B. Swamy and S. S. Arora. The exact finite sample properties of the estimators of coefficients in the error components regression models. Econometrica, 40(2):261–275, 1972. doi:10.2307/1909405.">Swamy and Arora, 1972</a>]</span> and the Hausman test <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../references.html#id22" title="Jerry A. Hausman. Specification tests in econometrics. Econometrica, 46(6):1251–1271, 1978. doi:10.2307/1913827.">Hausman, 1978</a>]</span></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">spreg.PanelRE</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/torchspreg.ML_LagFE.html#torchspreg.ML_LagFE" title="torchspreg.ML_LagFE (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">ML_LagFE</span></code></a></p></td>
-<td><p>fixed-effects spatial lag by ML <span class="bibtex-citation" id="id3">[<a class="reference internal" href="../references.html#id17" title="J. Paul Elhorst. Specification and estimation of spatial panel data models. International Regional Science Review, 26(3):244–268, 2003. doi:10.1177/0160017603253791.">Elhorst, 2003</a>]</span></p></td>
+<td><p><a class="reference internal" href="../glossary.html#term-fixed-effects" title="fixed effects (glossary term)"><span class="xref std std-term">fixed-effects</span></a> <a class="reference internal" href="../glossary.html#term-spatial-lag-model" title="spatial lag model (glossary term)"><span class="xref std std-term">spatial lag</span></a> by <a class="reference internal" href="../glossary.html#term-maximum-likelihood" title="maximum likelihood (glossary term)"><span class="xref std std-term">ML</span></a> <span class="bibtex-citation" id="id3">[<a class="reference internal" href="../references.html#id17" title="J. Paul Elhorst. Specification and estimation of spatial panel data models. International Regional Science Review, 26(3):244–268, 2003. doi:10.1177/0160017603253791.">Elhorst, 2003</a>]</span></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">spreg.ML_LagFE</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../generated/torchspreg.ML_ErrorFE.html#torchspreg.ML_ErrorFE" title="torchspreg.ML_ErrorFE (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">ML_ErrorFE</span></code></a></p></td>
-<td><p>fixed-effects spatial error by ML <span class="bibtex-citation" id="id4">[<a class="reference internal" href="../references.html#id17" title="J. Paul Elhorst. Specification and estimation of spatial panel data models. International Regional Science Review, 26(3):244–268, 2003. doi:10.1177/0160017603253791.">Elhorst, 2003</a>]</span></p></td>
+<td><p>fixed-effects <a class="reference internal" href="../glossary.html#term-spatial-error-model" title="spatial error model (glossary term)"><span class="xref std std-term">spatial error</span></a> by ML <span class="bibtex-citation" id="id4">[<a class="reference internal" href="../references.html#id17" title="J. Paul Elhorst. Specification and estimation of spatial panel data models. International Regional Science Review, 26(3):244–268, 2003. doi:10.1177/0160017603253791.">Elhorst, 2003</a>]</span></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">spreg.ML_ErrorFE</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/torchspreg.ML_ErrorPooled.html#torchspreg.ML_ErrorPooled" title="torchspreg.ML_ErrorPooled (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">ML_ErrorPooled</span></code></a></p></td>
@@ -1350,7 +1374,7 @@ blocks without forming the Kronecker product.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">spreg.ML_ErrorRE</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../generated/torchspreg.GM_ErrorPooled.html#torchspreg.GM_ErrorPooled" title="torchspreg.GM_ErrorPooled (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">GM_ErrorPooled</span></code></a></p></td>
-<td><p>pooled spatial error by heteroskedastic GM <span class="bibtex-citation" id="id7">[<a class="reference internal" href="../references.html#id9" title="Irani Arraiz, David M. Drukker, Harry H. Kelejian, and Ingmar R. Prucha. A spatial Cliff-Ord-type model with heteroskedastic innovations: small and large sample results. Journal of Regional Science, 50(2):592–614, 2010. doi:10.1111/j.1467-9787.2009.00618.x.">Arraiz <em>et al.</em>, 2010</a>]</span></p></td>
+<td><p>pooled spatial error by <a class="reference internal" href="../glossary.html#term-heteroskedasticity" title="heteroskedasticity (glossary term)"><span class="xref std std-term">heteroskedastic</span></a> <a class="reference internal" href="../glossary.html#term-GMM" title="GMM (glossary term)"><span class="xref std std-term">GM</span></a> <span class="bibtex-citation" id="id7">[<a class="reference internal" href="../references.html#id9" title="Irani Arraiz, David M. Drukker, Harry H. Kelejian, and Ingmar R. Prucha. A spatial Cliff-Ord-type model with heteroskedastic innovations: small and large sample results. Journal of Regional Science, 50(2):592–614, 2010. doi:10.1111/j.1467-9787.2009.00618.x.">Arraiz <em>et al.</em>, 2010</a>]</span></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">spreg.GM_ErrorPooled</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/torchspreg.GM_ErrorRE.html#torchspreg.GM_ErrorRE" title="torchspreg.GM_ErrorRE (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">GM_ErrorRE</span></code></a></p></td>
@@ -1730,7 +1754,7 @@ inverse of <span class="math notranslate nohighlight">\(B'B\)</span>. torchspreg
 unit and fit the spatial lag or error model on <span class="math notranslate nohighlight">\(I_T \otimes W\)</span>
 <span class="bibtex-citation" id="id10">[<a class="reference internal" href="../references.html#id18" title="J. Paul Elhorst. Spatial Econometrics: From Cross-Sectional Data to Spatial Panels. Springer, Berlin, 2014. doi:10.1007/978-3-642-40340-8.">Elhorst, 2014</a>]</span>, using
 <span class="math notranslate nohighlight">\(\log|I_{NT} - \rho (I_T \otimes W)| = T \log|I_N - \rho W|\)</span> and traces <span class="math notranslate nohighlight">\(T\)</span>
-times those of <span class="math notranslate nohighlight">\(W\)</span>. Any log-determinant method works (spreg uses LU only).</p>
+times those of <span class="math notranslate nohighlight">\(W\)</span>. Any <a class="reference internal" href="../glossary.html#term-log-determinant" title="log-determinant (glossary term)"><span class="xref std std-term">log-determinant</span></a> method works (spreg uses LU only).</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">lag</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">ML_LagFE</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">name_ds</span><span class="o">=</span><span class="s2">"NCOVR east"</span><span class="p">,</span> <span class="n">name_w</span><span class="o">=</span><span class="s2">"queen"</span><span class="p">)</span>
@@ -1817,7 +1841,7 @@ matrices. <a class="reference internal" href="../generated/torchspreg.ML_ErrorRE
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;cheb&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;mc&quot;</span></code></p></td>
 <td><p>Lanczos quadrature on <span class="math notranslate nohighlight">\(BB'\)</span> <span class="bibtex-citation" id="id11">[<a class="reference internal" href="../references.html#id41" title="Shashanka Ubaru, Jie Chen, and Yousef Saad. Fast estimation of $tr(f(a))$ via stochastic Lanczos quadrature. SIAM Journal on Matrix Analysis and Applications, 38(4):1075–1099, 2017. doi:10.1137/16M1104974.">Ubaru <em>et al.</em>, 2017</a>]</span></p></td>
-<td><p><span class="math notranslate nohighlight">\(\phi\)</span> profiled out, bounded search on <span class="math notranslate nohighlight">\(\lambda\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\phi\)</span> <a class="reference internal" href="../glossary.html#term-concentrated-likelihood" title="concentrated likelihood (glossary term)"><span class="xref std std-term">profiled out</span></a>, bounded search on <span class="math notranslate nohighlight">\(\lambda\)</span></p></td>
 </tr>
 </tbody>
 </table>
@@ -2094,7 +2118,7 @@ filtered data. Neither forms <span class="math notranslate nohighlight">\(I_T \o
 </tr>
 </tbody>
 </table>
-<p>The deprecated <code class="docutils literal notranslate"><span class="pre">GM_KKP</span></code> keeps spreg’s legacy layout and regimes.</p>
+<p>The deprecated <code class="docutils literal notranslate"><span class="pre">GM_KKP</span></code> keeps spreg’s legacy layout and <a class="reference internal" href="../glossary.html#term-regimes" title="regimes (glossary term)"><span class="xref std std-term">regimes</span></a>.</p>
 <h2 id="the-panel-weights-operator">The panel weights operator<a class="headerlink" href="#the-panel-weights-operator" title="Link to this heading">¶</a></h2>
 <p><a class="reference internal" href="../generated/torchspreg.PanelOperator.html#torchspreg.PanelOperator" title="torchspreg.PanelOperator (Python class) — Bases: WeightsOperator"><code class="xref py py-class docutils literal notranslate"><span class="pre">PanelOperator</span></code></a> wraps any weights. Its products reshape
 <span class="math notranslate nohighlight">\((NT, p)\)</span> data to <span class="math notranslate nohighlight">\((N, Tp)\)</span> and multiply once by <span class="math notranslate nohighlight">\(W\)</span>; its traces are <span class="math notranslate nohighlight">\(T\)</span>
@@ -2115,7 +2139,7 @@ times those of <span class="math notranslate nohighlight">\(W\)</span>:</p>
 </div>
 </div>
 <h2 id="at-raster-scale">At raster scale<a class="headerlink" href="#at-raster-scale" title="Link to this heading">¶</a></h2>
-<p>Fixed and random effects on a 500 × 500 raster over 10 periods (2.5 million
+<p>Fixed and random effects on a 500 × 500 <a class="reference internal" href="../glossary.html#term-raster" title="raster (glossary term)"><span class="xref std std-term">raster</span></a> over 10 periods (2.5 million
 observations), with a time-varying regressor correlated with the unit effects
 (so FE is consistent and RE is not):</p>
 <div class="cell docutils container">
@@ -2139,7 +2163,7 @@ observations), with a time-varying regressor correlated with the unit effects
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 2,500,000 in 1.1 s
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 2,500,000 in 1.0 s
 </code></pre></div>
 </div>
 <div class="output text_html"><div>
@@ -2205,8 +2229,8 @@ dtype: float64
 </div>
 </div>
 </div>
-<p>The fixed-effects spatial lag model on the same raster with the matrix-free
-Chebyshev log-determinant (<span class="math notranslate nohighlight">\(\rho = 0.5\)</span>):</p>
+<p>The fixed-effects spatial lag model on the same raster with the <a class="reference internal" href="../glossary.html#term-matrix-free" title="matrix-free (glossary term)"><span class="xref std std-term">matrix-free</span></a>
+<a class="reference internal" href="../glossary.html#term-Chebyshev-log-determinant" title="Chebyshev log-determinant (glossary term)"><span class="xref std std-term">Chebyshev log-determinant</span></a> (<span class="math notranslate nohighlight">\(\rho = 0.5\)</span>):</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">torchspreg.solve</span><span class="w"> </span><span class="kn">import</span> <span class="n">resolvent</span>
@@ -2221,7 +2245,7 @@ Chebyshev log-determinant (<span class="math notranslate nohighlight">\(\rho = 0
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 2,500,000 in 8.2 s
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 2,500,000 in 6.8 s
 </code></pre></div>
 </div>
 <div class="output text_html"><div>

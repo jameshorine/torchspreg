@@ -21,7 +21,7 @@
     
     
       
-        <title>Differentiable spatial likelihoods - torchspreg 0.1.4.dev14</title>
+        <title>Differentiable spatial likelihoods - torchspreg 0.1.4.dev16</title>
       
     
     
@@ -81,7 +81,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.4.dev14" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev14" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev16" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev16" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -94,7 +94,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4.dev14
+            torchspreg 0.1.4.dev16
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -296,12 +296,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.4.dev14" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev14" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev16" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev16" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4.dev14
+    torchspreg 0.1.4.dev16
   </label>
   
     <div class="md-nav__source">
@@ -1042,6 +1042,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Glossary</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../references.html" class="md-nav__link">
         
   
@@ -1101,7 +1125,7 @@
   
 
 <h1 id="differentiable-spatial-likelihoods">Differentiable spatial likelihoods<a class="headerlink" href="#differentiable-spatial-likelihoods" title="Link to this heading">¶</a></h1>
-<p>The log-Jacobian <span class="math notranslate nohighlight">\(\log|I - \rho W|\)</span> is differentiable with every method except
+<p>The <a class="reference internal" href="../glossary.html#term-log-determinant" title="log-determinant (glossary term)"><span class="xref std std-term">log-Jacobian</span></a> <span class="math notranslate nohighlight">\(\log|I - \rho W|\)</span> is differentiable with every method except
 <code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code>. <code class="docutils literal notranslate"><span class="pre">torchspreg.nn.SpatialLagNLL</span></code> is the negative
 log-likelihood of</p>
 <div class="math notranslate nohighlight">
@@ -1140,7 +1164,7 @@ autocorrelation can be estimated jointly with a flexible model.</p>
 </div>
 </div>
 </div>
-<p>A linear spatial lag model cannot represent <span class="math notranslate nohighlight">\(f\)</span>. Because the covariates are
+<p>A linear <a class="reference internal" href="../glossary.html#term-spatial-lag-model" title="spatial lag model (glossary term)"><span class="xref std std-term">spatial lag model</span></a> cannot represent <span class="math notranslate nohighlight">\(f\)</span>. Because the covariates are
 spatially smooth, the part of <span class="math notranslate nohighlight">\(f\)</span> it misses is spatially autocorrelated too,
 and <span class="math notranslate nohighlight">\(\hat\rho\)</span> absorbs it:</p>
 <div class="cell docutils container">
@@ -1157,8 +1181,8 @@ and <span class="math notranslate nohighlight">\(\hat\rho\)</span> absorbs it:</
 </div>
 </div>
 </div>
-<p>Now fit a small MLP and <span class="math notranslate nohighlight">\(\rho\)</span> jointly by gradient descent on the exact
-spatial likelihood (<span class="math notranslate nohighlight">\(\sigma^2\)</span> is profiled out):</p>
+<p>Now fit a small <a class="reference internal" href="../glossary.html#term-MLP" title="MLP (glossary term)"><span class="xref std std-term">MLP</span></a> and <span class="math notranslate nohighlight">\(\rho\)</span> jointly by gradient descent on the exact
+spatial likelihood (<span class="math notranslate nohighlight">\(\sigma^2\)</span> is <a class="reference internal" href="../glossary.html#term-concentrated-likelihood" title="concentrated likelihood (glossary term)"><span class="xref std std-term">profiled out</span></a>):</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">net</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span>

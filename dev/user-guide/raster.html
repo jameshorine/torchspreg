@@ -21,7 +21,7 @@
     
     
       
-        <title>Raster scale - torchspreg 0.1.4.dev14</title>
+        <title>Raster scale - torchspreg 0.1.4.dev16</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.4.dev14" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev14" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev16" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev16" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4.dev14
+            torchspreg 0.1.4.dev16
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.4.dev14" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev14" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev16" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev16" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4.dev14
+    torchspreg 0.1.4.dev16
   </label>
   
     <div class="md-nav__source">
@@ -1108,6 +1108,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Glossary</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../references.html" class="md-nav__link">
         
   
@@ -1205,9 +1229,9 @@
   
 
 <h1 id="raster-scale">Raster scale<a class="headerlink" href="#raster-scale" title="Link to this heading">¶</a></h1>
-<p><code class="docutils literal notranslate"><span class="pre">RasterWeights</span></code> represents row-standardized rook or queen contiguity on a grid as
-a stencil, so no weights matrix is stored. Combined with the matrix-free
-Chebyshev log-determinant, ML estimation scales to millions of cells.</p>
+<p><code class="docutils literal notranslate"><span class="pre">RasterWeights</span></code> represents <a class="reference internal" href="../glossary.html#term-row-standardized" title="row-standardized (glossary term)"><span class="xref std std-term">row-standardized</span></a> <a class="reference internal" href="../glossary.html#term-rook-contiguity" title="rook contiguity (glossary term)"><span class="xref std std-term">rook</span></a> or <a class="reference internal" href="../glossary.html#term-queen-contiguity" title="queen contiguity (glossary term)"><span class="xref std std-term">queen contiguity</span></a> on a grid as
+a stencil, so no <a class="reference internal" href="../glossary.html#term-weights-matrix" title="weights matrix (glossary term)"><span class="xref std std-term">weights matrix</span></a> is stored. Combined with the <a class="reference internal" href="../glossary.html#term-matrix-free" title="matrix-free (glossary term)"><span class="xref std std-term">matrix-free</span></a>
+<a class="reference internal" href="../glossary.html#term-Chebyshev-log-determinant" title="Chebyshev log-determinant (glossary term)"><span class="xref std std-term">Chebyshev log-determinant</span></a>, <a class="reference internal" href="../glossary.html#term-maximum-likelihood" title="maximum likelihood (glossary term)"><span class="xref std std-term">ML</span></a> estimation scales to millions of cells.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
@@ -1256,7 +1280,7 @@ Chebyshev log-determinant, ML estimation scales to millions of cells.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 87,314   fitted in 2.44s
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 87,314   fitted in 2.30s
 estimates: [ 1.0015  2.0034 -0.9993  0.5999]    truth: [ 1.   2.  -1.   0.6]
 std. errors: [0.0065 0.0034 0.0034 0.0022]
 log-det truncation bound: 4.0e-55
@@ -1265,7 +1289,7 @@ trace method: stochastic (t3 Monte Carlo s.e. 58.90)
 </div>
 </div>
 </div>
-<p>The log-determinant is estimated from random probes. Refitting with
+<p>The <a class="reference internal" href="../glossary.html#term-log-determinant" title="log-determinant (glossary term)"><span class="xref std std-term">log-determinant</span></a> is estimated from random <a class="reference internal" href="../glossary.html#term-probe" title="probe (glossary term)"><span class="xref std std-term">probes</span></a>. Refitting with
 different probe seeds moves <span class="math notranslate nohighlight">\(\hat\rho\)</span> by a small fraction of its standard
 error, so the Monte Carlo noise does not affect inference:</p>
 <div class="cell docutils container">
@@ -1284,7 +1308,7 @@ spread / s.e. = 0.037
 </div>
 </div>
 <h2 id="observation-level-impacts">Observation-level impacts<a class="headerlink" href="#observation-level-impacts" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">i_multipliers</span></code> gives each cell’s direct effect and its effects of and on its
+<p><code class="docutils literal notranslate"><span class="pre">i_multipliers</span></code> gives each cell’s <a class="reference internal" href="../glossary.html#term-direct-impact" title="direct impact (glossary term)"><span class="xref std std-term">direct effect</span></a> and its effects of and on its
 neighbours (<code class="docutils literal notranslate"><span class="pre">spreg.sputils.i_multipliers</span></code>) without the dense inverse: two
 resolvent solves for the sums and a probed diagonal. Cells next to nodata or
 the edge have fewer neighbours, so they keep more of their own effect:</p>
@@ -1312,7 +1336,7 @@ the edge have fewer neighbours, so they keep more of their own effect:</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>0.55s, diagonal by probing (distance 4)
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>0.48s, diagonal by probing (distance 4)
 </code></pre></div>
 </div>
 <a class="reference internal image-reference" href="../_images/ecaa81a5bf4a48a09c62a44a8cb80aeceeb6d6a1888fe78e124b813b11fa07de.png"><img alt="../_images/ecaa81a5bf4a48a09c62a44a8cb80aeceeb6d6a1888fe78e124b813b11fa07de.png" height="332" src="../_images/ecaa81a5bf4a48a09c62a44a8cb80aeceeb6d6a1888fe78e124b813b11fa07de.png" width="793" />
@@ -1346,7 +1370,7 @@ same way:</p>
 </div>
 <h2 id="on-a-gpu">On a GPU<a class="headerlink" href="#on-a-gpu" title="Link to this heading">¶</a></h2>
 <p>Pass <code class="docutils literal notranslate"><span class="pre">device=&quot;cuda&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">device=&quot;mps&quot;</span></code>. On Apple silicon the <code class="docutils literal notranslate"><span class="pre">n</span></code>-length work
-runs in float32, because Metal has no float64. The likelihood search and
+runs in <a class="reference internal" href="../glossary.html#term-dtype" title="dtype (glossary term)"><span class="xref std std-term">float32</span></a>, because Metal has no float64. The likelihood search and
 information matrix still use float64 on the CPU.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="n">op_gpu</span> <span class="o">=</span> <span class="n">RasterWeights</span><span class="p">(</span><span class="n">mask</span><span class="p">,</span> <span class="n">contiguity</span><span class="o">=</span><span class="s2">"queen"</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"mps"</span><span class="p">)</span>
 <span class="n">fit_gpu</span> <span class="o">=</span> <span class="n">SpatialLag</span><span class="p">(</span><span class="n">op_gpu</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"cheb"</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">X</span><span class="p">)</span>

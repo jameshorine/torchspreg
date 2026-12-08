@@ -21,7 +21,7 @@
     
     
       
-        <title>Spatial regimes - torchspreg 0.1.4.dev14</title>
+        <title>Spatial regimes - torchspreg 0.1.4.dev16</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.4.dev14" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev14" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev16" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev16" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4.dev14
+            torchspreg 0.1.4.dev16
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.4.dev14" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev14" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev16" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev16" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4.dev14
+    torchspreg 0.1.4.dev16
   </label>
   
     <div class="md-nav__source">
@@ -1128,6 +1128,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Glossary</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../references.html" class="md-nav__link">
         
   
@@ -1245,7 +1269,7 @@
   
 
 <h1 id="spatial-regimes">Spatial regimes<a class="headerlink" href="#spatial-regimes" title="Link to this heading">¶</a></h1>
-<p>With regimes, coefficients differ between groups of observations
+<p>With <a class="reference internal" href="../glossary.html#term-regimes" title="regimes (glossary term)"><span class="xref std std-term">regimes</span></a>, coefficients differ between groups of observations
 <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../references.html#id4" title="Luc Anselin. Spatial dependence and spatial structural instability in applied regression analysis. Journal of Regional Science, 30(2):185–207, 1990. doi:10.1111/j.1467-9787.1990.tb00092.x.">Anselin, 1990</a>]</span>. <a class="reference internal" href="../generated/torchspreg.ML_Lag_Regimes.html#torchspreg.ML_Lag_Regimes" title="torchspreg.ML_Lag_Regimes (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">ML_Lag_Regimes</span></code></a> and
 <a class="reference internal" href="../generated/torchspreg.ML_Error_Regimes.html#torchspreg.ML_Error_Regimes" title="torchspreg.ML_Error_Regimes (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">ML_Error_Regimes</span></code></a> mirror spreg’s classes:</p>
 <table class="docutils data align-default">
@@ -1253,7 +1277,7 @@
 <tr class="row-odd"><th class="head"><p>Option</p></th>
 <th class="head"><p>Coefficients</p></th>
 <th class="head"><p>Spatial parameter</p></th>
-<th class="head"><p>Log-determinant</p></th>
+<th class="head"><p><a class="reference internal" href="../glossary.html#term-log-determinant"><span class="xref std std-term">Log-determinant</span></a></p></th>
 </tr>
 </thead>
 <tbody>
@@ -1272,7 +1296,7 @@
 <p>Pooled fits keep the regime design implicit (an integer regime index and
 per-regime Grams, <a class="reference internal" href="../generated/torchspreg.regimes.RegimeDesign.html#torchspreg.regimes.RegimeDesign" title="torchspreg.regimes.RegimeDesign (Python class) — Bases: object"><code class="xref py py-class docutils literal notranslate"><span class="pre">RegimeDesign</span></code></a>); separate fits
 run one model per regime operator (<a class="reference internal" href="../generated/torchspreg.regimes.separate_ml.html#torchspreg.regimes.separate_ml" title="torchspreg.regimes.separate_ml (Python function) — One ML spatial fit per regime, each on its own weights."><code class="xref py py-func docutils literal notranslate"><span class="pre">separate_ml()</span></code></a>).
-Both accept the matrix-free <code class="docutils literal notranslate"><span class="pre">&quot;cheb&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;mc&quot;</span></code> methods.</p>
+Both accept the <a class="reference internal" href="../glossary.html#term-matrix-free" title="matrix-free (glossary term)"><span class="xref std std-term">matrix-free</span></a> <code class="docutils literal notranslate"><span class="pre">&quot;cheb&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;mc&quot;</span></code> methods.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
@@ -1303,7 +1327,7 @@ Both accept the matrix-free <code class="docutils literal notranslate"><span cla
 </div>
 </div>
 <h2 id="pooled-model-and-chow-tests">Pooled model and Chow tests<a class="headerlink" href="#pooled-model-and-chow-tests" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">ML_Lag(...,</span> <span class="pre">regimes=...)</span></code> returns the same model. The Chow tests ask whether
+<p><code class="docutils literal notranslate"><span class="pre">ML_Lag(...,</span> <span class="pre">regimes=...)</span></code> returns the same model. The <a class="reference internal" href="../glossary.html#term-Chow-test" title="Chow test (glossary term)"><span class="xref std std-term">Chow tests</span></a> ask whether
 each coefficient, and all of them jointly, are equal across regimes:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -1559,8 +1583,8 @@ written:</p>
 </div></div></div>
 </div>
 <h2 id="at-raster-scale">At raster scale<a class="headerlink" href="#at-raster-scale" title="Link to this heading">¶</a></h2>
-<p>Four quadrant regimes on a 500 × 500 raster, each with its own rho. The
-separate fits use Chebyshev log-determinants on each quadrant’s operator:</p>
+<p>Four quadrant regimes on a 500 × 500 <a class="reference internal" href="../glossary.html#term-raster" title="raster (glossary term)"><span class="xref std std-term">raster</span></a>, each with its own rho. The
+separate fits use <a class="reference internal" href="../glossary.html#term-Chebyshev-log-determinant" title="Chebyshev log-determinant (glossary term)"><span class="xref std std-term">Chebyshev log-determinants</span></a> on each quadrant’s operator:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">side</span> <span class="o">=</span> <span class="mi">500</span>
@@ -1587,7 +1611,7 @@ separate fits use Chebyshev log-determinants on each quadrant’s operator:</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 250,000 in 4.3 s
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 250,000 in 4.1 s
 </code></pre></div>
 </div>
 <div class="output text_html"><div>
@@ -1655,7 +1679,7 @@ by attribute distances, where the regressions’ SSR falls most.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><a class="reference internal" href="../generated/torchspreg.Skater_reg.html#torchspreg.Skater_reg" title="torchspreg.Skater_reg (Python class) — Bases: object"><code class="xref py py-class docutils literal notranslate"><span class="pre">Skater_reg</span></code></a></p></td>
-<td><p>OLS, 2SLS or S2SLS lag SSR</p></td>
+<td><p><a class="reference internal" href="../glossary.html#term-OLS" title="OLS (glossary term)"><span class="xref std std-term">OLS</span></a>, <a class="reference internal" href="../glossary.html#term-2SLS" title="2SLS (glossary term)"><span class="xref std std-term">2SLS</span></a> or S2SLS lag SSR</p></td>
 <td><p>none</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/torchspreg.OLS_Endog_Regimes.html#torchspreg.OLS_Endog_Regimes" title="torchspreg.OLS_Endog_Regimes (Python class) — Bases: OLS_Regimes"><code class="xref py py-class docutils literal notranslate"><span class="pre">OLS_Endog_Regimes</span></code></a></p></td>
@@ -1667,7 +1691,7 @@ by attribute distances, where the regressions’ SSR falls most.</p>
 <td><p><a class="reference internal" href="../generated/torchspreg.TSLS_Regimes.html#torchspreg.TSLS_Regimes" title="torchspreg.TSLS_Regimes (Python class) — Bases: BaseTSLS"><code class="xref py py-class docutils literal notranslate"><span class="pre">TSLS_Regimes</span></code></a></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/torchspreg.GM_Lag_Endog_Regimes.html#torchspreg.GM_Lag_Endog_Regimes" title="torchspreg.GM_Lag_Endog_Regimes (Python class) — Bases: GM_Lag_Regimes"><code class="xref py py-class docutils literal notranslate"><span class="pre">GM_Lag_Endog_Regimes</span></code></a></p></td>
-<td><p>S2SLS SSR (instruments <span class="math notranslate nohighlight">\(W x\)</span>)</p></td>
+<td><p>S2SLS SSR (<a class="reference internal" href="../glossary.html#term-instrument" title="instrument (glossary term)"><span class="xref std std-term">instruments</span></a> <span class="math notranslate nohighlight">\(W x\)</span>)</p></td>
 <td><p><a class="reference internal" href="../generated/torchspreg.GM_Lag_Regimes.html#torchspreg.GM_Lag_Regimes" title="torchspreg.GM_Lag_Regimes (Python class) — Bases: TSLS_Regimes"><code class="xref py py-class docutils literal notranslate"><span class="pre">GM_Lag_Regimes</span></code></a></p></td>
 </tr>
 </tbody>

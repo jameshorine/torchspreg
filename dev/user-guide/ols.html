@@ -21,7 +21,7 @@
     
     
       
-        <title>OLS with spatial diagnostics - torchspreg 0.1.4.dev14</title>
+        <title>OLS with spatial diagnostics - torchspreg 0.1.4.dev16</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.4.dev14" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev14" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev16" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev16" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4.dev14
+            torchspreg 0.1.4.dev16
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.4.dev14" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev14" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev16" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev16" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4.dev14
+    torchspreg 0.1.4.dev16
   </label>
   
     <div class="md-nav__source">
@@ -1108,6 +1108,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Glossary</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../references.html" class="md-nav__link">
         
   
@@ -1206,7 +1230,7 @@
 
 <h1 id="ols-with-spatial-diagnostics">OLS with spatial diagnostics<a class="headerlink" href="#ols-with-spatial-diagnostics" title="Link to this heading">¶</a></h1>
 <p><code class="docutils literal notranslate"><span class="pre">torchspreg.OLS</span></code> is <code class="docutils literal notranslate"><span class="pre">spreg.OLS</span></code>: same arguments, attributes and report. The
-spatial diagnostics are matrix-free, so they also run on a raster with
+spatial diagnostics are <a class="reference internal" href="../glossary.html#term-matrix-free" title="matrix-free (glossary term)"><span class="xref std std-term">matrix-free</span></a>, so they also run on a <a class="reference internal" href="../glossary.html#term-raster" title="raster (glossary term)"><span class="xref std std-term">raster</span></a> with
 millions of cells.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -1238,8 +1262,8 @@ millions of cells.</p>
 </div>
 </div>
 <h2 id="diagnostics">Diagnostics<a class="headerlink" href="#diagnostics" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">spat_diag=True</span></code> adds the LM tests <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../references.html#id5" title="Luc Anselin, Anil K. Bera, Raymond Florax, and Mann J. Yoon. Simple diagnostic tests for spatial dependence. Regional Science and Urban Economics, 26(1):77–104, 1996. doi:10.1016/0166-0462(95)02111-6.">Anselin <em>et al.</em>, 1996</a>]</span>; <code class="docutils literal notranslate"><span class="pre">moran=True</span></code> adds
-Moran’s I of the residuals.</p>
+<p><code class="docutils literal notranslate"><span class="pre">spat_diag=True</span></code> adds the <a class="reference internal" href="../glossary.html#term-LM-test" title="LM test (glossary term)"><span class="xref std std-term">LM tests</span></a> <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../references.html#id5" title="Luc Anselin, Anil K. Bera, Raymond Florax, and Mann J. Yoon. Simple diagnostic tests for spatial dependence. Regional Science and Urban Economics, 26(1):77–104, 1996. doi:10.1016/0166-0462(95)02111-6.">Anselin <em>et al.</em>, 1996</a>]</span>; <code class="docutils literal notranslate"><span class="pre">moran=True</span></code> adds
+<a class="reference internal" href="../glossary.html#term-Moran-s-I" title="Moran's I (glossary term)"><span class="xref std std-term">Moran’s I</span></a> of the residuals.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">reg</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">OLS</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">spat_diag</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">moran</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="o">**</span><span class="n">names</span><span class="p">)</span>
@@ -1324,7 +1348,7 @@ north and east:</p>
 </div>
 </div>
 <p>Of the robust tests, only the error test comes near significance, so a
-spatial error model is the next step (<a class="reference internal" href="gmm.html"><span class="doc">GMM spatial models</span></a>).</p>
+<a class="reference internal" href="../glossary.html#term-spatial-error-model" title="spatial error model (glossary term)"><span class="xref std std-term">spatial error model</span></a> is the next step (<a class="reference internal" href="gmm.html"><span class="doc">GMM spatial models</span></a>).</p>
 <p>The tests are attributes, as in spreg:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -1391,7 +1415,7 @@ spatial error model is the next step (<a class="reference internal" href="gmm.ht
 </div></div></div>
 </div>
 <h2 id="robust-standard-errors">Robust standard errors<a class="headerlink" href="#robust-standard-errors" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">robust=&quot;white&quot;</span></code> is heteroskedasticity-robust. <code class="docutils literal notranslate"><span class="pre">robust=&quot;hac&quot;</span></code> is also robust
+<p><code class="docutils literal notranslate"><span class="pre">robust=&quot;white&quot;</span></code> is <a class="reference internal" href="../glossary.html#term-heteroskedasticity" title="heteroskedasticity (glossary term)"><span class="xref std std-term">heteroskedasticity</span></a>-robust. <code class="docutils literal notranslate"><span class="pre">robust=&quot;hac&quot;</span></code> is also robust
 to spatial correlation <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../references.html#id28" title="Harry H. Kelejian and Ingmar R. Prucha. HAC estimation in a spatial framework. Journal of Econometrics, 140(1):131–154, 2007. doi:10.1016/j.jeconom.2006.09.005.">Kelejian and Prucha, 2007</a>]</span>; it needs kernel weights with
 a unit diagonal:</p>
 <div class="cell docutils container">
@@ -1469,7 +1493,7 @@ by little (the constant is left out so the slopes are readable):</p>
 </div>
 </div>
 <h2 id="at-raster-scale">At raster scale<a class="headerlink" href="#at-raster-scale" title="Link to this heading">¶</a></h2>
-<p>A spatial error process on a 500 × 500 queen raster, simulated with
+<p>A spatial error process on a 500 × 500 <a class="reference internal" href="../glossary.html#term-queen-contiguity" title="queen contiguity (glossary term)"><span class="xref std std-term">queen</span></a> raster, simulated with
 <code class="xref py py-mod docutils literal notranslate"><span class="pre">torchspreg.dgp</span></code> (<a class="reference internal" href="simulation.html"><span class="doc">Simulating spatial data</span></a>):</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -1488,7 +1512,7 @@ by little (the constant is left out so the slopes are readable):</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 250,000 in 0.13 s
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 250,000 in 0.12 s
 </code></pre></div>
 </div>
 <div class="output text_html"><div>

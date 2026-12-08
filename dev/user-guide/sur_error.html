@@ -21,7 +21,7 @@
     
     
       
-        <title>Spatial error SUR - torchspreg 0.1.4.dev14</title>
+        <title>Spatial error SUR - torchspreg 0.1.4.dev16</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.4.dev14" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev14" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev16" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev16" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4.dev14
+            torchspreg 0.1.4.dev16
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.4.dev14" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev14" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev16" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev16" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4.dev14
+    torchspreg 0.1.4.dev16
   </label>
   
     <div class="md-nav__source">
@@ -1108,6 +1108,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Glossary</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../references.html" class="md-nav__link">
         
   
@@ -1205,7 +1229,7 @@
   
 
 <h1 id="spatial-error-sur">Spatial error SUR<a class="headerlink" href="#spatial-error-sur" title="Link to this heading">¶</a></h1>
-<p>Each equation of a SUR system gets a spatially autoregressive error,
+<p>Each equation of a <a class="reference internal" href="../glossary.html#term-SUR" title="SUR (glossary term)"><span class="xref std std-term">SUR</span></a> system gets a spatially autoregressive error,
 <span class="math notranslate nohighlight">\(y_g = X_g \beta_g + u_g\)</span>, <span class="math notranslate nohighlight">\(u_g = \lambda_g W u_g + \varepsilon_g\)</span>, with
 <span class="math notranslate nohighlight">\(E[\varepsilon_g \varepsilon_h'] = \sigma_{gh} I\)</span>
 <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../references.html#id2" title="Luc Anselin. Spatial Econometrics: Methods and Models. Kluwer Academic, 1988. doi:10.1007/978-94-015-7799-1.">Anselin, 1988</a>, <a class="reference internal" href="../references.html#id6" title="Luc Anselin. Estimation and testing in the spatial seemingly unrelated regression (SUR) model. 2016. GeoDa Center working paper.">Anselin, 2016</a>]</span>. Both classes mirror <code class="docutils literal notranslate"><span class="pre">spreg.sur_error</span></code>:</p>
@@ -1219,22 +1243,22 @@
 </thead>
 <tbody>
 <tr class="row-even"><td><p><a class="reference internal" href="../generated/torchspreg.SURerrorGM.html#torchspreg.SURerrorGM" title="torchspreg.SURerrorGM (Python class) — Bases: BaseSURerrorGM"><code class="xref py py-class docutils literal notranslate"><span class="pre">SURerrorGM</span></code></a></p></td>
-<td><p>KP moments of each equation’s OLS residuals <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../references.html#id26" title="Harry H. Kelejian and Ingmar R. Prucha. A generalized moments estimator for the autoregressive parameter in a spatial model. International Economic Review, 40(2):509–533, 1999. doi:10.1111/1468-2354.00027.">Kelejian and Prucha, 1999</a>]</span></p></td>
+<td><p>KP moments of each equation’s <a class="reference internal" href="../glossary.html#term-OLS" title="OLS (glossary term)"><span class="xref std std-term">OLS</span></a> residuals <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../references.html#id26" title="Harry H. Kelejian and Ingmar R. Prucha. A generalized moments estimator for the autoregressive parameter in a spatial model. International Economic Review, 40(2):509–533, 1999. doi:10.1111/1468-2354.00027.">Kelejian and Prucha, 1999</a>]</span></p></td>
 <td><p>one FGLS step on filtered data</p></td>
-<td><p>Chow between equations</p></td>
+<td><p><a class="reference internal" href="../glossary.html#term-Chow-test" title="Chow test (glossary term)"><span class="xref std std-term">Chow</span></a> between equations</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/torchspreg.SURerrorML.html#torchspreg.SURerrorML" title="torchspreg.SURerrorML (Python class) — Bases: BaseSURerrorML"><code class="xref py py-class docutils literal notranslate"><span class="pre">SURerrorML</span></code></a></p></td>
-<td><p>ML, alternating with FGLS</p></td>
+<td><p><a class="reference internal" href="../glossary.html#term-maximum-likelihood" title="maximum likelihood (glossary term)"><span class="xref std std-term">ML</span></a>, alternating with FGLS</p></td>
 <td><p>FGLS</p></td>
 <td><p>LR on <span class="math notranslate nohighlight">\(\Sigma\)</span> and on the <span class="math notranslate nohighlight">\(\lambda_g\)</span>; with <code class="docutils literal notranslate"><span class="pre">vm</span></code>, Wald tests on the <span class="math notranslate nohighlight">\(\lambda_g\)</span></p></td>
 </tr>
 </tbody>
 </table>
 <p>One Gram matrix of <span class="math notranslate nohighlight">\([X_g, y_g, W X_g, W y_g]\)</span> makes every filtered cross
-product and <span class="math notranslate nohighlight">\(\Sigma(\lambda)\)</span> a small matrix product. One log-determinant
+product and <span class="math notranslate nohighlight">\(\Sigma(\lambda)\)</span> a small matrix product. One <a class="reference internal" href="../glossary.html#term-log-determinant" title="log-determinant (glossary term)"><span class="xref std std-term">log-determinant</span></a>
 object serves all <span class="math notranslate nohighlight">\(\lambda_g\)</span>: sparse LU by default (as spreg), or <code class="docutils literal notranslate"><span class="pre">&quot;cheb&quot;</span></code>
 and <code class="docutils literal notranslate"><span class="pre">&quot;mc&quot;</span></code> for large <span class="math notranslate nohighlight">\(n\)</span>. The <code class="docutils literal notranslate"><span class="pre">vm</span></code> traces are dense for <span class="math notranslate nohighlight">\(n \le 5000\)</span>, else
-log-determinant derivatives and Hutchinson probes shared by the equations.</p>
+log-determinant derivatives and <a class="reference internal" href="../glossary.html#term-Hutchinson-estimator" title="Hutchinson estimator (glossary term)"><span class="xref std std-term">Hutchinson</span></a> <a class="reference internal" href="../glossary.html#term-probe" title="probe (glossary term)"><span class="xref std std-term">probes</span></a> shared by the equations.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
@@ -1414,8 +1438,8 @@ use the exact gradient.</p></li>
 <li><p>With <code class="docutils literal notranslate"><span class="pre">regimes</span></code>, spreg’s per-equation ML starts fail (its <code class="docutils literal notranslate"><span class="pre">errllik</span></code> is
 <span class="math notranslate nohighlight">\(-\infty\)</span>). torchspreg fits each equation; <code class="docutils literal notranslate"><span class="pre">spreg_compat=True</span></code> reproduces
 spreg.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">method=&quot;cheb&quot;</span></code> with three equations on a <span class="math notranslate nohighlight">\(10^6\)</span>-cell raster runs in the
-scale benchmarks (<code class="docutils literal notranslate"><span class="pre">benchmarks/scale/test_sur.py</span></code>), on the CPU and on MPS.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">method=&quot;cheb&quot;</span></code> with three equations on a <span class="math notranslate nohighlight">\(10^6\)</span>-cell <a class="reference internal" href="../glossary.html#term-raster" title="raster (glossary term)"><span class="xref std std-term">raster</span></a> runs in the
+scale benchmarks (<code class="docutils literal notranslate"><span class="pre">benchmarks/scale/test_sur.py</span></code>), on the CPU and on <a class="reference internal" href="../glossary.html#term-MPS" title="MPS (glossary term)"><span class="xref std std-term">MPS</span></a>.</p></li>
 </ul>
 
 

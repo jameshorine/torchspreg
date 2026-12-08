@@ -21,7 +21,7 @@
     
     
       
-        <title>Spatial error model: California housing - torchspreg 0.1.4.dev14</title>
+        <title>Spatial error model: California housing - torchspreg 0.1.4.dev16</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.4.dev14" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev14" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev16" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev16" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4.dev14
+            torchspreg 0.1.4.dev16
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.4.dev14" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev14" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev16" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev16" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4.dev14
+    torchspreg 0.1.4.dev16
   </label>
   
     <div class="md-nav__source">
@@ -1128,6 +1128,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Glossary</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../references.html" class="md-nav__link">
         
   
@@ -1245,7 +1269,7 @@
   
 
 <h1 id="spatial-error-model-california-housing">Spatial error model: California housing<a class="headerlink" href="#spatial-error-model-california-housing" title="Link to this heading">¶</a></h1>
-<p>The spatial error model of <span class="bibtex-citation" id="id1">Pace and Barry [<a class="reference internal" href="../references.html#id37" title="R. Kelley Pace and Ronald Barry. Sparse spatial autoregressions. Statistics &amp; Probability Letters, 33(3):291–297, 1997. doi:10.1016/S0167-7152(96)00140-X.">1997</a>]</span>, fitted to the data they
+<p>The <a class="reference internal" href="../glossary.html#term-spatial-error-model" title="spatial error model (glossary term)"><span class="xref std std-term">spatial error model</span></a> of <span class="bibtex-citation" id="id1">Pace and Barry [<a class="reference internal" href="../references.html#id37" title="R. Kelley Pace and Ronald Barry. Sparse spatial autoregressions. Statistics &amp; Probability Letters, 33(3):291–297, 1997. doi:10.1016/S0167-7152(96)00140-X.">1997</a>]</span>, fitted to the data they
 introduced: 20,640 California census block groups from the 1990 Census
 <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../references.html#id38" title="R. Kelley Pace. houses.zip. StatLib Datasets Archive, Carnegie Mellon University, 1999. Data set: 20,640 California census block groups, 1990 U.S. Census. URL: https://lib.stat.cmu.edu/datasets/houses.zip.">Pace, 1999</a>]</span>.</p>
 <div class="cell docutils container">
@@ -1454,9 +1478,9 @@ neighbours’:</p>
 <div class="math notranslate nohighlight">
 \[\ell = -\tfrac{n}{2}\ln(2\pi\sigma^2) + \ln|I - \lambda W|
 - \tfrac{1}{2\sigma^2}\,\lVert (I - \lambda W)(y - X\beta) \rVert^2 .\]</div>
-<p>The log-determinant <span class="math notranslate nohighlight">\(\ln|I - \lambda W|\)</span> is the expensive term; <code class="docutils literal notranslate"><span class="pre">method</span></code>
+<p>The <a class="reference internal" href="../glossary.html#term-log-determinant" title="log-determinant (glossary term)"><span class="xref std std-term">log-determinant</span></a> <span class="math notranslate nohighlight">\(\ln|I - \lambda W|\)</span> is the expensive term; <code class="docutils literal notranslate"><span class="pre">method</span></code>
 chooses how to compute it.</p>
-<p><span class="math notranslate nohighlight">\(W\)</span> gives each block group weight <span class="math notranslate nohighlight">\(1/4\)</span> on its 4 nearest neighbours, as the
+<p><span class="math notranslate nohighlight">\(W\)</span> gives each block group weight <span class="math notranslate nohighlight">\(1/4\)</span> on its <a class="reference internal" href="../glossary.html#term-k-nearest-neighbours" title="k nearest neighbours (glossary term)"><span class="xref std std-term">4 nearest neighbours</span></a>, as the
 paper’s sparsity (0.019% non-zeros) implies; its equation 6, read literally,
 would also keep every block group tied with the 4th. On the 0.01° grid such
 ties are common, mostly between block groups at different locations; the paper
@@ -1747,7 +1771,7 @@ ln(population/households)        -0.03789         0.01458        -2.59874       
 </div>
 <p><span class="math notranslate nohighlight">\(\hat\lambda = 0.857\)</span> (paper: 0.854); tie order alone moves it between 0.845
 and 0.857 (<a class="reference internal" href="../benchmarks/results.html#results-california"><span class="std std-ref">benchmarks</span></a>).
-As in the paper, housing age changes sign, from positive under OLS
+As in the paper, housing age changes sign, from positive under <a class="reference internal" href="../glossary.html#term-OLS" title="OLS (glossary term)"><span class="xref std std-term">OLS</span></a>
 (<span class="math notranslate nohighlight">\(t = 33.6\)</span>) to negative (<span class="math notranslate nohighlight">\(t = -11.1\)</span>), and the spatial prediction
 <span class="math notranslate nohighlight">\(\hat y = X\hat\beta + \hat\lambda W(y - X\hat\beta)\)</span> (the paper’s equation 4)
 halves the median absolute error (paper: 0.2101 and 0.1084):</p>
@@ -1814,14 +1838,14 @@ needs a symmetric neighbour relation, which nearest neighbours are not.</p>
   <tbody>
     <tr>
       <th>lu</th>
-      <td>0.6617</td>
+      <td>0.6091</td>
       <td>0.8573</td>
       <td>0.00266</td>
       <td>346.6</td>
     </tr>
     <tr>
       <th>mc</th>
-      <td>0.188</td>
+      <td>0.1773</td>
       <td>0.8575</td>
       <td>0.00266</td>
       <td>349</td>
@@ -1830,7 +1854,7 @@ needs a symmetric neighbour relation, which nearest neighbours are not.</p>
 </table>
 </div></div></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">&quot;mc&quot;</span></code> moves <span class="math notranslate nohighlight">\(\hat\lambda\)</span> by a small fraction of its standard error; its
+<p><code class="docutils literal notranslate"><span class="pre">&quot;mc&quot;</span></code> moves <span class="math notranslate nohighlight">\(\hat\lambda\)</span> by a small fraction of its <a class="reference internal" href="../glossary.html#term-standard-error" title="standard error (glossary term)"><span class="xref std std-term">standard error</span></a>; its
 log-likelihood is noisier, so use an exact method for likelihood-ratio tests.</p>
 <h2 id="beyond-the-paper-spatial-lag">Beyond the paper: spatial lag<a class="headerlink" href="#beyond-the-paper-spatial-lag" title="Link to this heading">¶</a></h2>
 <div class="cell docutils container">

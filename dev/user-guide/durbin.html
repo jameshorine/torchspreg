@@ -21,7 +21,7 @@
     
     
       
-        <title>Spatial Durbin and impacts - torchspreg 0.1.4.dev14</title>
+        <title>Spatial Durbin and impacts - torchspreg 0.1.4.dev16</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.4.dev14" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev14" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev16" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev16" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4.dev14
+            torchspreg 0.1.4.dev16
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.4.dev14" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev14" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev16" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev16" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4.dev14
+    torchspreg 0.1.4.dev16
   </label>
   
     <div class="md-nav__source">
@@ -1118,6 +1118,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Glossary</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../references.html" class="md-nav__link">
         
   
@@ -1225,14 +1249,14 @@
   
 
 <h1 id="spatial-durbin-and-impacts">Spatial Durbin and impacts<a class="headerlink" href="#spatial-durbin-and-impacts" title="Link to this heading">¶</a></h1>
-<p>The spatial Durbin model adds spatial lags of the regressors to the spatial
-lag model:</p>
+<p>The <a class="reference internal" href="../glossary.html#term-spatial-Durbin-model" title="spatial Durbin model (glossary term)"><span class="xref std std-term">spatial Durbin model</span></a> adds spatial lags of the regressors to the
+<a class="reference internal" href="../glossary.html#term-spatial-lag-model" title="spatial lag model (glossary term)"><span class="xref std std-term">spatial lag model</span></a>:</p>
 <div class="math notranslate nohighlight">
 \[y = \rho W y + X\beta + W X\theta + \varepsilon .\]</div>
 <p>A change in regressor <span class="math notranslate nohighlight">\(r\)</span> then moves <span class="math notranslate nohighlight">\(y\)</span> by
 <span class="math notranslate nohighlight">\(S_r = (I - \rho W)^{-1}(\beta_r I + \theta_r W)\)</span>, an <span class="math notranslate nohighlight">\(n \times n\)</span> matrix. Its
 average diagonal is the <strong>direct</strong> impact, its average row sum the <strong>total</strong>
-impact, and the difference the <strong>indirect</strong> (spillover) impact
+impact, and the difference the <strong>indirect</strong> (<a class="reference internal" href="../glossary.html#term-direct-impact" title="direct impact (glossary term)"><span class="xref std std-term">spillover</span></a>) impact
 <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../references.html#id32" title="James LeSage and R. Kelley Pace. Introduction to Spatial Econometrics. Chapman &amp; Hall/CRC, 2009. doi:10.1201/9781420064254.">LeSage and Pace, 2009</a>]</span>. torchspreg computes them without forming <span class="math notranslate nohighlight">\(S_r\)</span>.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -1325,7 +1349,7 @@ Impacts computed using the 'power' method.
 </div>
 </div>
 <p>The common factor test does not reject <span class="math notranslate nohighlight">\(\theta = -\rho\beta\)</span>, under which the
-model reduces to a spatial error model.</p>
+model reduces to a <a class="reference internal" href="../glossary.html#term-spatial-error-model" title="spatial error model (glossary term)"><span class="xref std std-term">spatial error model</span></a>.</p>
 <h2 id="impact-methods">Impact methods<a class="headerlink" href="#impact-methods" title="Link to this heading">¶</a></h2>
 <p>The methods differ only in the average direct multiplier
 <span class="math notranslate nohighlight">\(\operatorname{tr}\big((I - \rho W)^{-1}\big)/n\)</span>:</p>
@@ -1421,7 +1445,7 @@ stochastic traces at large <span class="math notranslate nohighlight">\(n\)</spa
 <p>spreg counts every effect of <span class="math notranslate nohighlight">\(WX\)</span> as indirect. LeSage and Pace also count
 the part on the diagonal, <span class="math notranslate nohighlight">\(\theta_r \operatorname{tr}\big(W(I - \rho
 W)^{-1}\big)/n\)</span>, as direct: pass <code class="docutils literal notranslate"><span class="pre">durbin=&quot;lesage-pace&quot;</span></code>. <code class="docutils literal notranslate"><span class="pre">draws</span></code> simulates
-standard errors from the estimates’ asymptotic distribution:</p>
+<a class="reference internal" href="../glossary.html#term-standard-error" title="standard error (glossary term)"><span class="xref std std-term">standard errors</span></a> from the estimates’ asymptotic distribution:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">lp</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">ML_Lag</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">slx_lags</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">spat_impacts</span><span class="o">=</span><span class="s2">"full"</span><span class="p">,</span>
@@ -1529,8 +1553,8 @@ below zero; every indirect (spillover) interval spans zero.</p>
 </div>
 </div>
 <h2 id="at-raster-scale">At raster scale<a class="headerlink" href="#at-raster-scale" title="Link to this heading">¶</a></h2>
-<p>A spatial Durbin process on a 200 × 200 raster (<a class="reference internal" href="simulation.html"><span class="doc">Simulating spatial data</span></a>), fitted
-with the matrix-free Chebyshev log-determinant. The impacts reuse its trace
+<p>A spatial Durbin process on a 200 × 200 <a class="reference internal" href="../glossary.html#term-raster" title="raster (glossary term)"><span class="xref std std-term">raster</span></a> (<a class="reference internal" href="simulation.html"><span class="doc">Simulating spatial data</span></a>), fitted
+with the <a class="reference internal" href="../glossary.html#term-matrix-free" title="matrix-free (glossary term)"><span class="xref std std-term">matrix-free</span></a> <a class="reference internal" href="../glossary.html#term-Chebyshev-log-determinant" title="Chebyshev log-determinant (glossary term)"><span class="xref std std-term">Chebyshev log-determinant</span></a>. The impacts reuse its trace
 estimates:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -1552,7 +1576,7 @@ estimates:</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 40,000 in 0.8 s
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 40,000 in 0.7 s
 </code></pre></div>
 </div>
 <div class="output text_html"><div>

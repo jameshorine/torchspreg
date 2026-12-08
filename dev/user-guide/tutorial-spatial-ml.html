@@ -21,7 +21,7 @@
     
     
       
-        <title>Tutorial: the spatial likelihood as a PyTorch loss - torchspreg 0.1.4.dev14</title>
+        <title>Tutorial: the spatial likelihood as a PyTorch loss - torchspreg 0.1.4.dev16</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.4.dev14" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev14" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev16" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev16" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4.dev14
+            torchspreg 0.1.4.dev16
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.4.dev14" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev14" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev16" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev16" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4.dev14
+    torchspreg 0.1.4.dev16
   </label>
   
     <div class="md-nav__source">
@@ -1040,6 +1040,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Glossary</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../references.html" class="md-nav__link">
         
   
@@ -1285,7 +1309,7 @@
   
 
 <h1 id="tutorial-the-spatial-likelihood-as-a-pytorch-loss">Tutorial: the spatial likelihood as a PyTorch loss<a class="headerlink" href="#tutorial-the-spatial-likelihood-as-a-pytorch-loss" title="Link to this heading">¶</a></h1>
-<p>The spatial lag model</p>
+<p>The <a class="reference internal" href="../glossary.html#term-spatial-lag-model" title="spatial lag model (glossary term)"><span class="xref std std-term">spatial lag model</span></a></p>
 <div class="math notranslate nohighlight">
 \[y = \rho W y + f(X) + \varepsilon, \qquad \varepsilon \sim N(0, \sigma^2 I),\]</div>
 <p>usually has <span class="math notranslate nohighlight">\(f(X) = X\beta\)</span>. <code class="docutils literal notranslate"><span class="pre">torchspreg.nn.SpatialLagNLL</span></code> is its negative
@@ -1314,19 +1338,22 @@ trained with it by gradient descent.</p>
 </tbody>
 </table>
 <h2 id="the-loss">The loss<a class="headerlink" href="#the-loss" title="Link to this heading">¶</a></h2>
-<p>With <span class="math notranslate nohighlight">\(\sigma^2\)</span> profiled out, the loss is <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../references.html#id2" title="Luc Anselin. Spatial Econometrics: Methods and Models. Kluwer Academic, 1988. doi:10.1007/978-94-015-7799-1.">Anselin, 1988</a>]</span></p>
+<p>For given <span class="math notranslate nohighlight">\(\rho\)</span> and <span class="math notranslate nohighlight">\(f\)</span>, the <span class="math notranslate nohighlight">\(\sigma^2\)</span> that maximizes the likelihood has a
+closed form, <span class="math notranslate nohighlight">\(\hat\sigma^2 = \tfrac{1}{n}\lVert y - \rho W y - f(X)\rVert^2\)</span>.
+Substituting it into the likelihood <a class="reference internal" href="../glossary.html#term-concentrated-likelihood" title="concentrated likelihood (glossary term)"><span class="xref std std-term">profiles out</span></a>
+<span class="math notranslate nohighlight">\(\sigma^2\)</span>, and the negative of what remains is the loss <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../references.html#id2" title="Luc Anselin. Spatial Econometrics: Methods and Models. Kluwer Academic, 1988. doi:10.1007/978-94-015-7799-1.">Anselin, 1988</a>]</span></p>
 <div class="math notranslate nohighlight">
 \[\ell(\rho, f) = \tfrac{n}{2}\left[\log 2\pi + \log\left(\tfrac{1}{n}\lVert y - \rho W y - f(X)\rVert^2\right) + 1\right] - \log\lvert I - \rho W\rvert .\]</div>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">method=&quot;ord&quot;</span></code> computes the eigenvalues of <span class="math notranslate nohighlight">\(W\)</span> once <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../references.html#id36" title="Keith Ord. Estimation methods for models of spatial interaction. Journal of the American Statistical Association, 70:120–126, 1975. doi:10.1080/01621459.1975.10480272.">Ord, 1975</a>]</span>;
-the log-determinant is then exact and cheap at every step.
-<code class="docutils literal notranslate"><span class="pre">method=&quot;cheb&quot;</span></code> is the matrix-free choice for large <span class="math notranslate nohighlight">\(n\)</span> (<a class="reference internal" href="raster.html"><span class="doc">Raster scale</span></a>).</p></li>
-<li><p><span class="math notranslate nohighlight">\(\rho\)</span> must stay where <span class="math notranslate nohighlight">\(I - \rho W\)</span> is invertible. For a row-standardized
+the <a class="reference internal" href="../glossary.html#term-log-determinant" title="log-determinant (glossary term)"><span class="xref std std-term">log-determinant</span></a> is then exact and cheap at every step.
+<code class="docutils literal notranslate"><span class="pre">method=&quot;cheb&quot;</span></code> is the <a class="reference internal" href="../glossary.html#term-matrix-free" title="matrix-free (glossary term)"><span class="xref std std-term">matrix-free</span></a> choice for large <span class="math notranslate nohighlight">\(n\)</span> (<a class="reference internal" href="raster.html"><span class="doc">Raster scale</span></a>).</p></li>
+<li><p><span class="math notranslate nohighlight">\(\rho\)</span> must stay where <span class="math notranslate nohighlight">\(I - \rho W\)</span> is invertible. For a <a class="reference internal" href="../glossary.html#term-row-standardized" title="row-standardized (glossary term)"><span class="xref std std-term">row-standardized</span></a>
 <span class="math notranslate nohighlight">\(W\)</span> every eigenvalue has modulus at most 1 (real, in <span class="math notranslate nohighlight">\([-1, 1]\)</span>, for
 contiguity weights), so <span class="math notranslate nohighlight">\(\rho = \tanh(r) \in (-1, 1)\)</span> with an
 unconstrained <span class="math notranslate nohighlight">\(r\)</span> always keeps <span class="math notranslate nohighlight">\(I - \rho W\)</span> invertible.</p></li>
 </ul>
-<p>Every computation below runs on the CPU in float64 with fixed seeds:</p>
+<p>Every computation below runs on the CPU in <a class="reference internal" href="../glossary.html#term-dtype" title="dtype (glossary term)"><span class="xref std std-term">float64</span></a> with fixed seeds:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">contextlib</span>
@@ -1402,7 +1429,7 @@ log-likelihood of an ordinary regression:</p>
 </div>
 <h2 id="simulated-data-linear-f">1. Simulated data, linear <span class="math notranslate nohighlight">\(f\)</span><a class="headerlink" href="#simulated-data-linear-f" title="Link to this heading">¶</a></h2>
 <h3 id="weights">Weights<a class="headerlink" href="#weights" title="Link to this heading">¶</a></h3>
-<p>A 30 × 30 raster with queen contiguity, row-standardized, zero diagonal:</p>
+<p>A 30 × 30 <a class="reference internal" href="../glossary.html#term-raster" title="raster (glossary term)"><span class="xref std std-term">raster</span></a> with <a class="reference internal" href="../glossary.html#term-queen-contiguity" title="queen contiguity (glossary term)"><span class="xref std std-term">queen contiguity</span></a>, row-standardized, zero diagonal:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">op</span> <span class="o">=</span> <span class="n">RasterWeights</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="mi">30</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">),</span> <span class="n">contiguity</span><span class="o">=</span><span class="s2">"queen"</span><span class="p">)</span>
@@ -1464,7 +1491,7 @@ log-likelihood of an ordinary regression:</p>
 </div></div></div>
 </div>
 <p>Corner cells have 3 neighbours, edge cells 5, interior cells 8. No cell is
-an island, so no island policy is needed.</p>
+an <a class="reference internal" href="../glossary.html#term-isolate" title="isolate (glossary term)"><span class="xref std std-term">island</span></a>, so no island policy is needed.</p>
 <h3 id="data">Data<a class="headerlink" href="#data" title="Link to this heading">¶</a></h3>
 <p><span class="math notranslate nohighlight">\(y = (I - \rho W)^{-1}(X\beta + \varepsilon)\)</span> from <code class="xref py py-mod docutils literal notranslate"><span class="pre">torchspreg.dgp</span></code>
 (<a class="reference internal" href="simulation.html"><span class="doc">Simulating spatial data</span></a>):</p>
@@ -1509,8 +1536,14 @@ an island, so no island policy is needed.</p>
 </div>
 </div>
 <h3 id="gradient-descent-against-ml-lag">Gradient descent against <code class="docutils literal notranslate"><span class="pre">ML_Lag</span></code><a class="headerlink" href="#gradient-descent-against-ml-lag" title="Link to this heading">¶</a></h3>
-<p><code class="docutils literal notranslate"><span class="pre">ML_Lag</span></code> maximizes the same likelihood by a bounded one-dimensional search
-over <span class="math notranslate nohighlight">\(\rho\)</span> (<span class="math notranslate nohighlight">\(\beta\)</span> and <span class="math notranslate nohighlight">\(\sigma^2\)</span> concentrated out). spreg runs the same
+<p><code class="docutils literal notranslate"><span class="pre">ML_Lag</span></code> maximizes the same likelihood with <span class="math notranslate nohighlight">\(f(X) = X\beta\)</span>, and also
+concentrates out <span class="math notranslate nohighlight">\(\beta\)</span>: for each <span class="math notranslate nohighlight">\(\rho\)</span>,
+<span class="math notranslate nohighlight">\(\hat\beta(\rho) = (X^\top X)^{-1} X^\top (I - \rho W) y\)</span> and
+<span class="math notranslate nohighlight">\(\hat\sigma^2(\rho) = \tfrac{1}{n}\lVert (I - \rho W) y - X\hat\beta(\rho)\rVert^2\)</span>,
+which leaves the concentrated log-likelihood</p>
+<div class="math notranslate nohighlight">
+\[\ell_c(\rho) = -\tfrac{n}{2}\left[\log 2\pi + \log\hat\sigma^2(\rho) + 1\right] + \log\lvert I - \rho W\rvert ,\]</div>
+<p>maximized by a bounded one-dimensional search over <span class="math notranslate nohighlight">\(\rho\)</span>. spreg runs the same
 specification as the reference. Every model on this page uses
 <code class="docutils literal notranslate"><span class="pre">method=&quot;ord&quot;</span></code>. The loss below starts at <span class="math notranslate nohighlight">\(\beta = 0\)</span>, <span class="math notranslate nohighlight">\(\rho = 0\)</span>.</p>
 <table class="docutils data align-default">
@@ -1634,7 +1667,7 @@ specification as the reference. Every model on this page uses
 </div>
 </div>
 <p>Gradient descent, torchspreg and spreg agree to well within the tolerance,
-and every estimate is within 3 standard errors of its true value. The fixed
+and every estimate is within 3 <a class="reference internal" href="../glossary.html#term-standard-error" title="standard error (glossary term)"><span class="xref std std-term">standard errors</span></a> of its true value. The fixed
 seeds make the run reproducible: training again gives the same numbers bit
 for bit:</p>
 <div class="cell docutils container">
@@ -1756,13 +1789,13 @@ how well it recovers <span class="math notranslate nohighlight">\(f\)</span> and
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>MLP + <span class="math notranslate nohighlight">\(\rho\)</span></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../glossary.html#term-MLP" title="MLP (glossary term)"><span class="xref std std-term">MLP</span></a> + <span class="math notranslate nohighlight">\(\rho\)</span></p></td>
 <td><p>MLP, 2 → 32 → 32 → 1, tanh</p></td>
 <td><p><span class="math notranslate nohighlight">\(\rho = \tanh(r)\)</span>, trained</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ML_Lag</span></code></p></td>
 <td><p><span class="math notranslate nohighlight">\(X\beta\)</span></p></td>
-<td><p><span class="math notranslate nohighlight">\(\rho\)</span> by ML</p></td>
+<td><p><span class="math notranslate nohighlight">\(\rho\)</span> by <a class="reference internal" href="../glossary.html#term-maximum-likelihood" title="maximum likelihood (glossary term)"><span class="xref std std-term">ML</span></a></p></td>
 </tr>
 <tr class="row-even"><td><p>MLP, no <span class="math notranslate nohighlight">\(\rho\)</span></p></td>
 <td><p>same MLP</p></td>
@@ -2402,7 +2435,7 @@ stray output (#117, part 1) is discarded again.</p>
 </div>
 </div>
 </div>
-<p>The spatial error counterpart, <span class="math notranslate nohighlight">\(y = X\beta + u\)</span> with <span class="math notranslate nohighlight">\(u = \lambda W u +
+<p>The <a class="reference internal" href="../glossary.html#term-spatial-error-model" title="spatial error model (glossary term)"><span class="xref std std-term">spatial error</span></a> counterpart, <span class="math notranslate nohighlight">\(y = X\beta + u\)</span> with <span class="math notranslate nohighlight">\(u = \lambda W u +
 \varepsilon\)</span>, uses <code class="docutils literal notranslate"><span class="pre">SpatialErrorNLL</span></code> and reproduces <code class="docutils literal notranslate"><span class="pre">ML_Error</span></code> the same way:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -2561,36 +2594,36 @@ is not what drives the spatial dependence.</p></li>
       <th>2. MLP + rho, simulated</th>
       <td>1600</td>
       <td>1500</td>
-      <td>1.81</td>
-      <td>1.207</td>
+      <td>1.785</td>
+      <td>1.19</td>
     </tr>
     <tr>
       <th>2. MLP, no rho, simulated</th>
       <td>1600</td>
       <td>1500</td>
-      <td>1.724</td>
-      <td>1.15</td>
+      <td>1.705</td>
+      <td>1.137</td>
     </tr>
     <tr>
       <th>3. linear, NCOVR</th>
       <td>3085</td>
       <td>1000</td>
-      <td>0.372</td>
-      <td>0.372</td>
+      <td>0.379</td>
+      <td>0.379</td>
     </tr>
     <tr>
       <th>3. linear error, NCOVR</th>
       <td>3085</td>
       <td>1000</td>
-      <td>0.42</td>
-      <td>0.42</td>
+      <td>0.424</td>
+      <td>0.424</td>
     </tr>
     <tr>
       <th>3. MLP + rho, NCOVR</th>
       <td>3085</td>
       <td>800</td>
-      <td>0.505</td>
-      <td>0.631</td>
+      <td>0.509</td>
+      <td>0.636</td>
     </tr>
   </tbody>
 </table>
@@ -2598,7 +2631,7 @@ is not what drives the spatial dependence.</p></li>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">benchmarks/spatial_ml_devices.py</span></code> times the part 2 model (with the
 matrix-free <code class="docutils literal notranslate"><span class="pre">method=&quot;cheb&quot;</span></code>) on larger rasters, on the CPU and on the Apple
-GPU (MPS, float32 only), each configuration in a fresh process. Recorded
+GPU (<a class="reference internal" href="../glossary.html#term-MPS" title="MPS (glossary term)"><span class="xref std std-term">MPS</span></a>, float32 only), each configuration in a fresh process. Recorded
 results:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
