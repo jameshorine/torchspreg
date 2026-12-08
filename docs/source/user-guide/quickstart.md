@@ -49,9 +49,6 @@ The data are home values in the 49 neighbourhoods of Columbus, Ohio. Low values
 cluster in the centre and high values on the east side: neighbours look alike,
 and the spatial term models that dependence.
 
-```{code-cell} ipython3
-figstyle.choropleth(gdf, "HOVAL", label=r"Home value (\$1,000)", crs=None, figsize=(6, 5));
-```
 
 ## Spatial lag
 
