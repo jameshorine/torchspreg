@@ -56,6 +56,10 @@ jobs:
           DOCS_DIR: ${{ steps.target.outputs.dir }}
         run: make -C docs html
 
+      # every page shows its listed figures and every image resolves (#195)
+      - name: check figures
+        run: python docs/check_figures.py docs/build/html
+
       # site/<dir>/, plus stable/ on tags, plus a root index.html redirecting to
       # stable/ once a release exists (dev/ before that)
       - name: stage site
