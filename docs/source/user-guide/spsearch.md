@@ -108,6 +108,7 @@ both LM tests, the robust tests send SEM to `ERRORr`, and the AK test
 separates SARAR from SAR.
 
 ```{code-cell} ipython3
+:tags: [hide-input]
 # stge_classic's decision tree: node -> (x, y, text); edge -> (parent, child, answer)
 nodes = {"lm": (0, 4, "LM lag and\nLM error\nsignificant?"),
          "rlm": (1.5, 2.5, "robust LM lag\nand robust LM\nerror significant?"),
