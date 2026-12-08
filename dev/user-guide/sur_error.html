@@ -21,7 +21,7 @@
     
     
       
-        <title>Spatial error SUR - torchspreg 0.1.4.dev4</title>
+        <title>Spatial error SUR - torchspreg 0.1.4.dev7</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.4.dev4" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev4" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev7" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev7" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4.dev4
+            torchspreg 0.1.4.dev7
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.4.dev4" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev4" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev7" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev7" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4.dev4
+    torchspreg 0.1.4.dev7
   </label>
   
     <div class="md-nav__source">
@@ -1241,13 +1241,16 @@ log-determinant derivatives and Hutchinson probes shared by the equations.</p>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">libpysal</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">libpysal.graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">Graph</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">figstyle</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torchspreg</span>
 
 <span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">)</span>  <span class="c1"># islands in the contiguity graph</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">use</span><span class="p">()</span>
 
 <span class="n">libpysal</span><span class="o">.</span><span class="n">examples</span><span class="o">.</span><span class="n">load_example</span><span class="p">(</span><span class="s2">"NCOVR"</span><span class="p">)</span>
 <span class="n">gdf</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">read_file</span><span class="p">(</span><span class="n">libpysal</span><span class="o">.</span><span class="n">examples</span><span class="o">.</span><span class="n">get_path</span><span class="p">(</span><span class="s2">"NAT.shp"</span><span class="p">))</span>
@@ -1334,6 +1337,25 @@ ERROR CORRELATION MATRIX
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">LR</span> <span class="pre">test</span> <span class="pre">on</span> <span class="pre">lambda</span></code> compares with the non-spatial SUR; the <code class="docutils literal notranslate"><span class="pre">lambda</span></code> row of the
 Chow tests asks whether <span class="math notranslate nohighlight">\(\lambda_1 = \lambda_2\)</span>.</p>
+<p>The 1990 residuals <span class="math notranslate nohighlight">\(u\)</span> come in regional clusters of one colour; after the
+filter <span class="math notranslate nohighlight">\(\varepsilon = u - \lambda W u\)</span> the colours mix more:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">u</span> <span class="o">=</span> <span class="n">ml</span><span class="o">.</span><span class="n">bigE</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span>
+<span class="n">eps</span> <span class="o">=</span> <span class="n">u</span> <span class="o">-</span> <span class="n">ml</span><span class="o">.</span><span class="n">lamsur</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">sparse</span> <span class="o">@</span> <span class="n">u</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mf">3.6</span><span class="p">))</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">diverging_map</span><span class="p">(</span><span class="n">gdf</span><span class="p">,</span> <span class="n">u</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"1990 residual"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Residual $u$"</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_legend</span><span class="p">()</span><span class="o">.</span><span class="n">remove</span><span class="p">()</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">diverging_map</span><span class="p">(</span><span class="n">gdf</span><span class="p">,</span> <span class="n">eps</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"1990 residual"</span><span class="p">,</span>
+                       <span class="n">title</span><span class="o">=</span><span class="sa">r</span><span class="s2">"Filtered $\varepsilon = u - \lambda W u$"</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]);</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../_images/1586d49a6159e2426b956061f4796c6877b3ca525d8bff0e01bc30cb4c9c163c.png"><img alt="../_images/1586d49a6159e2426b956061f4796c6877b3ca525d8bff0e01bc30cb4c9c163c.png" height="316" src="../_images/1586d49a6159e2426b956061f4796c6877b3ca525d8bff0e01bc30cb4c9c163c.png" width="1099" />
+</a>
+</div>
+</div>
 <h2 id="gm">GM<a class="headerlink" href="#gm" title="Link to this heading">¶</a></h2>
 <div class="cell docutils container">
 <div class="cell_input docutils container">

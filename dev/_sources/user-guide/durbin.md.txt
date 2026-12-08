@@ -40,10 +40,12 @@ import pandas as pd
 import spreg
 from libpysal.graph import Graph
 
+import figstyle
 import torchspreg
 from torchspreg import RasterWeights, dgp
 
 warnings.filterwarnings("ignore", category=FutureWarning)
+figstyle.use()
 
 gdf = gpd.read_file(libpysal.examples.get_path("columbus.shp"))
 w = Graph.build_contiguity(gdf, rook=False).transform("r")
@@ -103,6 +105,16 @@ pd.concat({"spreg": sdm.impacts["full"].to_frame(),
 ```
 
 Totals are the same under both conventions.
+
+With 95% intervals from the draws, only CRIME's direct impact is clearly
+below zero; every indirect (spillover) interval spans zero.
+
+```{code-cell} ipython3
+fr = lp.impacts["full"].to_frame()
+figstyle.coefficients(
+    {k: (fr[k], fr[f"SE {k}"]) for k in ("Direct", "Indirect", "Total")},
+    names=list(fr.index), title="Impacts on HOVAL (LeSage-Pace)");
+```
 
 ## At raster scale
 

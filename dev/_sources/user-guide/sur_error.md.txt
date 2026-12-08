@@ -35,13 +35,16 @@ import warnings
 
 import geopandas as gpd
 import libpysal
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from libpysal.graph import Graph
 
+import figstyle
 import torchspreg
 
 warnings.filterwarnings("ignore")  # islands in the contiguity graph
+figstyle.use()
 
 libpysal.examples.load_example("NCOVR")
 gdf = gpd.read_file(libpysal.examples.get_path("NAT.shp"))
@@ -60,6 +63,19 @@ print(ml.summary)
 
 `LR test on lambda` compares with the non-spatial SUR; the `lambda` row of the
 Chow tests asks whether $\lambda_1 = \lambda_2$.
+
+The 1990 residuals $u$ come in regional clusters of one colour; after the
+filter $\varepsilon = u - \lambda W u$ the colours mix more:
+
+```{code-cell} ipython3
+u = ml.bigE[:, 1]
+eps = u - ml.lamsur[1, 0] * (w.sparse @ u)
+fig, axes = plt.subplots(1, 2, figsize=(12, 3.6))
+figstyle.diverging_map(gdf, u, label="1990 residual", title="Residual $u$", ax=axes[0])
+axes[0].get_legend().remove()
+figstyle.diverging_map(gdf, eps, label="1990 residual",
+                       title=r"Filtered $\varepsilon = u - \lambda W u$", ax=axes[1]);
+```
 
 ## GM
 

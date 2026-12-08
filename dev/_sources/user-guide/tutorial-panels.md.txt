@@ -50,13 +50,16 @@ import pandas as pd
 import spreg
 from libpysal.graph import Graph
 
+import figstyle
 import torchspreg
 from torchspreg import PanelOperator
 
 warnings.filterwarnings("ignore", category=FutureWarning)
+figstyle.use()
 
 decades = ["60", "70", "80", "90"]
 names = ["HR", "RD", "PS", "UE", "DV", "MA"]
+libpysal.examples.load_example("NCOVR")  # downloads once
 nat = gpd.read_file(libpysal.examples.get_path("NAT.shp"))
 steps = {"read NAT.shp": len(nat)}
 nat = nat.dropna(subset=[f"{v}{d}" for v in names for d in decades])
@@ -256,6 +259,20 @@ def est(m, what):
 fe, re = models["FE error"], models["RE error"]
 pd.DataFrame({f"{what}, FE / RE": est(fe, what) / est(re, what)
               for what in ("betas", "std_err")}).T.round(2)
+```
+
+The error models' coefficients with 95% intervals: pooled and RE nearly
+coincide, while FE's sit apart, closer to zero or, for population structure,
+reversed and far less precise:
+
+```{code-cell} ipython3
+labels = {"RD": "Resource deprivation", "PS": "Population structure",
+          "UE": "Unemployment (%)", "DV": "Divorced males (%)",
+          "MA": "Median age (years)"}
+figstyle.coefficients(
+    {k: (est(models[k], "betas"), est(models[k], "std_err"))
+     for k in ("pooled error", "RE error", "FE error")},
+    names=[labels[v] for v in names[1:]], title="Spatial error models");
 ```
 
 - **Within vs between.** Pooled-error and RE-error estimates are close; FE

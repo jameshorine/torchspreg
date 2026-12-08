@@ -39,14 +39,17 @@ import warnings
 import geopandas as gpd
 import libpysal
 import numpy as np
+import matplotlib.pyplot as plt
 import pandas as pd
 import spreg
 from libpysal.graph import Graph
 
+import figstyle
 import torchspreg
 from torchspreg import RasterWeights, dgp
 
 warnings.filterwarnings("ignore", category=FutureWarning)
+figstyle.use()
 
 gdf = gpd.read_file(libpysal.examples.get_path("columbus.shp"))
 w = Graph.build_contiguity(gdf, rook=False).transform("r")
@@ -110,7 +113,15 @@ pd.DataFrame(
 ```
 
 The estimates agree within one GM standard error, and the IV standard errors
-are larger, most for $\rho$.
+are larger, most for $\rho$. In the plot, each GM interval covers the ML
+estimate and is the wider of the two (the constant is left out):
+
+```{code-cell} ipython3
+figstyle.coefficients(
+    {"ML_Lag": (ml.betas[1:], ml.std_err[1:]), "GM_Lag": (gm.betas[1:], gm.std_err[1:])},
+    names=gm.name_z[1:],
+);
+```
 
 ## Why heteroskedasticity matters
 
@@ -136,4 +147,24 @@ pd.DataFrame(rows).T.round(3)
 ```
 
 Both are unbiased (truth: slope 1, $\lambda = 0.5$). `GM_Error`'s standard
-error is too small by 40%; `GM_Error_Het`'s matches the sampling spread.
+error is too small by 40%; `GM_Error_Het`'s matches the sampling spread. A
+trustworthy standard error sits on top of the spread; `GM_Error`'s falls well
+short:
+
+```{code-cell} ipython3
+tab = pd.DataFrame(rows).T
+fig, ax = plt.subplots(figsize=(7, 2))
+yy = np.arange(len(tab))[::-1]
+ax.hlines(yy, tab["mean std. error"], tab["sd of slope"], color=figstyle.BASELINE, linewidth=2)
+for i, (col, label) in enumerate([("sd of slope", "spread of the 100 slope estimates"),
+                                  ("mean std. error", "reported standard error (mean)")]):
+    ax.plot(tab[col], yy, "o", color=figstyle.CATEGORICAL[i], markersize=8,
+            markeredgecolor=figstyle.SURFACE, markeredgewidth=1.2, label=label)
+ax.set_yticks(yy, tab.index)
+ax.tick_params(axis="y", labelcolor=figstyle.INK)
+ax.grid(axis="y", visible=False)
+ax.spines["left"].set_visible(False)
+xmax = 1.1 * tab[["sd of slope", "mean std. error"]].to_numpy().max()
+ax.set(xlabel="standard error of the slope", xlim=(0, xmax), ylim=(-0.6, len(tab) - 0.4))
+ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncols=2, labelcolor=figstyle.INK);
+```

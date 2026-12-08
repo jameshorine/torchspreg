@@ -21,7 +21,7 @@
     
     
       
-        <title>SUR - torchspreg 0.1.4.dev4</title>
+        <title>SUR - torchspreg 0.1.4.dev7</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.4.dev4" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev4" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev7" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev7" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4.dev4
+            torchspreg 0.1.4.dev7
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.4.dev4" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev4" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev7" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev7" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4.dev4
+    torchspreg 0.1.4.dev7
   </label>
   
     <div class="md-nav__source">
@@ -1260,12 +1260,15 @@ so iterating costs no further passes over the data.</p>
 <span class="kn">import</span><span class="w"> </span><span class="nn">libpysal</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">libpysal.graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">Graph</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">figstyle</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torchspreg</span>
 
 <span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">)</span>  <span class="c1"># islands in the contiguity graph</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">use</span><span class="p">()</span>
 
 <span class="n">libpysal</span><span class="o">.</span><span class="n">examples</span><span class="o">.</span><span class="n">load_example</span><span class="p">(</span><span class="s2">"NCOVR"</span><span class="p">)</span>
 <span class="n">gdf</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">read_file</span><span class="p">(</span><span class="n">libpysal</span><span class="o">.</span><span class="n">examples</span><span class="o">.</span><span class="n">get_path</span><span class="p">(</span><span class="s2">"NAT.shp"</span><span class="p">))</span>
@@ -1354,8 +1357,44 @@ ERROR CORRELATION MATRIX
 </div>
 </div>
 <p>The LM and LR tests reject a diagonal <span class="math notranslate nohighlight">\(\Sigma\)</span>, so SUR is more efficient than
-equation-by-equation OLS. The Chow tests ask whether each coefficient is the
-same in both years.</p>
+equation-by-equation OLS. A county that is above its predicted rate in 1980
+tends to be above it in 1990 too; that tilt is the error correlation SUR uses:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mf">4.5</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">reg</span><span class="o">.</span><span class="n">bigE</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">reg</span><span class="o">.</span><span class="n">bigE</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">s</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">figstyle</span><span class="o">.</span><span class="n">CATEGORICAL</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+           <span class="n">alpha</span><span class="o">=</span><span class="mf">0.4</span><span class="p">,</span> <span class="n">linewidths</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">figstyle</span><span class="o">.</span><span class="n">BASELINE</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">figstyle</span><span class="o">.</span><span class="n">BASELINE</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"1980 residual (homicides per 100,000)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"1990 residual (homicides per 100,000)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"One dot per county; correlation </span><span class="si">{</span><span class="n">reg</span><span class="o">.</span><span class="n">corr</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">);</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../_images/6ef1d00276dba5f331b86eee2c7baec8267e5b6f3dac186671f5535254dc614c.png"><img alt="../_images/6ef1d00276dba5f331b86eee2c7baec8267e5b6f3dac186671f5535254dc614c.png" height="425" src="../_images/6ef1d00276dba5f331b86eee2c7baec8267e5b6f3dac186671f5535254dc614c.png" width="461" />
+</a>
+</div>
+</div>
+<p>The Chow tests ask whether each coefficient is the same in both years. Look
+for intervals that do not overlap:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">se</span> <span class="o">=</span> <span class="p">{</span><span class="n">g</span><span class="p">:</span> <span class="n">reg</span><span class="o">.</span><span class="n">sur_inf</span><span class="p">[</span><span class="n">g</span><span class="p">][:,</span> <span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">)}</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">coefficients</span><span class="p">(</span>
+    <span class="p">{</span><span class="s2">"1980"</span><span class="p">:</span> <span class="p">(</span><span class="n">reg</span><span class="o">.</span><span class="n">bSUR</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">se</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="s2">"1990"</span><span class="p">:</span> <span class="p">(</span><span class="n">reg</span><span class="o">.</span><span class="n">bSUR</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">se</span><span class="p">[</span><span class="mi">1</span><span class="p">])},</span>
+    <span class="n">names</span><span class="o">=</span><span class="p">[</span><span class="s2">"Constant"</span><span class="p">,</span> <span class="s2">"Population structure (PS)"</span><span class="p">,</span> <span class="s2">"Unemployment (UE)"</span><span class="p">],</span>
+    <span class="n">title</span><span class="o">=</span><span class="s2">"SUR coefficients by year"</span><span class="p">,</span>
+<span class="p">);</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../_images/a0e4a20dfe850541d3d37fe90e8217a65e63634711544beabc9a818b2ced4817.png"><img alt="../_images/a0e4a20dfe850541d3d37fe90e8217a65e63634711544beabc9a818b2ced4817.png" height="348" src="../_images/a0e4a20dfe850541d3d37fe90e8217a65e63634711544beabc9a818b2ced4817.png" width="743" />
+</a>
+</div>
+</div>
 <p>The spatial LM tests <span class="bibtex-citation" id="id5">[<a class="reference internal" href="../references.html#id3" title="Luc Anselin. A test for spatial autocorrelation in seemingly unrelated regressions. Economics Letters, 28(4):335–341, 1988. doi:10.1016/0165-1765(88)90009-2.">Anselin, 1988</a>, <a class="reference internal" href="../references.html#id2" title="Luc Anselin. Spatial Econometrics: Methods and Models. Kluwer Academic, 1988. doi:10.1007/978-94-015-7799-1.">Anselin, 1988</a>]</span> need <span class="math notranslate nohighlight">\(WE\)</span>, <span class="math notranslate nohighlight">\(WY\)</span>,
 <span class="math notranslate nohighlight">\(W\hat Y\)</span> (one product with <span class="math notranslate nohighlight">\(W\)</span>) and the exact traces of <span class="math notranslate nohighlight">\(WW\)</span> and <span class="math notranslate nohighlight">\(W'W\)</span>;
 nothing <span class="math notranslate nohighlight">\(n \times n\)</span> is formed. Since 1.8.3, spreg’s LM lag score uses a matrix
@@ -1503,7 +1542,7 @@ to convergence:</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>cpu: 0.4 s, niter = 1
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>cpu: 0.3 s, niter = 1
 [[1.    0.5   0.5   0.5   0.499]
  [0.5   1.    0.5   0.5   0.5  ]
  [0.5   0.5   1.    0.5   0.499]

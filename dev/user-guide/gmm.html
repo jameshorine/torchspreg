@@ -21,7 +21,7 @@
     
     
       
-        <title>GMM spatial models - torchspreg 0.1.4.dev4</title>
+        <title>GMM spatial models - torchspreg 0.1.4.dev7</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.4.dev4" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev4" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev7" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev7" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4.dev4
+            torchspreg 0.1.4.dev7
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.4.dev4" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev4" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev7" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev7" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4.dev4
+    torchspreg 0.1.4.dev7
   </label>
   
     <div class="md-nav__source">
@@ -1269,14 +1269,17 @@ Each model has a <code class="docutils literal notranslate"><span class="pre">_R
 <span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">libpysal</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">spreg</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">libpysal.graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">Graph</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">figstyle</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torchspreg</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">torchspreg</span><span class="w"> </span><span class="kn">import</span> <span class="n">RasterWeights</span><span class="p">,</span> <span class="n">dgp</span>
 
 <span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="ne">FutureWarning</span><span class="p">)</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">use</span><span class="p">()</span>
 
 <span class="n">gdf</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">read_file</span><span class="p">(</span><span class="n">libpysal</span><span class="o">.</span><span class="n">examples</span><span class="o">.</span><span class="n">get_path</span><span class="p">(</span><span class="s2">"columbus.shp"</span><span class="p">))</span>
 <span class="n">w</span> <span class="o">=</span> <span class="n">Graph</span><span class="o">.</span><span class="n">build_contiguity</span><span class="p">(</span><span class="n">gdf</span><span class="p">,</span> <span class="n">rook</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="s2">"r"</span><span class="p">)</span>
@@ -1486,7 +1489,22 @@ efficient when the errors are normal.</p>
 </div></div></div>
 </div>
 <p>The estimates agree within one GM standard error, and the IV standard errors
-are larger, most for <span class="math notranslate nohighlight">\(\rho\)</span>.</p>
+are larger, most for <span class="math notranslate nohighlight">\(\rho\)</span>. In the plot, each GM interval covers the ML
+estimate and is the wider of the two (the constant is left out):</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">figstyle</span><span class="o">.</span><span class="n">coefficients</span><span class="p">(</span>
+    <span class="p">{</span><span class="s2">"ML_Lag"</span><span class="p">:</span> <span class="p">(</span><span class="n">ml</span><span class="o">.</span><span class="n">betas</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">ml</span><span class="o">.</span><span class="n">std_err</span><span class="p">[</span><span class="mi">1</span><span class="p">:]),</span> <span class="s2">"GM_Lag"</span><span class="p">:</span> <span class="p">(</span><span class="n">gm</span><span class="o">.</span><span class="n">betas</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">gm</span><span class="o">.</span><span class="n">std_err</span><span class="p">[</span><span class="mi">1</span><span class="p">:])},</span>
+    <span class="n">names</span><span class="o">=</span><span class="n">gm</span><span class="o">.</span><span class="n">name_z</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span>
+<span class="p">);</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../_images/f4ec7e1cbb503b7046861f875b05eb32262b8400315022e011f97dabef0ef5ac.png"><img alt="../_images/f4ec7e1cbb503b7046861f875b05eb32262b8400315022e011f97dabef0ef5ac.png" height="331" src="../_images/f4ec7e1cbb503b7046861f875b05eb32262b8400315022e011f97dabef0ef5ac.png" width="635" />
+</a>
+</div>
+</div>
 <h2 id="why-heteroskedasticity-matters">Why heteroskedasticity matters<a class="headerlink" href="#why-heteroskedasticity-matters" title="Link to this heading">¶</a></h2>
 <p>Simulate 100 samples of a spatial error model whose error variance grows with
 <span class="math notranslate nohighlight">\(x^2\)</span> (<a class="reference internal" href="simulation.html"><span class="doc">Simulating spatial data</span></a>), and fit both estimators to each:</p>
@@ -1511,7 +1529,7 @@ are larger, most for <span class="math notranslate nohighlight">\(\rho\)</span>.
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>200 fits in 2.2 s
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>200 fits in 2.6 s
 </code></pre></div>
 </div>
 <div class="output text_html"><div>
@@ -1558,7 +1576,34 @@ are larger, most for <span class="math notranslate nohighlight">\(\rho\)</span>.
 </div></div></div>
 </div>
 <p>Both are unbiased (truth: slope 1, <span class="math notranslate nohighlight">\(\lambda = 0.5\)</span>). <code class="docutils literal notranslate"><span class="pre">GM_Error</span></code>’s standard
-error is too small by 40%; <code class="docutils literal notranslate"><span class="pre">GM_Error_Het</span></code>’s matches the sampling spread.</p>
+error is too small by 40%; <code class="docutils literal notranslate"><span class="pre">GM_Error_Het</span></code>’s matches the sampling spread. A
+trustworthy standard error sits on top of the spread; <code class="docutils literal notranslate"><span class="pre">GM_Error</span></code>’s falls well
+short:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">tab</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="n">yy</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">tab</span><span class="p">))[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">hlines</span><span class="p">(</span><span class="n">yy</span><span class="p">,</span> <span class="n">tab</span><span class="p">[</span><span class="s2">"mean std. error"</span><span class="p">],</span> <span class="n">tab</span><span class="p">[</span><span class="s2">"sd of slope"</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="n">figstyle</span><span class="o">.</span><span class="n">BASELINE</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">col</span><span class="p">,</span> <span class="n">label</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">([(</span><span class="s2">"sd of slope"</span><span class="p">,</span> <span class="s2">"spread of the 100 slope estimates"</span><span class="p">),</span>
+                                  <span class="p">(</span><span class="s2">"mean std. error"</span><span class="p">,</span> <span class="s2">"reported standard error (mean)"</span><span class="p">)]):</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">tab</span><span class="p">[</span><span class="n">col</span><span class="p">],</span> <span class="n">yy</span><span class="p">,</span> <span class="s2">"o"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">figstyle</span><span class="o">.</span><span class="n">CATEGORICAL</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">markersize</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span>
+            <span class="n">markeredgecolor</span><span class="o">=</span><span class="n">figstyle</span><span class="o">.</span><span class="n">SURFACE</span><span class="p">,</span> <span class="n">markeredgewidth</span><span class="o">=</span><span class="mf">1.2</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">(</span><span class="n">yy</span><span class="p">,</span> <span class="n">tab</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"y"</span><span class="p">,</span> <span class="n">labelcolor</span><span class="o">=</span><span class="n">figstyle</span><span class="o">.</span><span class="n">INK</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"y"</span><span class="p">,</span> <span class="n">visible</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">spines</span><span class="p">[</span><span class="s2">"left"</span><span class="p">]</span><span class="o">.</span><span class="n">set_visible</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">xmax</span> <span class="o">=</span> <span class="mf">1.1</span> <span class="o">*</span> <span class="n">tab</span><span class="p">[[</span><span class="s2">"sd of slope"</span><span class="p">,</span> <span class="s2">"mean std. error"</span><span class="p">]]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"standard error of the slope"</span><span class="p">,</span> <span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">xmax</span><span class="p">),</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">0.6</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">tab</span><span class="p">)</span> <span class="o">-</span> <span class="mf">0.4</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"lower center"</span><span class="p">,</span> <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">labelcolor</span><span class="o">=</span><span class="n">figstyle</span><span class="o">.</span><span class="n">INK</span><span class="p">);</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../_images/adc02da0dfcb0581a6f01210b5a98858e01f4739c95544ab16f43092dfead008.png"><img alt="../_images/adc02da0dfcb0581a6f01210b5a98858e01f4739c95544ab16f43092dfead008.png" height="240" src="../_images/adc02da0dfcb0581a6f01210b5a98858e01f4739c95544ab16f43092dfead008.png" width="663" />
+</a>
+</div>
+</div>
 
 
 
