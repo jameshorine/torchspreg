@@ -205,7 +205,8 @@ pinned in `ci/313-oldest.yaml`.
 Releases are cut by tagging `vX.Y.Z` on `main` by hand, after `dev` is
 promoted and CI on `main` is green. The `release.yml` workflow
 builds the distributions, checks that `CITATION.cff` has the tag's version and
-date, publishes to PyPI through trusted publishing, and creates a GitHub
+date, waits for the owner to approve the `pypi` environment (Review deployments
+on the run, #108), publishes to PyPI through trusted publishing, and creates a GitHub
 release with generated notes (or attaches the files to a release already
 published from GitHub's Releases page, #183). A conda-forge recipe
 (staged-recipes) will follow the first PyPI release.
