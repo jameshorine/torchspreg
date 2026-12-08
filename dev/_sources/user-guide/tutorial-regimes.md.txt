@@ -143,7 +143,7 @@ def by_regime(m, k=6):
 
 
 print(f"joint Chow test: {ols.chow.joint[0]:.1f}, p = {ols.chow.joint[1]:.1e}")
-by_regime(ols).round(3)
+figstyle.with_p(by_regime(ols))
 ```
 
 The coefficients differ jointly. One by one, `RD90`, `PS90` and `UE90` differ;
@@ -156,7 +156,7 @@ The spatial diagnostics of the residuals, on the full $W$:
 pd.DataFrame({t: getattr(ols, a)[-2:] for t, a in [
     ("Moran's I (z)", "moran_res"), ("LM lag", "lm_lag"),
     ("robust LM lag", "rlm_lag"), ("LM error", "lm_error"),
-    ("robust LM error", "rlm_error")]}, index=["statistic", "p"]).T.round(4)
+    ("robust LM error", "rlm_error")]}, index=["statistic", "p"]).T.pipe(figstyle.with_p)
 ```
 
 The residuals remain spatially correlated. Robust LM error is significant and
@@ -211,8 +211,8 @@ regime:
 
 ```{code-cell} ipython3
 kb = pd.DataFrame({r: m.koenker_bassett for r, m in ols.multi.items()}).T
-kb.rename(index={0: "rest", 1: "South"}).astype(
-    {"kb": float, "df": int, "pvalue": float}).round(4)
+figstyle.with_p(kb.rename(index={0: "rest", 1: "South"}).astype(
+    {"kb": float, "df": int, "pvalue": float}), "pvalue")
 ```
 
 `GM_Error_Het_Regimes` estimates the error model by GMM with standard errors
@@ -225,7 +225,7 @@ het = torchspreg.GM_Error_Het_Regimes(y, x, sth, w, regime_err_sep=True,
 lam, lam_test = spatial(het)[:2], het.chow.regi[6]
 print(f"lambda: rest {lam[0]:.3f}, South {lam[1]:.3f}; "
       f"Chow {lam_test[0]:.3f}, p = {lam_test[1]:.3f}")
-by_regime(het).round(3)
+figstyle.with_p(by_regime(het))
 ```
 
 The larger spatial parameter in the South holds without the constant
@@ -233,7 +233,7 @@ variance. The Chow p-values of the coefficients in every model:
 
 ```{code-cell} ipython3
 models = {"OLS": ols, **fits, "GM het": het}
-pd.DataFrame({k: by_regime(m)["p"] for k, m in models.items()}).round(3)
+pd.DataFrame({k: by_regime(m)["p"] for k, m in models.items()}).map(figstyle.pvalue)
 ```
 
 The answer holds in every model: `RD90`, `PS90` and `UE90` differ between the
@@ -398,7 +398,7 @@ rows.append({"model": "endogenous", "quantity": "labels (same partition)",
              "max rel. diff.": 0.0 if same else 1.0, "rtol": 0.0, "ok": same})
 checks = pd.DataFrame(rows)
 print(f"all {len(checks)} checks pass: {checks.ok.all()}")
-checks
+checks.set_index(["model", "quantity"])
 ```
 
 One statistic differs by design. With separate regressions, spreg computes

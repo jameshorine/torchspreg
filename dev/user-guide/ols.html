@@ -21,7 +21,7 @@
     
     
       
-        <title>OLS with spatial diagnostics - torchspreg 0.1.4.dev7</title>
+        <title>OLS with spatial diagnostics - torchspreg 0.1.4.dev9</title>
       
     
     
@@ -45,7 +45,7 @@
         <link rel="stylesheet" type="text/css" href="../_static/sphinx_immaterial_theme.6efbe22605a23fcd6.min.css?v=b2ceb110" />
         <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
         <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
-        <link rel="stylesheet" type="text/css" href="../_static/outputs.css?v=a9863001" />
+        <link rel="stylesheet" type="text/css" href="../_static/outputs.css?v=e86095d7" />
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.4.dev7" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev7" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev9" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev9" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4.dev7
+            torchspreg 0.1.4.dev9
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.4.dev7" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev7" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev9" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev9" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4.dev7
+    torchspreg 0.1.4.dev9
   </label>
   
     <div class="md-nav__source">
@@ -1363,28 +1363,28 @@ spatial error model is the next step (<a class="reference internal" href="gmm.ht
   <tbody>
     <tr>
       <th>lm_error</th>
-      <td>3.097094</td>
-      <td>3.097094</td>
+      <td>3.097</td>
+      <td>3.097</td>
     </tr>
     <tr>
       <th>lm_lag</th>
-      <td>0.981552</td>
-      <td>0.981552</td>
+      <td>0.9816</td>
+      <td>0.9816</td>
     </tr>
     <tr>
       <th>rlm_error</th>
-      <td>3.209187</td>
-      <td>3.209187</td>
+      <td>3.209</td>
+      <td>3.209</td>
     </tr>
     <tr>
       <th>rlm_lag</th>
-      <td>1.093645</td>
-      <td>1.093645</td>
+      <td>1.094</td>
+      <td>1.094</td>
     </tr>
     <tr>
       <th>lm_sarma</th>
-      <td>4.190739</td>
-      <td>4.190739</td>
+      <td>4.191</td>
+      <td>4.191</td>
     </tr>
   </tbody>
 </table>
@@ -1431,9 +1431,9 @@ a unit diagonal:</p>
   <tbody>
     <tr>
       <th>CONSTANT</th>
-      <td>13.1918</td>
-      <td>14.3464</td>
-      <td>14.5839</td>
+      <td>13.19</td>
+      <td>14.35</td>
+      <td>14.58</td>
     </tr>
     <tr>
       <th>INC</th>
@@ -1480,12 +1480,15 @@ by little (the constant is left out so the slopes are readable):</p>
 <span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
 <span class="n">big</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">OLS</span><span class="p">(</span><span class="n">ys</span><span class="o">.</span><span class="n">numpy</span><span class="p">(),</span> <span class="n">xs</span><span class="o">.</span><span class="n">numpy</span><span class="p">(),</span> <span class="n">op</span><span class="p">,</span> <span class="n">spat_diag</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">moran</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"n = </span><span class="si">{</span><span class="n">op</span><span class="o">.</span><span class="n">n</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> in </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">t0</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> s"</span><span class="p">)</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span><span class="nb">getattr</span><span class="p">(</span><span class="n">big</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tests</span><span class="p">],</span> <span class="n">index</span><span class="o">=</span><span class="n">tests</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"statistic"</span><span class="p">,</span> <span class="s2">"p"</span><span class="p">])</span>
+<span class="n">lm_names</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"lm_error"</span><span class="p">:</span> <span class="s2">"LM error"</span><span class="p">,</span> <span class="s2">"lm_lag"</span><span class="p">:</span> <span class="s2">"LM lag"</span><span class="p">,</span> <span class="s2">"rlm_error"</span><span class="p">:</span> <span class="s2">"robust LM error"</span><span class="p">,</span>
+            <span class="s2">"rlm_lag"</span><span class="p">:</span> <span class="s2">"robust LM lag"</span><span class="p">,</span> <span class="s2">"lm_sarma"</span><span class="p">:</span> <span class="s2">"LM SARMA"</span><span class="p">}</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">with_p</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span><span class="nb">getattr</span><span class="p">(</span><span class="n">big</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tests</span><span class="p">],</span>
+                             <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="n">lm_names</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tests</span><span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"statistic"</span><span class="p">,</span> <span class="s2">"p"</span><span class="p">]))</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 250,000 in 0.15 s
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 250,000 in 0.12 s
 </code></pre></div>
 </div>
 <div class="output text_html"><div>
@@ -1512,29 +1515,29 @@ by little (the constant is left out so the slopes are readable):</p>
   </thead>
   <tbody>
     <tr>
-      <th>lm_error</th>
-      <td>8487.080846</td>
-      <td>0.000000</td>
+      <th>LM error</th>
+      <td>8,487</td>
+      <td>&lt; 1e-16</td>
     </tr>
     <tr>
-      <th>lm_lag</th>
-      <td>2623.560809</td>
-      <td>0.000000</td>
+      <th>LM lag</th>
+      <td>2,624</td>
+      <td>&lt; 1e-16</td>
     </tr>
     <tr>
-      <th>rlm_error</th>
-      <td>5866.590327</td>
-      <td>0.000000</td>
+      <th>robust LM error</th>
+      <td>5,867</td>
+      <td>&lt; 1e-16</td>
     </tr>
     <tr>
-      <th>rlm_lag</th>
-      <td>3.070291</td>
-      <td>0.079735</td>
+      <th>robust LM lag</th>
+      <td>3.07</td>
+      <td>0.07974</td>
     </tr>
     <tr>
-      <th>lm_sarma</th>
-      <td>8490.151136</td>
-      <td>0.000000</td>
+      <th>LM SARMA</th>
+      <td>8,490</td>
+      <td>&lt; 1e-16</td>
     </tr>
   </tbody>
 </table>

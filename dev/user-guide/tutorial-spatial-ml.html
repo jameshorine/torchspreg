@@ -21,7 +21,7 @@
     
     
       
-        <title>Tutorial: the spatial likelihood as a PyTorch loss - torchspreg 0.1.4.dev7</title>
+        <title>Tutorial: the spatial likelihood as a PyTorch loss - torchspreg 0.1.4.dev9</title>
       
     
     
@@ -45,7 +45,7 @@
         <link rel="stylesheet" type="text/css" href="../_static/sphinx_immaterial_theme.6efbe22605a23fcd6.min.css?v=b2ceb110" />
         <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
         <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
-        <link rel="stylesheet" type="text/css" href="../_static/outputs.css?v=a9863001" />
+        <link rel="stylesheet" type="text/css" href="../_static/outputs.css?v=e86095d7" />
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.4.dev7" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev7" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev9" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev9" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4.dev7
+            torchspreg 0.1.4.dev9
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.4.dev7" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev7" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev9" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev9" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4.dev7
+    torchspreg 0.1.4.dev9
   </label>
   
     <div class="md-nav__source">
@@ -1580,35 +1580,35 @@ specification as the reference. Every model on this page uses
   <tbody>
     <tr>
       <th>CONSTANT</th>
-      <td>1.0</td>
-      <td>0.923460</td>
-      <td>0.923460</td>
-      <td>0.923460</td>
-      <td>0.056287</td>
+      <td>1</td>
+      <td>0.9235</td>
+      <td>0.9235</td>
+      <td>0.9235</td>
+      <td>0.05629</td>
     </tr>
     <tr>
       <th>x1</th>
-      <td>2.0</td>
-      <td>1.962117</td>
-      <td>1.962117</td>
-      <td>1.962117</td>
-      <td>0.032867</td>
+      <td>2</td>
+      <td>1.962</td>
+      <td>1.962</td>
+      <td>1.962</td>
+      <td>0.03287</td>
     </tr>
     <tr>
       <th>x2</th>
-      <td>-1.0</td>
-      <td>-1.032431</td>
-      <td>-1.032431</td>
-      <td>-1.032431</td>
-      <td>0.033476</td>
+      <td>-1</td>
+      <td>-1.032</td>
+      <td>-1.032</td>
+      <td>-1.032</td>
+      <td>0.03348</td>
     </tr>
     <tr>
       <th>W_dep_var</th>
       <td>0.5</td>
-      <td>0.533243</td>
-      <td>0.533243</td>
-      <td>0.533243</td>
-      <td>0.022830</td>
+      <td>0.5332</td>
+      <td>0.5332</td>
+      <td>0.5332</td>
+      <td>0.02283</td>
     </tr>
   </tbody>
 </table>
@@ -1888,16 +1888,16 @@ from <span class="math notranslate nohighlight">\(x\)</span> and <span class="ma
     </tr>
     <tr>
       <th>MLP, no rho</th>
-      <td>0.000</td>
+      <td>0</td>
       <td>NaN</td>
       <td>1.057</td>
-      <td>0.700</td>
+      <td>0.7</td>
     </tr>
     <tr>
       <th>true f, rho</th>
-      <td>0.500</td>
+      <td>0.5</td>
       <td>NaN</td>
-      <td>0.000</td>
+      <td>0</td>
       <td>0.548</td>
     </tr>
     <tr>
@@ -1905,7 +1905,7 @@ from <span class="math notranslate nohighlight">\(x\)</span> and <span class="ma
       <td>0.491</td>
       <td>0.017</td>
       <td>0.032</td>
-      <td>0.550</td>
+      <td>0.55</td>
     </tr>
   </tbody>
 </table>
@@ -2015,7 +2015,7 @@ linear model, but worse than MLP + <span class="math notranslate nohighlight">\(
       <th>MLP + rho</th>
       <td>0.99</td>
       <td>0.01</td>
-      <td>0.00</td>
+      <td>0</td>
     </tr>
     <tr>
       <th>ML_Lag (linear)</th>
@@ -2026,7 +2026,7 @@ linear model, but worse than MLP + <span class="math notranslate nohighlight">\(
     <tr>
       <th>MLP, no rho</th>
       <td>1.12</td>
-      <td>0.90</td>
+      <td>0.9</td>
       <td>1.01</td>
     </tr>
   </tbody>
@@ -2167,20 +2167,20 @@ counties:</p>
       <th>HR90</th>
       <td>6.18</td>
       <td>6.64</td>
-      <td>0.00</td>
+      <td>0</td>
       <td>71.38</td>
     </tr>
     <tr>
       <th>RD90</th>
-      <td>0.00</td>
-      <td>1.00</td>
+      <td>0</td>
+      <td>1</td>
       <td>-2.41</td>
       <td>5.58</td>
     </tr>
     <tr>
       <th>PS90</th>
-      <td>-0.00</td>
-      <td>1.00</td>
+      <td>-0</td>
+      <td>1</td>
       <td>-3.84</td>
       <td>4.21</td>
     </tr>
@@ -2188,7 +2188,7 @@ counties:</p>
       <th>UE90</th>
       <td>6.65</td>
       <td>3.06</td>
-      <td>0.00</td>
+      <td>0</td>
       <td>30.53</td>
     </tr>
     <tr>
@@ -2201,9 +2201,9 @@ counties:</p>
     <tr>
       <th>MA90</th>
       <td>34.41</td>
-      <td>3.60</td>
-      <td>20.00</td>
-      <td>55.40</td>
+      <td>3.6</td>
+      <td>20</td>
+      <td>55.4</td>
     </tr>
   </tbody>
 </table>
@@ -2340,45 +2340,45 @@ stray output (#117, part 1) is discarded again.</p>
   <tbody>
     <tr>
       <th>CONSTANT</th>
-      <td>4.720896</td>
-      <td>4.720896</td>
-      <td>4.720896</td>
+      <td>4.721</td>
+      <td>4.721</td>
+      <td>4.721</td>
     </tr>
     <tr>
       <th>RD90</th>
-      <td>3.786203</td>
-      <td>3.786203</td>
-      <td>3.786203</td>
+      <td>3.786</td>
+      <td>3.786</td>
+      <td>3.786</td>
     </tr>
     <tr>
       <th>PS90</th>
-      <td>1.330821</td>
-      <td>1.330821</td>
-      <td>1.330821</td>
+      <td>1.331</td>
+      <td>1.331</td>
+      <td>1.331</td>
     </tr>
     <tr>
       <th>UE90</th>
-      <td>-0.307103</td>
-      <td>-0.307103</td>
-      <td>-0.307103</td>
+      <td>-0.3071</td>
+      <td>-0.3071</td>
+      <td>-0.3071</td>
     </tr>
     <tr>
       <th>DV90</th>
-      <td>0.544018</td>
-      <td>0.544018</td>
-      <td>0.544018</td>
+      <td>0.544</td>
+      <td>0.544</td>
+      <td>0.544</td>
     </tr>
     <tr>
       <th>MA90</th>
-      <td>-0.058183</td>
-      <td>-0.058183</td>
-      <td>-0.058183</td>
+      <td>-0.05818</td>
+      <td>-0.05818</td>
+      <td>-0.05818</td>
     </tr>
     <tr>
       <th>W_HR90</th>
-      <td>0.259477</td>
-      <td>0.259477</td>
-      <td>0.259477</td>
+      <td>0.2595</td>
+      <td>0.2595</td>
+      <td>0.2595</td>
     </tr>
   </tbody>
 </table>
@@ -2397,7 +2397,7 @@ stray output (#117, part 1) is discarded again.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>check: max |GD - ML_Lag| = 4.2e-08, max |ML_Lag - spreg| = 1.2e-10, |log L difference| = 1.8e-12, all &lt; 1e-05: True
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>check: max |GD - ML_Lag| = 4.3e-08, max |ML_Lag - spreg| = 3.4e-10, |log L difference| = 1.8e-12, all &lt; 1e-05: True
 </code></pre></div>
 </div>
 </div>
@@ -2425,8 +2425,8 @@ stray output (#117, part 1) is discarded again.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>lambda: gradient descent 0.326136696, ML_Error 0.326136696, spreg 0.326136698
-check: max |GD - ML_Error| = 5.4e-09, max |ML_Error - spreg| = 1.6e-08, both &lt; 1e-05: True
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>lambda: gradient descent 0.326136696, ML_Error 0.326136696, spreg 0.326136736
+check: max |GD - ML_Error| = 5.4e-09, max |ML_Error - spreg| = 3.4e-07, both &lt; 1e-05: True
 </code></pre></div>
 </div>
 </div>
@@ -2491,16 +2491,16 @@ maximum. AIC counts the parameters of <span class="math notranslate nohighlight"
     <tr>
       <th>ML_Lag (linear)</th>
       <td>0.259</td>
-      <td>-9310.067</td>
+      <td>-9,310</td>
       <td>7</td>
-      <td>18634.133</td>
+      <td>18,634</td>
     </tr>
     <tr>
       <th>MLP + rho</th>
       <td>0.285</td>
-      <td>-9156.050</td>
+      <td>-9,156</td>
       <td>58</td>
-      <td>18428.100</td>
+      <td>18,428</td>
     </tr>
   </tbody>
 </table>
@@ -2554,43 +2554,43 @@ is not what drives the spatial dependence.</p></li>
       <th>1. linear, simulated</th>
       <td>900</td>
       <td>600</td>
-      <td>0.343</td>
-      <td>0.572</td>
+      <td>0.229</td>
+      <td>0.382</td>
     </tr>
     <tr>
       <th>2. MLP + rho, simulated</th>
       <td>1600</td>
       <td>1500</td>
-      <td>2.433</td>
-      <td>1.622</td>
+      <td>1.81</td>
+      <td>1.206</td>
     </tr>
     <tr>
       <th>2. MLP, no rho, simulated</th>
       <td>1600</td>
       <td>1500</td>
-      <td>2.293</td>
-      <td>1.529</td>
+      <td>1.74</td>
+      <td>1.16</td>
     </tr>
     <tr>
       <th>3. linear, NCOVR</th>
       <td>3085</td>
       <td>1000</td>
-      <td>0.532</td>
-      <td>0.532</td>
+      <td>0.379</td>
+      <td>0.379</td>
     </tr>
     <tr>
       <th>3. linear error, NCOVR</th>
       <td>3085</td>
       <td>1000</td>
-      <td>0.594</td>
-      <td>0.594</td>
+      <td>0.424</td>
+      <td>0.424</td>
     </tr>
     <tr>
       <th>3. MLP + rho, NCOVR</th>
       <td>3085</td>
       <td>800</td>
-      <td>0.691</td>
-      <td>0.864</td>
+      <td>0.508</td>
+      <td>0.636</td>
     </tr>
   </tbody>
 </table>
@@ -2608,7 +2608,9 @@ results:</p>
       <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">rec</span><span class="p">[</span><span class="s1">'design'</span><span class="p">][</span><span class="s1">'timed_epochs'</span><span class="p">]</span><span class="si">}</span><span class="s2"> timed epochs after </span><span class="si">{</span><span class="n">rec</span><span class="p">[</span><span class="s1">'design'</span><span class="p">][</span><span class="s1">'warmup_epochs'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="n">dev</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rec</span><span class="p">[</span><span class="s2">"results"</span><span class="p">])</span>
 <span class="n">dev</span><span class="p">[</span><span class="s2">"ms / epoch"</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1e3</span> <span class="o">*</span> <span class="n">dev</span><span class="p">[</span><span class="s2">"epoch_median_s"</span><span class="p">]</span>
-<span class="n">dev</span><span class="p">[[</span><span class="s2">"n"</span><span class="p">,</span> <span class="s2">"device"</span><span class="p">,</span> <span class="s2">"dtype"</span><span class="p">,</span> <span class="s2">"setup_s"</span><span class="p">,</span> <span class="s2">"ms / epoch"</span><span class="p">,</span> <span class="s2">"peak_memory_gib"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">dev</span> <span class="o">=</span> <span class="n">dev</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"setup_s"</span><span class="p">:</span> <span class="s2">"setup (s)"</span><span class="p">,</span> <span class="s2">"peak_memory_gib"</span><span class="p">:</span> <span class="s2">"peak memory (GiB)"</span><span class="p">})</span>
+<span class="n">dev</span><span class="p">[</span><span class="s2">"n"</span><span class="p">]</span> <span class="o">=</span> <span class="n">dev</span><span class="p">[</span><span class="s2">"n"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="s2">"</span><span class="si">{:,}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">)</span>
+<span class="n">dev</span><span class="o">.</span><span class="n">set_index</span><span class="p">([</span><span class="s2">"n"</span><span class="p">,</span> <span class="s2">"device"</span><span class="p">,</span> <span class="s2">"dtype"</span><span class="p">])[[</span><span class="s2">"setup (s)"</span><span class="p">,</span> <span class="s2">"ms / epoch"</span><span class="p">,</span> <span class="s2">"peak memory (GiB)"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -2634,94 +2636,83 @@ results:</p>
   <thead>
     <tr style="text-align: right;">
       <th></th>
+      <th></th>
+      <th></th>
+      <th>setup (s)</th>
+      <th>ms / epoch</th>
+      <th>peak memory (GiB)</th>
+    </tr>
+    <tr>
       <th>n</th>
       <th>device</th>
       <th>dtype</th>
-      <th>setup_s</th>
-      <th>ms / epoch</th>
-      <th>peak_memory_gib</th>
+      <th></th>
+      <th></th>
+      <th></th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <th>0</th>
-      <td>1600</td>
-      <td>cpu</td>
-      <td>float64</td>
+      <th rowspan="3" valign="top">1,600</th>
+      <th rowspan="2" valign="top">cpu</th>
+      <th>float64</th>
       <td>0.03</td>
       <td>1.04</td>
       <td>0.42</td>
     </tr>
     <tr>
-      <th>1</th>
-      <td>1600</td>
-      <td>cpu</td>
-      <td>float32</td>
+      <th>float32</th>
       <td>0.02</td>
       <td>0.74</td>
       <td>0.42</td>
     </tr>
     <tr>
-      <th>2</th>
-      <td>1600</td>
-      <td>mps</td>
-      <td>float32</td>
+      <th>mps</th>
+      <th>float32</th>
       <td>0.16</td>
-      <td>1.90</td>
+      <td>1.9</td>
       <td>0.44</td>
     </tr>
     <tr>
-      <th>3</th>
-      <td>40000</td>
-      <td>cpu</td>
-      <td>float64</td>
+      <th rowspan="3" valign="top">40,000</th>
+      <th rowspan="2" valign="top">cpu</th>
+      <th>float64</th>
       <td>0.44</td>
       <td>9.52</td>
       <td>0.48</td>
     </tr>
     <tr>
-      <th>4</th>
-      <td>40000</td>
-      <td>cpu</td>
-      <td>float32</td>
+      <th>float32</th>
       <td>0.22</td>
       <td>4.96</td>
       <td>0.45</td>
     </tr>
     <tr>
-      <th>5</th>
-      <td>40000</td>
-      <td>mps</td>
-      <td>float32</td>
+      <th>mps</th>
+      <th>float32</th>
       <td>0.34</td>
       <td>6.78</td>
       <td>0.48</td>
     </tr>
     <tr>
-      <th>6</th>
-      <td>1000000</td>
-      <td>cpu</td>
-      <td>float64</td>
-      <td>18.10</td>
-      <td>294.17</td>
+      <th rowspan="3" valign="top">1,000,000</th>
+      <th rowspan="2" valign="top">cpu</th>
+      <th>float64</th>
+      <td>18.1</td>
+      <td>294.2</td>
       <td>2.49</td>
     </tr>
     <tr>
-      <th>7</th>
-      <td>1000000</td>
-      <td>cpu</td>
-      <td>float32</td>
+      <th>float32</th>
       <td>10.04</td>
-      <td>125.61</td>
+      <td>125.6</td>
       <td>1.59</td>
     </tr>
     <tr>
-      <th>8</th>
-      <td>1000000</td>
-      <td>mps</td>
-      <td>float32</td>
+      <th>mps</th>
+      <th>float32</th>
       <td>8.09</td>
-      <td>124.65</td>
+      <td>124.7</td>
       <td>1.74</td>
     </tr>
   </tbody>

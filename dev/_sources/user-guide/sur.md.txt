@@ -110,7 +110,7 @@ tsls = torchspreg.ThreeSLS(
     ["HR80", "HR90"], [["PS80", "UE80"], ["PS90", "UE90"]],
     [["RD80"], ["RD90"]], [["FP79"], ["FP89"]], df=gdf, name_ds="NCOVR",
 )
-pd.DataFrame({r: tsls.b3SLS[r].ravel() for r in tsls.b3SLS},
+pd.DataFrame({tsls.name_bigy[r]: tsls.b3SLS[r].ravel() for r in tsls.b3SLS},
              index=["CONSTANT", "PS", "UE", "RD"]).round(4)
 ```
 
@@ -127,7 +127,7 @@ south = torchspreg.SUR(
     df=gdf, regimes=gdf["SOUTH"].tolist(), name_regimes="SOUTH",
 )
 joint, regi = south.chow_regimes[0]
-pd.DataFrame(regi, index=south.name_x_r[0], columns=["chi2", "p"]).round(4)
+figstyle.with_p(pd.DataFrame(regi, index=south.name_x_r[0], columns=["chi2", "p"]))
 ```
 
 ## At scale

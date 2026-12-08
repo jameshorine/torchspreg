@@ -148,7 +148,8 @@ correlation {cite:p}`baltagi2003`. The facades run them as spreg does:
 
 ```{code-cell} ipython3
 pooled = torchspreg.PooledOLS(y, x, w, spat_diag=False)
-torchspreg.BSK_tests(pooled, w)  # refits RE and the spatial error model as needed
+bsk = torchspreg.BSK_tests(pooled, w)  # refits RE and the spatial error model as needed
+figstyle.with_p(bsk.set_index("Test").rename_axis(None), "p-value")
 ```
 
 `LMC_RE` takes its traces from the ML variance instead of spreg's dense

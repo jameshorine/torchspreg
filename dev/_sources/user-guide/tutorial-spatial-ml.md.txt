@@ -564,7 +564,9 @@ print(f"{rec['environment']['cpu']}, torch {rec['environment']['packages']['torc
       f"{rec['design']['timed_epochs']} timed epochs after {rec['design']['warmup_epochs']}")
 dev = pd.DataFrame(rec["results"])
 dev["ms / epoch"] = 1e3 * dev["epoch_median_s"]
-dev[["n", "device", "dtype", "setup_s", "ms / epoch", "peak_memory_gib"]].round(2)
+dev = dev.rename(columns={"setup_s": "setup (s)", "peak_memory_gib": "peak memory (GiB)"})
+dev["n"] = dev["n"].map("{:,}".format)
+dev.set_index(["n", "device", "dtype"])[["setup (s)", "ms / epoch", "peak memory (GiB)"]].round(2)
 ```
 
 - At 1,600 cells the CPU is faster than MPS in both dtypes.

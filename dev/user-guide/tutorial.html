@@ -21,7 +21,7 @@
     
     
       
-        <title>Tutorial: county homicide rates - torchspreg 0.1.4.dev7</title>
+        <title>Tutorial: county homicide rates - torchspreg 0.1.4.dev9</title>
       
     
     
@@ -45,7 +45,7 @@
         <link rel="stylesheet" type="text/css" href="../_static/sphinx_immaterial_theme.6efbe22605a23fcd6.min.css?v=b2ceb110" />
         <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
         <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
-        <link rel="stylesheet" type="text/css" href="../_static/outputs.css?v=a9863001" />
+        <link rel="stylesheet" type="text/css" href="../_static/outputs.css?v=e86095d7" />
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.4.dev7" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev7" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev9" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev9" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4.dev7
+            torchspreg 0.1.4.dev9
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.4.dev7" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev7" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev9" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev9" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4.dev7
+    torchspreg 0.1.4.dev9
   </label>
   
     <div class="md-nav__source">
@@ -1429,7 +1429,7 @@ spillover) <span class="bibtex-citation" id="id3">[<a class="reference internal"
     <tr>
       <th>PS90</th>
       <td>1.807</td>
-      <td>0.520</td>
+      <td>0.52</td>
       <td>2.327</td>
     </tr>
     <tr>
@@ -1518,7 +1518,7 @@ against OLS has one degree of freedom:</p>
     <span class="n">rows</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"spatial parameter"</span><span class="p">:</span> <span class="n">param</span><span class="p">,</span> <span class="s2">"log L"</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">logll</span><span class="p">,</span> <span class="s2">"AIC"</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">aic</span><span class="p">,</span>
                    <span class="s2">"LR vs OLS"</span><span class="p">:</span> <span class="n">lr</span> <span class="k">if</span> <span class="n">param</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
                    <span class="s2">"p"</span><span class="p">:</span> <span class="n">chi2</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="n">lr</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="n">param</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">}</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">with_p</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">))</span>
 </code></pre></div>
 </div>
 </div>
@@ -1552,26 +1552,26 @@ against OLS has one degree of freedom:</p>
     <tr>
       <th>OLS</th>
       <td>NaN</td>
-      <td>-4497.372</td>
-      <td>9006.744</td>
+      <td>-4,497</td>
+      <td>9,007</td>
       <td>NaN</td>
       <td>NaN</td>
     </tr>
     <tr>
       <th>lag</th>
-      <td>0.231</td>
-      <td>-4474.661</td>
-      <td>8963.322</td>
-      <td>45.421</td>
-      <td>0.0</td>
+      <td>0.2315</td>
+      <td>-4,475</td>
+      <td>8,963</td>
+      <td>45.42</td>
+      <td>1.6e-11</td>
     </tr>
     <tr>
       <th>error</th>
-      <td>0.298</td>
-      <td>-4471.384</td>
-      <td>8954.767</td>
-      <td>51.977</td>
-      <td>0.0</td>
+      <td>0.2981</td>
+      <td>-4,471</td>
+      <td>8,955</td>
+      <td>51.98</td>
+      <td>5.6e-13</td>
     </tr>
   </tbody>
 </table>
@@ -1706,7 +1706,7 @@ test rejects that restriction:</p>
     <tr>
       <th>PS90</th>
       <td>1.399</td>
-      <td>1.190</td>
+      <td>1.19</td>
       <td>2.589</td>
     </tr>
     <tr>
@@ -1718,7 +1718,7 @@ test rejects that restriction:</p>
     <tr>
       <th>DV90</th>
       <td>0.549</td>
-      <td>-0.060</td>
+      <td>-0.06</td>
       <td>0.489</td>
     </tr>
     <tr>
@@ -1790,13 +1790,13 @@ that allow the variance to differ across counties <span class="bibtex-citation" 
     <tr>
       <th>PS90</th>
       <td>1.763</td>
-      <td>1.780</td>
+      <td>1.78</td>
       <td>0.226</td>
       <td>0.355</td>
     </tr>
     <tr>
       <th>UE90</th>
-      <td>-0.380</td>
+      <td>-0.38</td>
       <td>-0.393</td>
       <td>0.079</td>
       <td>0.097</td>
@@ -1871,20 +1871,20 @@ from products with <span class="math notranslate nohighlight">\(W\)</span> alone
   <tbody>
     <tr>
       <th>CONSTANT</th>
-      <td>6.5183</td>
-      <td>6.5139</td>
+      <td>6.518</td>
+      <td>6.514</td>
       <td>-0.0022</td>
     </tr>
     <tr>
       <th>RD90</th>
-      <td>4.3951</td>
-      <td>4.3948</td>
+      <td>4.395</td>
+      <td>4.395</td>
       <td>-0.0013</td>
     </tr>
     <tr>
       <th>PS90</th>
-      <td>1.7631</td>
-      <td>1.7627</td>
+      <td>1.763</td>
+      <td>1.763</td>
       <td>-0.0014</td>
     </tr>
     <tr>
@@ -1895,9 +1895,9 @@ from products with <span class="math notranslate nohighlight">\(W\)</span> alone
     </tr>
     <tr>
       <th>DV90</th>
-      <td>0.4920</td>
+      <td>0.492</td>
       <td>0.4921</td>
-      <td>0.0005</td>
+      <td>5.0e-04</td>
     </tr>
     <tr>
       <th>MA90</th>

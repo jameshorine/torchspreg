@@ -21,7 +21,7 @@
     
     
       
-        <title>Spatial regimes - torchspreg 0.1.4.dev7</title>
+        <title>Spatial regimes - torchspreg 0.1.4.dev9</title>
       
     
     
@@ -45,7 +45,7 @@
         <link rel="stylesheet" type="text/css" href="../_static/sphinx_immaterial_theme.6efbe22605a23fcd6.min.css?v=b2ceb110" />
         <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
         <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
-        <link rel="stylesheet" type="text/css" href="../_static/outputs.css?v=a9863001" />
+        <link rel="stylesheet" type="text/css" href="../_static/outputs.css?v=e86095d7" />
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.4.dev7" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev7" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev9" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev9" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4.dev7
+            torchspreg 0.1.4.dev9
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.4.dev7" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev7" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev9" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev9" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4.dev7
+    torchspreg 0.1.4.dev9
   </label>
   
     <div class="md-nav__source">
@@ -1378,18 +1378,18 @@ Impacts computed using the 'simple' method.
   <tbody>
     <tr>
       <th>CONSTANT</th>
-      <td>3.617658</td>
-      <td>0.057169</td>
+      <td>3.618</td>
+      <td>0.05717</td>
     </tr>
     <tr>
       <th>INC</th>
-      <td>1.276768</td>
-      <td>0.258501</td>
+      <td>1.277</td>
+      <td>0.2585</td>
     </tr>
     <tr>
       <th>CRIME</th>
-      <td>3.003479</td>
-      <td>0.083086</td>
+      <td>3.003</td>
+      <td>0.08309</td>
     </tr>
   </tbody>
 </table>
@@ -1427,7 +1427,7 @@ among its own observations (spreg’s <code class="docutils literal notranslate"
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">sep</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">ML_Lag_Regimes</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">gdf</span><span class="p">[</span><span class="s2">"NSA"</span><span class="p">],</span> <span class="n">w</span><span class="p">,</span> <span class="n">regime_lag_sep</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="o">**</span><span class="n">names</span><span class="p">)</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">r</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">betas</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span> <span class="k">for</span> <span class="n">r</span><span class="p">,</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">sep</span><span class="o">.</span><span class="n">multi</span><span class="o">.</span><span class="n">items</span><span class="p">()},</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">regime_names</span><span class="p">[</span><span class="n">r</span><span class="p">]:</span> <span class="n">m</span><span class="o">.</span><span class="n">betas</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span> <span class="k">for</span> <span class="n">r</span><span class="p">,</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">sep</span><span class="o">.</span><span class="n">multi</span><span class="o">.</span><span class="n">items</span><span class="p">()},</span>
              <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"CONSTANT"</span><span class="p">,</span> <span class="s2">"INC"</span><span class="p">,</span> <span class="s2">"CRIME"</span><span class="p">,</span> <span class="s2">"rho"</span><span class="p">])</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 </code></pre></div>
 </div>
@@ -1451,15 +1451,15 @@ among its own observations (spreg’s <code class="docutils literal notranslate"
   <thead>
     <tr style="text-align: right;">
       <th></th>
-      <th>0</th>
-      <th>1</th>
+      <th>South</th>
+      <th>North</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <th>CONSTANT</th>
       <td>9.127</td>
-      <td>51.419</td>
+      <td>51.42</td>
     </tr>
     <tr>
       <th>INC</th>
@@ -1468,7 +1468,7 @@ among its own observations (spreg’s <code class="docutils literal notranslate"
     </tr>
     <tr>
       <th>CRIME</th>
-      <td>-0.090</td>
+      <td>-0.09</td>
       <td>-0.661</td>
     </tr>
     <tr>
@@ -1521,13 +1521,13 @@ written:</p>
   <tbody>
     <tr>
       <th>0_CONSTANT</th>
-      <td>11.6760</td>
-      <td>13.3961</td>
+      <td>11.68</td>
+      <td>13.4</td>
     </tr>
     <tr>
       <th>0_INC</th>
-      <td>1.7944</td>
-      <td>1.7318</td>
+      <td>1.794</td>
+      <td>1.732</td>
     </tr>
     <tr>
       <th>0_CRIME</th>
@@ -1536,8 +1536,8 @@ written:</p>
     </tr>
     <tr>
       <th>1_CONSTANT</th>
-      <td>59.5434</td>
-      <td>57.2792</td>
+      <td>59.54</td>
+      <td>57.28</td>
     </tr>
     <tr>
       <th>1_INC</th>
@@ -1551,7 +1551,7 @@ written:</p>
     </tr>
     <tr>
       <th>lambda</th>
-      <td>0.2250</td>
+      <td>0.225</td>
       <td>0.1641</td>
     </tr>
   </tbody>
@@ -1580,12 +1580,14 @@ separate fits use Chebyshev log-determinants on each quadrant’s operator:</p>
 <span class="n">big</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">ML_Lag_Regimes</span><span class="p">(</span><span class="n">ys</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">],</span> <span class="n">xs</span><span class="p">,</span> <span class="n">regimes</span><span class="p">,</span> <span class="n">op</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"cheb"</span><span class="p">,</span>
                                 <span class="n">regime_lag_sep</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">spat_impacts</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"n = </span><span class="si">{</span><span class="n">op</span><span class="o">.</span><span class="n">n</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> in </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">t0</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> s"</span><span class="p">)</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"rho"</span><span class="p">:</span> <span class="n">big</span><span class="o">.</span><span class="n">betas</span><span class="p">[</span><span class="mi">2</span><span class="p">::</span><span class="mi">3</span><span class="p">]</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="s2">"true"</span><span class="p">:</span> <span class="n">rho</span><span class="p">})</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">quadrants</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"top left"</span><span class="p">,</span> <span class="s2">"top right"</span><span class="p">,</span> <span class="s2">"bottom left"</span><span class="p">,</span> <span class="s2">"bottom right"</span><span class="p">]</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"rho"</span><span class="p">:</span> <span class="n">big</span><span class="o">.</span><span class="n">betas</span><span class="p">[</span><span class="mi">2</span><span class="p">::</span><span class="mi">3</span><span class="p">]</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="s2">"true"</span><span class="p">:</span> <span class="n">rho</span><span class="p">},</span>
+             <span class="n">index</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">(</span><span class="n">quadrants</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"regime"</span><span class="p">))</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 250,000 in 4.9 s
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 250,000 in 4.1 s
 </code></pre></div>
 </div>
 <div class="output text_html"><div>
@@ -1609,26 +1611,31 @@ separate fits use Chebyshev log-determinants on each quadrant’s operator:</p>
       <th>rho</th>
       <th>true</th>
     </tr>
+    <tr>
+      <th>regime</th>
+      <th></th>
+      <th></th>
+    </tr>
   </thead>
   <tbody>
     <tr>
-      <th>0</th>
+      <th>top left</th>
       <td>0.297</td>
       <td>0.3</td>
     </tr>
     <tr>
-      <th>1</th>
+      <th>top right</th>
       <td>0.498</td>
       <td>0.5</td>
     </tr>
     <tr>
-      <th>2</th>
-      <td>0.600</td>
+      <th>bottom left</th>
+      <td>0.6</td>
       <td>0.6</td>
     </tr>
     <tr>
-      <th>3</th>
-      <td>0.400</td>
+      <th>bottom right</th>
+      <td>0.4</td>
       <td>0.4</td>
     </tr>
   </tbody>
@@ -1675,7 +1682,8 @@ picks the number of regimes from the SSR trace <span class="bibtex-citation" id=
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">endog</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">OLS_Endog_Regimes</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">quorum</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">name_y</span><span class="o">=</span><span class="s2">"HOVAL"</span><span class="p">,</span>
                                      <span class="n">name_x</span><span class="o">=</span><span class="p">[</span><span class="s2">"INC"</span><span class="p">,</span> <span class="s2">"CRIME"</span><span class="p">])</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"regimes"</span><span class="p">:</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">endog</span><span class="o">.</span><span class="n">SSR</span><span class="p">)</span> <span class="o">+</span> <span class="mi">2</span><span class="p">),</span> <span class="s2">"SSR"</span><span class="p">:</span> <span class="n">endog</span><span class="o">.</span><span class="n">SSR</span><span class="p">})</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"SSR"</span><span class="p">:</span> <span class="n">endog</span><span class="o">.</span><span class="n">SSR</span><span class="p">},</span>
+             <span class="n">index</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">endog</span><span class="o">.</span><span class="n">SSR</span><span class="p">)</span> <span class="o">+</span> <span class="mi">2</span><span class="p">),</span> <span class="n">name</span><span class="o">=</span><span class="s2">"regimes"</span><span class="p">))</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1698,30 +1706,29 @@ picks the number of regimes from the SSR trace <span class="bibtex-citation" id=
   <thead>
     <tr style="text-align: right;">
       <th></th>
-      <th>regimes</th>
       <th>SSR</th>
+    </tr>
+    <tr>
+      <th>regimes</th>
+      <th></th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <th>0</th>
-      <td>2</td>
-      <td>9555.4</td>
-    </tr>
-    <tr>
-      <th>1</th>
-      <td>3</td>
-      <td>8532.6</td>
-    </tr>
-    <tr>
       <th>2</th>
-      <td>4</td>
-      <td>7602.8</td>
+      <td>9,555</td>
     </tr>
     <tr>
       <th>3</th>
-      <td>5</td>
-      <td>6971.1</td>
+      <td>8,533</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>7,603</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>6,971</td>
     </tr>
   </tbody>
 </table>
@@ -1750,7 +1757,7 @@ instruments the lag model with <span class="math notranslate nohighlight">\(W x\
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 1,000,000 in 1.2 s
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 1,000,000 in 1.0 s
 </code></pre></div>
 </div>
 <div class="output text_html"><div>
