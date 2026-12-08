@@ -74,6 +74,14 @@ figstyle.choropleth(gdf, "HR90", label="Homicides per 100,000")
 
 Label categories by name, never by code. Figures need no network at build time.
 
+### Tables
+
+pandas tables pick up the theme's table style from `_static/outputs.css` (#209). `figstyle.use()` sets 4 significant digits and thousands separators, so new tables need no `.round()`.
+
+- Show p-values with `figstyle.with_p(df, "p")`: floating-point zeros read `< 1e-16`, not `0`.
+- Label rows and columns by name, not by code (`robust LM lag`, not `rlm_lag`; no 0..n row index).
+- Regression reports (`print(model.summary)`) stay as fixed-width text.
+
 Hotfix: `fix/N-slug` from `main`, PR into `main`, tag, then merge `main` back
 into `dev`. GitHub does not delete merged branches automatically, because
 that would delete `dev` when it is promoted (#150). Scale and performance claims are proved by `benchmarks/` on

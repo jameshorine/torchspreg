@@ -186,7 +186,7 @@ both. The conditional tests allow for the other effect:
 t0 = time.perf_counter()
 bsk = torchspreg.BSK_tests(pooled, w)  # refits RE and the pooled SEM as needed
 seconds["BSK_tests"] = time.perf_counter() - t0
-bsk
+figstyle.with_p(bsk.set_index("Test").rename_axis(None), "p-value")
 ```
 
 LM1, LM2 and the two conditional tests are standard normal with one-sided
@@ -257,8 +257,8 @@ def est(m, what):
 
 
 fe, re = models["FE error"], models["RE error"]
-pd.DataFrame({f"{what}, FE / RE": est(fe, what) / est(re, what)
-              for what in ("betas", "std_err")}).T.round(2)
+pd.DataFrame({f"{label}, FE / RE": est(fe, what) / est(re, what)
+              for what, label in (("betas", "coefficients"), ("std_err", "std. errors"))}).T.round(2)
 ```
 
 The error models' coefficients with 95% intervals: pooled and RE nearly

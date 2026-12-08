@@ -177,7 +177,7 @@ for label, m, param in [("OLS", ols, None), ("lag", lag, lag.rho),
     rows[label] = {"spatial parameter": param, "log L": m.logll, "AIC": m.aic,
                    "LR vs OLS": lr if param is not None else None,
                    "p": chi2.sf(lr, 1) if param is not None else None}
-pd.DataFrame(rows).T.astype(float).round(3)
+figstyle.with_p(pd.DataFrame(rows).T.astype(float))
 ```
 
 The error model has the lower Akaike information criterion (AIC). That

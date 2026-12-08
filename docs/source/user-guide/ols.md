@@ -114,7 +114,10 @@ ys = dgp.dgp_sperror(dgp.make_error(1, op.n), dgp.make_xb(xs, [1, 2, -1]), op, l
 t0 = time.perf_counter()
 big = torchspreg.OLS(ys.numpy(), xs.numpy(), op, spat_diag=True, moran=True)
 print(f"n = {op.n:,} in {time.perf_counter() - t0:.2f} s")
-pd.DataFrame([getattr(big, t) for t in tests], index=tests, columns=["statistic", "p"])
+lm_names = {"lm_error": "LM error", "lm_lag": "LM lag", "rlm_error": "robust LM error",
+            "rlm_lag": "robust LM lag", "lm_sarma": "LM SARMA"}
+figstyle.with_p(pd.DataFrame([getattr(big, t) for t in tests],
+                             index=[lm_names[t] for t in tests], columns=["statistic", "p"]))
 ```
 
 The robust tests pick the true model: error, not lag.
