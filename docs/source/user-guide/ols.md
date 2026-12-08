@@ -59,7 +59,7 @@ residuals (blue) cluster in the south and west, positive ones (red) in the
 north and east:
 
 ```{code-cell} ipython3
-figstyle.diverging_map(gdf, reg.u.ravel(), label="OLS residual", crs=None, figsize=(6, 5));
+figstyle.diverging_mapp(gdf, reg.u.ravel(), label="OLS residual", crs=None, figsize=(6, 5));
 ```
 
 Of the robust tests, only the error test comes near significance, so a
