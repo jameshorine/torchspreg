@@ -74,6 +74,13 @@ figstyle.choropleth(gdf, "HR90", label="Homicides per 100,000")
 
 Label categories by name, never by code. Figures need no network at build time.
 
+The docs check fails on a missing or broken figure (#195): a plotting cell that
+raises fails the build, and [`docs/check_figures.py`](docs/check_figures.py)
+compares each page's figure count with its `EXPECTED` list and checks that every
+image resolves. Adding or removing a figure means updating `EXPECTED` in the same
+PR. Run it locally after `make -C docs html`:
+`python docs/check_figures.py docs/build/html`.
+
 ### Tables
 
 pandas tables pick up the theme's table style from `_static/outputs.css` (#209). `figstyle.use()` sets 4 significant digits and thousands separators, so new tables need no `.round()`.
