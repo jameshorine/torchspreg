@@ -1,0 +1,6 @@
+﻿torchspreg.diagnostics\_panel.lmc\_re\_terms
+============================================
+
+.. currentmodule:: torchspreg.diagnostics_panel
+
+.. autofunction:: lmc_re_terms

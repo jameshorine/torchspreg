@@ -1,0 +1,6 @@
+﻿torchspreg.dgp.make\_wxg
+========================
+
+.. currentmodule:: torchspreg.dgp
+
+.. autofunction:: make_wxg

@@ -21,7 +21,7 @@
     
     
       
-        <title>Tutorial: the spatial likelihood as a PyTorch loss - torchspreg 0.1.2</title>
+        <title>Tutorial: the spatial likelihood as a PyTorch loss - torchspreg 0.1.3</title>
       
     
     
@@ -45,6 +45,7 @@
         <link rel="stylesheet" type="text/css" href="../_static/sphinx_immaterial_theme.6efbe22605a23fcd6.min.css?v=b2ceb110" />
         <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
         <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+        <link rel="stylesheet" type="text/css" href="../_static/outputs.css?v=a9863001" />
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -85,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.2" class="md-header__button md-logo" aria-label="torchspreg 0.1.2" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.3" class="md-header__button md-logo" aria-label="torchspreg 0.1.3" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -98,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.2
+            torchspreg 0.1.3
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -300,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.2" class="md-nav__button md-logo" aria-label="torchspreg 0.1.2" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.3" class="md-nav__button md-logo" aria-label="torchspreg 0.1.3" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.2
+    torchspreg 0.1.3
   </label>
   
     <div class="md-nav__source">
@@ -1345,11 +1346,13 @@ unconstrained <span class="math notranslate nohighlight">\(r\)</span> always kee
 <span class="kn">from</span><span class="w"> </span><span class="nn">libpysal.graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">Graph</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.sparse.csgraph</span><span class="w"> </span><span class="kn">import</span> <span class="n">connected_components</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">figstyle</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torchspreg</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">torchspreg</span><span class="w"> </span><span class="kn">import</span> <span class="n">RasterWeights</span><span class="p">,</span> <span class="n">dgp</span><span class="p">,</span> <span class="n">resolvent</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">torchspreg.nn</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpatialErrorNLL</span><span class="p">,</span> <span class="n">SpatialLagNLL</span>
 
 <span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="ne">FutureWarning</span><span class="p">)</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">use</span><span class="p">()</span>
 <span class="n">DEVICE</span><span class="p">,</span> <span class="n">DTYPE</span> <span class="o">=</span> <span class="s2">"cpu"</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">float64</span>
 <span class="n">timings</span> <span class="o">=</span> <span class="p">{}</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"torch </span><span class="si">{</span><span class="n">torch</span><span class="o">.</span><span class="n">__version__</span><span class="si">}</span><span class="s2">, device </span><span class="si">{</span><span class="n">DEVICE</span><span class="si">}</span><span class="s2">, dtype </span><span class="si">{</span><span class="n">DTYPE</span><span class="si">}</span><span class="s2">, "</span>
@@ -1952,7 +1955,7 @@ linear model, but worse than MLP + <span class="math notranslate nohighlight">\(
 <span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"epoch"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"loss / n"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Training loss"</span><span class="p">)</span>
 <span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">hist_sp</span><span class="p">[</span><span class="s2">"rho"</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s2">"MLP + ρ"</span><span class="p">)</span>
-<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="n">RHO2</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"k"</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">"--"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"true ρ"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="n">RHO2</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">figstyle</span><span class="o">.</span><span class="n">INK</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">"--"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"true ρ"</span><span class="p">)</span>
 <span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="n">ml2</span><span class="o">.</span><span class="n">rho</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"C2"</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">":"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"ML_Lag (linear)"</span><span class="p">)</span>
 <span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"epoch"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"ρ"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"ρ over epochs"</span><span class="p">)</span>
 <span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">();</span>
@@ -1960,7 +1963,8 @@ linear model, but worse than MLP + <span class="math notranslate nohighlight">\(
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/d0018a1bc9cff1b040238ddae55a17664efcb0284174e089eab168790e6e201f.png" src="../_images/d0018a1bc9cff1b040238ddae55a17664efcb0284174e089eab168790e6e201f.png" />
+<a class="reference internal image-reference" href="../_images/51853cd626efdd296675d2c95b7de3484e4f3fd95e10db04589aa7e69d678606.png"><img alt="../_images/51853cd626efdd296675d2c95b7de3484e4f3fd95e10db04589aa7e69d678606.png" height="371" src="../_images/51853cd626efdd296675d2c95b7de3484e4f3fd95e10db04589aa7e69d678606.png" width="1011" />
+</a>
 </div>
 </div>
 <div class="cell docutils container">
@@ -1970,7 +1974,7 @@ linear model, but worse than MLP + <span class="math notranslate nohighlight">\(
 <span class="n">lims</span> <span class="o">=</span> <span class="p">[</span><span class="n">f_h</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="o">.</span><span class="n">item</span><span class="p">()</span> <span class="o">-</span> <span class="mf">0.5</span><span class="p">,</span> <span class="n">f_h</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="o">.</span><span class="n">item</span><span class="p">()</span> <span class="o">+</span> <span class="mf">2.5</span><span class="p">]</span>
 <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">fh</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">f_hat</span><span class="o">.</span><span class="n">items</span><span class="p">(),</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
     <span class="n">a</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">f_h</span><span class="p">,</span> <span class="n">fh</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.4</span><span class="p">)</span>
-    <span class="n">a</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">lims</span><span class="p">,</span> <span class="n">lims</span><span class="p">,</span> <span class="s2">"k--"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">a</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">lims</span><span class="p">,</span> <span class="n">lims</span><span class="p">,</span> <span class="s2">"--"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">figstyle</span><span class="o">.</span><span class="n">INK_2</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
     <span class="n">a</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="n">m</span><span class="p">,</span> <span class="n">xlabel</span><span class="o">=</span><span class="s2">"true f (held out)"</span><span class="p">,</span> <span class="n">xlim</span><span class="o">=</span><span class="n">lims</span><span class="p">,</span> <span class="n">ylim</span><span class="o">=</span><span class="n">lims</span><span class="p">)</span>
 <span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"learned f"</span><span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
@@ -1981,7 +1985,8 @@ linear model, but worse than MLP + <span class="math notranslate nohighlight">\(
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/22cc67380e4b4fddac2bb81cf1dec254c7a96e6057739b5975429b83bef5b132.png" src="../_images/22cc67380e4b4fddac2bb81cf1dec254c7a96e6057739b5975429b83bef5b132.png" />
+<a class="reference internal image-reference" href="../_images/8ee78b3fe1f19bb5171daa23ee3b308bda46cd48914102826a46902e901d3e9b.png"><img alt="../_images/8ee78b3fe1f19bb5171daa23ee3b308bda46cd48914102826a46902e901d3e9b.png" height="371" src="../_images/8ee78b3fe1f19bb5171daa23ee3b308bda46cd48914102826a46902e901d3e9b.png" width="1111" />
+</a>
 <div class="output text_html"><div>
 <style scoped>
     .dataframe tbody tr th:only-of-type {
@@ -2337,7 +2342,7 @@ stray output (#117, part 1) is discarded again.</p>
       <th>CONSTANT</th>
       <td>4.720896</td>
       <td>4.720896</td>
-      <td>4.720895</td>
+      <td>4.720896</td>
     </tr>
     <tr>
       <th>RD90</th>
@@ -2392,7 +2397,7 @@ stray output (#117, part 1) is discarded again.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>check: max |GD - ML_Lag| = 4.3e-08, max |ML_Lag - spreg| = 4.2e-07, |log L difference| = 1.8e-12, all &lt; 1e-05: True
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>check: max |GD - ML_Lag| = 4.3e-08, max |ML_Lag - spreg| = 2.3e-10, |log L difference| = 1.8e-12, all &lt; 1e-05: True
 </code></pre></div>
 </div>
 </div>
@@ -2420,8 +2425,8 @@ stray output (#117, part 1) is discarded again.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>lambda: gradient descent 0.326136696, ML_Error 0.326136697, spreg 0.326136698
-check: max |GD - ML_Error| = 5.9e-09, max |ML_Error - spreg| = 1.5e-08, both &lt; 1e-05: True
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>lambda: gradient descent 0.326136696, ML_Error 0.326136696, spreg 0.326136698
+check: max |GD - ML_Error| = 5.4e-09, max |ML_Error - spreg| = 1.6e-08, both &lt; 1e-05: True
 </code></pre></div>
 </div>
 </div>
@@ -2549,43 +2554,43 @@ is not what drives the spatial dependence.</p></li>
       <th>1. linear, simulated</th>
       <td>900</td>
       <td>600</td>
-      <td>0.339</td>
-      <td>0.566</td>
+      <td>0.349</td>
+      <td>0.582</td>
     </tr>
     <tr>
       <th>2. MLP + rho, simulated</th>
       <td>1600</td>
       <td>1500</td>
-      <td>2.426</td>
-      <td>1.617</td>
+      <td>2.416</td>
+      <td>1.611</td>
     </tr>
     <tr>
       <th>2. MLP, no rho, simulated</th>
       <td>1600</td>
       <td>1500</td>
-      <td>2.272</td>
-      <td>1.514</td>
+      <td>2.291</td>
+      <td>1.528</td>
     </tr>
     <tr>
       <th>3. linear, NCOVR</th>
       <td>3085</td>
       <td>1000</td>
-      <td>0.547</td>
-      <td>0.547</td>
+      <td>0.548</td>
+      <td>0.548</td>
     </tr>
     <tr>
       <th>3. linear error, NCOVR</th>
       <td>3085</td>
       <td>1000</td>
-      <td>0.592</td>
-      <td>0.592</td>
+      <td>0.639</td>
+      <td>0.639</td>
     </tr>
     <tr>
       <th>3. MLP + rho, NCOVR</th>
       <td>3085</td>
       <td>800</td>
-      <td>0.688</td>
-      <td>0.859</td>
+      <td>0.770</td>
+      <td>0.962</td>
     </tr>
   </tbody>
 </table>

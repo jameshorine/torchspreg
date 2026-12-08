@@ -1,0 +1,6 @@
+﻿torchspreg.panel.hausman
+========================
+
+.. currentmodule:: torchspreg.panel
+
+.. autofunction:: hausman

@@ -1,0 +1,6 @@
+﻿torchspreg.panel.prepare\_panel
+===============================
+
+.. currentmodule:: torchspreg.panel
+
+.. autofunction:: prepare_panel

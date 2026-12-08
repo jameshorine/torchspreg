@@ -1,0 +1,8 @@
+﻿torchspreg.PanelOperator
+========================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: PanelOperator
+   :members:
+   :show-inheritance:

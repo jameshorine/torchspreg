@@ -1,0 +1,6 @@
+﻿torchspreg.regimes.buildR1var
+=============================
+
+.. currentmodule:: torchspreg.regimes
+
+.. autofunction:: buildR1var

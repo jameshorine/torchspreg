@@ -1,0 +1,8 @@
+﻿torchspreg.Skater\_reg
+======================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: Skater_reg
+   :members:
+   :show-inheritance:

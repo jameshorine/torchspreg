@@ -1,0 +1,6 @@
+﻿torchspreg.diagnostics.vm\_trace\_se
+====================================
+
+.. currentmodule:: torchspreg.diagnostics
+
+.. autofunction:: vm_trace_se

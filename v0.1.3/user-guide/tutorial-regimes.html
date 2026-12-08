@@ -1,0 +1,2764 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="tutorial-panels.html">
+      
+      
+        <link rel="next" href="tutorial-raster.html">
+      
+      
+      <link rel="icon" href="">
+    
+    
+      
+        <title>Tutorial: spatial regimes, South vs rest of the US - torchspreg 0.1.3</title>
+      
+    
+    
+      
+        
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+        <link rel="stylesheet" type="text/css" href="../_static/sphinx_immaterial_theme.6efbe22605a23fcd6.min.css?v=b2ceb110" />
+        <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+        <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+        <link rel="stylesheet" type="text/css" href="../_static/outputs.css?v=a9863001" />
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#data" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../index.html" title="torchspreg 0.1.3" class="md-header__button md-logo" aria-label="torchspreg 0.1.3" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            torchspreg 0.1.3
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Tutorial: spatial regimes, South vs rest of the US
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/jameshorine/torchspreg" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    torchspreg
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+    
+  
+  
+    <li class="md-tabs__item md-tabs__item--active">
+      <a href="../installation.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Get started</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="index.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>User guide</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../benchmarks/index.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Benchmarks</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../api.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Reference</span>
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="torchspreg 0.1.3" class="md-nav__button md-logo" aria-label="torchspreg 0.1.3" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+    </a>
+    torchspreg 0.1.3
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/jameshorine/torchspreg" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    torchspreg
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Get started</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Get started</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Installation</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1_2" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../tutorials.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    <span>Tutorials</span>
+    
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1_2" id="__nav_1_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_1_2">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Tutorials</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorial.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Tutorial:<wbr> county homicide rates</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorial-panels.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Tutorial:<wbr> spatial panels, county homicide 1960-<wbr>90</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    <span>Tutorial:<wbr> spatial regimes, South vs rest of the US</span>
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="#" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Tutorial:<wbr> spatial regimes, South vs rest of the US</span>
+    
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary">
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#data" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Data</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#weights" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Weights</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ols-by-regime" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>OLS by regime</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#spatial-lag-and-error-by-regime" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Spatial lag and error by regime</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#heteroskedasticity" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Heteroskedasticity</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#regimes-found-by-the-data" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Regimes found by the data</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#regimes-spreg" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span title="regimes-spreg (reference label)"><span>Agreement with spreg</span></span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#answer" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Answer</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-next" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Where next</span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorial-raster.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Tutorial:<wbr> a raster from 10³ to 10⁷ cells</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorial-spatial-ml.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Tutorial:<wbr> the spatial likelihood as a Py<wbr>Torch loss</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="quickstart.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Quick start:<wbr> a drop-<wbr>in for spreg</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>User guide</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            <span>User guide</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>User guide</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Benchmarks</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Benchmarks</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../benchmarks/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Benchmarks</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Reference</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Reference</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>API reference</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../references.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>References</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary">
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#data" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Data</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#weights" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Weights</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ols-by-regime" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>OLS by regime</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#spatial-lag-and-error-by-regime" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Spatial lag and error by regime</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#heteroskedasticity" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Heteroskedasticity</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#regimes-found-by-the-data" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Regimes found by the data</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#regimes-spreg" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span title="regimes-spreg (reference label)"><span>Agreement with spreg</span></span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#answer" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Answer</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-next" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Where next</span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset" role="main">
+                
+                
+                  
+
+
+  
+  
+
+<h1 id="tutorial-spatial-regimes-south-vs-rest-of-the-us">Tutorial: spatial regimes, South vs rest of the US<a class="headerlink" href="#tutorial-spatial-regimes-south-vs-rest-of-the-us" title="Link to this heading">¶</a></h1>
+<p>Do resource deprivation, population structure, unemployment, divorce and age
+relate to homicide in the same way in the South as in the rest of the US?
+This tutorial answers that with spatial regimes <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../references.html#id4" title="Luc Anselin. Spatial dependence and spatial structural instability in applied regression analysis. Journal of Regional Science, 30(2):185–207, 1990. doi:10.1111/j.1467-9787.1990.tb00092.x.">Anselin, 1990</a>]</span>:
+regressions whose coefficients differ between groups of counties.</p>
+<table class="docutils data align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Step</p></th>
+<th class="head"><p>Class</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>OLS by regime, Chow and spatial tests</p></td>
+<td><p><a class="reference internal" href="../generated/torchspreg.OLS_Regimes.html#torchspreg.OLS_Regimes" title="torchspreg.OLS_Regimes (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">OLS_Regimes</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Spatial lag and error by regime, one or two spatial parameters</p></td>
+<td><p><a class="reference internal" href="../generated/torchspreg.ML_Lag_Regimes.html#torchspreg.ML_Lag_Regimes" title="torchspreg.ML_Lag_Regimes (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">ML_Lag_Regimes</span></code></a>, <a class="reference internal" href="../generated/torchspreg.ML_Error_Regimes.html#torchspreg.ML_Error_Regimes" title="torchspreg.ML_Error_Regimes (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">ML_Error_Regimes</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Heteroskedasticity-robust error model</p></td>
+<td><p><a class="reference internal" href="../generated/torchspreg.GM_Error_Het_Regimes.html#torchspreg.GM_Error_Het_Regimes" title="torchspreg.GM_Error_Het_Regimes (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">GM_Error_Het_Regimes</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Regimes found by the data</p></td>
+<td><p><a class="reference internal" href="../generated/torchspreg.Skater_reg.html#torchspreg.Skater_reg" title="torchspreg.Skater_reg (Python class) — Bases: object"><code class="xref py py-class docutils literal notranslate"><span class="pre">Skater_reg</span></code></a>, <a class="reference internal" href="../generated/torchspreg.OLS_Endog_Regimes.html#torchspreg.OLS_Endog_Regimes" title="torchspreg.OLS_Endog_Regimes (Python class) — Bases: OLS_Regimes"><code class="xref py py-class docutils literal notranslate"><span class="pre">OLS_Endog_Regimes</span></code></a></p></td>
+</tr>
+</tbody>
+</table>
+<p>Estimates and tests are checked against spreg at the end, with one
+documented difference.</p>
+<h2 id="data">Data<a class="headerlink" href="#data" title="Link to this heading">¶</a></h2>
+<p>NCOVR’s <code class="docutils literal notranslate"><span class="pre">NAT.shp</span></code> <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../references.html#id11" title="Robert D. Baller, Luc Anselin, Steven F. Messner, Glenn Deane, and Darnell F. Hawkins. Structural covariates of U.S. county homicide rates: incorporating spatial effects. Criminology, 39(3):561–588, 2001. doi:10.1111/j.1745-9125.2001.tb00933.x.">Baller <em>et al.</em>, 2001</a>]</span> holds the 3,085 counties of the
+contiguous US. <code class="docutils literal notranslate"><span class="pre">libpysal.examples.get_path</span></code> downloads it on first use:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">contextlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">libpysal</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">spreg</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">libpysal.graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">Graph</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.sparse.csgraph</span><span class="w"> </span><span class="kn">import</span> <span class="n">connected_components</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">figstyle</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torchspreg</span>
+
+<span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="ne">FutureWarning</span><span class="p">)</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">use</span><span class="p">()</span>
+
+<span class="n">yname</span><span class="p">,</span> <span class="n">xnames</span> <span class="o">=</span> <span class="s2">"HR90"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"RD90"</span><span class="p">,</span> <span class="s2">"PS90"</span><span class="p">,</span> <span class="s2">"UE90"</span><span class="p">,</span> <span class="s2">"DV90"</span><span class="p">,</span> <span class="s2">"MA90"</span><span class="p">]</span>
+<span class="n">nat</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">read_file</span><span class="p">(</span><span class="n">libpysal</span><span class="o">.</span><span class="n">examples</span><span class="o">.</span><span class="n">get_path</span><span class="p">(</span><span class="s2">"NAT.shp"</span><span class="p">))</span>
+<span class="n">steps</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"read NAT.shp"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">nat</span><span class="p">)}</span>
+<span class="n">nat</span> <span class="o">=</span> <span class="n">nat</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="n">yname</span><span class="p">,</span> <span class="o">*</span><span class="n">xnames</span><span class="p">,</span> <span class="s2">"SOUTH"</span><span class="p">])</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">steps</span><span class="p">[</span><span class="s2">"drop missing values"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">nat</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">steps</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"counties"</span><span class="p">)</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>counties</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>read NAT.shp</th>
+      <td>3085</td>
+    </tr>
+    <tr>
+      <th>drop missing values</th>
+      <td>3085</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>No value is missing and nothing is transformed. Rows stay in the file’s
+order, which every model and the spreg reference share.</p>
+<table class="docutils data align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Variable</p></th>
+<th class="head"><p>Meaning</p></th>
+<th class="head"><p>Unit</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">HR90</span></code></p></td>
+<td><p>homicides per 100,000 people, three-year average centred on 1990</p></td>
+<td><p>rate</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">RD90</span></code></p></td>
+<td><p>resource deprivation: principal component of % black, log median family income, Gini of family income, % female-headed families, % families in poverty <span class="bibtex-citation" id="id3">[<a class="reference internal" href="../references.html#id30" title="Kenneth C. Land, Patricia L. McCall, and Lawrence E. Cohen. Structural covariates of homicide rates: are there any invariances across time and social space? American Journal of Sociology, 95(4):922–963, 1990. doi:10.1086/229381.">Land <em>et al.</em>, 1990</a>]</span></p></td>
+<td><p>standardized index</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">PS90</span></code></p></td>
+<td><p>population structure: principal component of log population and log population density <span class="bibtex-citation" id="id4">[<a class="reference internal" href="../references.html#id30" title="Kenneth C. Land, Patricia L. McCall, and Lawrence E. Cohen. Structural covariates of homicide rates: are there any invariances across time and social space? American Journal of Sociology, 95(4):922–963, 1990. doi:10.1086/229381.">Land <em>et al.</em>, 1990</a>]</span></p></td>
+<td><p>standardized index</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">UE90</span></code></p></td>
+<td><p>unemployment rate</p></td>
+<td><p>%</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DV90</span></code></p></td>
+<td><p>males over 14 who are divorced</p></td>
+<td><p>%</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MA90</span></code></p></td>
+<td><p>median age</p></td>
+<td><p>years</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SOUTH</span></code></p></td>
+<td><p>1 for counties in the Census South</p></td>
+<td><p>indicator</p></td>
+</tr>
+</tbody>
+</table>
+<p>The regimes are <code class="docutils literal notranslate"><span class="pre">SOUTH</span></code>:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">regime</span> <span class="o">=</span> <span class="n">nat</span><span class="p">[</span><span class="s2">"SOUTH"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">({</span><span class="mi">0</span><span class="p">:</span> <span class="s2">"rest"</span><span class="p">,</span> <span class="mi">1</span><span class="p">:</span> <span class="s2">"South"</span><span class="p">})</span>
+<span class="n">states</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">nat</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">nat</span><span class="o">.</span><span class="n">SOUTH</span> <span class="o">==</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"STATE_NAME"</span><span class="p">])</span> <span class="o">-</span> <span class="p">{</span><span class="s2">"District of Columbia"</span><span class="p">}</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"the South: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">states</span><span class="p">)</span><span class="si">}</span><span class="s2"> states and DC"</span><span class="p">)</span>
+<span class="n">nat</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">regime</span><span class="p">)[[</span><span class="n">yname</span><span class="p">,</span> <span class="o">*</span><span class="n">xnames</span><span class="p">]]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+    <span class="n">counties</span><span class="o">=</span><span class="n">regime</span><span class="o">.</span><span class="n">value_counts</span><span class="p">())</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>the South: 16 states and DC
+</code></pre></div>
+</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>HR90</th>
+      <th>RD90</th>
+      <th>PS90</th>
+      <th>UE90</th>
+      <th>DV90</th>
+      <th>MA90</th>
+      <th>counties</th>
+    </tr>
+    <tr>
+      <th>SOUTH</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>South</th>
+      <td>9.55</td>
+      <td>0.55</td>
+      <td>0.09</td>
+      <td>7.23</td>
+      <td>7.25</td>
+      <td>34.04</td>
+      <td>1412</td>
+    </tr>
+    <tr>
+      <th>rest</th>
+      <td>3.34</td>
+      <td>-0.47</td>
+      <td>-0.08</td>
+      <td>6.15</td>
+      <td>7.09</td>
+      <td>34.73</td>
+      <td>1673</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>Homicide is almost three times higher in the South.</p>
+<h2 id="weights">Weights<a class="headerlink" href="#weights" title="Link to this heading">¶</a></h2>
+<p>Queen contiguity on all 3,085 counties, row-standardized (zero diagonal):</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">w</span> <span class="o">=</span> <span class="n">Graph</span><span class="o">.</span><span class="n">build_contiguity</span><span class="p">(</span><span class="n">nat</span><span class="p">,</span> <span class="n">rook</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="s2">"r"</span><span class="p">)</span>
+<span class="n">links</span> <span class="o">=</span> <span class="n">w</span><span class="o">.</span><span class="n">adjacency</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+<span class="n">links</span> <span class="o">=</span> <span class="n">links</span><span class="p">[</span><span class="n">links</span><span class="o">.</span><span class="n">focal</span> <span class="o">!=</span> <span class="n">links</span><span class="o">.</span><span class="n">neighbor</span><span class="p">]</span>
+<span class="n">south</span> <span class="o">=</span> <span class="n">nat</span><span class="p">[</span><span class="s2">"SOUTH"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+<span class="n">cross</span> <span class="o">=</span> <span class="n">south</span><span class="p">[</span><span class="n">links</span><span class="o">.</span><span class="n">focal</span><span class="p">]</span> <span class="o">!=</span> <span class="n">south</span><span class="p">[</span><span class="n">links</span><span class="o">.</span><span class="n">neighbor</span><span class="p">]</span>
+<span class="n">within</span> <span class="o">=</span> <span class="p">[</span><span class="n">w</span><span class="o">.</span><span class="n">sparse</span><span class="p">[</span><span class="n">south</span> <span class="o">==</span> <span class="n">r</span><span class="p">][:,</span> <span class="n">south</span> <span class="o">==</span> <span class="n">r</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)]</span>  <span class="c1"># rest, South</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">({</span>
+    <span class="s2">"counties"</span><span class="p">:</span> <span class="n">w</span><span class="o">.</span><span class="n">n</span><span class="p">,</span>
+    <span class="s2">"nonzero weights"</span><span class="p">:</span> <span class="n">w</span><span class="o">.</span><span class="n">nonzero</span><span class="p">,</span>
+    <span class="s2">"neighbours, mean"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">w</span><span class="o">.</span><span class="n">cardinalities</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+    <span class="s2">"islands"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">isolates</span><span class="p">),</span>
+    <span class="s2">"connected components"</span><span class="p">:</span> <span class="n">w</span><span class="o">.</span><span class="n">n_components</span><span class="p">,</span>
+    <span class="s2">"links across the South border (pairs)"</span><span class="p">:</span> <span class="n">cross</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">//</span> <span class="mi">2</span><span class="p">,</span>
+    <span class="s2">"counties with a neighbour across it"</span><span class="p">:</span> <span class="n">links</span><span class="o">.</span><span class="n">focal</span><span class="p">[</span><span class="n">cross</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">(),</span>
+    <span class="s2">"islands within a regime (rest, South)"</span><span class="p">:</span>
+        <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">((</span><span class="n">a</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">within</span><span class="p">),</span>
+    <span class="s2">"components within a regime (rest, South)"</span><span class="p">:</span>
+        <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">connected_components</span><span class="p">(</span><span class="n">a</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">within</span><span class="p">),</span>
+<span class="p">},</span> <span class="n">name</span><span class="o">=</span><span class="s2">"value"</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">object</span><span class="p">)</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>counties</th>
+      <td>3085</td>
+    </tr>
+    <tr>
+      <th>nonzero weights</th>
+      <td>18168</td>
+    </tr>
+    <tr>
+      <th>neighbours, mean</th>
+      <td>5.89</td>
+    </tr>
+    <tr>
+      <th>islands</th>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>connected components</th>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>links across the South border (pairs)</th>
+      <td>186</td>
+    </tr>
+    <tr>
+      <th>counties with a neighbour across it</th>
+      <td>180</td>
+    </tr>
+    <tr>
+      <th>islands within a regime (rest, South)</th>
+      <td>0, 0</td>
+    </tr>
+    <tr>
+      <th>components within a regime (rest, South)</th>
+      <td>1, 1</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>No county is an island, in the full weights or within a regime, so no island
+policy is needed. The neighbour counts:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">w</span><span class="o">.</span><span class="n">cardinalities</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">sort_index</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"counties"</span><span class="p">)</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span><span class="o">.</span><span class="n">T</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>cardinalities</th>
+      <th>1</th>
+      <th>2</th>
+      <th>3</th>
+      <th>4</th>
+      <th>5</th>
+      <th>6</th>
+      <th>7</th>
+      <th>8</th>
+      <th>9</th>
+      <th>10</th>
+      <th>11</th>
+      <th>13</th>
+      <th>14</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>counties</th>
+      <td>24</td>
+      <td>36</td>
+      <td>91</td>
+      <td>281</td>
+      <td>620</td>
+      <td>1037</td>
+      <td>704</td>
+      <td>227</td>
+      <td>50</td>
+      <td>11</td>
+      <td>2</td>
+      <td>1</td>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<h2 id="ols-by-regime">OLS by regime<a class="headerlink" href="#ols-by-regime" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">OLS_Regimes</span></code> fits every coefficient by regime, with a separate error
+variance per regime (spreg’s default). The Chow test asks whether a
+coefficient is equal in both regimes <span class="bibtex-citation" id="id5">[<a class="reference internal" href="../references.html#id4" title="Luc Anselin. Spatial dependence and spatial structural instability in applied regression analysis. Journal of Regional Science, 30(2):185–207, 1990. doi:10.1111/j.1467-9787.1990.tb00092.x.">Anselin, 1990</a>, <a class="reference internal" href="../references.html#id15" title="Gregory C. Chow. Tests of equality between sets of coefficients in two linear regressions. Econometrica, 28(3):591–605, 1960. doi:10.2307/1910133.">Chow, 1960</a>]</span>:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">names</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">name_y</span><span class="o">=</span><span class="n">yname</span><span class="p">,</span> <span class="n">name_x</span><span class="o">=</span><span class="n">xnames</span><span class="p">,</span> <span class="n">name_regimes</span><span class="o">=</span><span class="s2">"SOUTH"</span><span class="p">,</span>
+             <span class="n">name_ds</span><span class="o">=</span><span class="s2">"NCOVR 1990"</span><span class="p">,</span> <span class="n">name_w</span><span class="o">=</span><span class="s2">"queen"</span><span class="p">)</span>
+<span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">sth</span> <span class="o">=</span> <span class="n">nat</span><span class="p">[[</span><span class="n">yname</span><span class="p">]],</span> <span class="n">nat</span><span class="p">[</span><span class="n">xnames</span><span class="p">],</span> <span class="n">nat</span><span class="p">[</span><span class="s2">"SOUTH"</span><span class="p">]</span>  <span class="c1"># regimes: 0 rest, 1 South</span>
+<span class="n">ols</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">OLS_Regimes</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">sth</span><span class="p">,</span> <span class="n">w</span><span class="o">=</span><span class="n">w</span><span class="p">,</span> <span class="n">spat_diag</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">moran</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                             <span class="o">**</span><span class="n">names</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">by_regime</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">6</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Coefficients by regime and the Chow test of their equality."""</span>
+    <span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">betas</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+    <span class="n">step</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>
+    <span class="n">chow</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">chow</span><span class="o">.</span><span class="n">regi</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"rest"</span><span class="p">:</span> <span class="n">b</span><span class="p">[:</span><span class="n">k</span><span class="p">],</span> <span class="s2">"South"</span><span class="p">:</span> <span class="n">b</span><span class="p">[</span><span class="n">step</span><span class="p">:</span><span class="n">step</span> <span class="o">+</span> <span class="n">k</span><span class="p">],</span>
+                         <span class="s2">"Chow"</span><span class="p">:</span> <span class="n">chow</span><span class="p">[:</span><span class="n">k</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="s2">"p"</span><span class="p">:</span> <span class="n">chow</span><span class="p">[:</span><span class="n">k</span><span class="p">,</span> <span class="mi">1</span><span class="p">]},</span>
+                        <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"CONSTANT"</span><span class="p">,</span> <span class="o">*</span><span class="n">xnames</span><span class="p">])</span>
+
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"joint Chow test: </span><span class="si">{</span><span class="n">ols</span><span class="o">.</span><span class="n">chow</span><span class="o">.</span><span class="n">joint</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">, p = </span><span class="si">{</span><span class="n">ols</span><span class="o">.</span><span class="n">chow</span><span class="o">.</span><span class="n">joint</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">by_regime</span><span class="p">(</span><span class="n">ols</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>joint Chow test: 167.8, p = 1.3e-33
+</code></pre></div>
+</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>rest</th>
+      <th>South</th>
+      <th>Chow</th>
+      <th>p</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>CONSTANT</th>
+      <td>4.913</td>
+      <td>8.962</td>
+      <td>3.629</td>
+      <td>0.057</td>
+    </tr>
+    <tr>
+      <th>RD90</th>
+      <td>2.831</td>
+      <td>4.588</td>
+      <td>35.922</td>
+      <td>0.000</td>
+    </tr>
+    <tr>
+      <th>PS90</th>
+      <td>0.967</td>
+      <td>1.956</td>
+      <td>18.681</td>
+      <td>0.000</td>
+    </tr>
+    <tr>
+      <th>UE90</th>
+      <td>-0.078</td>
+      <td>-0.524</td>
+      <td>28.036</td>
+      <td>0.000</td>
+    </tr>
+    <tr>
+      <th>DV90</th>
+      <td>0.564</td>
+      <td>0.462</td>
+      <td>0.638</td>
+      <td>0.424</td>
+    </tr>
+    <tr>
+      <th>MA90</th>
+      <td>-0.106</td>
+      <td>-0.049</td>
+      <td>0.978</td>
+      <td>0.323</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>The coefficients differ jointly. One by one, <code class="docutils literal notranslate"><span class="pre">RD90</span></code>, <code class="docutils literal notranslate"><span class="pre">PS90</span></code> and <code class="docutils literal notranslate"><span class="pre">UE90</span></code> differ;
+the constant, <code class="docutils literal notranslate"><span class="pre">DV90</span></code> and <code class="docutils literal notranslate"><span class="pre">MA90</span></code> do not (5% level). The three that differ are
+larger in absolute value in the South (unemployment’s is negative).</p>
+<p>The spatial diagnostics of the residuals, on the full <span class="math notranslate nohighlight">\(W\)</span>:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">t</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">ols</span><span class="p">,</span> <span class="n">a</span><span class="p">)[</span><span class="o">-</span><span class="mi">2</span><span class="p">:]</span> <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">a</span> <span class="ow">in</span> <span class="p">[</span>
+    <span class="p">(</span><span class="s2">"Moran's I (z)"</span><span class="p">,</span> <span class="s2">"moran_res"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"LM lag"</span><span class="p">,</span> <span class="s2">"lm_lag"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"robust LM lag"</span><span class="p">,</span> <span class="s2">"rlm_lag"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"LM error"</span><span class="p">,</span> <span class="s2">"lm_error"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"robust LM error"</span><span class="p">,</span> <span class="s2">"rlm_error"</span><span class="p">)]},</span> <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"statistic"</span><span class="p">,</span> <span class="s2">"p"</span><span class="p">])</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>statistic</th>
+      <th>p</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Moran's I (z)</th>
+      <td>9.1912</td>
+      <td>0.0000</td>
+    </tr>
+    <tr>
+      <th>LM lag</th>
+      <td>70.0760</td>
+      <td>0.0000</td>
+    </tr>
+    <tr>
+      <th>robust LM lag</th>
+      <td>1.6983</td>
+      <td>0.1925</td>
+    </tr>
+    <tr>
+      <th>LM error</th>
+      <td>79.9571</td>
+      <td>0.0000</td>
+    </tr>
+    <tr>
+      <th>robust LM error</th>
+      <td>11.5794</td>
+      <td>0.0007</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>The residuals remain spatially correlated. Robust LM error is significant and
+robust LM lag is not: the tests point to a spatial error model. (The z-value
+of Moran’s I differs from spreg’s; see <a class="reference internal" href="#regimes-spreg"><span class="std std-ref">Agreement with spreg</span></a>.)</p>
+<h2 id="spatial-lag-and-error-by-regime">Spatial lag and error by regime<a class="headerlink" href="#spatial-lag-and-error-by-regime" title="Link to this heading">¶</a></h2>
+<p>Both ML models take one spatial parameter for all counties (pooled, the
+default) or one per regime (<code class="docutils literal notranslate"><span class="pre">regime_lag_sep=True</span></code>, <code class="docutils literal notranslate"><span class="pre">regime_err_sep=True</span></code>).
+The separate fits use each regime’s own weights, without the border links,
+row-standardized again:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">fits</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"lag, pooled"</span><span class="p">:</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">ML_Lag_Regimes</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">sth</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="o">**</span><span class="n">names</span><span class="p">),</span>
+    <span class="s2">"lag, separate"</span><span class="p">:</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">ML_Lag_Regimes</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">sth</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span>
+                                               <span class="n">regime_lag_sep</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="o">**</span><span class="n">names</span><span class="p">),</span>
+    <span class="s2">"error, pooled"</span><span class="p">:</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">ML_Error_Regimes</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">sth</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="o">**</span><span class="n">names</span><span class="p">),</span>
+    <span class="s2">"error, separate"</span><span class="p">:</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">ML_Error_Regimes</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">sth</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span>
+                                                   <span class="n">regime_err_sep</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="o">**</span><span class="n">names</span><span class="p">),</span>
+<span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">spatial</span><span class="p">(</span><span class="n">m</span><span class="p">):</span>
+    <span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">betas</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span><span class="p">:</span>  <span class="c1"># pooled: one parameter, last</span>
+        <span class="k">return</span> <span class="n">b</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">b</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="n">b</span><span class="p">[</span><span class="mi">6</span><span class="p">],</span> <span class="n">b</span><span class="p">[</span><span class="mi">13</span><span class="p">],</span> <span class="n">m</span><span class="o">.</span><span class="n">chow</span><span class="o">.</span><span class="n">regi</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span>
+
+
+<span class="n">rows</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">fits</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">rest</span><span class="p">,</span> <span class="n">south_val</span><span class="p">,</span> <span class="n">test</span> <span class="o">=</span> <span class="n">spatial</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
+    <span class="n">rows</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"rest"</span><span class="p">:</span> <span class="n">rest</span><span class="p">,</span> <span class="s2">"South"</span><span class="p">:</span> <span class="n">south_val</span><span class="p">,</span>
+                   <span class="s2">"Chow (spatial)"</span><span class="p">:</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">test</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">test</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                   <span class="s2">"p (spatial)"</span><span class="p">:</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">test</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">test</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+                   <span class="s2">"joint Chow"</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">chow</span><span class="o">.</span><span class="n">joint</span><span class="p">[</span><span class="mi">0</span><span class="p">]}</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>rest</th>
+      <th>South</th>
+      <th>Chow (spatial)</th>
+      <th>p (spatial)</th>
+      <th>joint Chow</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>lag, pooled</th>
+      <td>0.190</td>
+      <td>0.190</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>68.892</td>
+    </tr>
+    <tr>
+      <th>lag, separate</th>
+      <td>0.103</td>
+      <td>0.231</td>
+      <td>7.032</td>
+      <td>0.008</td>
+      <td>85.447</td>
+    </tr>
+    <tr>
+      <th>error, pooled</th>
+      <td>0.255</td>
+      <td>0.255</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>99.440</td>
+    </tr>
+    <tr>
+      <th>error, separate</th>
+      <td>0.164</td>
+      <td>0.298</td>
+      <td>6.264</td>
+      <td>0.012</td>
+      <td>112.520</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>The spatial parameter is about twice as large in the South, in both models,
+and the Chow test rejects equal values at the 5% level. Homicide is more
+spatially clustered in the South, beyond what the regressors explain.</p>
+<h2 id="heteroskedasticity">Heteroskedasticity<a class="headerlink" href="#heteroskedasticity" title="Link to this heading">¶</a></h2>
+<p>The ML fits assume a constant error variance: one for all counties in the
+pooled fits, one per regime in the separate ones. The Koenker-Bassett test
+(Breusch-Pagan, robust to non-normal errors) rejects it even within each
+regime:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">kb</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">r</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">koenker_bassett</span> <span class="k">for</span> <span class="n">r</span><span class="p">,</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">ols</span><span class="o">.</span><span class="n">multi</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span><span class="o">.</span><span class="n">T</span>
+<span class="n">kb</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="s2">"rest"</span><span class="p">,</span> <span class="mi">1</span><span class="p">:</span> <span class="s2">"South"</span><span class="p">})</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span>
+    <span class="p">{</span><span class="s2">"kb"</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="s2">"df"</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="s2">"pvalue"</span><span class="p">:</span> <span class="nb">float</span><span class="p">})</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>kb</th>
+      <th>df</th>
+      <th>pvalue</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>rest</th>
+      <td>80.9207</td>
+      <td>5</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>South</th>
+      <td>124.2749</td>
+      <td>5</td>
+      <td>0.0</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">GM_Error_Het_Regimes</span></code> estimates the error model by GMM with standard errors
+robust to heteroskedasticity <span class="bibtex-citation" id="id6">[<a class="reference internal" href="../references.html#id9" title="Irani Arraiz, David M. Drukker, Harry H. Kelejian, and Ingmar R. Prucha. A spatial Cliff-Ord-type model with heteroskedastic innovations: small and large sample results. Journal of Regional Science, 50(2):592–614, 2010. doi:10.1111/j.1467-9787.2009.00618.x.">Arraiz <em>et al.</em>, 2010</a>]</span>, here with one <span class="math notranslate nohighlight">\(\lambda\)</span>
+per regime:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">het</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">GM_Error_Het_Regimes</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">sth</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">regime_err_sep</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                                      <span class="o">**</span><span class="n">names</span><span class="p">)</span>
+<span class="n">lam</span><span class="p">,</span> <span class="n">lam_test</span> <span class="o">=</span> <span class="n">spatial</span><span class="p">(</span><span class="n">het</span><span class="p">)[:</span><span class="mi">2</span><span class="p">],</span> <span class="n">het</span><span class="o">.</span><span class="n">chow</span><span class="o">.</span><span class="n">regi</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"lambda: rest </span><span class="si">{</span><span class="n">lam</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, South </span><span class="si">{</span><span class="n">lam</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">; "</span>
+      <span class="sa">f</span><span class="s2">"Chow </span><span class="si">{</span><span class="n">lam_test</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, p = </span><span class="si">{</span><span class="n">lam_test</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">by_regime</span><span class="p">(</span><span class="n">het</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>lambda: rest 0.182, South 0.313; Chow 5.886, p = 0.015
+</code></pre></div>
+</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>rest</th>
+      <th>South</th>
+      <th>Chow</th>
+      <th>p</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>CONSTANT</th>
+      <td>3.935</td>
+      <td>6.745</td>
+      <td>1.404</td>
+      <td>0.236</td>
+    </tr>
+    <tr>
+      <th>RD90</th>
+      <td>2.846</td>
+      <td>4.411</td>
+      <td>9.607</td>
+      <td>0.002</td>
+    </tr>
+    <tr>
+      <th>PS90</th>
+      <td>0.948</td>
+      <td>1.780</td>
+      <td>4.045</td>
+      <td>0.044</td>
+    </tr>
+    <tr>
+      <th>UE90</th>
+      <td>-0.051</td>
+      <td>-0.393</td>
+      <td>8.584</td>
+      <td>0.003</td>
+    </tr>
+    <tr>
+      <th>DV90</th>
+      <td>0.567</td>
+      <td>0.489</td>
+      <td>0.194</td>
+      <td>0.659</td>
+    </tr>
+    <tr>
+      <th>MA90</th>
+      <td>-0.083</td>
+      <td>-0.015</td>
+      <td>1.078</td>
+      <td>0.299</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>The larger spatial parameter in the South holds without the constant
+variance. The Chow p-values of the coefficients in every model:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">models</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"OLS"</span><span class="p">:</span> <span class="n">ols</span><span class="p">,</span> <span class="o">**</span><span class="n">fits</span><span class="p">,</span> <span class="s2">"GM het"</span><span class="p">:</span> <span class="n">het</span><span class="p">}</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="n">by_regime</span><span class="p">(</span><span class="n">m</span><span class="p">)[</span><span class="s2">"p"</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">models</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>OLS</th>
+      <th>lag, pooled</th>
+      <th>lag, separate</th>
+      <th>error, pooled</th>
+      <th>error, separate</th>
+      <th>GM het</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>CONSTANT</th>
+      <td>0.057</td>
+      <td>0.455</td>
+      <td>0.816</td>
+      <td>0.112</td>
+      <td>0.260</td>
+      <td>0.236</td>
+    </tr>
+    <tr>
+      <th>RD90</th>
+      <td>0.000</td>
+      <td>0.000</td>
+      <td>0.000</td>
+      <td>0.000</td>
+      <td>0.000</td>
+      <td>0.002</td>
+    </tr>
+    <tr>
+      <th>PS90</th>
+      <td>0.000</td>
+      <td>0.000</td>
+      <td>0.000</td>
+      <td>0.000</td>
+      <td>0.001</td>
+      <td>0.044</td>
+    </tr>
+    <tr>
+      <th>UE90</th>
+      <td>0.000</td>
+      <td>0.000</td>
+      <td>0.000</td>
+      <td>0.000</td>
+      <td>0.000</td>
+      <td>0.003</td>
+    </tr>
+    <tr>
+      <th>DV90</th>
+      <td>0.424</td>
+      <td>0.753</td>
+      <td>0.629</td>
+      <td>0.527</td>
+      <td>0.591</td>
+      <td>0.659</td>
+    </tr>
+    <tr>
+      <th>MA90</th>
+      <td>0.323</td>
+      <td>0.165</td>
+      <td>0.113</td>
+      <td>0.382</td>
+      <td>0.249</td>
+      <td>0.299</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>The answer holds in every model: <code class="docutils literal notranslate"><span class="pre">RD90</span></code>, <code class="docutils literal notranslate"><span class="pre">PS90</span></code> and <code class="docutils literal notranslate"><span class="pre">UE90</span></code> differ between the
+South and the rest (5% level); <code class="docutils literal notranslate"><span class="pre">DV90</span></code>, <code class="docutils literal notranslate"><span class="pre">MA90</span></code> and the constant do not.</p>
+<h2 id="regimes-found-by-the-data">Regimes found by the data<a class="headerlink" href="#regimes-found-by-the-data" title="Link to this heading">¶</a></h2>
+<p>Is South vs rest the best split? SKATER <span class="bibtex-citation" id="id7">[<a class="reference internal" href="../references.html#id10" title="Renato M. Assunção, Marcos C. Neves, Gilberto Câmara, and Corina da Costa Freitas. Efficient regionalization techniques for socio-economic geographical units using minimum spanning trees. International Journal of Geographical Information Science, 20(7):797–811, 2006. doi:10.1080/13658810600665111.">Assunção <em>et al.</em>, 2006</a>]</span> cuts the
+minimum spanning tree of <span class="math notranslate nohighlight">\(W\)</span> (edges weighted by distances between the
+standardized regressors) where the OLS sum of squared residuals (SSR) falls
+most <span class="bibtex-citation" id="id8">[<a class="reference internal" href="../references.html#id7" title="Luc Anselin and Pedro Amaral. Endogenous spatial regimes. Journal of Geographical Systems, 26:209–234, 2024.">Anselin and Amaral, 2024</a>]</span>. Each region keeps at least <code class="docutils literal notranslate"><span class="pre">quorum</span></code>
+counties. The search has no random step, so no seed is needed.
+<code class="docutils literal notranslate"><span class="pre">Skater_reg</span></code> records the SSR after each cut:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">quorum</span> <span class="o">=</span> <span class="mi">200</span>
+<span class="n">k_max</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="mf">0.7</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">nat</span><span class="p">)</span> <span class="o">//</span> <span class="n">quorum</span><span class="p">)</span>  <span class="c1"># the search OLS_Endog_Regimes runs</span>
+<span class="n">x_std</span> <span class="o">=</span> <span class="p">((</span><span class="n">x</span> <span class="o">-</span> <span class="n">x</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="o">/</span> <span class="n">x</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">ddof</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+<span class="n">sk</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">Skater_reg</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span>
+    <span class="n">k_max</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">x_std</span><span class="p">,</span> <span class="p">{</span><span class="s2">"reg"</span><span class="p">:</span> <span class="s2">"OLS"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="n">y</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="s2">"x"</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()},</span>
+    <span class="n">quorum</span><span class="o">=</span><span class="n">quorum</span><span class="p">,</span> <span class="n">trace</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">ssr</span> <span class="o">=</span> <span class="p">[</span><span class="n">step</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">2</span><span class="p">]</span> <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="n">sk</span><span class="o">.</span><span class="n">_trace</span><span class="p">[</span><span class="mi">1</span><span class="p">:]]</span>
+<span class="n">k</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">optim_k</span><span class="p">(</span><span class="n">ssr</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"optim_k: </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2"> regimes"</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">ssr</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">RangeIndex</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">k_max</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"regimes"</span><span class="p">),</span>
+          <span class="n">name</span><span class="o">=</span><span class="s2">"SSR"</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span><span class="o">.</span><span class="n">T</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>optim_k: 5 regimes
+</code></pre></div>
+</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>regimes</th>
+      <th>2</th>
+      <th>3</th>
+      <th>4</th>
+      <th>5</th>
+      <th>6</th>
+      <th>7</th>
+      <th>8</th>
+      <th>9</th>
+      <th>10</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>SSR</th>
+      <td>76518.0</td>
+      <td>74585.0</td>
+      <td>73392.0</td>
+      <td>72722.0</td>
+      <td>71984.0</td>
+      <td>71317.0</td>
+      <td>70231.0</td>
+      <td>69915.0</td>
+      <td>69609.0</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p><a class="reference internal" href="../generated/torchspreg.optim_k.html#torchspreg.optim_k" title="torchspreg.optim_k (Python function) — Number of regimes by Mojena's (1977) rule two (spreg.utils.optim_k)."><code class="xref py py-func docutils literal notranslate"><span class="pre">optim_k()</span></code></a> picks the number of regimes by Mojena’s rule
+<span class="bibtex-citation" id="id9">[<a class="reference internal" href="../references.html#id35" title="R. Mojena. Hierarchical grouping methods and stopping rules: an evaluation. The Computer Journal, 20(4):359–363, 1977. doi:10.1093/comjnl/20.4.359.">Mojena, 1977</a>]</span>. <code class="docutils literal notranslate"><span class="pre">OLS_Endog_Regimes</span></code> runs the same search and fits
+<code class="docutils literal notranslate"><span class="pre">OLS_Regimes</span></code> on the regimes it picks:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">endog</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">OLS_Endog_Regimes</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">quorum</span><span class="o">=</span><span class="n">quorum</span><span class="p">,</span> <span class="n">name_y</span><span class="o">=</span><span class="n">yname</span><span class="p">,</span>
+                                     <span class="n">name_x</span><span class="o">=</span><span class="n">xnames</span><span class="p">)</span>
+<span class="n">same</span> <span class="o">=</span> <span class="p">(</span><span class="n">endog</span><span class="o">.</span><span class="n">clusters</span> <span class="o">==</span> <span class="n">sk</span><span class="o">.</span><span class="n">_trace</span><span class="p">[</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"same labels as Skater_reg: </span><span class="si">{</span><span class="n">same</span><span class="si">}</span><span class="s2">; joint Chow test: "</span>
+      <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">endog</span><span class="o">.</span><span class="n">chow</span><span class="o">.</span><span class="n">joint</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">, p = </span><span class="si">{</span><span class="n">endog</span><span class="o">.</span><span class="n">chow</span><span class="o">.</span><span class="n">joint</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">crosstab</span><span class="p">(</span><span class="n">endog</span><span class="o">.</span><span class="n">clusters</span><span class="p">,</span> <span class="n">regime</span><span class="p">,</span> <span class="n">rownames</span><span class="o">=</span><span class="p">[</span><span class="s2">"data-driven"</span><span class="p">],</span>
+            <span class="n">colnames</span><span class="o">=</span><span class="p">[</span><span class="s2">"SOUTH"</span><span class="p">],</span> <span class="n">margins</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+    <span class="o">**</span><span class="p">{</span><span class="s2">"largest states"</span><span class="p">:</span> <span class="n">nat</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">endog</span><span class="o">.</span><span class="n">clusters</span><span class="p">)</span><span class="o">.</span><span class="n">STATE_NAME</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span>
+        <span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">index</span><span class="p">[:</span><span class="mi">4</span><span class="p">]))})</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>same labels as Skater_reg: True; joint Chow test: 286.4, p = 9.2e-47
+</code></pre></div>
+</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>SOUTH</th>
+      <th>South</th>
+      <th>rest</th>
+      <th>All</th>
+      <th>largest states</th>
+    </tr>
+    <tr>
+      <th>data-driven</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>0</td>
+      <td>877</td>
+      <td>877</td>
+      <td>Nebraska, Minnesota, Wisconsin, South Dakota</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>501</td>
+      <td>719</td>
+      <td>1220</td>
+      <td>Kentucky, Missouri, Indiana, Ohio</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>217</td>
+      <td>77</td>
+      <td>294</td>
+      <td>Texas, New Mexico, Kansas, Colorado</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>448</td>
+      <td>0</td>
+      <td>448</td>
+      <td>North Carolina, Tennessee, Virginia, Mississippi</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>246</td>
+      <td>0</td>
+      <td>246</td>
+      <td>Georgia, Florida, Alabama, North Carolina</td>
+    </tr>
+    <tr>
+      <th>All</th>
+      <td>1412</td>
+      <td>1673</td>
+      <td>3085</td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">figstyle</span><span class="o">.</span><span class="n">category_map</span><span class="p">(</span><span class="n">nat</span><span class="p">,</span> <span class="n">regime</span><span class="p">,</span> <span class="n">names</span><span class="o">=</span><span class="p">{</span><span class="s2">"South"</span><span class="p">:</span> <span class="s2">"South"</span><span class="p">},</span> <span class="n">other</span><span class="o">=</span><span class="s2">"Rest of US"</span><span class="p">,</span>
+                      <span class="n">label</span><span class="o">=</span><span class="s2">"Regime"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Fixed regimes: South vs rest"</span><span class="p">);</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../_images/e7ebf3891db800c06b64613307cafcca1fb153c5e57684d86ff6108cd056ae9f.png"><img alt="../_images/e7ebf3891db800c06b64613307cafcca1fb153c5e57684d86ff6108cd056ae9f.png" height="424" src="../_images/e7ebf3891db800c06b64613307cafcca1fb153c5e57684d86ff6108cd056ae9f.png" width="722" />
+</a>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">largest</span> <span class="o">=</span> <span class="n">nat</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">endog</span><span class="o">.</span><span class="n">clusters</span><span class="p">)</span><span class="o">.</span><span class="n">STATE_NAME</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span>
+    <span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">index</span><span class="p">[:</span><span class="mi">2</span><span class="p">]))</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">facet_categories</span><span class="p">(</span>
+    <span class="n">nat</span><span class="p">,</span> <span class="n">endog</span><span class="o">.</span><span class="n">clusters</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Data-driven regimes (SKATER, </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span>
+    <span class="n">titles</span><span class="o">=</span><span class="p">{</span><span class="n">r</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"Regime </span><span class="si">{</span><span class="n">r</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">states</span><span class="si">}</span><span class="s2"> …"</span> <span class="k">for</span> <span class="n">r</span><span class="p">,</span> <span class="n">states</span> <span class="ow">in</span> <span class="n">largest</span><span class="o">.</span><span class="n">items</span><span class="p">()});</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../_images/2b5be1bc9769b79aea55a48ca53cff198ed4835938c237657c1b42f5b4b15463.png"><img alt="../_images/2b5be1bc9769b79aea55a48ca53cff198ed4835938c237657c1b42f5b4b15463.png" height="511" src="../_images/2b5be1bc9769b79aea55a48ca53cff198ed4835938c237657c1b42f5b4b15463.png" width="1088" />
+</a>
+</div>
+</div>
+<p>Three data-driven regimes lie on one side of the line: 0 (Plains, upper
+Midwest, West) outside the South, 3 and 4 (Southeast) inside it. Regimes 1
+(Ohio Valley, led by Kentucky and Missouri) and 2 (Texas and its neighbours)
+straddle it.</p>
+<p>The fit of each set of regimes. SSR always falls as regimes are added, so
+the table also gives Schwarz’s criterion (lower is better), from the
+log-likelihood with one error variance per regime, as <code class="docutils literal notranslate"><span class="pre">OLS_Regimes</span></code> fits:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">pooled</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">OLS</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
+<span class="n">two</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">OLS_Regimes</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">sk</span><span class="o">.</span><span class="n">_trace</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="o">**</span><span class="n">names</span><span class="p">)</span>  <span class="c1"># SKATER's first cut</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">schwarz</span><span class="p">(</span><span class="n">m</span><span class="p">):</span>
+    <span class="n">parts</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">multi</span><span class="o">.</span><span class="n">values</span><span class="p">())</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="s2">"multi"</span><span class="p">)</span> <span class="k">else</span> <span class="p">[</span><span class="n">m</span><span class="p">]</span>
+    <span class="n">params</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ravel</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">betas</span><span class="p">))</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span>  <span class="c1"># coefficients + variances</span>
+    <span class="k">return</span> <span class="o">-</span><span class="mi">2</span> <span class="o">*</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">logll</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">parts</span><span class="p">)</span> <span class="o">+</span> <span class="n">params</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">nat</span><span class="p">))</span>
+
+
+<span class="n">fit</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"none (OLS)"</span><span class="p">:</span> <span class="n">pooled</span><span class="p">,</span> <span class="s2">"SOUTH"</span><span class="p">:</span> <span class="n">ols</span><span class="p">,</span> <span class="s2">"SKATER, 2"</span><span class="p">:</span> <span class="n">two</span><span class="p">,</span>
+       <span class="sa">f</span><span class="s2">"SKATER, </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2"> (optim_k)"</span><span class="p">:</span> <span class="n">endog</span><span class="p">}</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s2">"regimes"</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">k</span><span class="p">],</span>
+    <span class="s2">"coefficients"</span><span class="p">:</span> <span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ravel</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">betas</span><span class="p">))</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">fit</span><span class="o">.</span><span class="n">values</span><span class="p">()],</span>
+    <span class="s2">"SSR"</span><span class="p">:</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">utu</span><span class="p">)</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">fit</span><span class="o">.</span><span class="n">values</span><span class="p">()],</span>
+    <span class="s2">"Schwarz"</span><span class="p">:</span> <span class="p">[</span><span class="n">schwarz</span><span class="p">(</span><span class="n">m</span><span class="p">)</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">fit</span><span class="o">.</span><span class="n">values</span><span class="p">()],</span>
+<span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">fit</span><span class="p">))</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>regimes</th>
+      <th>coefficients</th>
+      <th>SSR</th>
+      <th>Schwarz</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>none (OLS)</th>
+      <td>1</td>
+      <td>6</td>
+      <td>79134.0</td>
+      <td>18821.0</td>
+    </tr>
+    <tr>
+      <th>SOUTH</th>
+      <td>2</td>
+      <td>12</td>
+      <td>75413.0</td>
+      <td>18515.0</td>
+    </tr>
+    <tr>
+      <th>SKATER, 2</th>
+      <td>2</td>
+      <td>12</td>
+      <td>76518.0</td>
+      <td>18772.0</td>
+    </tr>
+    <tr>
+      <th>SKATER, 5 (optim_k)</th>
+      <td>5</td>
+      <td>30</td>
+      <td>72722.0</td>
+      <td>18481.0</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>SKATER’s tree crosses the South border many times, so one cut cannot follow
+it:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">tree</span> <span class="o">=</span> <span class="n">sk</span><span class="o">.</span><span class="n">minimum_spanning_forest_</span><span class="o">.</span><span class="n">tocoo</span><span class="p">()</span>  <span class="c1"># the tree after the cuts</span>
+<span class="n">cut</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">step</span><span class="p">[</span><span class="mi">1</span><span class="p">][:</span><span class="mi">2</span><span class="p">]</span> <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="n">sk</span><span class="o">.</span><span class="n">_trace</span><span class="p">[</span><span class="mi">1</span><span class="p">:]],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+<span class="n">ends</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="n">tree</span><span class="o">.</span><span class="n">row</span><span class="p">,</span> <span class="n">cut</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]],</span> <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="n">tree</span><span class="o">.</span><span class="n">col</span><span class="p">,</span> <span class="n">cut</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"tree edges: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">ends</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="si">}</span><span class="s2">, crossing the South border: "</span>
+      <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="p">(</span><span class="n">south</span><span class="p">[</span><span class="n">ends</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">south</span><span class="p">[</span><span class="n">ends</span><span class="p">[</span><span class="mi">1</span><span class="p">]])</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>tree edges: 3084, crossing the South border: 55
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>With two regimes, the South line fits better than SKATER’s first cut. With
+five, SKATER fits best on Schwarz’s criterion too, at 30 coefficients.</p>
+<h2 id="regimes-spreg"><span id="agreement-with-spreg"></span>Agreement with spreg<a class="headerlink" href="#regimes-spreg" title="Link to this heading">¶</a></h2>
+<p>spreg fits the same specifications. A libpysal <code class="docutils literal notranslate"><span class="pre">Graph</span></code> converted with
+<code class="docutils literal notranslate"><span class="pre">to_W()</span></code> reports transform <code class="docutils literal notranslate"><span class="pre">&quot;O&quot;</span></code>; spreg reads that transform to weight each
+regime’s own links, so we set it to <code class="docutils literal notranslate"><span class="pre">&quot;r&quot;</span></code>, as the <code class="docutils literal notranslate"><span class="pre">Graph</span></code> says. spreg 1.9.2
+also prints class names while building its summaries; the cell discards them:</p>
+<table class="docutils data align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>defect in spreg 1.9.2</p></th>
+<th class="head"><p>here</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>models with z-statistics print their class name: a leftover <code class="docutils literal notranslate"><span class="pre">print</span></code> in <code class="docutils literal notranslate"><span class="pre">spreg.output.out_part_top</span></code> (<a class="reference external" href="https://github.com/jameshorine/torchspreg/issues/117">#117</a>)</p></td>
+<td><p>the output is discarded</p></td>
+</tr>
+</tbody>
+</table>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">wW</span> <span class="o">=</span> <span class="n">w</span><span class="o">.</span><span class="n">to_W</span><span class="p">()</span>
+<span class="n">wW</span><span class="o">.</span><span class="n">transform</span> <span class="o">=</span> <span class="s2">"r"</span>
+<span class="n">Y</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">R</span> <span class="o">=</span> <span class="n">y</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">x</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">sth</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="k">with</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">redirect_stdout</span><span class="p">(</span><span class="n">io</span><span class="o">.</span><span class="n">StringIO</span><span class="p">()),</span> <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">():</span>
+    <span class="c1"># spreg 1.9.2 prints class names (#117); its pandas/NumPy/SciPy warnings</span>
+    <span class="c1"># are cosmetic</span>
+    <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">)</span>
+    <span class="n">ref</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"OLS"</span><span class="p">:</span> <span class="n">spreg</span><span class="o">.</span><span class="n">OLS_Regimes</span><span class="p">(</span><span class="n">Y</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">R</span><span class="p">,</span> <span class="n">w</span><span class="o">=</span><span class="n">wW</span><span class="p">,</span> <span class="n">spat_diag</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">moran</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+        <span class="s2">"lag, pooled"</span><span class="p">:</span> <span class="n">spreg</span><span class="o">.</span><span class="n">ML_Lag_Regimes</span><span class="p">(</span><span class="n">Y</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">R</span><span class="p">,</span> <span class="n">wW</span><span class="p">),</span>
+        <span class="s2">"lag, separate"</span><span class="p">:</span> <span class="n">spreg</span><span class="o">.</span><span class="n">ML_Lag_Regimes</span><span class="p">(</span><span class="n">Y</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">R</span><span class="p">,</span> <span class="n">wW</span><span class="p">,</span> <span class="n">regime_lag_sep</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+        <span class="s2">"error, pooled"</span><span class="p">:</span> <span class="n">spreg</span><span class="o">.</span><span class="n">ML_Error_Regimes</span><span class="p">(</span><span class="n">Y</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">R</span><span class="p">,</span> <span class="n">wW</span><span class="p">),</span>
+        <span class="s2">"error, separate"</span><span class="p">:</span> <span class="n">spreg</span><span class="o">.</span><span class="n">ML_Error_Regimes</span><span class="p">(</span><span class="n">Y</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">R</span><span class="p">,</span> <span class="n">wW</span><span class="p">,</span>
+                                                  <span class="n">regime_err_sep</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+        <span class="s2">"GM het"</span><span class="p">:</span> <span class="n">spreg</span><span class="o">.</span><span class="n">GM_Error_Het_Regimes</span><span class="p">(</span><span class="n">Y</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">R</span><span class="p">,</span> <span class="n">wW</span><span class="p">,</span> <span class="n">regime_err_sep</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+        <span class="s2">"endogenous"</span><span class="p">:</span> <span class="n">spreg</span><span class="o">.</span><span class="n">OLS_Endog_Regimes</span><span class="p">(</span><span class="n">Y</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">wW</span><span class="p">,</span> <span class="n">quorum</span><span class="o">=</span><span class="n">quorum</span><span class="p">),</span>
+    <span class="p">}</span>
+<span class="n">ours</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">fits</span><span class="p">,</span> <span class="s2">"OLS"</span><span class="p">:</span> <span class="n">ols</span><span class="p">,</span> <span class="s2">"GM het"</span><span class="p">:</span> <span class="n">het</span><span class="p">,</span> <span class="s2">"endogenous"</span><span class="p">:</span> <span class="n">endog</span><span class="p">}</span>
+
+<span class="c1"># relative tolerances of the parity tests (ML error: flat likelihood in lambda)</span>
+<span class="n">rtol</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"OLS"</span><span class="p">:</span> <span class="mf">1e-8</span><span class="p">,</span> <span class="s2">"lag, pooled"</span><span class="p">:</span> <span class="mf">1e-6</span><span class="p">,</span> <span class="s2">"lag, separate"</span><span class="p">:</span> <span class="mf">1e-6</span><span class="p">,</span>
+        <span class="s2">"error, pooled"</span><span class="p">:</span> <span class="mf">1e-5</span><span class="p">,</span> <span class="s2">"error, separate"</span><span class="p">:</span> <span class="mf">1e-5</span><span class="p">,</span> <span class="s2">"GM het"</span><span class="p">:</span> <span class="mf">1e-6</span><span class="p">,</span>
+        <span class="s2">"endogenous"</span><span class="p">:</span> <span class="mf">1e-8</span><span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">check</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">what</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ravel</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="nb">float</span><span class="p">)),</span> <span class="n">np</span><span class="o">.</span><span class="n">ravel</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span>
+    <span class="n">rel</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">a</span> <span class="o">-</span> <span class="n">b</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">b</span><span class="p">))</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"model"</span><span class="p">:</span> <span class="n">model</span><span class="p">,</span> <span class="s2">"quantity"</span><span class="p">:</span> <span class="n">what</span><span class="p">,</span> <span class="s2">"max rel. diff."</span><span class="p">:</span> <span class="n">rel</span><span class="p">,</span>
+            <span class="s2">"rtol"</span><span class="p">:</span> <span class="n">rtol</span><span class="p">[</span><span class="n">model</span><span class="p">],</span> <span class="s2">"ok"</span><span class="p">:</span> <span class="n">rel</span> <span class="o">&lt;=</span> <span class="n">rtol</span><span class="p">[</span><span class="n">model</span><span class="p">]}</span>
+
+
+<span class="n">lm</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"lm_lag"</span><span class="p">,</span> <span class="s2">"rlm_lag"</span><span class="p">,</span> <span class="s2">"lm_error"</span><span class="p">,</span> <span class="s2">"rlm_error"</span><span class="p">,</span> <span class="s2">"lm_sarma"</span><span class="p">]</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">rtol</span><span class="p">:</span>
+    <span class="n">rows</span> <span class="o">+=</span> <span class="p">[</span><span class="n">check</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="s2">"betas"</span><span class="p">,</span> <span class="n">ours</span><span class="p">[</span><span class="n">m</span><span class="p">]</span><span class="o">.</span><span class="n">betas</span><span class="p">,</span> <span class="n">ref</span><span class="p">[</span><span class="n">m</span><span class="p">]</span><span class="o">.</span><span class="n">betas</span><span class="p">),</span>
+             <span class="n">check</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="s2">"Chow"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="n">ours</span><span class="p">[</span><span class="n">m</span><span class="p">]</span><span class="o">.</span><span class="n">chow</span><span class="o">.</span><span class="n">joint</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">ours</span><span class="p">[</span><span class="n">m</span><span class="p">]</span><span class="o">.</span><span class="n">chow</span><span class="o">.</span><span class="n">regi</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]],</span>
+                   <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="n">ref</span><span class="p">[</span><span class="n">m</span><span class="p">]</span><span class="o">.</span><span class="n">chow</span><span class="o">.</span><span class="n">joint</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">ref</span><span class="p">[</span><span class="n">m</span><span class="p">]</span><span class="o">.</span><span class="n">chow</span><span class="o">.</span><span class="n">regi</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]])]</span>
+<span class="n">rows</span> <span class="o">+=</span> <span class="p">[</span><span class="n">check</span><span class="p">(</span><span class="s2">"OLS"</span><span class="p">,</span> <span class="s2">"LM tests"</span><span class="p">,</span> <span class="p">[</span><span class="nb">getattr</span><span class="p">(</span><span class="n">ols</span><span class="p">,</span> <span class="n">a</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">lm</span><span class="p">],</span>
+               <span class="p">[</span><span class="nb">getattr</span><span class="p">(</span><span class="n">ref</span><span class="p">[</span><span class="s2">"OLS"</span><span class="p">],</span> <span class="n">a</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">lm</span><span class="p">]),</span>
+         <span class="n">check</span><span class="p">(</span><span class="s2">"OLS"</span><span class="p">,</span> <span class="s2">"Koenker-Bassett"</span><span class="p">,</span>
+               <span class="p">[</span><span class="n">ols</span><span class="o">.</span><span class="n">multi</span><span class="p">[</span><span class="n">r</span><span class="p">]</span><span class="o">.</span><span class="n">koenker_bassett</span><span class="p">[</span><span class="s2">"kb"</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)],</span>
+               <span class="p">[</span><span class="n">ref</span><span class="p">[</span><span class="s2">"OLS"</span><span class="p">]</span><span class="o">.</span><span class="n">multi</span><span class="p">[</span><span class="n">r</span><span class="p">]</span><span class="o">.</span><span class="n">koenker_bassett</span><span class="p">[</span><span class="s2">"kb"</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)]),</span>
+         <span class="n">check</span><span class="p">(</span><span class="s2">"endogenous"</span><span class="p">,</span> <span class="s2">"SSR trace"</span><span class="p">,</span> <span class="n">endog</span><span class="o">.</span><span class="n">SSR</span><span class="p">,</span> <span class="n">ref</span><span class="p">[</span><span class="s2">"endogenous"</span><span class="p">]</span><span class="o">.</span><span class="n">SSR</span><span class="p">)]</span>
+<span class="n">same</span> <span class="o">=</span> <span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">factorize</span><span class="p">(</span><span class="n">endog</span><span class="o">.</span><span class="n">clusters</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="o">==</span> <span class="n">pd</span><span class="o">.</span><span class="n">factorize</span><span class="p">(</span><span class="n">ref</span><span class="p">[</span><span class="s2">"endogenous"</span><span class="p">]</span><span class="o">.</span><span class="n">clusters</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+<span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"model"</span><span class="p">:</span> <span class="s2">"endogenous"</span><span class="p">,</span> <span class="s2">"quantity"</span><span class="p">:</span> <span class="s2">"labels (same partition)"</span><span class="p">,</span>
+             <span class="s2">"max rel. diff."</span><span class="p">:</span> <span class="mf">0.0</span> <span class="k">if</span> <span class="n">same</span> <span class="k">else</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"rtol"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s2">"ok"</span><span class="p">:</span> <span class="n">same</span><span class="p">})</span>
+<span class="n">checks</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"all </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">checks</span><span class="p">)</span><span class="si">}</span><span class="s2"> checks pass: </span><span class="si">{</span><span class="n">checks</span><span class="o">.</span><span class="n">ok</span><span class="o">.</span><span class="n">all</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">checks</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>all 18 checks pass: True
+</code></pre></div>
+</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>model</th>
+      <th>quantity</th>
+      <th>max rel. diff.</th>
+      <th>rtol</th>
+      <th>ok</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>OLS</td>
+      <td>betas</td>
+      <td>3.092663e-12</td>
+      <td>1.000000e-08</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>OLS</td>
+      <td>Chow</td>
+      <td>3.969193e-12</td>
+      <td>1.000000e-08</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>lag, pooled</td>
+      <td>betas</td>
+      <td>1.984554e-10</td>
+      <td>1.000000e-06</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>lag, pooled</td>
+      <td>Chow</td>
+      <td>3.456258e-10</td>
+      <td>1.000000e-06</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>lag, separate</td>
+      <td>betas</td>
+      <td>3.388132e-07</td>
+      <td>1.000000e-06</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>lag, separate</td>
+      <td>Chow</td>
+      <td>5.568770e-07</td>
+      <td>1.000000e-06</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>error, pooled</td>
+      <td>betas</td>
+      <td>3.105166e-07</td>
+      <td>1.000000e-05</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>error, pooled</td>
+      <td>Chow</td>
+      <td>1.107798e-07</td>
+      <td>1.000000e-05</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>error, separate</td>
+      <td>betas</td>
+      <td>1.540358e-06</td>
+      <td>1.000000e-05</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>error, separate</td>
+      <td>Chow</td>
+      <td>2.461167e-06</td>
+      <td>1.000000e-05</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>GM het</td>
+      <td>betas</td>
+      <td>8.347296e-10</td>
+      <td>1.000000e-06</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>11</th>
+      <td>GM het</td>
+      <td>Chow</td>
+      <td>4.859197e-10</td>
+      <td>1.000000e-06</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>12</th>
+      <td>endogenous</td>
+      <td>betas</td>
+      <td>2.134102e-11</td>
+      <td>1.000000e-08</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>13</th>
+      <td>endogenous</td>
+      <td>Chow</td>
+      <td>2.774548e-13</td>
+      <td>1.000000e-08</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>14</th>
+      <td>OLS</td>
+      <td>LM tests</td>
+      <td>7.769129e-12</td>
+      <td>1.000000e-08</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>15</th>
+      <td>OLS</td>
+      <td>Koenker-Bassett</td>
+      <td>1.234982e-14</td>
+      <td>1.000000e-08</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>16</th>
+      <td>endogenous</td>
+      <td>SSR trace</td>
+      <td>4.002050e-16</td>
+      <td>1.000000e-08</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>17</th>
+      <td>endogenous</td>
+      <td>labels (same partition)</td>
+      <td>0.000000e+00</td>
+      <td>0.000000e+00</td>
+      <td>True</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>One statistic differs by design. With separate regressions, spreg computes
+the mean and variance of Moran’s I with one regime’s regressors (<span class="math notranslate nohighlight">\(k = 6\)</span>);
+the residuals come from all of them (<span class="math notranslate nohighlight">\(k = 12\)</span>). torchspreg uses 12;
+<code class="docutils literal notranslate"><span class="pre">spreg_compat=True</span></code> reproduces spreg:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">compat</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">OLS_Regimes</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">sth</span><span class="p">,</span> <span class="n">w</span><span class="o">=</span><span class="n">w</span><span class="p">,</span> <span class="n">spat_diag</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">moran</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                                <span class="n">spreg_compat</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="o">**</span><span class="n">names</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"torchspreg"</span><span class="p">:</span> <span class="n">ols</span><span class="o">.</span><span class="n">moran_res</span><span class="p">,</span> <span class="s2">"spreg_compat=True"</span><span class="p">:</span> <span class="n">compat</span><span class="o">.</span><span class="n">moran_res</span><span class="p">,</span>
+              <span class="s2">"spreg"</span><span class="p">:</span> <span class="n">ref</span><span class="p">[</span><span class="s2">"OLS"</span><span class="p">]</span><span class="o">.</span><span class="n">moran_res</span><span class="p">},</span>
+             <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"Moran's I"</span><span class="p">,</span> <span class="s2">"z"</span><span class="p">,</span> <span class="s2">"p"</span><span class="p">])</span><span class="o">.</span><span class="n">T</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Moran's I</th>
+      <th>z</th>
+      <th>p</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>torchspreg</th>
+      <td>0.096314</td>
+      <td>9.191233</td>
+      <td>3.883649e-20</td>
+    </tr>
+    <tr>
+      <th>spreg_compat=True</th>
+      <td>0.096314</td>
+      <td>9.208781</td>
+      <td>3.298488e-20</td>
+    </tr>
+    <tr>
+      <th>spreg</th>
+      <td>0.096314</td>
+      <td>9.208781</td>
+      <td>3.298488e-20</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<table class="docutils data align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>defect in spreg (fixed by default)</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">spreg_compat=True</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">OLS_Regimes</span></code> with separate regressions: Moran’s I z-value from <span class="math notranslate nohighlight">\(k\)</span> of one regime</p></td>
+<td><p>keeps spreg’s</p></td>
+</tr>
+</tbody>
+</table>
+<h2 id="answer">Answer<a class="headerlink" href="#answer" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>Yes, partly.</strong> Resource deprivation, population structure and
+unemployment relate to homicide differently in the South; divorce, median
+age and the intercept do not.</p></li>
+<li><p><strong>Spatial dependence differs too</strong>: the lag and error parameters are larger
+in the South.</p></li>
+<li><p><strong>Robust to heteroskedasticity</strong>: GMM with one <span class="math notranslate nohighlight">\(\lambda\)</span> per regime gives
+the same coefficient answer and the same larger <span class="math notranslate nohighlight">\(\lambda\)</span> in the South.</p></li>
+<li><p><strong>The data only partly follow the South line</strong>: two of SKATER’s five
+regimes straddle it.</p></li>
+</ul>
+<h2 id="where-next">Where next<a class="headerlink" href="#where-next" title="Link to this heading">¶</a></h2>
+<table class="docutils data align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Topic</p></th>
+<th class="head"><p>Page</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Regime options, raster regimes, the error filter</p></td>
+<td><p><a class="reference internal" href="regimes.html"><span class="doc">Spatial regimes</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Lag or error model, and impacts</p></td>
+<td><p><a class="reference internal" href="tutorial.html"><span class="doc">Tutorial: county homicide rates</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>GMM estimators</p></td>
+<td><p><a class="reference internal" href="gmm.html"><span class="doc">GMM spatial models</span></a></p></td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="tutorial-panels.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Tutorial: spatial panels, county homicide 1960-90">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Tutorial: spatial panels, county homicide 1960-90
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="tutorial-raster.html" class="md-footer__link md-footer__link--next" aria-label="Next: Tutorial: a raster from 10³ to 10⁷ cells">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Tutorial: a raster from 10³ to 10⁷ cells
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  
+  
+  <div class="md-footer-meta md-typeset">
+    
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-footer-copyright__highlight">
+        &#169; Copyright 2026, James Horine.
+        
+    </div>
+  
+    Created using
+    <a href="https://www.sphinx-doc.org/" target="_blank" rel="noopener">Sphinx</a>
+    9.2.0.
+     and
+    <a href="https://github.com/jbms/sphinx-immaterial/" target="_blank" rel="noopener">Sphinx-Immaterial</a>
+  
+</div>
+      
+    </div>
+    
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.footer", "toc.follow", "toc.sticky", "search.highlight"], "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+      
+        <script src="../_static/sphinx_immaterial_theme.ce3f826234c1e494c.min.js?v=6917d573"></script>
+        <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../_static/copybutton.js?v=f281be69"></script>
+        <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+        <script id="MathJax-script" src="../_static/mathjax/tex-mml-chtml.js"></script>
+    
+  </body>
+</html>

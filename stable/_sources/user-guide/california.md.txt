@@ -22,14 +22,17 @@ introduced: 20,640 California census block groups from the 1990 Census
 import time
 import warnings
 
-import matplotlib.pyplot as plt
+import geopandas as gpd
+import libpysal
 import numpy as np
 import pandas as pd
 
+import figstyle
 import torchspreg
 from torchspreg.datasets import california_housing
 
 warnings.filterwarnings("ignore", category=FutureWarning)
+figstyle.use()
 
 data = california_housing()  # downloads 537 kB once
 data.frame.describe().T.round(2)
@@ -39,11 +42,18 @@ Values cluster in space: the coast from the Bay Area south is expensive; the
 Central Valley and the north are not.
 
 ```{code-cell} ipython3
-fig, ax = plt.subplots(figsize=(6, 6.5))
-sc = ax.scatter(data.frame.longitude, data.frame.latitude, c=data.y[:, 0], s=1)
-fig.colorbar(sc, ax=ax, shrink=0.7, label="ln(median house value)")
-ax.set(xlabel="longitude", ylabel="latitude", aspect="equal")
-plt.show()
+libpysal.examples.load_example("NCOVR")  # county outlines; downloads once
+nat = gpd.read_file(libpysal.examples.get_path("NAT.shp"))
+blocks = gpd.GeoDataFrame(
+    {"y": data.y[:, 0]},
+    geometry=gpd.points_from_xy(data.frame.longitude, data.frame.latitude),
+    crs="EPSG:4326",
+)
+figstyle.choropleth(
+    blocks, "y", label="Median house value (1990)",
+    fmt=lambda v: rf"\${np.exp(v) / 1000:,.0f}k", crs="EPSG:3310",
+    basemap=nat[nat.STATE_NAME == "California"], markersize=1.5, figsize=(7, 7),
+);
 ```
 
 ## Model

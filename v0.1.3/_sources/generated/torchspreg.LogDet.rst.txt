@@ -1,0 +1,8 @@
+﻿torchspreg.LogDet
+=================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: LogDet
+   :members:
+   :show-inheritance:

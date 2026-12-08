@@ -1,0 +1,8 @@
+﻿torchspreg.impacts.Impacts
+==========================
+
+.. currentmodule:: torchspreg.impacts
+
+.. autoclass:: Impacts
+   :members:
+   :show-inheritance:

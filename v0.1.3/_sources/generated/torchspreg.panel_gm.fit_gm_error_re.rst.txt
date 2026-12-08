@@ -1,0 +1,6 @@
+﻿torchspreg.panel\_gm.fit\_gm\_error\_re
+=======================================
+
+.. currentmodule:: torchspreg.panel_gm
+
+.. autofunction:: fit_gm_error_re

@@ -1,0 +1,8 @@
+﻿torchspreg.datasets.CaliforniaHousing
+=====================================
+
+.. currentmodule:: torchspreg.datasets
+
+.. autoclass:: CaliforniaHousing
+   :members:
+   :show-inheritance:
