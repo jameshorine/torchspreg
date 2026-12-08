@@ -92,7 +92,7 @@ among its own observations (spreg's `w_regimes`):
 
 ```{code-cell} ipython3
 sep = torchspreg.ML_Lag_Regimes(y, x, gdf["NSA"], w, regime_lag_sep=True, **names)
-pd.DataFrame({r: m.betas.ravel() for r, m in sep.multi.items()},
+pd.DataFrame({regime_names[r]: m.betas.ravel() for r, m in sep.multi.items()},
              index=["CONSTANT", "INC", "CRIME", "rho"]).round(3)
 ```
 
@@ -134,7 +134,9 @@ t0 = time.perf_counter()
 big = torchspreg.ML_Lag_Regimes(ys[:, None], xs, regimes, op, method="cheb",
                                 regime_lag_sep=True, spat_impacts=None)
 print(f"n = {op.n:,} in {time.perf_counter() - t0:.1f} s")
-pd.DataFrame({"rho": big.betas[2::3].ravel(), "true": rho}).round(3)
+quadrants = ["top left", "top right", "bottom left", "bottom right"]
+pd.DataFrame({"rho": big.betas[2::3].ravel(), "true": rho},
+             index=pd.Index(quadrants, name="regime")).round(3)
 ```
 
 ## Endogenous regimes
@@ -160,7 +162,8 @@ picks the number of regimes from the SSR trace {cite:p}`mojena1977`:
 ```{code-cell} ipython3
 endog = torchspreg.OLS_Endog_Regimes(y, x, w, quorum=6, name_y="HOVAL",
                                      name_x=["INC", "CRIME"])
-pd.DataFrame({"regimes": range(2, len(endog.SSR) + 2), "SSR": endog.SSR}).round(1)
+pd.DataFrame({"SSR": endog.SSR},
+             index=pd.Index(range(2, len(endog.SSR) + 2), name="regimes")).round(1)
 ```
 
 `spreg_compat=True` reproduces spreg, which binarizes the caller's `W` and

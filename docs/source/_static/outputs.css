@@ -4,3 +4,49 @@
 .cell_output pre {
   font-size: 0.8em;
 }
+
+/* pandas tables in notebook outputs (#209): pandas writes
+   <table class="dataframe" border="1">, which misses the theme's table style
+   (table.data). Same frame, row rules, padding and hover as the theme's
+   tables; numbers right-aligned in tabular figures; row labels in body
+   weight. Wide tables scroll inside their frame. */
+.md-typeset .cell_output table.dataframe {
+  background-color: var(--md-default-bg-color);
+  border: 0.05rem solid var(--md-typeset-table-color);
+  border-collapse: separate;
+  border-radius: 0.1rem;
+  border-spacing: 0;
+  display: block;
+  font-size: 0.64rem;
+  font-variant-numeric: tabular-nums;
+  max-width: 100%;
+  overflow: auto;
+  width: max-content;
+}
+.md-typeset .cell_output table.dataframe th,
+.md-typeset .cell_output table.dataframe td {
+  border: 0;
+  padding: 0.9375em 1.25em;
+  vertical-align: top;
+}
+.md-typeset .cell_output table.dataframe thead th {
+  font-weight: 700;
+  text-align: right;
+}
+.md-typeset .cell_output table.dataframe tbody td,
+.md-typeset .cell_output table.dataframe tbody th {
+  border-top: 0.05rem solid var(--md-typeset-table-color);
+}
+.md-typeset .cell_output table.dataframe tbody td {
+  text-align: right;
+}
+.md-typeset .cell_output table.dataframe tbody th {
+  font-weight: 400;
+  text-align: left;
+}
+.md-typeset .cell_output table.dataframe tbody tr {
+  transition: background-color 125ms;
+}
+.md-typeset .cell_output table.dataframe tbody tr:hover {
+  background-color: var(--md-typeset-table-color--light);
+}
