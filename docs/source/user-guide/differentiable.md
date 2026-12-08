@@ -14,7 +14,7 @@ guide:
 
 # Differentiable spatial likelihoods
 
-The log-Jacobian $\log|I - \rho W|$ is differentiable with every method except
+The {term}`log-Jacobian <log-determinant>` $\log|I - \rho W|$ is differentiable with every method except
 `"lu"`. `torchspreg.nn.SpatialLagNLL` is the negative
 log-likelihood of
 
@@ -52,7 +52,7 @@ y = resolvent(op, rho_true, torch.from_numpy(f_true + 0.3 * rng.standard_normal(
 X = torch.from_numpy(x)
 ```
 
-A linear spatial lag model cannot represent $f$. Because the covariates are
+A linear {term}`spatial lag model` cannot represent $f$. Because the covariates are
 spatially smooth, the part of $f$ it misses is spatially autocorrelated too,
 and $\hat\rho$ absorbs it:
 
@@ -62,8 +62,8 @@ linear = SpatialLag(op, method="cheb").fit(y.numpy(), Xl)
 print(f"linear SAR: rho = {linear.spatial:.3f}  (true {rho_true})")
 ```
 
-Now fit a small MLP and $\rho$ jointly by gradient descent on the exact
-spatial likelihood ($\sigma^2$ is profiled out):
+Now fit a small {term}`MLP` and $\rho$ jointly by gradient descent on the exact
+spatial likelihood ($\sigma^2$ is {term}`profiled out <concentrated likelihood>`):
 
 ```{code-cell} ipython3
 net = torch.nn.Sequential(

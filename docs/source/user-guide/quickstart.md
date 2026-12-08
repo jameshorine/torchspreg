@@ -12,7 +12,7 @@ kernelspec:
 
 `torchspreg.ML_Lag` and `torchspreg.ML_Error` take the same arguments as their
 `spreg` counterparts and expose the same attributes and summary. With the exact
-log-determinant methods (`"full"`, `"lu"`, `"ord"`) they reproduce spreg.
+{term}`log-determinant` methods (`"full"`, `"lu"`, `"ord"`) they reproduce spreg.
 
 ```{code-cell} ipython3
 import contextlib
@@ -84,7 +84,7 @@ print(f"logll:  torchspreg {err.logll:.6f}   spreg {ref_err.logll:.6f}")
 
 ## Matrix-free methods
 
-`method="cheb"` replaces the exact log-determinant with a Chebyshev expansion
+`method="cheb"` replaces the exact log-determinant with a {term}`Chebyshev <Chebyshev log-determinant>` expansion
 that never forms an `n x n` matrix. On a small dataset the estimate is
 indistinguishable from the exact one:
 

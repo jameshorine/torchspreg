@@ -2,9 +2,9 @@
 
 **Matrix-free, differentiable spatial econometrics in PyTorch.**
 
-torchspreg fits spatial regression models (OLS diagnostics, ML and GMM lag and
-error models, Durbin, regimes, panels, SUR and probit) at raster scale, with
-millions of observations, on CPU, Apple silicon (MPS) and CUDA. It is built to
+torchspreg fits spatial regression models ({term}`OLS` diagnostics, {term}`ML <maximum likelihood>` and {term}`GMM` lag and
+error models, {term}`Durbin <spatial Durbin model>`, {term}`regimes`, panels, {term}`SUR` and probit) at {term}`raster` scale, with
+millions of observations, on CPU, Apple silicon ({term}`MPS`) and {term}`CUDA`. It is built to
 work with the PySAL ecosystem: it takes `libpysal` weights, and its classes
 reproduce the interface and results of [spreg](https://pysal.org/spreg/).
 
@@ -18,6 +18,7 @@ reproduce the interface and results of [spreg](https://pysal.org/spreg/).
 | switch from spreg | {doc}`user-guide/quickstart` |
 | find a model or topic | {doc}`user-guide/index` |
 | look up a class or function | {doc}`api` |
+| look up a term | {doc}`glossary` |
 
 ```{toctree}
 :caption: Get started
@@ -47,5 +48,6 @@ benchmarks/index
 :hidden:
 
 api
+glossary
 references
 ```

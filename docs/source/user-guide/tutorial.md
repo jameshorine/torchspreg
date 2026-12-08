@@ -15,9 +15,9 @@ tutorial:
 
 This tutorial runs a spatial regression analysis from start to finish:
 
-1. fit OLS and test its residuals for spatial dependence;
-2. fit spatial lag and spatial error models;
-3. compare the models and read the impacts;
+1. fit {term}`OLS` and test its residuals for spatial dependence;
+2. fit {term}`spatial lag <spatial lag model>` and {term}`spatial error models <spatial error model>`;
+3. compare the models and read the {term}`impacts <direct impact>`;
 4. check robustness;
 5. switch to the method that scales to millions of observations.
 
@@ -72,8 +72,8 @@ Appalachia and west Texas. Neighbouring counties look alike:
 figstyle.choropleth(south, "HR90", label="Homicides per 100,000 (1990)");
 ```
 
-The spatial weights say which counties are neighbours. Queen contiguity
-counts counties that share an edge or a corner. Row-standardizing makes
+The {term}`spatial weights <weights matrix>` say which counties are neighbours. {term}`Queen contiguity`
+counts counties that share an edge or a corner. {term}`Row-standardizing <row-standardized>` makes
 $Wy$ the average of the neighbours' values:
 
 ```{code-cell} ipython3
@@ -88,8 +88,8 @@ the same `y`, `x`, `w`.
 
 ## OLS and diagnostics
 
-Start with OLS. `spat_diag=True` adds the Lagrange multiplier (LM) tests for
-spatial dependence {cite:p}`anselin1996`; `moran=True` adds Moran's I of the
+Start with OLS. `spat_diag=True` adds the {term}`Lagrange multiplier <LM test>` (LM) tests for
+spatial dependence {cite:p}`anselin1996`; `moran=True` adds {term}`Moran's I` of the
 residuals:
 
 ```{code-cell} ipython3
@@ -120,7 +120,7 @@ y = \rho W y + X\beta + \varepsilon .
 $$
 
 Homicide in one county then raises it in the next, which raises it in the
-next, and so on. `ML_Lag` fits it by maximum likelihood.
+next, and so on. `ML_Lag` fits it by {term}`maximum likelihood`.
 `spat_impacts="full"` reports what that feedback implies for each regressor:
 
 ```{code-cell} ipython3
@@ -185,7 +185,7 @@ agrees with the robust LM tests.
 
 ### Spatial Durbin model
 
-The spatial Durbin model nests both models. It adds the neighbours' average
+The {term}`spatial Durbin model` nests both models. It adds the neighbours' average
 regressors, $WX$, to the lag model {cite:p}`lesage2009`:
 
 $$
@@ -222,7 +222,7 @@ neighbours: counties near high unemployment have lower homicide rates.
 ## Robustness: heteroskedasticity
 
 The ML estimators assume constant error variance, and Breusch-Pagan rejected
-that. `GM_Error_Het` estimates the error model by GMM, with standard errors
+that. `GM_Error_Het` estimates the error model by {term}`GMM`, with {term}`standard errors <standard error>`
 that allow the variance to differ across counties {cite:p}`arraiz2010`:
 
 ```{code-cell} ipython3
@@ -237,7 +237,7 @@ about half, and all but `MA90` stay significant.
 
 ## At scale: the matrix-free method
 
-Every model so far computed the log-determinant $\log|I - \lambda W|$
+Every model so far computed the {term}`log-determinant` $\log|I - \lambda W|$
 exactly (`method="full"`). That needs an $n \times n$ matrix and stops
 working at tens of thousands of observations. `method="cheb"` estimates it
 from products with $W$ alone {cite:p}`pace2004`, so memory grows linearly in
@@ -252,7 +252,7 @@ pd.DataFrame({"full": err.betas.ravel(), "cheb": cheb.betas.ravel(),
 ```
 
 The two methods differ by less than 2% of a standard error. The same call
-fits a raster with millions of cells. `device="cuda"` or `device="mps"`
+fits a {term}`raster` with millions of cells. `device="cuda"` or `device="mps"`
 runs it on a GPU ({doc}`raster`).
 
 ## Where next
@@ -261,7 +261,7 @@ runs it on a GPU ({doc}`raster`).
 |---|---|
 | Same results as spreg, side by side | {doc}`quickstart` |
 | OLS diagnostics and robust standard errors | {doc}`ols` |
-| GMM and endogenous regressors | {doc}`gmm` |
+| GMM and {term}`endogenous` regressors | {doc}`gmm` |
 | Durbin models and impact methods | {doc}`durbin` |
 | Different coefficients by region | {doc}`regimes` |
 | Choosing the model by a test sequence | {doc}`spsearch` |

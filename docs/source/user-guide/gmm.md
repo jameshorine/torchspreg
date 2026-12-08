@@ -14,14 +14,14 @@ guide:
 
 # GMM spatial models
 
-The generalized moments estimators need no log-determinant, so they are fast
+The generalized moments estimators need no {term}`log-determinant`, so they are fast
 at any $n$. Each class has spreg's name and interface.
 
-| | KP98/99 {cite:p}`kelejian1998,kelejian1999` | Homoskedastic {cite:p}`drukker2013` | Heteroskedastic {cite:p}`arraiz2010` |
+| | KP98/99 {cite:p}`kelejian1998,kelejian1999` | Homoskedastic {cite:p}`drukker2013` | {term}`Heteroskedastic <heteroskedasticity>` {cite:p}`arraiz2010` |
 |---|---|---|---|
-| Spatial error | {class}`~torchspreg.GM_Error` | {class}`~torchspreg.GM_Error_Hom` | {class}`~torchspreg.GM_Error_Het` |
-| ... with endogenous $x$ | {class}`~torchspreg.GM_Endog_Error` | {class}`~torchspreg.GM_Endog_Error_Hom` | {class}`~torchspreg.GM_Endog_Error_Het` |
-| ... and a spatial lag (SARAR) | {class}`~torchspreg.GM_Combo` | {class}`~torchspreg.GM_Combo_Hom` | {class}`~torchspreg.GM_Combo_Het` |
+| {term}`Spatial error <spatial error model>` | {class}`~torchspreg.GM_Error` | {class}`~torchspreg.GM_Error_Hom` | {class}`~torchspreg.GM_Error_Het` |
+| ... with {term}`endogenous` $x$ | {class}`~torchspreg.GM_Endog_Error` | {class}`~torchspreg.GM_Endog_Error_Hom` | {class}`~torchspreg.GM_Endog_Error_Het` |
+| ... and a {term}`spatial lag <spatial lag model>` (SARAR) | {class}`~torchspreg.GM_Combo` | {class}`~torchspreg.GM_Combo_Hom` | {class}`~torchspreg.GM_Combo_Het` |
 
 {class}`~torchspreg.GMM_Error` reaches all nine through `estimator` (`"kp98"`,
 `"hom"` or `"het"`), `yend` and `add_wy`, as in spreg. The `_Hom` models add
@@ -70,7 +70,7 @@ error for $\lambda$.
 
 ## Endogenous regressors and SARAR
 
-Treat `CRIME` as endogenous, with distance to the CBD as its instrument, then
+Treat `CRIME` as endogenous, with distance to the CBD as its {term}`instrument`, then
 add a spatial lag of `HOVAL` (instrumented by `W_INC` and `W_DISCBD`). All
 five fits are compared with spreg's:
 
@@ -98,8 +98,8 @@ pd.DataFrame(rows).T
 ## Spatial lag: GM_Lag and ML_Lag
 
 {class}`~torchspreg.GM_Lag` estimates the spatial lag model by spatial
-two-stage least squares {cite:p}`kelejian1998`: $W y$ is instrumented by
-$W X$ and $W^2 X$. It needs no log-determinant and no normality; ML is more
+{term}`two-stage least squares <2SLS>` {cite:p}`kelejian1998`: $W y$ is instrumented by
+$W X$ and $W^2 X$. It needs no log-determinant and no normality; {term}`ML <maximum likelihood>` is more
 efficient when the errors are normal.
 
 ```{code-cell} ipython3
@@ -112,7 +112,7 @@ pd.DataFrame(
 ).round(3)
 ```
 
-The estimates agree within one GM standard error, and the IV standard errors
+The estimates agree within one {term}`GM <GMM>` {term}`standard error`, and the IV standard errors
 are larger, most for $\rho$. In the plot, each GM interval covers the ML
 estimate and is the wider of the two (the constant is left out):
 

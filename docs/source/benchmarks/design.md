@@ -7,25 +7,25 @@ What they found: {doc}`results`.
 
 | Benchmark | Data | Measures | Results |
 |---|---|---|---|
-| [`scaling.py`](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/scaling.py) | simulated rook raster, n = 10³ … 10⁷, k = 2 … 128 | time and memory against n and k, per backend | {ref}`Scaling <results-scaling>` |
+| [`scaling.py`](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/scaling.py) | simulated {term}`rook <rook contiguity>` {term}`raster`, n = 10³ … 10⁷, k = 2 … 128 | time and memory against n and k, per backend | {ref}`Scaling <results-scaling>` |
 | [`california.py`](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/california.py) | California housing {cite:p}`pace1999data`, n = 20,640 | spreg against torchspreg on real data; reproduces {cite:t}`pace1997` | {ref}`California housing <results-california>` |
-| [`raster_scale.py`](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/raster_scale.py) | simulated rook raster, n = 10⁴ and 10⁶ | lag and error fits, CPU against MPS; recovery of ρ | {ref}`Raster scale <results-raster>` |
-| [`tutorial_raster.py`](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/tutorial_raster.py) | the {doc}`raster tutorial's <../user-guide/tutorial-raster>` masked raster (nodata, islets), n ≈ 10³ … 10⁷ | every log-determinant method and device | {ref}`Raster tutorial <results-tutorial-raster>` |
+| [`raster_scale.py`](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/raster_scale.py) | simulated rook raster, n = 10⁴ and 10⁶ | lag and error fits, CPU against {term}`MPS`; recovery of ρ | {ref}`Raster scale <results-raster>` |
+| [`tutorial_raster.py`](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/tutorial_raster.py) | the {doc}`raster tutorial's <../user-guide/tutorial-raster>` masked raster (nodata, islets), n ≈ 10³ … 10⁷ | every {term}`log-determinant` method and device | {ref}`Raster tutorial <results-tutorial-raster>` |
 | [`panel_ncovr.py`](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/panel_ncovr.py) | NCOVR, 3,085 counties, T = 4 | spreg against torchspreg panel fits | {ref}`Panels <results-panels>` |
-| [`spatial_ml_devices.py`](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/spatial_ml_devices.py) | simulated queen raster, n = 1,600 … 10⁶ | training time per epoch, CPU against MPS | {ref}`Spatial ML <results-spatial-ml>` |
-| [`scale/`](https://github.com/jameshorine/torchspreg/tree/main/benchmarks/scale) | every estimator at n = 10⁶ (OLS and diagnostics at 10⁷) | pass or fail at scale ({ref}`checks <setup-scale-checks>`) | {ref}`Scale checks <results-scale>` |
+| [`spatial_ml_devices.py`](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/spatial_ml_devices.py) | simulated {term}`queen <queen contiguity>` raster, n = 1,600 … 10⁶ | training time per epoch, CPU against MPS | {ref}`Spatial ML <results-spatial-ml>` |
+| [`scale/`](https://github.com/jameshorine/torchspreg/tree/main/benchmarks/scale) | every estimator at n = 10⁶ ({term}`OLS` and diagnostics at 10⁷) | pass or fail at scale ({ref}`checks <setup-scale-checks>`) | {ref}`Scale checks <results-scale>` |
 | NYC block-level earnings ([#97](https://github.com/jameshorine/torchspreg/issues/97)) | planned | — | pending |
 
 ## Scaling design
 
-`scaling.py` times ML spatial lag and spatial error fits as the problem grows.
+`scaling.py` times {term}`ML <maximum likelihood>` {term}`spatial lag <spatial lag model>` and {term}`spatial error <spatial error model>` fits as the problem grows.
 For each model it is a three-factor design, n × k × backend:
 
 | Factor | Levels |
 |---|---|
 | n (raster cells) | 10³, 10⁴, 10⁵, 10⁶, 10⁷ (raster sides 32, 100, 316, 1000, 3162) |
 | k (slopes besides the constant) | 2, 8, 32, 128 |
-| backend | spreg `"LU"`; torchspreg `"lu"` on CPU; `"cheb"` on CPU, MPS and CUDA |
+| backend | spreg `"LU"`; torchspreg `"lu"` on CPU; `"cheb"` on CPU, MPS and {term}`CUDA` |
 
 ```{image} ../_static/benchmark-design.png
 :alt: The n × k × backend design as five stacked layers, one per backend. Each layer samples a cross: n from 10³ to 10⁷ at k = 2, and k from 2 to 128 at n ≈ 10⁵. spreg is not run above n = 2·10⁴ and "lu" not above 10⁵.
@@ -40,7 +40,7 @@ For each model it is a three-factor design, n × k × backend:
 
 ## Memory limits
 
-* spreg runs while n ≤ 2·10⁴: its standard errors invert I − ρW densely
+* spreg runs while n ≤ 2·10⁴: its {term}`standard errors <standard error>` invert I − ρW densely
   (8n² bytes, 74 GiB at n = 10⁵).
 * The exact `"lu"` reference runs while n ≤ 10⁵.
 * Cells above these limits are recorded as skipped, with the reason. That
@@ -50,7 +50,7 @@ For each model it is a three-factor design, n × k × backend:
 
 Simulated benchmarks (`scaling.py`, `raster_scale.py`):
 
-* W: row-standardized rook contiguity on a side × side raster, n = side².
+* W: {term}`row-standardized` rook contiguity on a side × side raster, n = side².
 * X = [1, x₁, …, x_k], x_j ~ N(0, 1); β = (1, 2, −1, 2, −1, …); ε ~ N(0, 1);
   ρ = 0.7.
 * Lag: y = (I − ρW)⁻¹(Xβ + ε). Error: y = Xβ + (I − ρW)⁻¹ε.
@@ -67,7 +67,7 @@ Simulated benchmarks (`scaling.py`, `raster_scale.py`):
 * **Model:** the paper's equation 8 (below), as a spatial error model (the
   paper's; its $D$, $\alpha$ are our $W$, $\lambda$) and as a spatial lag
   model (not in the paper).
-* **Weights:** equal weights on each block group's 4 nearest neighbours in
+* **Weights:** equal weights on each block group's {term}`4 nearest neighbours <k nearest neighbours>` in
   longitude and latitude, rows summing to one: exactly 4 per row (82,560
   links), as the paper's sparsity (m·n non-zeros, 0.019%) implies.
 * **Ties:** read literally, the paper's equation 6 would also keep every block
@@ -144,4 +144,4 @@ and β, and the log-likelihood difference.
 Rules from [#2](https://github.com/jameshorine/torchspreg/issues/2):
 
 * Every backend gets the same data, weights, thread count and precision.
-* float32 only where the device forces it (MPS has no float64).
+* {term}`float32 <dtype>` only where the device forces it (MPS has no float64).

@@ -17,13 +17,13 @@ guide:
 Seemingly unrelated regressions fit $G$ equations
 $y_g = X_g \beta_g + \varepsilon_g$ whose errors are correlated across
 equations, $E[\varepsilon_g \varepsilon_h'] = \sigma_{gh} I$, by feasible GLS
-{cite:p}`zellner1962`. Three-stage least squares adds endogenous regressors
+{cite:p}`zellner1962`. Three-stage least squares adds {term}`endogenous` regressors
 {cite:p}`zellner1962threesls`. Both mirror `spreg.sur` {cite:p}`anselin1988`:
 
 | Class | Estimator | Tests |
 |---|---|---|
-| {class}`~torchspreg.SUR` | two-step FGLS, or iterated to ML (`iter=True`) | LM {cite:p}`breusch1980` and LR on $\Sigma$, Chow between equations, LM error and lag with `spat_diag` |
-| {class}`~torchspreg.ThreeSLS` | 3SLS from the 2SLS residuals | Chow between equations |
+| {class}`~torchspreg.SUR` | two-step FGLS, or iterated to {term}`ML <maximum likelihood>` (`iter=True`) | {term}`LM <LM test>` {cite:p}`breusch1980` and LR on $\Sigma$, {term}`Chow <Chow test>` between equations, LM error and lag with `spat_diag` |
+| {class}`~torchspreg.ThreeSLS` | 3SLS from the {term}`2SLS` residuals | Chow between equations |
 
 The data pass is one Gram matrix of all distinct columns, on the device. Every
 FGLS iteration and first stage is then $(\sum k)$-sized algebra on the CPU,
@@ -66,8 +66,8 @@ reg = torchspreg.SUR(
 print(reg.summary)
 ```
 
-The LM and LR tests reject a diagonal $\Sigma$, so SUR is more efficient than
-equation-by-equation OLS. A county that is above its predicted rate in 1980
+The LM and LR tests reject a diagonal $\Sigma$, so {term}`SUR` is more efficient than
+equation-by-equation {term}`OLS`. A county that is above its predicted rate in 1980
 tends to be above it in 1990 too; that tilt is the error correlation SUR uses:
 
 ```{code-cell} ipython3
@@ -102,7 +102,7 @@ product where an elementwise one belongs. torchspreg uses the elementwise one
 
 ## Endogenous regressors
 
-{class}`~torchspreg.ThreeSLS` instruments `RD` (resource deprivation) with
+{class}`~torchspreg.ThreeSLS` {term}`instruments <instrument>` `RD` (resource deprivation) with
 `FP` (share of families below poverty):
 
 ```{code-cell} ipython3
@@ -116,7 +116,7 @@ pd.DataFrame({tsls.name_bigy[r]: tsls.b3SLS[r].ravel() for r in tsls.b3SLS},
 
 ## Regimes
 
-`regimes` lets every coefficient vary by regime; the summary adds Chow tests
+`regimes` lets every coefficient vary by {term}`regime <regimes>`; the summary adds Chow tests
 across regimes within each equation. For {class}`~torchspreg.ThreeSLS`,
 spreg's Chow tests pair the wrong coefficients (it ignores that the endogenous
 variables come after the exogenous ones of every regime); torchspreg fixes them and `spreg_compat=True` reproduces spreg.
