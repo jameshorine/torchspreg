@@ -43,7 +43,7 @@ EXPECTED = {
     "user-guide/tutorial-panels.html": 1,
     "user-guide/tutorial-raster.html": 2,
     "user-guide/tutorial-regimes.html": 2,
-    "user-guide/tutorial-spatial-ml.html": 2,
+    "user-guide/tutorial-spatial-ml.html": 7,
     "user-guide/tutorial.html": 1,
 }
 

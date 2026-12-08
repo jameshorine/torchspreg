@@ -213,6 +213,32 @@ print(f"check: max |gradient descent - ML_Lag| = {d1:.1e}, max |ML_Lag - spreg| 
 assert ok1
 ```
 
+The path of gradient descent to `ML_Lag`'s optimum:
+
+```{code-cell} ipython3
+FLOOR = 1e-12  # below this the gap is floating-point rounding
+gap1 = np.maximum(np.abs(np.array(hist1["loss"]) + ml1.logll), FLOOR)
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.4), layout="constrained")
+ax[0].plot(hist1["rho"], label="gradient descent")
+ax[0].axhline(ml1.rho, color=figstyle.INK, ls="--", lw=1, label="ML_Lag ρ̂")
+ax[0].set(xlabel="epoch", ylabel="ρ", title="ρ over epochs")
+ax[0].legend()
+ax[1].semilogy(gap1)
+ax[1].axhline(FLOOR, color=figstyle.INK_2, ls=":", lw=1)
+ax[1].text(600, FLOOR * 3, "rounding floor", ha="right", color=figstyle.INK_2, fontsize=8)
+ax[1].set(xlabel="epoch", ylabel="|loss − (−log L of ML_Lag)|",
+          title="Gap to the ML_Lag log-likelihood")
+plt.show()
+print(f"gap below 1e-6 from epoch {int(np.argmax(gap1 < 1e-6))}, "
+      f"at the rounding floor from epoch {int(np.argmax(gap1 <= FLOOR))}")
+```
+
+- $\rho$ overshoots to about 0.7 in the first epochs, while $\beta$ is far
+  from its optimum, then settles on the $\hat\rho$ of `ML_Lag` by about
+  epoch 150.
+- The gap to the `ML_Lag` log-likelihood falls geometrically, about four orders of magnitude
+  per 100 epochs, until it reaches floating-point rounding (printed).
+
 Gradient descent, torchspreg and spreg agree to well within the tolerance,
 and every estimate is within 3 {term}`standard errors <standard error>` of its true value. The fixed
 seeds make the run reproducible: training again gives the same numbers bit
@@ -269,6 +295,24 @@ x2, y2 = simulate(10)      # training map
 x2h, y2h = simulate(20)    # held-out map
 describe_weights(op2.to_scipy())
 ```
+
+The training map:
+
+```{code-cell} ipython3
+fig, ax = plt.subplots(1, 4, figsize=(12, 3.2), layout="constrained")
+panels = [(x2[:, 0], "$x_1$", True), (x2[:, 1], "$x_2$", True),
+          (f_true(x2), "true $f(x)$", False), (y2.ravel(), "$y$", False)]
+for a, (v, title, signed) in zip(ax, panels, strict=True):
+    figstyle.raster(a, op2.unflatten(v.numpy()), label="", title=title, signed=signed)
+plt.show()
+```
+
+- $x_1$ and $x_2$ form patches a few cells wide: the $(I - 0.8W)^{-1}$
+  smoothing.
+- $f$ follows the covariates' patches. $y$ adds the spatial multiplier
+  $(I - \rho W)^{-1}$: its values are larger (mean about twice that of $f$
+  at $\rho = 0.5$) and its patches broader.
+- Each panel has its own colour scale.
 
 ### Three models
 
@@ -440,6 +484,16 @@ No county is removed. The outcome is not transformed:
 nat[[yname, *xnames]].describe().T[["mean", "std", "min", "max"]].round(2)
 ```
 
+```{code-cell} ipython3
+figstyle.choropleth(nat, yname, label="Homicides per 100,000 (1990)",
+                    scheme="FisherJenks");
+```
+
+Homicide rates are highest across the South, from the Carolinas to Texas,
+and in parts of the Southwest. A fifth of the
+counties have no homicide in the period, so the classes are natural breaks
+(Fisher–Jenks), not quantiles.
+
 ### Weights
 
 Queen contiguity, row-standardized:
@@ -547,6 +601,24 @@ print(f"MLP + rho: loss change over the last 100 steps "
 res3.astype({"parameters": int}).round(3)
 ```
 
+Where the network's $f$ departs from the linear $X\hat\beta$ of `ML_Lag`
+(both before the spatial multiplier):
+
+```{code-cell} ipython3
+with torch.no_grad():
+    f_net3 = net3(Z3).numpy().ravel()
+xb3 = ml3.betas[0, 0] + x3 @ ml3.betas[1:-1, 0]
+d3 = f_net3 - xb3
+figstyle.diverging_map(nat, d3, label="network f − linear Xβ",
+                       title="Nonlinear part of the mean");
+print(f"network f − linear Xβ: s.d. {d3.std():.2f}, range {d3.min():.1f} to {d3.max():.1f} "
+      f"(HR90 s.d. {y3.std():.2f})")
+```
+
+- The departures are small next to the spread of `HR90` (printed s.d.).
+- Most counties are within half a standard deviation of the linear mean; the
+  largest are scattered single counties and small groups, not whole regions.
+
 - In-sample, the network gains more log-likelihood than its extra parameters
   cost in AIC. This suggests a nonlinear relation, no more: the Gaussian
   likelihood ignores the skew of `HR90`, and a held-out check needs a spatial
@@ -576,6 +648,12 @@ print(f"{rec['environment']['cpu']}, torch {rec['environment']['packages']['torc
       f"{rec['design']['timed_epochs']} timed epochs after {rec['design']['warmup_epochs']}")
 dev = pd.DataFrame(rec["results"])
 dev["ms / epoch"] = 1e3 * dev["epoch_median_s"]
+fig, ax = plt.subplots(figsize=(6.5, 3.8), layout="constrained")
+for (device, dtype), g in dev.groupby(["device", "dtype"], sort=False):
+    ax.loglog(g["n"], g["ms / epoch"], "o-", label=f"{device.upper()}, {dtype}")
+ax.set(xlabel="cells n", ylabel="ms per epoch (median)", title="Time per epoch")
+ax.legend()
+plt.show()
 dev = dev.rename(columns={"setup_s": "setup (s)", "peak_memory_gib": "peak memory (GiB)"})
 dev["n"] = dev["n"].map("{:,}".format)
 dev.set_index(["n", "device", "dtype"])[["setup (s)", "ms / epoch", "peak memory (GiB)"]].round(2)
