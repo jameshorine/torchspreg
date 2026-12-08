@@ -89,6 +89,10 @@ pandas tables pick up the theme's table style from `_static/outputs.css` (#209).
 - Label rows and columns by name, not by code (`robust LM lag`, not `rlm_lag`; no 0..n row index).
 - Regression reports (`print(model.summary)`) stay as fixed-width text.
 
+### Jargon
+
+Link each term's first use on a page to the glossary (`docs/source/glossary.md`, #186): {term}`raster`, or {term}`spatial lag <spatial lag model>` when the wording differs. Readers arrive at any page, so every page links its own first uses. Add new terms to the glossary. Where a term carries the argument, also define it in place (one line or the equation).
+
 Hotfix: `fix/N-slug` from `main`, PR into `main`, tag, then merge `main` back
 into `dev`. GitHub does not delete merged branches automatically, because
 that would delete `dev` when it is promoted (#150). Scale and performance claims are proved by `benchmarks/` on

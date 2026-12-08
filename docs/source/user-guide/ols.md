@@ -15,7 +15,7 @@ guide:
 # OLS with spatial diagnostics
 
 `torchspreg.OLS` is `spreg.OLS`: same arguments, attributes and report. The
-spatial diagnostics are matrix-free, so they also run on a raster with
+spatial diagnostics are {term}`matrix-free`, so they also run on a {term}`raster` with
 millions of cells.
 
 ```{code-cell} ipython3
@@ -46,8 +46,8 @@ names = dict(name_ds="columbus", name_w="queen")
 
 ## Diagnostics
 
-`spat_diag=True` adds the LM tests {cite:p}`anselin1996`; `moran=True` adds
-Moran's I of the residuals.
+`spat_diag=True` adds the {term}`LM tests <LM test>` {cite:p}`anselin1996`; `moran=True` adds
+{term}`Moran's I` of the residuals.
 
 ```{code-cell} ipython3
 reg = torchspreg.OLS(y, x, w, spat_diag=True, moran=True, **names)
@@ -63,7 +63,7 @@ figstyle.diverging_map(gdf, reg.u.ravel(), label="OLS residual", crs=None, figsi
 ```
 
 Of the robust tests, only the error test comes near significance, so a
-spatial error model is the next step ({doc}`gmm`).
+{term}`spatial error model` is the next step ({doc}`gmm`).
 
 The tests are attributes, as in spreg:
 
@@ -78,7 +78,7 @@ pd.DataFrame({"torchspreg": [getattr(reg, t)[0] for t in tests],
 
 ## Robust standard errors
 
-`robust="white"` is heteroskedasticity-robust. `robust="hac"` is also robust
+`robust="white"` is {term}`heteroskedasticity`-robust. `robust="hac"` is also robust
 to spatial correlation {cite:p}`kelejian2007`; it needs kernel weights with
 a unit diagonal:
 
@@ -103,7 +103,7 @@ figstyle.coefficients(
 
 ## At raster scale
 
-A spatial error process on a 500 × 500 queen raster, simulated with
+A spatial error process on a 500 × 500 {term}`queen <queen contiguity>` raster, simulated with
 {mod}`torchspreg.dgp` ({doc}`simulation`):
 
 ```{code-cell} ipython3

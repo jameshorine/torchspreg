@@ -12,7 +12,7 @@ mystnb:
 
 # Benchmarks
 
-Speed, memory and accuracy of torchspreg's ML estimators against exact
+Speed, memory and accuracy of torchspreg's {term}`ML <maximum likelihood>` estimators against exact
 computation and [spreg](https://github.com/pysal/spreg).
 
 ```{code-cell} ipython3
@@ -61,7 +61,7 @@ Markdown(
 
 **Status: preliminary.** Every result so far is from one Apple M2 laptop,
 below [#2](https://github.com/jameshorine/torchspreg/issues/2)'s protocol. The
-full run on dedicated hardware and CUDA
+full run on dedicated hardware and {term}`CUDA`
 ([#48](https://github.com/jameshorine/torchspreg/issues/48)) are pending.
 
 | Page | Answers |

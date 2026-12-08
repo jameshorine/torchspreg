@@ -14,23 +14,23 @@ guide:
 
 # Spatial lag SUR
 
-{class}`~torchspreg.SURlagIV` adds a spatial lag to each equation of a
+{class}`~torchspreg.SURlagIV` adds a {term}`spatial lag <spatial lag model>` to each equation of a
 {doc}`SUR <sur>` system,
 
 $$
 y_g = X_g \beta_g + \rho_g W y_g + \varepsilon_g ,
 $$
 
-and fits it by 3SLS with $W X_g, \dots, W^l X_g$ as instruments for $W y_g$
+and fits it by 3SLS with $W X_g, \dots, W^l X_g$ as {term}`instruments <instrument>` for $W y_g$
 {cite:p}`kelejian2004`, as `spreg.SURlagIV`. Each lag order is one product of
 the weights with the columns of all equations; nothing $n \times n$ is formed.
 
 | Option | Effect |
 |---|---|
-| `bigyend`, `bigq` | other endogenous variables and their instruments (lagged too unless `lag_q=False`) |
+| `bigyend`, `bigq` | other {term}`endogenous` variables and their instruments (lagged too unless `lag_q=False`) |
 | `w_lags` | highest order $l$ of the $W^l X$ instruments |
 | `spat_diag` | `joinrho`: Wald test that every $\rho_g$ is zero |
-| `regimes` | coefficients by regime; $\rho_g$ too with `regime_lag_sep=True` |
+| `regimes` | coefficients by {term}`regime <regimes>`; $\rho_g$ too with `regime_lag_sep=True` |
 
 ```{code-cell} ipython3
 import warnings
@@ -84,7 +84,7 @@ torchspreg corrects these by default; `spreg_compat=True` reproduces spreg.
 |---|---|
 | replaces the names of `bigyend` and `bigq` with `end_i_r`, `inst_i_r` | keeps them |
 | `joinrho` with `regime_lag_sep` tests only the last regime's $\rho_g$ | tests all of them |
-| Chow tests within an equation pair the wrong coefficients when $\rho_g$ or endogenous variables vary by regime | each variable against its own copy |
+| {term}`Chow tests <Chow test>` within an equation pair the wrong coefficients when $\rho_g$ or endogenous variables vary by regime | each variable against its own copy |
 
 spreg also fails with regimes and `bigyend` together, and in the report with
 regimes and a common $\rho_g$; both run here.

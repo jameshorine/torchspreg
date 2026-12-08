@@ -13,14 +13,14 @@ tutorial:
 
 # Tutorial: a raster from 10³ to 10⁷ cells
 
-This tutorial fits spatial lag and error models on a raster with nodata
+This tutorial fits {term}`spatial lag <spatial lag model>` and error models on a {term}`raster` with nodata
 cells, and asks what changes as the raster grows from 10³ to 10⁷ cells:
 
 1. simulate a masked raster with known parameters;
-2. build rook and queen weights and check them against libpysal;
+2. build {term}`rook <rook contiguity>` and {term}`queen <queen contiguity>` weights and check them against libpysal;
 3. check the estimators against spreg at 10³ cells;
-4. fit at 10⁵ cells: exact against Chebyshev, CPU against GPU;
-5. map the data, the fitted spatial lag and cell-level direct impacts;
+4. fit at 10⁵ cells: exact against {term}`Chebyshev <Chebyshev log-determinant>`, CPU against GPU;
+5. map the data, the fitted spatial lag and cell-level {term}`direct impacts <direct impact>`;
 6. read the recorded timings, 10³ to 10⁷ cells.
 
 ## The raster
@@ -81,7 +81,7 @@ def layers(side, seed=0):
 ```
 
 Preparation, step by step. A cell with no valid rook neighbour has no
-neighbours' average, so it is dropped (the island policy); islets of two or
+neighbours' average, so it is dropped (the {term}`island <isolate>` policy); islets of two or
 more cells stay, as separate components:
 
 ```{code-cell} ipython3
@@ -125,7 +125,7 @@ steps.join(removed.rename(columns=lambda c: f"removed ({c})"))
 | lag model | $y = (I - \rho W)^{-1}(X\beta + \varepsilon)$, $\rho = 0.7$ |
 | error model | $y = X\beta + (I - \lambda W)^{-1}\varepsilon$, $\lambda = 0.7$ |
 
-with $X = [1, x_1, x_2]$, $\beta = (1, 2, -1)$ and $W$ row-standardized rook
+with $X = [1, x_1, x_2]$, $\beta = (1, 2, -1)$ and $W$ {term}`row-standardized` rook
 contiguity. All variables are unitless. {mod}`torchspreg.dgp` draws from
 `numpy.random.default_rng(0)` and applies $(I - \rho W)^{-1}$ without a
 matrix ({doc}`simulation`):
@@ -205,7 +205,7 @@ pd.DataFrame({c: describe(RasterWeights(masks[STUDY], c))
 * No cell is isolated: the island policy dropped them.
 * Discs that fall on the island merge with it, and touching discs merge
   with each other; the rest are the islets above. Each component adds an
-  eigenvalue 1 to $W$ (and, for rook, $-1$); every log-determinant method
+  eigenvalue 1 to $W$ (and, for rook, $-1$); every {term}`log-determinant` method
   handles them exactly.
 * The other sizes are in the {ref}`table by size <tutorial-raster-sizes>`.
 
@@ -252,7 +252,7 @@ pd.DataFrame(rows)
 
 `ML_Lag` and `ML_Error` take spreg's arguments and accept a
 `RasterWeights` directly. Each log-determinant method is checked against
-spreg with the same method; spreg has no matrix-free method, so `cheb` and
+spreg with the same method; spreg has no {term}`matrix-free` method, so `cheb` and
 `mc` are checked against spreg's `LU`. spreg gets its own weights, built by
 libpysal from the study raster:
 
@@ -296,7 +296,7 @@ print("cheb, mc: estimates within 0.25 s.e. of spreg LU:",
 check.style.format("{:.1e}", subset=check.columns[3:])
 ```
 
-* The exact methods reproduce spreg, standard errors included.
+* The exact methods reproduce spreg, {term}`standard errors <standard error>` included.
 * `cheb` moves the estimates by far less than the 0.25 s.e. tolerance;
   `mc` moves them more.
 * 0.25 s.e. is the benchmark suite's rule for approximate log-determinants;
@@ -327,7 +327,7 @@ The likelihood needs $\log|I - \rho W|$ at every trial $\rho$:
 | `cheb` | Chebyshev series in traces of $W$ {cite:p}`pace2004` | linear in $n$ | any size; needs a symmetric pattern, as rook and queen are |
 | `mc` | Taylor series in traces of $W$ {cite:p}`barry1999` | linear in $n$ | any size; any row-standardized $W$ |
 
-`cheb` and `mc` estimate the traces from random probes
+`cheb` and `mc` estimate the traces from random {term}`probes <probe>`
 {cite:p}`hutchinson1990`, once per fit, on the fit's device. At 10⁵ cells
 the dense methods would need
 
@@ -342,7 +342,7 @@ the reference.
 ## Exact against Chebyshev at 10⁵ cells
 
 `SpatialLag` and `SpatialError` are the estimators behind `ML_Lag` and
-`ML_Error`; they take the weights operator and return the estimates and
+`ML_Error`; they take the {term}`weights operator` and return the estimates and
 standard errors without spreg's summary attributes:
 
 ```{code-cell} ipython3
@@ -374,7 +374,7 @@ est.round(4)
 
 ## On a GPU: float32
 
-Pass `device="mps"` (Apple silicon) or `device="cuda"`. MPS has no float64,
+Pass `device="mps"` (Apple silicon) or `device="cuda"`. {term}`MPS` has no {term}`float64 <dtype>`,
 so products with $W$ and the trace probes run in float32; the search over
 $\rho$ and the information matrix stay in float64 on the CPU. The cell
 below uses the GPU of the machine that builds the page; the published docs
@@ -595,7 +595,7 @@ dist.rename_axis(["cells", "model"]).style.format("{:.4f}")
   largest at 10⁴ cells, still under 0.05 s.e.
 * Peak memory at 10⁵ cells is lower for `cheb` than for `lu`; most of it
   is the interpreter and libraries, as the 10³ and 10⁴ rows show.
-* The 10⁶ and 10⁷ rows and the CUDA column wait for the benchmark machine
+* The 10⁶ and 10⁷ rows and the {term}`CUDA` column wait for the benchmark machine
   ([#2](https://github.com/jameshorine/torchspreg/issues/2)) and CUDA
   validation ([#48](https://github.com/jameshorine/torchspreg/issues/48)),
   whose run replaces these laptop times. The load average at the end
