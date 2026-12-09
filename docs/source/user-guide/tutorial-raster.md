@@ -544,48 +544,35 @@ pd.DataFrame(sizes, dtype=object).T
 torchspreg times include building `RasterWeights`; spreg's libpysal W is
 built untimed. Time is the median of the timed fits (the IQR is in the
 JSON); memory is the process's peak. Lag model (error-model times are in
-the JSON). "—": not run at that size; "…": pending, 10⁶ and 10⁷ cells
+the JSON). "—": not measured, either beyond the method's size limit or
+pending: 10⁶ and 10⁷ cells
 ([#2](https://github.com/jameshorine/torchspreg/issues/2)) and CUDA
 ([#48](https://github.com/jameshorine/torchspreg/issues/48)):
 
 ```{code-cell} ipython3
-cols = ["full cpu", "ord cpu", "lu cpu", "cheb cpu", "mc cpu", "cheb mps", "spreg LU",
-        "cheb cuda"]
-names = {c: c if c == "spreg LU" else f"{c.split()[0]}, {c.split()[1].upper()}"
-         for c in cols}
-limits = rec["settings"]["limits"]  # largest n per backend in the full configuration
-lag = {(r["label"], r["n"]): r for r in rec["results"] if r["model"] == "lag"}
-sizes = sorted({r["n"] for r in rec["design"]["rasters"]})
+lag = pd.DataFrame([{"method": r["label"], "n": r["n"], "time": r["stats"]["median"],
+                     "memory": r["peak_memory_gib"]}
+                    for r in rec["results"] if r["model"] == "lag" and "skipped" not in r])
+order = ["full cpu", "ord cpu", "lu cpu", "cheb cpu", "mc cpu", "cheb mps", "spreg LU"]
+sizes = sorted(r["n"] for r in rec["design"]["rasters"])
 
 
-def measure(key):
-    """Methods as rows, sizes as columns; one number per cell."""
-    out = {}
-    for c in cols:
-        row = {}
-        for n in sizes:
-            r = lag.get((c, n))
-            if r is not None and "skipped" not in r:
-                v = r["stats"]["median"] if key == "time" else r["peak_memory_gib"]
-                row[f"{n:,}"] = figstyle.number(v)
-            elif r is not None or n > limits.get(c.split()[0], np.inf):
-                row[f"{n:,}"] = "—"
-            else:
-                row[f"{n:,}"] = "…"
-        out[names[c]] = row
-    return pd.DataFrame(out).T.rename_axis(columns="valid cells")
+def by_size(value):
+    t = lag.pivot(index="method", columns="n", values=value).reindex(order, columns=sizes)
+    t = t.map(lambda v: "—" if pd.isna(v) else figstyle.number(v))
+    return t.rename(columns="{:,}".format).rename_axis(index=None, columns="valid cells")
 ```
 
 Median time (s):
 
 ```{code-cell} ipython3
-measure("time")
+by_size("time")
 ```
 
 Peak memory (GiB):
 
 ```{code-cell} ipython3
-measure("memory")
+by_size("memory")
 ```
 
 ```{code-cell} ipython3
@@ -613,7 +600,7 @@ dist.rename_axis(["cells", "model"]).style.format("{:.4f}")
   largest at 10⁴ cells, still under 0.05 s.e.
 * Peak memory at 10⁵ cells is lower for `cheb` than for `lu`; most of it
   is the interpreter and libraries, as the 10³ and 10⁴ rows show.
-* The 10⁶ and 10⁷ columns and the {term}`CUDA` row wait for the benchmark machine
+* The 10⁶ and 10⁷ columns and {term}`CUDA` wait for the benchmark machine
   ([#2](https://github.com/jameshorine/torchspreg/issues/2)) and CUDA
   validation ([#48](https://github.com/jameshorine/torchspreg/issues/48)),
   whose run replaces these laptop times. The load average at the end
