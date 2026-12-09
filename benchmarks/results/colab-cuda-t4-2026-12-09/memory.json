@@ -1,0 +1,37 @@
+{
+  "device": "cuda",
+  "rows": [
+    {
+      "n": "1,000,000",
+      "dtype": "float32",
+      "device peak (GiB)": "0.48",
+      "host peak (GiB)": "1.18",
+      "spatial": "0.70028",
+      "note": ""
+    },
+    {
+      "n": "1,000,000",
+      "dtype": "float64",
+      "device peak (GiB)": "0.93",
+      "host peak (GiB)": "1.30",
+      "spatial": "0.70028",
+      "note": ""
+    },
+    {
+      "n": "9,998,244",
+      "dtype": "float32",
+      "device peak (GiB)": "4.69",
+      "host peak (GiB)": "3.04",
+      "spatial": "0.70015",
+      "note": ""
+    },
+    {
+      "n": "9,998,244",
+      "dtype": "float64",
+      "device peak (GiB)": "9.31",
+      "host peak (GiB)": "4.24",
+      "spatial": "0.70015",
+      "note": ""
+    }
+  ]
+}
