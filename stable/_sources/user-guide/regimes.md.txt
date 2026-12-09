@@ -14,11 +14,11 @@ guide:
 
 # Spatial regimes
 
-With regimes, coefficients differ between groups of observations
+With {term}`regimes`, coefficients differ between groups of observations
 {cite:p}`anselin1990`. {class}`~torchspreg.ML_Lag_Regimes` and
 {class}`~torchspreg.ML_Error_Regimes` mirror spreg's classes:
 
-| Option | Coefficients | Spatial parameter | Log-determinant |
+| Option | Coefficients | Spatial parameter | {term}`Log-determinant` |
 |---|---|---|---|
 | default (pooled) | by regime (or global, `cols2regi`) | one, global | full $W$ |
 | `regime_lag_sep` / `regime_err_sep` | by regime | one per regime | per regime, on its own $W_r$ |
@@ -26,7 +26,7 @@ With regimes, coefficients differ between groups of observations
 Pooled fits keep the regime design implicit (an integer regime index and
 per-regime Grams, {class}`~torchspreg.regimes.RegimeDesign`); separate fits
 run one model per regime operator ({func}`~torchspreg.regimes.separate_ml`).
-Both accept the matrix-free `"cheb"` and `"mc"` methods.
+Both accept the {term}`matrix-free` `"cheb"` and `"mc"` methods.
 
 ```{code-cell} ipython3
 import time
@@ -34,15 +34,18 @@ import warnings
 
 import geopandas as gpd
 import libpysal
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import torch
 from libpysal.graph import Graph
 
+import figstyle
 import torchspreg
 from torchspreg import RasterWeights
 
 warnings.filterwarnings("ignore", category=FutureWarning)
+figstyle.use()
 
 gdf = gpd.read_file(libpysal.examples.get_path("columbus.shp"))
 w = Graph.build_contiguity(gdf, rook=False).transform("r")
@@ -53,13 +56,33 @@ names = dict(name_y="HOVAL", name_x=["INC", "CRIME"], name_regimes="NSA")
 
 ## Pooled model and Chow tests
 
-`ML_Lag(..., regimes=...)` returns the same model. The Chow tests ask whether
+`ML_Lag(..., regimes=...)` returns the same model. The {term}`Chow tests <Chow test>` ask whether
 each coefficient, and all of them jointly, are equal across regimes:
 
 ```{code-cell} ipython3
 lag = torchspreg.ML_Lag_Regimes(y, x, gdf["NSA"], w, **names)
 print(lag.summary)
 pd.DataFrame(lag.chow.regi, index=lag.name_x_r[:3], columns=["chi2", "p"])
+```
+
+`NSA` splits Columbus into a southern and a northern regime; the slopes
+beside the map show CRIME lowering house values in the north but not clearly in the
+south (the Chow test above does not reject equal CRIME slopes at 5%, p = 0.08):
+
+```{code-cell} ipython3
+regime_names = {0: "South", 1: "North"}  # NSA = 1 north of the city centre
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.6), width_ratios=[1, 1.4],
+                       layout="constrained")
+figstyle.category_map(gdf, "NSA", names=regime_names, label="Regime (NSA)",
+                      crs=None, ax=ax[0])
+ax[0].set_title("Columbus regimes", pad=24)
+ax[0].get_legend().remove()  # the coefficient legend names the same colours
+# slopes only: the constants (about 4 and 52) would flatten them on one axis
+b = lag.betas.ravel()[:6].reshape(2, 3)[:, 1:]
+se = lag.std_err.ravel()[:6].reshape(2, 3)[:, 1:]
+figstyle.coefficients(
+    {name: (b[r], se[r]) for r, name in regime_names.items()},
+    names=["INC", "CRIME"], ax=ax[1], title="Slopes by regime");
 ```
 
 ## Separate models
@@ -69,7 +92,7 @@ among its own observations (spreg's `w_regimes`):
 
 ```{code-cell} ipython3
 sep = torchspreg.ML_Lag_Regimes(y, x, gdf["NSA"], w, regime_lag_sep=True, **names)
-pd.DataFrame({r: m.betas.ravel() for r, m in sep.multi.items()},
+pd.DataFrame({regime_names[r]: m.betas.ravel() for r, m in sep.multi.items()},
              index=["CONSTANT", "INC", "CRIME", "rho"]).round(3)
 ```
 
@@ -90,8 +113,8 @@ pd.DataFrame({f"spreg_compat={c}": m.betas.ravel() for c, m in fits.items()},
 
 ## At raster scale
 
-Four quadrant regimes on a 500 × 500 raster, each with its own rho. The
-separate fits use Chebyshev log-determinants on each quadrant's operator:
+Four quadrant regimes on a 500 × 500 {term}`raster`, each with its own rho. The
+separate fits use {term}`Chebyshev log-determinants <Chebyshev log-determinant>` on each quadrant's operator:
 
 ```{code-cell} ipython3
 side = 500
@@ -111,7 +134,9 @@ t0 = time.perf_counter()
 big = torchspreg.ML_Lag_Regimes(ys[:, None], xs, regimes, op, method="cheb",
                                 regime_lag_sep=True, spat_impacts=None)
 print(f"n = {op.n:,} in {time.perf_counter() - t0:.1f} s")
-pd.DataFrame({"rho": big.betas[2::3].ravel(), "true": rho}).round(3)
+quadrants = ["top left", "top right", "bottom left", "bottom right"]
+pd.DataFrame({"rho": big.betas[2::3].ravel(), "true": rho},
+             index=pd.Index(quadrants, name="regime")).round(3)
 ```
 
 ## Endogenous regimes
@@ -122,10 +147,10 @@ by attribute distances, where the regressions' SSR falls most.
 
 | Class | Objective | Model fitted on the regimes |
 |---|---|---|
-| {class}`~torchspreg.Skater_reg` | OLS, 2SLS or S2SLS lag SSR | none |
+| {class}`~torchspreg.Skater_reg` | {term}`OLS`, {term}`2SLS` or S2SLS lag SSR | none |
 | {class}`~torchspreg.OLS_Endog_Regimes` | OLS SSR | {class}`~torchspreg.OLS_Regimes` |
 | {class}`~torchspreg.TSLS_Endog_Regimes` | 2SLS SSR | {class}`~torchspreg.TSLS_Regimes` |
-| {class}`~torchspreg.GM_Lag_Endog_Regimes` | S2SLS SSR (instruments $W x$) | {class}`~torchspreg.GM_Lag_Regimes` |
+| {class}`~torchspreg.GM_Lag_Endog_Regimes` | S2SLS SSR ({term}`instruments <instrument>` $W x$) | {class}`~torchspreg.GM_Lag_Regimes` |
 
 spreg builds an $n \times n$ distance matrix and refits a regression for
 every candidate cut. Here distances are computed on the $W$ edges only, and
@@ -137,7 +162,8 @@ picks the number of regimes from the SSR trace {cite:p}`mojena1977`:
 ```{code-cell} ipython3
 endog = torchspreg.OLS_Endog_Regimes(y, x, w, quorum=6, name_y="HOVAL",
                                      name_x=["INC", "CRIME"])
-pd.DataFrame({"regimes": range(2, len(endog.SSR) + 2), "SSR": endog.SSR}).round(1)
+pd.DataFrame({"SSR": endog.SSR},
+             index=pd.Index(range(2, len(endog.SSR) + 2), name="regimes")).round(1)
 ```
 
 `spreg_compat=True` reproduces spreg, which binarizes the caller's `W` and

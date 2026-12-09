@@ -1,0 +1,6 @@
+﻿torchspreg.dgp.make\_error
+==========================
+
+.. currentmodule:: torchspreg.dgp
+
+.. autofunction:: make_error

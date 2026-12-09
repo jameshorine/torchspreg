@@ -17,19 +17,19 @@ guide:
 A balanced panel observes $N$ units over $T$ periods. torchspreg stacks it
 period by period (time-major), as spreg does, so the panel weights are
 $I_T \otimes W$. {class}`~torchspreg.PanelOperator` applies them to $(N, T)$
-blocks without forming the Kronecker product.
+blocks without forming the {term}`Kronecker product`.
 
 | Class | Model | spreg |
 |---|---|---|
-| {class}`~torchspreg.PooledOLS` | OLS on the stacked data | `spreg.PooledOLS` |
+| {class}`~torchspreg.PooledOLS` | {term}`OLS` on the stacked data | `spreg.PooledOLS` |
 | {class}`~torchspreg.PanelFE` | within (unit effects; two-way with `time_effects`) | `spreg.PanelFE` |
-| {class}`~torchspreg.PanelRE` | random effects GLS {cite:p}`swamy1972` and the Hausman test {cite:p}`hausman1978` | `spreg.PanelRE` |
-| {class}`~torchspreg.ML_LagFE` | fixed-effects spatial lag by ML {cite:p}`elhorst2003` | `spreg.ML_LagFE` |
-| {class}`~torchspreg.ML_ErrorFE` | fixed-effects spatial error by ML {cite:p}`elhorst2003` | `spreg.ML_ErrorFE` |
+| {class}`~torchspreg.PanelRE` | {term}`random effects` GLS {cite:p}`swamy1972` and the Hausman test {cite:p}`hausman1978` | `spreg.PanelRE` |
+| {class}`~torchspreg.ML_LagFE` | {term}`fixed-effects <fixed effects>` {term}`spatial lag <spatial lag model>` by {term}`ML <maximum likelihood>` {cite:p}`elhorst2003` | `spreg.ML_LagFE` |
+| {class}`~torchspreg.ML_ErrorFE` | fixed-effects {term}`spatial error <spatial error model>` by ML {cite:p}`elhorst2003` | `spreg.ML_ErrorFE` |
 | {class}`~torchspreg.ML_ErrorPooled` | pooled spatial error by ML | `spreg.ML_ErrorPooled` |
 | {class}`~torchspreg.ML_LagRE` | random-effects spatial lag by ML {cite:p}`elhorst2003` | `spreg.ML_LagRE` |
 | {class}`~torchspreg.ML_ErrorRE` | random-effects spatial error by ML {cite:p}`elhorst2003` | `spreg.ML_ErrorRE` |
-| {class}`~torchspreg.GM_ErrorPooled` | pooled spatial error by heteroskedastic GM {cite:p}`arraiz2010` | `spreg.GM_ErrorPooled` |
+| {class}`~torchspreg.GM_ErrorPooled` | pooled spatial error by {term}`heteroskedastic <heteroskedasticity>` {term}`GM <GMM>` {cite:p}`arraiz2010` | `spreg.GM_ErrorPooled` |
 | {class}`~torchspreg.GM_ErrorRE` | random-effects spatial error by GM {cite:p}`kapoor2007` | `spreg.GM_ErrorRE` |
 
 ```{code-cell} ipython3
@@ -40,16 +40,21 @@ import warnings
 
 import geopandas as gpd
 import libpysal
+import mapclassify
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import spreg
 import torch
 from libpysal.graph import Graph
+from matplotlib.patches import Patch
 
+import figstyle
 import torchspreg
 from torchspreg import PanelOperator, RasterWeights
 
 warnings.filterwarnings("ignore")  # islands in the contiguity graph
+figstyle.use()
 
 libpysal.examples.load_example("NCOVR")
 gdf = gpd.read_file(libpysal.examples.get_path("NAT.shp"))
@@ -65,6 +70,30 @@ x = gdf[["RD70", "RD80", "RD90", "PS70", "PS80", "PS90"]]  # T columns per varia
 Wide input has one column per period, and `x` groups the $T$ columns of each
 variable. Long input stacks the periods: rows `0:N` are period 1. Names lose
 their digits (`HR70` becomes `HR`).
+
+The $N$ counties in each of the $T = 3$ periods, on one colour scale:
+southern counties stay high and northeastern ones low in every decade, the
+persistent unit effects that fixed and random effects model.
+
+```{code-cell} ipython3
+classes = mapclassify.Quantiles(y.to_numpy().ravel(), k=5)  # bins shared by all periods
+colors = np.array(figstyle.BLUES[::3])
+counties = gdf.to_crs(figstyle.US_ALBERS)
+fig, axes = plt.subplots(1, 3, figsize=(8.5, 4.4), gridspec_kw={"wspace": 0})
+for ax, col, cls in zip(axes, y.columns, classes.yb.reshape(y.shape).T, strict=True):
+    counties.plot(color=colors[cls], edgecolor=figstyle.SURFACE, linewidth=0.1, ax=ax)
+    ax.set_title(f"19{col[-2:]}", fontsize=10, fontweight="normal", loc="center")
+    ax.set_axis_off()
+    ax.margins(0)
+lo = [0, *classes.bins[:-1]]
+fig.legend([Patch(color=c) for c in colors],
+           [f"{a:.1f} to {b:.1f}" for a, b in zip(lo, classes.bins, strict=True)],
+           title="Homicides per 100,000", loc="center left", bbox_to_anchor=(0.9, 0.5),
+           alignment="left", handlelength=1.2, handleheight=1.2,
+           labelcolor=figstyle.INK)
+fig.suptitle("Homicide rate, eastern US counties", x=0.125, y=1.0, ha="left",
+             fontweight="bold", fontsize=11);
+```
 
 ## Fixed and random effects
 
@@ -119,7 +148,8 @@ correlation {cite:p}`baltagi2003`. The facades run them as spreg does:
 
 ```{code-cell} ipython3
 pooled = torchspreg.PooledOLS(y, x, w, spat_diag=False)
-torchspreg.BSK_tests(pooled, w)  # refits RE and the spatial error model as needed
+bsk = torchspreg.BSK_tests(pooled, w)  # refits RE and the spatial error model as needed
+figstyle.with_p(bsk.set_index("Test").rename_axis(None), "p-value")
 ```
 
 `LMC_RE` takes its traces from the ML variance instead of spreg's dense
@@ -132,7 +162,7 @@ inverse of $B'B$. torchspreg fixes three defects of spreg main (spreg PR 220);
 unit and fit the spatial lag or error model on $I_T \otimes W$
 {cite:p}`elhorst2014`, using
 $\log|I_{NT} - \rho (I_T \otimes W)| = T \log|I_N - \rho W|$ and traces $T$
-times those of $W$. Any log-determinant method works (spreg uses LU only).
+times those of $W$. Any {term}`log-determinant` method works (spreg uses LU only).
 
 ```{code-cell} ipython3
 lag = torchspreg.ML_LagFE(y, x, w, name_ds="NCOVR east", name_w="queen")
@@ -157,7 +187,7 @@ $M = I_N + T\phi BB'$ with $B = I - \lambda W$:
 | method | $\log\lvert M\rvert$ and $U'M^{-1}U$ | search |
 |---|---|---|
 | `"lu"` (default), `"full"`, `"ord"` | sparse LU of $M$ | spreg's joint L-BFGS-B |
-| `"cheb"`, `"mc"` | Lanczos quadrature on $BB'$ {cite:p}`ubaru2017` | $\phi$ profiled out, bounded search on $\lambda$ |
+| `"cheb"`, `"mc"` | Lanczos quadrature on $BB'$ {cite:p}`ubaru2017` | $\phi$ {term}`profiled out <concentrated likelihood>`, bounded search on $\lambda$ |
 
 spreg forms $W$ densely with Cholesky factors and inverses of size $N$.
 {func}`~torchspreg.panel_Hausman` tests random against fixed effects
@@ -218,7 +248,7 @@ pd.DataFrame({
 |---|---|
 | `GM_ErrorRE(full_weights=True)`: $T_{12}$ divided by $N$ twice, factor 2 of $T_{22}$ dropped (spreg PR 216) | keeps spreg's |
 
-The deprecated `GM_KKP` keeps spreg's legacy layout and regimes.
+The deprecated `GM_KKP` keeps spreg's legacy layout and {term}`regimes`.
 
 ## The panel weights operator
 
@@ -235,7 +265,7 @@ print(P.n, WX.shape, P.trace_wtw / w.to_W().trcWtW)
 
 ## At raster scale
 
-Fixed and random effects on a 500 × 500 raster over 10 periods (2.5 million
+Fixed and random effects on a 500 × 500 {term}`raster` over 10 periods (2.5 million
 observations), with a time-varying regressor correlated with the unit effects
 (so FE is consistent and RE is not):
 
@@ -263,8 +293,8 @@ RE's estimate of `x1` is biased upward by the unit effects:
 pd.Series(big_re.betas[:, 0], index=big_re.name_x).round(3)
 ```
 
-The fixed-effects spatial lag model on the same raster with the matrix-free
-Chebyshev log-determinant ($\rho = 0.5$):
+The fixed-effects spatial lag model on the same raster with the {term}`matrix-free`
+{term}`Chebyshev log-determinant` ($\rho = 0.5$):
 
 ```{code-cell} ipython3
 from torchspreg.solve import resolvent

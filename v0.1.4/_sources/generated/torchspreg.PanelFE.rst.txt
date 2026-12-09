@@ -1,0 +1,8 @@
+﻿torchspreg.PanelFE
+==================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: PanelFE
+   :members:
+   :show-inheritance:

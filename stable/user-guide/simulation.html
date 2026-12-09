@@ -21,7 +21,7 @@
     
     
       
-        <title>Simulating spatial data - torchspreg 0.1.3</title>
+        <title>Simulating spatial data - torchspreg 0.1.4</title>
       
     
     
@@ -45,7 +45,7 @@
         <link rel="stylesheet" type="text/css" href="../_static/sphinx_immaterial_theme.6efbe22605a23fcd6.min.css?v=b2ceb110" />
         <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
         <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
-        <link rel="stylesheet" type="text/css" href="../_static/outputs.css?v=a9863001" />
+        <link rel="stylesheet" type="text/css" href="../_static/outputs.css?v=e86095d7" />
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.3" class="md-header__button md-logo" aria-label="torchspreg 0.1.3" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4" class="md-header__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.3
+            torchspreg 0.1.4
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.3" class="md-nav__button md-logo" aria-label="torchspreg 0.1.3" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.3
+    torchspreg 0.1.4
   </label>
   
     <div class="md-nav__source">
@@ -1118,6 +1118,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Glossary</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../references.html" class="md-nav__link">
         
   
@@ -1228,7 +1252,7 @@
 <p><code class="xref py py-mod docutils literal notranslate"><span class="pre">torchspreg.dgp</span></code> has the functions of <code class="docutils literal notranslate"><span class="pre">spreg.dgp</span></code>, with the same names,
 arguments and defaults. They return torch tensors, run on the device of the
 weights, simulate many replications at once, and never form an <span class="math notranslate nohighlight">\(n \times n\)</span>
-matrix, so they work at raster scale.</p>
+matrix, so they work at <a class="reference internal" href="../glossary.html#term-raster" title="raster (glossary term)"><span class="xref std std-term">raster</span></a> scale.</p>
 <table class="docutils data align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Model</p></th>
@@ -1237,23 +1261,23 @@ matrix, so they work at raster scale.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>OLS</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../glossary.html#term-OLS" title="OLS (glossary term)"><span class="xref std std-term">OLS</span></a></p></td>
 <td><p><span class="math notranslate nohighlight">\(X\beta + u\)</span></p></td>
 <td><p><a class="reference internal" href="../generated/torchspreg.dgp.dgp_ols.html#torchspreg.dgp.dgp_ols" title="torchspreg.dgp.dgp_ols (Python function) — Non-spatial model: y = xb + u."><code class="xref py py-func docutils literal notranslate"><span class="pre">dgp_ols()</span></code></a></p></td>
 </tr>
-<tr class="row-odd"><td><p>SLX</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../glossary.html#term-SLX" title="SLX (glossary term)"><span class="xref std std-term">SLX</span></a></p></td>
 <td><p><span class="math notranslate nohighlight">\(X\beta + WX\gamma + u\)</span></p></td>
 <td><p><a class="reference internal" href="../generated/torchspreg.dgp.dgp_slx.html#torchspreg.dgp.dgp_slx" title="torchspreg.dgp.dgp_slx (Python function) — SLX model: y = xb + wxg + u."><code class="xref py py-func docutils literal notranslate"><span class="pre">dgp_slx()</span></code></a></p></td>
 </tr>
-<tr class="row-even"><td><p>Spatial error</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../glossary.html#term-spatial-error-model" title="spatial error model (glossary term)"><span class="xref std std-term">Spatial error</span></a></p></td>
 <td><p><span class="math notranslate nohighlight">\(X\beta + (I - \lambda W)^{-1} u\)</span></p></td>
 <td><p><a class="reference internal" href="../generated/torchspreg.dgp.dgp_sperror.html#torchspreg.dgp.dgp_sperror" title="torchspreg.dgp.dgp_sperror (Python function) — Spatial error model: y = xb + e with e from dgp_errproc()."><code class="xref py py-func docutils literal notranslate"><span class="pre">dgp_sperror()</span></code></a></p></td>
 </tr>
-<tr class="row-odd"><td><p>Spatial lag</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../glossary.html#term-spatial-lag-model" title="spatial lag model (glossary term)"><span class="xref std std-term">Spatial lag</span></a></p></td>
 <td><p><span class="math notranslate nohighlight">\((I - \rho W)^{-1}(X\beta + u)\)</span></p></td>
 <td><p><a class="reference internal" href="../generated/torchspreg.dgp.dgp_lag.html#torchspreg.dgp.dgp_lag" title="torchspreg.dgp.dgp_lag (Python function) — Spatial lag model: y = (I - \rho W)^{-1} (xb + u)."><code class="xref py py-func docutils literal notranslate"><span class="pre">dgp_lag()</span></code></a></p></td>
 </tr>
-<tr class="row-even"><td><p>Spatial Durbin</p></td>
+<tr class="row-even"><td><p>Spatial <a class="reference internal" href="../glossary.html#term-spatial-Durbin-model" title="spatial Durbin model (glossary term)"><span class="xref std std-term">Durbin</span></a></p></td>
 <td><p><span class="math notranslate nohighlight">\((I - \rho W)^{-1}(X\beta + WX\gamma + u)\)</span></p></td>
 <td><p><a class="reference internal" href="../generated/torchspreg.dgp.dgp_spdurbin.html#torchspreg.dgp.dgp_spdurbin" title="torchspreg.dgp.dgp_spdurbin (Python function) — Spatial Durbin model: y = (I - \rho W)^{-1} (xb + wxg + u)."><code class="xref py py-func docutils literal notranslate"><span class="pre">dgp_spdurbin()</span></code></a></p></td>
 </tr>
@@ -1337,7 +1361,7 @@ its columns as replications. Here are 200 samples of a spatial lag model on a
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>(10000, 200) in 0.74 s
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>(10000, 200) in 0.61 s
 </code></pre></div>
 </div>
 </div>
@@ -1429,7 +1453,7 @@ its slopes are biased:</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 1,000,000 in 0.12 s
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 1,000,000 in 0.10 s
 </code></pre></div>
 </div>
 </div>

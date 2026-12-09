@@ -19,14 +19,14 @@ tests, as `spreg.spsearch` does:
 
 | Function | Starts from | Decides by | Labels |
 |---|---|---|---|
-| {func}`~torchspreg.stge_classic` | OLS | LM tests, then AK test of GM_Lag {cite:p}`florax2003` | OLS, LAG, ERROR, SARSAR (+ `r`, `_BR`/`_Br`, `_Nr`) |
-| {func}`~torchspreg.stge_kb` | OLS | Koley-Bera tests {cite:p}`koley2024` | OLS, LAG, SLX, SDM |
+| {func}`~torchspreg.stge_classic` | {term}`OLS` | {term}`LM tests <LM test>`, then AK test of GM_Lag {cite:p}`florax2003` | OLS, LAG, ERROR, SARSAR (+ `r`, `_BR`/`_Br`, `_Nr`) |
+| {func}`~torchspreg.stge_kb` | OLS | Koley-Bera tests {cite:p}`koley2024` | OLS, LAG, {term}`SLX`, SDM |
 | {func}`~torchspreg.stge_pre` | OLS | Koley-Bera pre-test for SLX, then as classic | ... and SLX, SDM, SLX-ERR, GNS |
-| {func}`~torchspreg.gets_gns` | GNS (GMM) | z tests, common factor test | OLS to GNS |
+| {func}`~torchspreg.gets_gns` | GNS ({term}`GMM`) | z tests, common factor test | OLS to GNS |
 | {func}`~torchspreg.gets_sdm` | SDM (GM_Lag) | z, common factor, AK and LM error tests | OLS to GNS |
 
 Each returns spreg's label and the final model. Every fit and test is the
-matrix-free torchspreg counterpart, so a search runs at raster scale.
+{term}`matrix-free` torchspreg counterpart, so a search runs at {term}`raster` scale.
 
 ```{code-cell} ipython3
 import contextlib
@@ -36,16 +36,19 @@ import warnings
 
 import geopandas as gpd
 import libpysal
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import spreg
 from libpysal.graph import Graph
 
+import figstyle
 import torchspreg
 from torchspreg import RasterWeights, dgp
 
 warnings.filterwarnings("ignore", category=FutureWarning)
 warnings.filterwarnings("ignore", category=np.exceptions.ComplexWarning)  # in spreg
+figstyle.use()
 
 gdf = gpd.read_file(libpysal.examples.get_path("columbus.shp"))
 w = Graph.build_contiguity(gdf, rook=True).transform("r")
@@ -76,7 +79,7 @@ result, finreg = torchspreg.stge_classic(y, x, w, **names)
 
 ## At raster scale
 
-Spatial lag (SAR), spatial error (SEM) and SARAR processes on a 300 × 300 rook
+{term}`Spatial lag <spatial lag model>` (SAR), {term}`spatial error <spatial error model>` (SEM) and SARAR processes on a 300 × 300 {term}`rook <rook contiguity>`
 raster ({doc}`simulation`), each searched by `stge_classic`:
 
 ```{code-cell} ipython3
@@ -98,6 +101,67 @@ for name, ys in processes.items():
                   "seconds": round(time.perf_counter() - t0, 2)}
 print(f"n = {op.n:,}")
 pd.DataFrame(rows).T
+```
+
+Each process's path from the LM tests on OLS to its label: all three pass
+both LM tests, the robust tests send SEM to `ERRORr`, and the AK test
+separates SARAR from SAR.
+
+```{code-cell} ipython3
+:tags: [hide-input]
+# stge_classic's decision tree: node -> (x, y, text); edge -> (parent, child, answer)
+nodes = {"lm": (0, 4, "LM lag and\nLM error\nsignificant?"),
+         "rlm": (1.5, 2.5, "robust LM lag\nand robust LM\nerror significant?"),
+         "ak": (3, 0.5, "AK test of\nGM_Lag\nsignificant?"),
+         "OLS": (4.5, 7, "OLS"), "LAG": (4.5, 6, "LAG"), "ERROR": (4.5, 5, "ERROR"),
+         "LAGr": (4.5, 4, "LAGr"), "ERRORr": (4.5, 3, "ERRORr"),
+         "Nr": (4.5, 2, "LAG_Nr or ERROR_Nr"), "SARSAR": (4.5, 1, "SARSAR"),
+         "BR": (4.5, 0, "LAG_BR or ERROR_Br")}
+edges = [("lm", "OLS", "neither"), ("lm", "LAG", "lag only"),
+         ("lm", "ERROR", "error only"), ("lm", "rlm", "both"),
+         ("rlm", "LAGr", "lag only"), ("rlm", "ERRORr", "error only"),
+         ("rlm", "Nr", "neither"), ("rlm", "ak", "both"),
+         ("ak", "SARSAR", "yes"), ("ak", "BR", "no")]
+parent = {c: p for p, c, _ in edges}
+leaf = {r: {"LAG_Nr": "Nr", "ERROR_Nr": "Nr", "LAG_BR": "BR", "ERROR_Br": "BR"}.get(
+    v["label"].split()[0], v["label"].split()[0]) for r, v in rows.items()}
+paths = {r: [] for r in rows}  # the edges from the root to each process's label
+for r, node in leaf.items():
+    while node in parent:
+        paths[r].insert(0, (parent[node], node))
+        node = parent[node]
+
+
+def elbow(p, c, d=0.0):  # right, down or up, right; offset d keeps lines apart
+    (px, py, _), (cx, cy, _) = nodes[p], nodes[c]
+    tx = px + 0.7 + (d if cy < py else -d)
+    return [px, tx, tx, cx], [py + d, py + d, cy + d, cy + d]
+
+
+fig, ax = plt.subplots(figsize=(9, 4.4))
+on_path = {e for path in paths.values() for e in path}
+for p, c, answer in edges:
+    if (p, c) not in on_path:
+        ax.plot(*elbow(p, c), color=figstyle.BASELINE, lw=1, zorder=1)
+    ax.text(nodes[p][0] + 0.78, nodes[c][1] + 0.14, answer, fontsize=8,
+            color=figstyle.INK_2, va="bottom")
+by_height = sorted(rows, key=lambda r: nodes[leaf[r]][1])  # higher label, higher line
+for i, r in enumerate(rows):
+    d = (by_height.index(r) - 1) * 0.07
+    for j, (p, c) in enumerate(paths[r]):
+        ax.plot(*elbow(p, c, d), color=figstyle.CATEGORICAL[i], lw=2, zorder=2,
+                label=None if j else f"{r} process")
+for key, (x0, y0, text) in nodes.items():
+    is_leaf, is_end = key not in {p for p, _, _ in edges}, key in leaf.values()
+    ax.text(x0, y0, text, ha="left" if is_leaf else "center", va="center", zorder=3,
+            fontsize=9, fontweight="bold" if is_end else "normal",
+            color=figstyle.INK if is_end or not is_leaf else figstyle.INK_2,
+            bbox=dict(boxstyle="round,pad=0.3", fc=figstyle.SURFACE,
+                      ec=figstyle.SURFACE if is_leaf else figstyle.BASELINE))
+ax.set(xlim=(-0.5, 5.8), ylim=(-0.6, 7.6))
+ax.set_axis_off()
+ax.legend(loc="lower left", labelcolor=figstyle.INK)
+ax.set_title(f"stge_classic on the {op.n:,}-cell raster, p = 0.01");
 ```
 
 At large $n$ the robust LM tests have power against both alternatives, so a

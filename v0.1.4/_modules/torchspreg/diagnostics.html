@@ -1,0 +1,1699 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+      
+      
+      <link rel="icon" href="">
+    
+    
+      
+        <title>torchspreg.diagnostics - torchspreg 0.1.4</title>
+      
+    
+    
+      
+        
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+        <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.6efbe22605a23fcd6.min.css?v=b2ceb110" />
+        <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+        <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+        <link rel="stylesheet" type="text/css" href="../../_static/outputs.css?v=e86095d7" />
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../index.html" title="torchspreg 0.1.4" class="md-header__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            torchspreg 0.1.4
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              torchspreg.diagnostics
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/jameshorine/torchspreg" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    torchspreg
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../installation.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Get started</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../user-guide/index.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>User guide</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../benchmarks/index.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Benchmarks</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../api.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Reference</span>
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../index.html" title="torchspreg 0.1.4" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+    </a>
+    torchspreg 0.1.4
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/jameshorine/torchspreg" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    torchspreg
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Get started</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Get started</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Installation</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Tutorials</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/quickstart.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Quick start:<wbr> a drop-<wbr>in for spreg</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>User guide</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            <span>User guide</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>User guide</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Benchmarks</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Benchmarks</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmarks/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Benchmarks</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Reference</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Reference</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>API reference</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Glossary</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../references.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>References</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary">
+  
+  
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset" role="main">
+                
+                
+                  
+
+
+  
+  
+
+<h1>Source code for torchspreg.diagnostics</h1><div class="highlight"><pre>
+<span></span><code><span class="sa">r</span><span class="sd">"""Fit statistics and specification tests for linear regression.</span>
+
+<span class="sd">The counterparts of :mod:`spreg.diagnostics` for the non-spatial part of the</span>
+<span class="sd">OLS report: F, t and z tests, :math:`R^2`, information criteria, likelihood</span>
+<span class="sd">ratio tests, the Durbin-Wu-Hausman test of 2SLS, and the Jarque-Bera,</span>
+<span class="sd">Breusch-Pagan, Koenker-Bassett and White tests, the condition index and</span>
+<span class="sd">variance inflation factors.</span>
+
+<span class="sd">The functions take arrays or tensors (``y``, ``X``, residuals ``u``, the</span>
+<span class="sd">coefficient covariance ``vm``) or the small Gram of ``[X, y]`` instead of a</span>
+<span class="sd">regression object, so that any estimator can call them. Work that scales with</span>
+<span class="sd">``n`` streams over row blocks on the tensors' device; every Gram, inverse and</span>
+<span class="sd">test statistic is float64 on the CPU, and no ``n x k^2`` array is formed.</span>
+<span class="sd">Results use spreg's types and keys. ``X`` is assumed to hold the constant in</span>
+<span class="sd">its first column, as spreg's regression objects do.</span>
+
+<span class="sd">Examples</span>
+<span class="sd">--------</span>
+<span class="sd">&gt;&gt;&gt; import numpy as np</span>
+<span class="sd">&gt;&gt;&gt; from torchspreg import diagnostics as D</span>
+<span class="sd">&gt;&gt;&gt; rng = np.random.default_rng(0)</span>
+<span class="sd">&gt;&gt;&gt; X = np.column_stack([np.ones(100), rng.normal(size=(100, 2))])</span>
+<span class="sd">&gt;&gt;&gt; y = X @ [1.0, 2.0, 0.0] + rng.normal(size=100)</span>
+<span class="sd">&gt;&gt;&gt; rss = D.nested_rss(D.gram(X, y))  # rss[m]: y on the first m columns of X</span>
+<span class="sd">&gt;&gt;&gt; round(D.r2(rss[-1], rss[1]), 4)</span>
+<span class="sd">0.7417</span>
+<span class="sd">&gt;&gt;&gt; F, p = D.f_stat(D.gram(X, y), n=100)</span>
+<span class="sd">&gt;&gt;&gt; bool(p &lt; 1e-10)</span>
+<span class="sd">True</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">NamedTuple</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">libpysal.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">MISSINGVALUE</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">stats</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">._config</span><span class="w"> </span><span class="kn">import</span> <span class="n">as_cpu64</span><span class="p">,</span> <span class="n">to_cpu64</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"chisqprob"</span><span class="p">,</span>
+    <span class="s2">"gram"</span><span class="p">,</span>
+    <span class="s2">"nested_rss"</span><span class="p">,</span>
+    <span class="s2">"f_stat"</span><span class="p">,</span>
+    <span class="s2">"t_stat"</span><span class="p">,</span>
+    <span class="s2">"r2"</span><span class="p">,</span>
+    <span class="s2">"ar2"</span><span class="p">,</span>
+    <span class="s2">"se_betas"</span><span class="p">,</span>
+    <span class="s2">"log_likelihood"</span><span class="p">,</span>
+    <span class="s2">"akaike"</span><span class="p">,</span>
+    <span class="s2">"schwarz"</span><span class="p">,</span>
+    <span class="s2">"likratiotest"</span><span class="p">,</span>
+    <span class="s2">"dwh"</span><span class="p">,</span>
+    <span class="s2">"vm_trace_se"</span><span class="p">,</span>
+    <span class="s2">"condition_index"</span><span class="p">,</span>
+    <span class="s2">"jarque_bera"</span><span class="p">,</span>
+    <span class="s2">"breusch_pagan"</span><span class="p">,</span>
+    <span class="s2">"koenker_bassett"</span><span class="p">,</span>
+    <span class="s2">"white"</span><span class="p">,</span>
+    <span class="s2">"vif"</span><span class="p">,</span>
+    <span class="s2">"constant_check"</span><span class="p">,</span>
+<span class="p">]</span>
+
+<span class="c1">#: spreg helpers this module reimplements: spreg name -&gt; how torchspreg does</span>
+<span class="c1">#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.</span>
+<span class="n">_REIMPLEMENTED</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"spreg.diagnostics.dwh"</span><span class="p">:</span> <span class="p">(</span>
+        <span class="s2">"torchspreg.diagnostics.dwh: first stages and the augmented regression "</span>
+        <span class="s2">"from the Gram of [Z, H, y], without a pass over the data"</span>
+    <span class="p">),</span>
+<span class="p">}</span>
+
+<span class="c1"># elements per streamed row block (32 MB in float64)</span>
+<span class="n">_CHUNK</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">22</span>
+<span class="n">_WHITE_CI_MAX</span> <span class="o">=</span> <span class="mf">30.0</span>
+
+
+<div class="viewcode-block" id="chisqprob">
+<a class="viewcode-back" href="../../generated/torchspreg.diagnostics.chisqprob.html#torchspreg.diagnostics.chisqprob">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">chisqprob</span><span class="p">(</span><span class="n">chisq</span><span class="p">,</span> <span class="n">df</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Upper-tail probability of the chi-squared distribution.</span>
+
+<span class="sd">    spreg's ``chisqprob``, as :func:`scipy.stats.chi2.sf` (no patching of</span>
+<span class="sd">    :mod:`scipy.stats`).</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    chisq : float or array_like</span>
+<span class="sd">        Statistic.</span>
+<span class="sd">    df : int or array_like</span>
+<span class="sd">        Degrees of freedom.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    float or ndarray</span>
+<span class="sd">        p-value.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">stats</span><span class="o">.</span><span class="n">chi2</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="n">chisq</span><span class="p">,</span> <span class="n">df</span><span class="p">)</span></div>
+
+
+
+<span class="c1"># --------------------------------------------------------------------------</span>
+<span class="c1"># streaming helpers</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_tensor</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">):</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">a</span><span class="o">.</span><span class="n">is_floating_point</span><span class="p">():</span>
+            <span class="k">return</span> <span class="n">a</span>
+        <span class="k">return</span> <span class="n">a</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span> <span class="k">if</span> <span class="n">a</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s2">"mps"</span> <span class="k">else</span> <span class="n">torch</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+    <span class="n">arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ascontiguousarray</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">from_numpy</span><span class="p">(</span><span class="n">arr</span> <span class="k">if</span> <span class="n">arr</span><span class="o">.</span><span class="n">flags</span><span class="o">.</span><span class="n">writeable</span> <span class="k">else</span> <span class="n">arr</span><span class="o">.</span><span class="n">copy</span><span class="p">())</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_mat</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">_tensor</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">t</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="n">t</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">t</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_vec</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">_tensor</span><span class="p">(</span><span class="n">a</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_rows</span><span class="p">(</span><span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">p</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+    <span class="n">step</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">_CHUNK</span> <span class="o">//</span> <span class="nb">max</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">step</span><span class="p">):</span>
+        <span class="k">yield</span> <span class="nb">slice</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="n">step</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_Moments</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
+    <span class="n">G</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>  <span class="c1"># uncentred Gram A'A</span>
+    <span class="n">C</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>  <span class="c1"># centred cross products</span>
+    <span class="n">const</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>  <span class="c1"># constant columns</span>
+    <span class="n">dups</span><span class="p">:</span> <span class="nb">set</span>  <span class="c1"># columns equal to an earlier column</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_dup_pairs</span><span class="p">(</span><span class="n">A</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">pairs</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Pairs (i &lt; j) of exactly equal columns, refined block by block."""</span>
+    <span class="k">if</span> <span class="n">pairs</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># first block: test all pairs</span>
+        <span class="n">ii</span><span class="p">,</span> <span class="n">jj</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">A</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">):</span>
+            <span class="n">eq</span> <span class="o">=</span> <span class="p">(</span><span class="n">A</span><span class="p">[:,</span> <span class="n">i</span> <span class="p">:</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="n">A</span><span class="p">[:,</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span> <span class="p">:])</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+            <span class="n">j</span> <span class="o">=</span> <span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">nonzero</span><span class="p">(</span><span class="n">eq</span><span class="p">)</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span> <span class="o">+</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+            <span class="n">ii</span> <span class="o">+=</span> <span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">j</span><span class="p">)</span>
+            <span class="n">jj</span> <span class="o">+=</span> <span class="n">j</span>
+        <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">ii</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">long</span><span class="p">),</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">jj</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">long</span><span class="p">)</span>
+    <span class="n">ii</span><span class="p">,</span> <span class="n">jj</span> <span class="o">=</span> <span class="n">pairs</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">ii</span><span class="p">):</span>
+        <span class="n">dev</span> <span class="o">=</span> <span class="n">A</span><span class="o">.</span><span class="n">device</span>
+        <span class="n">keep</span> <span class="o">=</span> <span class="p">(</span><span class="n">A</span><span class="p">[:,</span> <span class="n">ii</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">dev</span><span class="p">)]</span> <span class="o">==</span> <span class="n">A</span><span class="p">[:,</span> <span class="n">jj</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">dev</span><span class="p">)])</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span>
+        <span class="n">ii</span><span class="p">,</span> <span class="n">jj</span> <span class="o">=</span> <span class="n">ii</span><span class="p">[</span><span class="n">keep</span><span class="p">],</span> <span class="n">jj</span><span class="p">[</span><span class="n">keep</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">ii</span><span class="p">,</span> <span class="n">jj</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_stream</span><span class="p">(</span><span class="n">block</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">p</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">dups</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">_Moments</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Accumulate the Gram of the ``n x p`` matrix ``block(rows)`` in row blocks.</span>
+
+<span class="sd">    Each block is shifted by the mean of the first block before its cross</span>
+<span class="sd">    products are formed (on the device), which keeps float32 accurate; the</span>
+<span class="sd">    sums are accumulated in float64 on the CPU. Columns that are constant in</span>
+<span class="sd">    the first block are shifted by their value instead, so a column is constant</span>
+<span class="sd">    exactly when its shifted sum of squares is zero.</span>
+<span class="sd">    """</span>
+    <span class="n">S</span><span class="p">,</span> <span class="n">s</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">p</span><span class="p">,</span> <span class="n">p</span><span class="p">)),</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+    <span class="n">shift</span> <span class="o">=</span> <span class="n">pairs</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">_rows</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">p</span><span class="p">):</span>
+        <span class="n">A</span> <span class="o">=</span> <span class="n">block</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">shift</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">const</span> <span class="o">=</span> <span class="n">A</span><span class="o">.</span><span class="n">amin</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">==</span> <span class="n">A</span><span class="o">.</span><span class="n">amax</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+            <span class="n">shift</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">const</span><span class="p">,</span> <span class="n">A</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">A</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+        <span class="n">D</span> <span class="o">=</span> <span class="n">A</span> <span class="o">-</span> <span class="n">shift</span>
+        <span class="n">S</span> <span class="o">+=</span> <span class="n">as_cpu64</span><span class="p">(</span><span class="n">D</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">D</span><span class="p">)</span>
+        <span class="n">s</span> <span class="o">+=</span> <span class="n">as_cpu64</span><span class="p">(</span><span class="n">D</span><span class="o">.</span><span class="n">new_ones</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">D</span><span class="p">))</span> <span class="o">@</span> <span class="n">D</span><span class="p">)</span>  <span class="c1"># faster than D.sum(0) on the CPU</span>
+        <span class="k">if</span> <span class="n">dups</span><span class="p">:</span>
+            <span class="n">pairs</span> <span class="o">=</span> <span class="n">_dup_pairs</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">pairs</span><span class="p">)</span>
+    <span class="n">mean</span> <span class="o">=</span> <span class="n">as_cpu64</span><span class="p">(</span><span class="n">shift</span><span class="p">)</span> <span class="o">+</span> <span class="n">s</span> <span class="o">/</span> <span class="n">n</span>
+    <span class="n">C</span> <span class="o">=</span> <span class="n">S</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span>
+    <span class="n">G</span> <span class="o">=</span> <span class="n">C</span> <span class="o">+</span> <span class="n">n</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">mean</span><span class="p">,</span> <span class="n">mean</span><span class="p">)</span>
+    <span class="n">dup</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">pairs</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span> <span class="k">if</span> <span class="n">dups</span> <span class="k">else</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">_Moments</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">C</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">S</span><span class="p">)</span> <span class="o">==</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">dup</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_power_sums</span><span class="p">(</span><span class="n">u</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">powers</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``sum(u**p)`` for each ``p``, accumulated in float64."""</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">powers</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">_rows</span><span class="p">(</span><span class="n">u</span><span class="o">.</span><span class="n">numel</span><span class="p">(),</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="n">c</span> <span class="o">=</span> <span class="n">u</span><span class="p">[</span><span class="n">r</span><span class="p">]</span>
+        <span class="n">c</span> <span class="o">=</span> <span class="n">c</span> <span class="k">if</span> <span class="n">c</span><span class="o">.</span><span class="n">dtype</span> <span class="o">==</span> <span class="n">torch</span><span class="o">.</span><span class="n">float64</span> <span class="k">else</span> <span class="n">to_cpu64</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+        <span class="n">out</span> <span class="o">+=</span> <span class="p">[</span><span class="nb">float</span><span class="p">((</span><span class="n">c</span><span class="o">**</span><span class="n">q</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span> <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">powers</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_scaled</span><span class="p">(</span><span class="n">M</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">M</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">M</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">d</span><span class="p">),</span> <span class="n">d</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_quad</span><span class="p">(</span><span class="n">M</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``v' M^{-1} v`` for a symmetric positive definite ``M`` (equilibrated)."""</span>
+    <span class="n">Ms</span><span class="p">,</span> <span class="n">d</span> <span class="o">=</span> <span class="n">_scaled</span><span class="p">(</span><span class="n">M</span><span class="p">)</span>
+    <span class="n">vs</span> <span class="o">=</span> <span class="n">v</span> <span class="o">/</span> <span class="n">d</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">vs</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">Ms</span><span class="p">,</span> <span class="n">vs</span><span class="p">))</span>
+
+
+<div class="viewcode-block" id="gram">
+<a class="viewcode-back" href="../../generated/torchspreg.diagnostics.gram.html#torchspreg.diagnostics.gram">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">gram</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Gram matrix of ``[X, y]`` in float64 on the CPU.</span>
+
+<span class="sd">    Streams over row blocks on the device of ``X``; nothing of size ``n``</span>
+<span class="sd">    leaves the device.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    X : array_like or torch.Tensor, shape (n, k)</span>
+<span class="sd">        Regressors.</span>
+<span class="sd">    y : array_like or torch.Tensor, shape (n,) or (n, 1), optional</span>
+<span class="sd">        Dependent variable, appended as the last column.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    ndarray, shape (k, k) or (k + 1, k + 1)</span>
+<span class="sd">    """</span>
+    <span class="n">X</span> <span class="o">=</span> <span class="n">_mat</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">y</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">X</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">([</span><span class="n">X</span><span class="p">,</span> <span class="n">_mat</span><span class="p">(</span><span class="n">y</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">X</span><span class="p">)],</span> <span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">_stream</span><span class="p">(</span><span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="n">X</span><span class="p">[</span><span class="n">r</span><span class="p">],</span> <span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span><span class="o">.</span><span class="n">G</span></div>
+
+
+
+<span class="c1"># --------------------------------------------------------------------------</span>
+<span class="c1"># fit statistics and coefficient tests</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_rss_row</span><span class="p">(</span><span class="n">G</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+    <span class="n">Gs</span><span class="p">,</span> <span class="n">d</span> <span class="o">=</span> <span class="n">_scaled</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">))</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">cholesky</span><span class="p">(</span><span class="n">Gs</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span> <span class="o">**</span> <span class="mi">2</span>
+
+
+<div class="viewcode-block" id="nested_rss">
+<a class="viewcode-back" href="../../generated/torchspreg.diagnostics.nested_rss.html#torchspreg.diagnostics.nested_rss">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">nested_rss</span><span class="p">(</span><span class="n">gram</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""Residual sums of squares of ``y`` on the leading columns of ``X``.</span>
+
+<span class="sd">    One Cholesky factorization :math:`LL'` of the Gram of ``[X, y]`` gives</span>
+<span class="sd">    every nested regression: the residual sum of squares of ``y`` on the first</span>
+<span class="sd">    ``m`` columns of ``X`` is :math:`\sum_{j \ge m} L_{kj}^2`.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    gram : array_like, shape (k + 1, k + 1)</span>
+<span class="sd">        Gram matrix of ``[X, y]`` (see :func:`gram`).</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    ndarray, shape (k + 1,)</span>
+<span class="sd">        ``rss[m]`` for ``m = 0, ..., k``: ``rss[0] = y'y``, ``rss[k]`` is the</span>
+<span class="sd">        residual sum of squares ``u'u`` of the full regression and, when the</span>
+<span class="sd">        first column of ``X`` is the constant, ``rss[1]`` is the total sum of</span>
+<span class="sd">        squares :math:`\sum (y - \bar y)^2`.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">_rss_row</span><span class="p">(</span><span class="n">gram</span><span class="p">)[::</span><span class="o">-</span><span class="mi">1</span><span class="p">])[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span></div>
+
+
+
+<div class="viewcode-block" id="f_stat">
+<a class="viewcode-back" href="../../generated/torchspreg.diagnostics.f_stat.html#torchspreg.diagnostics.f_stat">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">f_stat</span><span class="p">(</span><span class="n">gram</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">df</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""F test that the last ``df`` coefficients are zero.</span>
+
+<span class="sd">    The restricted regression comes from the leading block of the same Gram,</span>
+<span class="sd">    without a second pass over the data.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    gram : array_like, shape (k + 1, k + 1)</span>
+<span class="sd">        Gram matrix of ``[X, y]``, with the constant first in ``X``.</span>
+<span class="sd">    n : int</span>
+<span class="sd">        Number of observations.</span>
+<span class="sd">    df : int</span>
+<span class="sd">        Number of restrictions. ``0`` (spreg's default) tests all ``k - 1``</span>
+<span class="sd">        coefficients except the constant.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    tuple of float</span>
+<span class="sd">        F statistic and p-value.</span>
+<span class="sd">    """</span>
+    <span class="n">row</span> <span class="o">=</span> <span class="n">_rss_row</span><span class="p">(</span><span class="n">gram</span><span class="p">)</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="n">row</span><span class="o">.</span><span class="n">size</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">k</span> <span class="o">-</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">df</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">int</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">r</span> <span class="o">&lt;</span> <span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"df must be in 0..</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">, got </span><span class="si">{</span><span class="n">df</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">utu</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+    <span class="n">F</span> <span class="o">=</span> <span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="n">k</span> <span class="o">-</span> <span class="n">r</span> <span class="p">:</span> <span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">r</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">utu</span> <span class="o">/</span> <span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="n">k</span><span class="p">))</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">F</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">f</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="n">F</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">n</span> <span class="o">-</span> <span class="n">k</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="t_stat">
+<a class="viewcode-back" href="../../generated/torchspreg.diagnostics.t_stat.html#torchspreg.diagnostics.t_stat">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">t_stat</span><span class="p">(</span>
+    <span class="n">betas</span><span class="p">,</span>
+    <span class="n">vm</span><span class="p">,</span>
+    <span class="n">n</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">k</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">z_stat</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">all_betas</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">var_se</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="n">level</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.95</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">]:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""t (or z) statistics of the coefficients and their p-values.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    betas : array_like, shape (p,) or (p, 1)</span>
+<span class="sd">        Coefficients.</span>
+<span class="sd">    vm : array_like, shape (q, q)</span>
+<span class="sd">        Their variance-covariance matrix.</span>
+<span class="sd">    n, k : int, optional</span>
+<span class="sd">        Observations and parameters; the t distribution has ``n - k`` degrees</span>
+<span class="sd">        of freedom. Required unless ``z_stat``.</span>
+<span class="sd">    z_stat : bool</span>
+<span class="sd">        Use the standard normal instead of the t distribution.</span>
+<span class="sd">    all_betas : bool</span>
+<span class="sd">        ``False`` tests the first ``q`` betas (``spreg.diagnostics.t_stat``);</span>
+<span class="sd">        ``True`` tests all of them and requires ``q == p``</span>
+<span class="sd">        (``spreg.diagnostics_tsls.t_stat``, exported as ``spreg.t_stat``).</span>
+<span class="sd">    var_se : array_like, shape (q,), optional</span>
+<span class="sd">        Monte Carlo standard error of ``diag(vm)`` (see :func:`vm_trace_se`).</span>
+<span class="sd">        Adds an interval for each statistic.</span>
+<span class="sd">    level : float</span>
+<span class="sd">        Coverage of that interval.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    list of tuple</span>
+<span class="sd">        ``(t, pvalue)`` per coefficient, or ``(t, pvalue, (lo, hi))`` when</span>
+<span class="sd">        ``var_se`` is given.</span>
+<span class="sd">    """</span>
+    <span class="n">var</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">vm</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">))</span>
+    <span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">betas</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">all_betas</span> <span class="ow">and</span> <span class="n">b</span><span class="o">.</span><span class="n">size</span> <span class="o">!=</span> <span class="n">var</span><span class="o">.</span><span class="n">size</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">b</span><span class="o">.</span><span class="n">size</span><span class="si">}</span><span class="s2"> betas but vm is </span><span class="si">{</span><span class="n">var</span><span class="o">.</span><span class="n">size</span><span class="si">}</span><span class="s2"> x </span><span class="si">{</span><span class="n">var</span><span class="o">.</span><span class="n">size</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">b</span> <span class="o">=</span> <span class="n">b</span><span class="p">[:</span> <span class="n">var</span><span class="o">.</span><span class="n">size</span><span class="p">]</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">b</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">var</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">z_stat</span><span class="p">:</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">stats</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">t</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">n</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">k</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"n and k are required for t statistics"</span><span class="p">)</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">stats</span><span class="o">.</span><span class="n">t</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">n</span> <span class="o">-</span> <span class="n">k</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">var_se</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+    <span class="n">q</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="mf">0.5</span> <span class="o">+</span> <span class="n">level</span> <span class="o">/</span> <span class="mf">2.0</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">var_se</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">divide</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">invalid</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">):</span>
+        <span class="n">lo</span> <span class="o">=</span> <span class="n">b</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">var</span> <span class="o">+</span> <span class="n">q</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">))</span>
+        <span class="n">hi</span> <span class="o">=</span> <span class="n">b</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">var</span> <span class="o">-</span> <span class="n">q</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">))</span>
+    <span class="n">ci</span> <span class="o">=</span> <span class="p">[</span><span class="nb">tuple</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="n">c</span><span class="p">)))</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)]</span>
+    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">ci</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="r2">
+<a class="viewcode-back" href="../../generated/torchspreg.diagnostics.r2.html#torchspreg.diagnostics.r2">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">r2</span><span class="p">(</span><span class="n">utu</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">ss_tot</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">""":math:`R^2 = 1 - u'u / \sum (y - \bar y)^2`.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    utu : float</span>
+<span class="sd">        Residual sum of squares.</span>
+<span class="sd">    ss_tot : float</span>
+<span class="sd">        Total sum of squares about the mean (``nested_rss(gram)[1]``).</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    float</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">utu</span> <span class="o">/</span> <span class="n">ss_tot</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="ar2">
+<a class="viewcode-back" href="../../generated/torchspreg.diagnostics.ar2.html#torchspreg.diagnostics.ar2">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">ar2</span><span class="p">(</span><span class="n">r2</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">k</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""Adjusted :math:`R^2`, :math:`1 - (1 - R^2)(n - 1)/(n - k)`.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    r2 : float</span>
+<span class="sd">        :math:`R^2`.</span>
+<span class="sd">    n, k : int</span>
+<span class="sd">        Observations and regressors (including the constant).</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    float</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">r2</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="n">k</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="se_betas">
+<a class="viewcode-back" href="../../generated/torchspreg.diagnostics.se_betas.html#torchspreg.diagnostics.se_betas">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">se_betas</span><span class="p">(</span><span class="n">vm</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Standard errors, the square roots of ``diag(vm)``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    vm : array_like, shape (k, k)</span>
+<span class="sd">        Variance-covariance matrix of the coefficients.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    ndarray, shape (k,)</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">vm</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)))</span></div>
+
+
+
+<div class="viewcode-block" id="log_likelihood">
+<a class="viewcode-back" href="../../generated/torchspreg.diagnostics.log_likelihood.html#torchspreg.diagnostics.log_likelihood">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">log_likelihood</span><span class="p">(</span><span class="n">utu</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""Gaussian log-likelihood of OLS at the ML variance :math:`u'u/n`.</span>
+
+<span class="sd">    :math:`-\tfrac{n}{2}\,(\log 2\pi + \log(u'u/n) + 1)`.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    utu : float</span>
+<span class="sd">        Residual sum of squares.</span>
+<span class="sd">    n : int</span>
+<span class="sd">        Number of observations.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    float</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="o">-</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">n</span> <span class="o">*</span> <span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span><span class="p">)</span> <span class="o">+</span> <span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">utu</span> <span class="o">/</span> <span class="n">n</span><span class="p">)</span> <span class="o">+</span> <span class="mf">1.0</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="akaike">
+<a class="viewcode-back" href="../../generated/torchspreg.diagnostics.akaike.html#torchspreg.diagnostics.akaike">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">akaike</span><span class="p">(</span><span class="n">logll</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">k</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Akaike information criterion, ``2 k - 2 logll``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    logll : float</span>
+<span class="sd">        Log-likelihood (:func:`log_likelihood` for OLS).</span>
+<span class="sd">    k : int</span>
+<span class="sd">        Number of parameters, counted as spreg does: the regressors including</span>
+<span class="sd">        the constant, plus rho for ``ML_Lag`` (whose ``k`` includes it); for</span>
+<span class="sd">        ``ML_Error`` lambda is not counted.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    float</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">k</span> <span class="o">-</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">logll</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="schwarz">
+<a class="viewcode-back" href="../../generated/torchspreg.diagnostics.schwarz.html#torchspreg.diagnostics.schwarz">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">schwarz</span><span class="p">(</span><span class="n">logll</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">k</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Schwarz (Bayesian) information criterion, ``k log(n) - 2 logll``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    logll : float</span>
+<span class="sd">        Log-likelihood.</span>
+<span class="sd">    k : int</span>
+<span class="sd">        Number of parameters, counted as in :func:`akaike`.</span>
+<span class="sd">    n : int</span>
+<span class="sd">        Number of observations.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    float</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">k</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="o">-</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">logll</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_pair</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">]])</span> <span class="k">if</span> <span class="n">a</span><span class="o">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">a</span>
+
+
+<div class="viewcode-block" id="likratiotest">
+<a class="viewcode-back" href="../../generated/torchspreg.diagnostics.likratiotest.html#torchspreg.diagnostics.likratiotest">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">likratiotest</span><span class="p">(</span>
+    <span class="n">logll0</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">logll1</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">k0</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">k1</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">logll_sd</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="n">logll_bound</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
+    <span class="n">level</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.95</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""Likelihood ratio test of a restricted (0) against a general (1) model.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    logll0, logll1 : float</span>
+<span class="sd">        Log-likelihoods.</span>
+<span class="sd">    k0, k1 : int</span>
+<span class="sd">        Their ``k`` as spreg counts it (see :func:`akaike`). The degrees of</span>
+<span class="sd">        freedom are ``k1 - k0``, and 1 when that is not positive, as in spreg:</span>
+<span class="sd">        so OLS against ``ML_Lag`` has 1 and OLS against ``ML_Error`` also 1.</span>
+<span class="sd">    logll_sd : float or pair of float, optional</span>
+<span class="sd">        Monte Carlo standard error of the log-likelihoods from a stochastic</span>
+<span class="sd">        log-determinant (``ChebLogDet.stochastic_sd`` or</span>
+<span class="sd">        ``TaylorLogDet.stochastic_sd`` at the estimate). A single value is the</span>
+<span class="sd">        error of ``logll1``; a pair is ``(sd0, sd1)``.</span>
+<span class="sd">    logll_bound : float or pair of float</span>
+<span class="sd">        Deterministic truncation bound on the log-likelihoods</span>
+<span class="sd">        (``MLFit.logdet_error_bound``), added to the interval half-width.</span>
+<span class="sd">    level : float</span>
+<span class="sd">        Coverage of the interval.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    dict</span>
+<span class="sd">        ``"likr"`` (the statistic, made non-negative), ``"df"`` and</span>
+<span class="sd">        ``"p-value"``; with ``logll_sd``, also ``"interval"`` for the</span>
+<span class="sd">        statistic and ``"p-value interval"``.</span>
+<span class="sd">    """</span>
+    <span class="n">lr</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="p">(</span><span class="n">logll1</span> <span class="o">-</span> <span class="n">logll0</span><span class="p">)</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">k1</span> <span class="o">-</span> <span class="n">k0</span> <span class="k">if</span> <span class="n">k1</span> <span class="o">-</span> <span class="n">k0</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mi">1</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"likr"</span><span class="p">:</span> <span class="nb">abs</span><span class="p">(</span><span class="n">lr</span><span class="p">),</span> <span class="s2">"df"</span><span class="p">:</span> <span class="n">df</span><span class="p">,</span> <span class="s2">"p-value"</span><span class="p">:</span> <span class="n">chisqprob</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">lr</span><span class="p">),</span> <span class="n">df</span><span class="p">)}</span>
+    <span class="k">if</span> <span class="n">logll_sd</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">sd</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="o">*</span><span class="n">_pair</span><span class="p">(</span><span class="n">logll_sd</span><span class="p">))</span>
+        <span class="n">half</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="mf">0.5</span> <span class="o">+</span> <span class="n">level</span> <span class="o">/</span> <span class="mf">2.0</span><span class="p">)</span> <span class="o">*</span> <span class="n">sd</span> <span class="o">+</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">_pair</span><span class="p">(</span><span class="n">logll_bound</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+        <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">lr</span> <span class="o">-</span> <span class="n">half</span><span class="p">,</span> <span class="n">lr</span> <span class="o">+</span> <span class="n">half</span>
+        <span class="k">if</span> <span class="n">hi</span> <span class="o">&lt;=</span> <span class="mf">0.0</span><span class="p">:</span>
+            <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="o">-</span><span class="n">hi</span><span class="p">,</span> <span class="o">-</span><span class="n">lo</span>
+        <span class="k">elif</span> <span class="n">lo</span> <span class="o">&lt;</span> <span class="mf">0.0</span><span class="p">:</span>
+            <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="o">-</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">)</span>
+        <span class="n">out</span><span class="p">[</span><span class="s2">"interval"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">)</span>
+        <span class="n">out</span><span class="p">[</span><span class="s2">"p-value interval"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">chisqprob</span><span class="p">(</span><span class="n">hi</span><span class="p">,</span> <span class="n">df</span><span class="p">),</span> <span class="n">chisqprob</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">df</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">out</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">dwh</span><span class="p">(</span><span class="n">gram</span><span class="p">,</span> <span class="n">k</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">kstar</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""Durbin-Wu-Hausman test of the endogeneity of regressors.</span>
+
+<span class="sd">    ``spreg.diagnostics.dwh`` from the Gram of ``[Z, H, y]``: the ``kstar``</span>
+<span class="sd">    first-stage fits :math:`\hat Y_e = H (H'H)^{-1} H'Y_e` and the augmented</span>
+<span class="sd">    regression of ``y`` on :math:`[Z, \hat Y_e]` are all linear maps of that</span>
+<span class="sd">    Gram, so no pass over the data is needed. The statistic is the</span>
+<span class="sd">    :func:`f_stat` that the coefficients of :math:`\hat Y_e` are zero</span>
+<span class="sd">    (Davidson and MacKinnon 1993, sec. 7.9). A significant value points to</span>
+<span class="sd">    endogeneity.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    gram : array_like, shape (k + l + 1, k + l + 1)</span>
+<span class="sd">        Gram matrix of ``[Z, H, y]``: the ``k`` regressors ``Z = [X, Y_e]``</span>
+<span class="sd">        with the ``kstar`` endogenous ones last, the ``l`` instruments ``H``</span>
+<span class="sd">        and the dependent variable (see :func:`gram`; repeated columns are</span>
+<span class="sd">        fine).</span>
+<span class="sd">    k : int</span>
+<span class="sd">        Columns of ``Z``.</span>
+<span class="sd">    kstar : int</span>
+<span class="sd">        Endogenous variables (the last ``kstar`` columns of ``Z``).</span>
+<span class="sd">    n : int</span>
+<span class="sd">        Number of observations.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    tuple of float</span>
+<span class="sd">        F statistic (``kstar`` and ``n - k - kstar`` degrees of freedom) and</span>
+<span class="sd">        p-value.</span>
+
+<span class="sd">    References</span>
+<span class="sd">    ----------</span>
+<span class="sd">    Durbin, J. (1954). Errors in variables. *Review of the International</span>
+<span class="sd">    Statistical Institute* 22, 23-32.</span>
+
+<span class="sd">    Wu, D.-M. (1973). Alternative tests of independence between stochastic</span>
+<span class="sd">    regressors and disturbances. *Econometrica* 41(4), 733-750.</span>
+
+<span class="sd">    Hausman, J. A. (1978). Specification tests in econometrics.</span>
+<span class="sd">    *Econometrica* 46(6), 1251-1271.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; rng = np.random.default_rng(0)</span>
+<span class="sd">    &gt;&gt;&gt; n = 400</span>
+<span class="sd">    &gt;&gt;&gt; q, v = rng.normal(size=(2, n))</span>
+<span class="sd">    &gt;&gt;&gt; x = np.column_stack([np.ones(n), rng.normal(size=n)])</span>
+<span class="sd">    &gt;&gt;&gt; yend = q + v</span>
+<span class="sd">    &gt;&gt;&gt; y = x @ [1.0, 2.0] + yend + v + rng.normal(size=n)  # yend is endogenous</span>
+<span class="sd">    &gt;&gt;&gt; z, h = np.column_stack([x, yend]), np.column_stack([x, q])</span>
+<span class="sd">    &gt;&gt;&gt; F, p = dwh(gram(np.hstack([z, h]), y), k=3, kstar=1, n=n)</span>
+<span class="sd">    &gt;&gt;&gt; bool(p &lt; 1e-6)</span>
+<span class="sd">    True</span>
+<span class="sd">    """</span>
+    <span class="n">G</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">gram</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">G</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">kstar</span> <span class="o">&lt;=</span> <span class="n">k</span> <span class="o">&lt;</span> <span class="n">m</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"need 0 &lt; kstar &lt;= k &lt; </span><span class="si">{</span><span class="n">m</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">, got k=</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">, kstar=</span><span class="si">{</span><span class="n">kstar</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">ih</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">m</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">hth</span> <span class="o">=</span> <span class="n">G</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ix_</span><span class="p">(</span><span class="n">ih</span><span class="p">,</span> <span class="n">ih</span><span class="p">)]</span>
+    <span class="c1"># first stage: Y_e on H</span>
+    <span class="n">pi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">hth</span><span class="p">,</span> <span class="n">G</span><span class="p">[</span><span class="n">ih</span><span class="p">,</span> <span class="n">k</span> <span class="o">-</span> <span class="n">kstar</span> <span class="p">:</span> <span class="n">k</span><span class="p">])</span>
+    <span class="n">L</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">m</span><span class="p">,</span> <span class="n">k</span> <span class="o">+</span> <span class="n">kstar</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="n">L</span><span class="p">[:</span><span class="n">k</span><span class="p">,</span> <span class="p">:</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+    <span class="n">L</span><span class="p">[</span><span class="n">ih</span><span class="p">,</span> <span class="n">k</span> <span class="p">:</span> <span class="n">k</span> <span class="o">+</span> <span class="n">kstar</span><span class="p">]</span> <span class="o">=</span> <span class="n">pi</span>
+    <span class="n">L</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>
+    <span class="k">return</span> <span class="n">f_stat</span><span class="p">(</span><span class="n">L</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">G</span> <span class="o">@</span> <span class="n">L</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">df</span><span class="o">=</span><span class="n">kstar</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="vm_trace_se">
+<a class="viewcode-back" href="../../generated/torchspreg.diagnostics.vm_trace_se.html#torchspreg.diagnostics.vm_trace_se">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">vm_trace_se</span><span class="p">(</span><span class="n">fit</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""Monte Carlo standard error of ``diag(fit.vm)`` from a stochastic trace.</span>
+
+<span class="sd">    With stochastic traces, :math:`\mathrm{tr}(M'M)` enters the information</span>
+<span class="sd">    matrix only in its spatial-parameter diagonal entry, so by the delta</span>
+<span class="sd">    method the variance of coefficient ``j`` moves by</span>
+<span class="sd">    :math:`-V_{j\rho}^2\,\delta t_3` where :math:`V` is the inverse</span>
+<span class="sd">    information matrix (``fit.vm1``). The Monte Carlo error of</span>
+<span class="sd">    :math:`\mathrm{tr}(M)` and :math:`\mathrm{tr}(M^2)`, which are also</span>
+<span class="sd">    estimated in stochastic mode, is not included.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    fit : MLFit</span>
+<span class="sd">        A spatial lag or error fit; uses ``model``, ``vm``, ``vm1`` and</span>
+<span class="sd">        ``traces.t3_se``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    ndarray, shape (k + 1,)</span>
+<span class="sd">        Pass as ``var_se`` to :func:`t_stat`.</span>
+<span class="sd">    """</span>
+    <span class="n">t3_se</span> <span class="o">=</span> <span class="n">fit</span><span class="o">.</span><span class="n">traces</span><span class="o">.</span><span class="n">t3_se</span>
+    <span class="k">if</span> <span class="n">fit</span><span class="o">.</span><span class="n">model</span> <span class="o">==</span> <span class="s2">"lag"</span><span class="p">:</span>
+        <span class="n">k</span> <span class="o">=</span> <span class="n">fit</span><span class="o">.</span><span class="n">vm</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span>  <span class="c1"># rho's position in vm1</span>
+        <span class="k">return</span> <span class="n">fit</span><span class="o">.</span><span class="n">vm1</span><span class="p">[:</span> <span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">k</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">t3_se</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">vm</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">out</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">fit</span><span class="o">.</span><span class="n">vm1</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">t3_se</span>
+    <span class="k">return</span> <span class="n">out</span></div>
+
+
+
+<span class="c1"># --------------------------------------------------------------------------</span>
+<span class="c1"># heteroskedasticity, normality and collinearity</span>
+
+
+<div class="viewcode-block" id="condition_index">
+<a class="viewcode-back" href="../../generated/torchspreg.diagnostics.condition_index.html#torchspreg.diagnostics.condition_index">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">condition_index</span><span class="p">(</span><span class="n">xtx</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""Multicollinearity condition index (Belsley, Kuh and Welsch, 1980).</span>
+
+<span class="sd">    :math:`\sqrt{\lambda_{max}/\lambda_{min}}` of :math:`D^{-1/2} X'X D^{-1/2}`</span>
+<span class="sd">    with :math:`D = \mathrm{diag}(X'X)`.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    xtx : array_like, shape (k, k)</span>
+<span class="sd">        ``X'X`` (or ``H'H`` for instrumental variables).</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    float</span>
+<span class="sd">        ``inf`` when ``xtx`` is numerically singular.</span>
+<span class="sd">    """</span>
+    <span class="n">ev</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigvalsh</span><span class="p">(</span><span class="n">_scaled</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">xtx</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">))[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">ev</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">ev</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span> <span class="k">if</span> <span class="n">ev</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mf">0.0</span> <span class="k">else</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span></div>
+
+
+
+<div class="viewcode-block" id="jarque_bera">
+<a class="viewcode-back" href="../../generated/torchspreg.diagnostics.jarque_bera.html#torchspreg.diagnostics.jarque_bera">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">jarque_bera</span><span class="p">(</span><span class="n">u</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""Jarque-Bera test for normality of the residuals.</span>
+
+<span class="sd">    :math:`n\,(S^2/6 + (K - 3)^2/24)` from moment sums accumulated in float64.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    u : array_like or torch.Tensor, shape (n,) or (n, 1)</span>
+<span class="sd">        Residuals.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    dict</span>
+<span class="sd">        ``"df"`` (2), ``"jb"`` and ``"pvalue"``.</span>
+<span class="sd">    """</span>
+    <span class="n">u</span> <span class="o">=</span> <span class="n">_vec</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="n">u</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span>
+    <span class="n">m2</span><span class="p">,</span> <span class="n">m3</span><span class="p">,</span> <span class="n">m4</span> <span class="o">=</span> <span class="n">_power_sums</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span> <span class="o">/</span> <span class="n">n</span>
+    <span class="n">jb</span> <span class="o">=</span> <span class="n">n</span> <span class="o">*</span> <span class="p">((</span><span class="n">m3</span> <span class="o">/</span> <span class="n">m2</span><span class="o">**</span><span class="mf">1.5</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">/</span> <span class="mf">6.0</span> <span class="o">+</span> <span class="p">(</span><span class="n">m4</span> <span class="o">/</span> <span class="n">m2</span><span class="o">**</span><span class="mi">2</span> <span class="o">-</span> <span class="mf">3.0</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">/</span> <span class="mf">24.0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"df"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"jb"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">jb</span><span class="p">),</span> <span class="s2">"pvalue"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">chisqprob</span><span class="p">(</span><span class="n">jb</span><span class="p">,</span> <span class="mi">2</span><span class="p">))}</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_het</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="n">studentized</span><span class="p">:</span> <span class="nb">bool</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""``g' Z (Z'Z)^{-1} Z' g``, df and ``g'g`` for Breusch-Pagan / Koenker."""</span>
+    <span class="n">u</span> <span class="o">=</span> <span class="n">_vec</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="n">u</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span>
+    <span class="n">Z</span> <span class="o">=</span> <span class="n">_mat</span><span class="p">(</span><span class="n">X</span> <span class="k">if</span> <span class="n">z</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">z</span><span class="p">)</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">Z</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">ubar</span> <span class="o">=</span> <span class="n">_power_sums</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,))[</span><span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="n">n</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">block</span><span class="p">(</span><span class="n">r</span><span class="p">):</span>
+        <span class="n">zc</span> <span class="o">=</span> <span class="n">Z</span><span class="p">[</span><span class="n">r</span><span class="p">]</span> <span class="o">*</span> <span class="n">Z</span><span class="p">[</span><span class="n">r</span><span class="p">]</span> <span class="k">if</span> <span class="n">z</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">Z</span><span class="p">[</span><span class="n">r</span><span class="p">]</span>
+        <span class="n">e</span> <span class="o">=</span> <span class="n">u</span><span class="p">[</span><span class="n">r</span><span class="p">]</span> <span class="o">*</span> <span class="n">u</span><span class="p">[</span><span class="n">r</span><span class="p">]</span>
+        <span class="n">g</span> <span class="o">=</span> <span class="n">e</span> <span class="o">-</span> <span class="n">ubar</span> <span class="k">if</span> <span class="n">studentized</span> <span class="k">else</span> <span class="n">e</span> <span class="o">/</span> <span class="n">ubar</span> <span class="o">-</span> <span class="mf">1.0</span>
+        <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">([</span><span class="n">zc</span><span class="p">,</span> <span class="n">g</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">zc</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">]],</span> <span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+    <span class="n">m</span> <span class="o">=</span> <span class="n">_stream</span><span class="p">(</span><span class="n">block</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">p</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">dups</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">keep</span> <span class="o">=</span> <span class="p">[</span><span class="n">j</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">if</span> <span class="n">j</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">m</span><span class="o">.</span><span class="n">dups</span><span class="p">]</span>
+    <span class="n">q</span> <span class="o">=</span> <span class="n">_quad</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">G</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ix_</span><span class="p">(</span><span class="n">keep</span><span class="p">,</span> <span class="n">keep</span><span class="p">)],</span> <span class="n">m</span><span class="o">.</span><span class="n">G</span><span class="p">[</span><span class="n">keep</span><span class="p">,</span> <span class="n">p</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">q</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">keep</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">G</span><span class="p">[</span><span class="n">p</span><span class="p">,</span> <span class="n">p</span><span class="p">]</span>
+
+
+<div class="viewcode-block" id="breusch_pagan">
+<a class="viewcode-back" href="../../generated/torchspreg.diagnostics.breusch_pagan.html#torchspreg.diagnostics.breusch_pagan">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">breusch_pagan</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">z</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""Breusch-Pagan test for heteroskedasticity.</span>
+
+<span class="sd">    :math:`\tfrac12 g'Z(Z'Z)^{-1}Z'g` with :math:`g_i = u_i^2/(u'u/n) - 1`.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    u : array_like or torch.Tensor, shape (n,) or (n, 1)</span>
+<span class="sd">        Residuals.</span>
+<span class="sd">    X : array_like or torch.Tensor, shape (n, k)</span>
+<span class="sd">        Regressors, with the constant. The default ``Z`` is ``X * X``.</span>
+<span class="sd">    z : array_like or torch.Tensor, shape (n, p), optional</span>
+<span class="sd">        Variables of the alternative, used as given (include a constant). spreg</span>
+<span class="sd">        raises for any array ``z``; here it works.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    dict</span>
+<span class="sd">        ``"df"`` (columns of ``Z`` minus 1, after dropping exact duplicate</span>
+<span class="sd">        columns as spreg does), ``"bp"`` and ``"pvalue"``.</span>
+<span class="sd">    """</span>
+    <span class="n">q</span><span class="p">,</span> <span class="n">df</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_het</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="n">studentized</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">bp</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">q</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"df"</span><span class="p">:</span> <span class="n">df</span><span class="p">,</span> <span class="s2">"bp"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">bp</span><span class="p">),</span> <span class="s2">"pvalue"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">chisqprob</span><span class="p">(</span><span class="n">bp</span><span class="p">,</span> <span class="n">df</span><span class="p">))}</span></div>
+
+
+
+<div class="viewcode-block" id="koenker_bassett">
+<a class="viewcode-back" href="../../generated/torchspreg.diagnostics.koenker_bassett.html#torchspreg.diagnostics.koenker_bassett">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">koenker_bassett</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">z</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""Koenker-Bassett (studentized Breusch-Pagan) test for heteroskedasticity.</span>
+
+<span class="sd">    :math:`g'Z(Z'Z)^{-1}Z'g / v` with :math:`g_i = u_i^2 - u'u/n` and</span>
+<span class="sd">    :math:`v = g'g/n`; with a constant in ``Z`` this is :math:`nR^2` of the</span>
+<span class="sd">    regression of :math:`u^2` on ``Z``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    u, X, z</span>
+<span class="sd">        As in :func:`breusch_pagan`.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    dict</span>
+<span class="sd">        ``"kb"``, ``"df"`` and ``"pvalue"``.</span>
+<span class="sd">    """</span>
+    <span class="n">u_</span> <span class="o">=</span> <span class="n">_vec</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
+    <span class="n">q</span><span class="p">,</span> <span class="n">df</span><span class="p">,</span> <span class="n">gg</span> <span class="o">=</span> <span class="n">_het</span><span class="p">(</span><span class="n">u_</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="n">studentized</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">kb</span> <span class="o">=</span> <span class="n">q</span> <span class="o">/</span> <span class="p">(</span><span class="n">gg</span> <span class="o">/</span> <span class="n">u_</span><span class="o">.</span><span class="n">numel</span><span class="p">())</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"kb"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">kb</span><span class="p">),</span> <span class="s2">"df"</span><span class="p">:</span> <span class="n">df</span><span class="p">,</span> <span class="s2">"pvalue"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">chisqprob</span><span class="p">(</span><span class="n">kb</span><span class="p">,</span> <span class="n">df</span><span class="p">))}</span></div>
+
+
+
+<div class="viewcode-block" id="white">
+<a class="viewcode-back" href="../../generated/torchspreg.diagnostics.white.html#torchspreg.diagnostics.white">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">white</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">X</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span> <span class="o">|</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""White's general test for heteroskedasticity.</span>
+
+<span class="sd">    :math:`nR^2` of the regression of :math:`u^2` on a constant, ``X`` and the</span>
+<span class="sd">    :math:`k(k+1)/2` products :math:`x_i x_j`, after dropping constant and</span>
+<span class="sd">    duplicate columns as spreg does. The products are formed block by block</span>
+<span class="sd">    and only their Gram is kept.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    u : array_like or torch.Tensor, shape (n,) or (n, 1)</span>
+<span class="sd">        Residuals.</span>
+<span class="sd">    X : array_like or torch.Tensor, shape (n, k)</span>
+<span class="sd">        Regressors, with the constant.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    dict or str</span>
+<span class="sd">        ``"df"``, ``"wh"`` and ``"pvalue"``, or</span>
+<span class="sd">        ``"Not computed due to multicollinearity."`` when the condition index</span>
+<span class="sd">        of ``X`` exceeds 30.</span>
+<span class="sd">    """</span>
+    <span class="n">X</span><span class="p">,</span> <span class="n">u</span> <span class="o">=</span> <span class="n">_mat</span><span class="p">(</span><span class="n">X</span><span class="p">),</span> <span class="n">_vec</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
+    <span class="n">n</span><span class="p">,</span> <span class="n">k</span> <span class="o">=</span> <span class="n">X</span><span class="o">.</span><span class="n">shape</span>
+    <span class="k">if</span> <span class="n">condition_index</span><span class="p">(</span><span class="n">gram</span><span class="p">(</span><span class="n">X</span><span class="p">))</span> <span class="o">&gt;</span> <span class="n">_WHITE_CI_MAX</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"Not computed due to multicollinearity."</span>
+    <span class="n">ii</span><span class="p">,</span> <span class="n">jj</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">triu_indices</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">X</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">k</span> <span class="o">+</span> <span class="n">ii</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">block</span><span class="p">(</span><span class="n">r</span><span class="p">):</span>
+        <span class="n">xc</span><span class="p">,</span> <span class="n">uc</span> <span class="o">=</span> <span class="n">X</span><span class="p">[</span><span class="n">r</span><span class="p">],</span> <span class="n">u</span><span class="p">[</span><span class="n">r</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">([</span><span class="n">xc</span><span class="p">,</span> <span class="n">xc</span><span class="p">[:,</span> <span class="n">ii</span><span class="p">]</span> <span class="o">*</span> <span class="n">xc</span><span class="p">[:,</span> <span class="n">jj</span><span class="p">],</span> <span class="p">(</span><span class="n">uc</span> <span class="o">*</span> <span class="n">uc</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">xc</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">]],</span> <span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+    <span class="n">m</span> <span class="o">=</span> <span class="n">_stream</span><span class="p">(</span><span class="n">block</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">p</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">dups</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">keep</span> <span class="o">=</span> <span class="p">[</span><span class="n">j</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">m</span><span class="o">.</span><span class="n">const</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="ow">and</span> <span class="n">j</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">m</span><span class="o">.</span><span class="n">dups</span><span class="p">]</span>
+    <span class="n">C</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">C</span>
+    <span class="n">wh</span> <span class="o">=</span> <span class="n">n</span> <span class="o">*</span> <span class="n">_quad</span><span class="p">(</span><span class="n">C</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ix_</span><span class="p">(</span><span class="n">keep</span><span class="p">,</span> <span class="n">keep</span><span class="p">)],</span> <span class="n">C</span><span class="p">[</span><span class="n">keep</span><span class="p">,</span> <span class="n">p</span><span class="p">])</span> <span class="o">/</span> <span class="n">C</span><span class="p">[</span><span class="n">p</span><span class="p">,</span> <span class="n">p</span><span class="p">]</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">keep</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"df"</span><span class="p">:</span> <span class="n">df</span><span class="p">,</span> <span class="s2">"wh"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">wh</span><span class="p">),</span> <span class="s2">"pvalue"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">chisqprob</span><span class="p">(</span><span class="n">wh</span><span class="p">,</span> <span class="n">df</span><span class="p">))}</span></div>
+
+
+
+<div class="viewcode-block" id="vif">
+<a class="viewcode-back" href="../../generated/torchspreg.diagnostics.vif.html#torchspreg.diagnostics.vif">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">vif</span><span class="p">(</span><span class="n">X</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""Variance inflation factors and tolerances.</span>
+
+<span class="sd">    By the closed form :math:`\mathrm{VIF}_j = [(X'X)^{-1}]_{jj}</span>
+<span class="sd">    \sum_i (x_{ij} - \bar x_j)^2`, which equals :math:`1/(1 - R_j^2)` of the</span>
+<span class="sd">    regression of :math:`x_j` on the other columns: one inverse instead of</span>
+<span class="sd">    ``k`` regressions. With a constant column, the block of</span>
+<span class="sd">    :math:`(X'X)^{-1}` for the other columns is the inverse of their centred</span>
+<span class="sd">    cross products, so the VIFs are the diagonal of the inverse correlation</span>
+<span class="sd">    matrix, which avoids the ill-conditioning of :math:`X'X` when the means</span>
+<span class="sd">    are large.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    X : array_like or torch.Tensor, shape (n, k)</span>
+<span class="sd">        Regressors, with the constant.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    list</span>
+<span class="sd">        ``(vif, tolerance)`` per column, and ``MISSINGVALUE`` for a constant</span>
+<span class="sd">        column, as in spreg.</span>
+<span class="sd">    """</span>
+    <span class="n">X</span> <span class="o">=</span> <span class="n">_mat</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">_stream</span><span class="p">(</span><span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="n">X</span><span class="p">[</span><span class="n">r</span><span class="p">],</span> <span class="o">*</span><span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">const</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">G</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">))</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>  <span class="c1"># partial out the constant</span>
+        <span class="n">c</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="o">~</span><span class="n">m</span><span class="o">.</span><span class="n">const</span><span class="p">)</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">const</span><span class="o">.</span><span class="n">size</span><span class="p">)</span>
+        <span class="n">v</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="n">_scaled</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">C</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ix_</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">c</span><span class="p">)])[</span><span class="mi">0</span><span class="p">]))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">Gs</span><span class="p">,</span> <span class="n">d</span> <span class="o">=</span> <span class="n">_scaled</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">G</span><span class="p">)</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="n">Gs</span><span class="p">))</span> <span class="o">/</span> <span class="n">d</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">C</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">[</span>
+        <span class="n">MISSINGVALUE</span> <span class="k">if</span> <span class="n">c</span> <span class="k">else</span> <span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">vj</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="n">vj</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">vj</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">const</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="p">]</span></div>
+
+
+
+<div class="viewcode-block" id="constant_check">
+<a class="viewcode-back" href="../../generated/torchspreg.diagnostics.constant_check.html#torchspreg.diagnostics.constant_check">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">constant_check</span><span class="p">(</span><span class="n">X</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether any column of ``X`` is constant.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    X : array_like or torch.Tensor, shape (n, k)</span>
+<span class="sd">        Regressors.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    bool</span>
+<span class="sd">    """</span>
+    <span class="n">X</span> <span class="o">=</span> <span class="n">_mat</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">bool</span><span class="p">((</span><span class="n">X</span><span class="o">.</span><span class="n">amin</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">==</span> <span class="n">X</span><span class="o">.</span><span class="n">amax</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span><span class="o">.</span><span class="n">any</span><span class="p">())</span></div>
+
+</code></pre></div>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+  
+  
+  
+  <div class="md-footer-meta md-typeset">
+    
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-footer-copyright__highlight">
+        &#169; Copyright 2026, James Horine.
+        
+    </div>
+  
+    Created using
+    <a href="https://www.sphinx-doc.org/" target="_blank" rel="noopener">Sphinx</a>
+    9.2.0.
+     and
+    <a href="https://github.com/jbms/sphinx-immaterial/" target="_blank" rel="noopener">Sphinx-Immaterial</a>
+  
+</div>
+      
+    </div>
+    
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.footer", "toc.follow", "toc.sticky", "search.highlight"], "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+      
+        <script src="../../_static/sphinx_immaterial_theme.ce3f826234c1e494c.min.js?v=6917d573"></script>
+        <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../_static/copybutton.js?v=f281be69"></script>
+    
+  </body>
+</html>

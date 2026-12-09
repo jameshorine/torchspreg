@@ -1,0 +1,8 @@
+﻿torchspreg.panel\_ml.PanelLogDet
+================================
+
+.. currentmodule:: torchspreg.panel_ml
+
+.. autoclass:: PanelLogDet
+   :members:
+   :show-inheritance:

@@ -1,0 +1,6 @@
+﻿torchspreg.fit\_ols
+===================
+
+.. currentmodule:: torchspreg
+
+.. autofunction:: fit_ols

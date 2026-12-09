@@ -1,0 +1,1692 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="regimes.html">
+      
+      
+        <link rel="next" href="sur_error.html">
+      
+      
+      <link rel="icon" href="">
+    
+    
+      
+        <title>SUR - torchspreg 0.1.4</title>
+      
+    
+    
+      
+        
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+        <link rel="stylesheet" type="text/css" href="../_static/sphinx_immaterial_theme.6efbe22605a23fcd6.min.css?v=b2ceb110" />
+        <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+        <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+        <link rel="stylesheet" type="text/css" href="../_static/outputs.css?v=e86095d7" />
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#two-equations" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../index.html" title="torchspreg 0.1.4" class="md-header__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            torchspreg 0.1.4
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              SUR
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/jameshorine/torchspreg" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    torchspreg
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../installation.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Get started</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+    
+  
+  
+    <li class="md-tabs__item md-tabs__item--active">
+      <a href="index.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>User guide</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../benchmarks/index.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Benchmarks</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../api.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Reference</span>
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="torchspreg 0.1.4" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+    </a>
+    torchspreg 0.1.4
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/jameshorine/torchspreg" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    torchspreg
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Get started</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Get started</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Installation</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Tutorials</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="quickstart.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Quick start:<wbr> a drop-<wbr>in for spreg</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>User guide</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            <span>User guide</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_1" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    <span>User guide</span>
+    
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_1" id="__nav_2_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_1_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_1">
+            <span class="md-nav__icon md-icon"></span>
+            <span>User guide</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="ols.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>OLS with spatial diagnostics</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="gmm.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>GMM spatial models</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="durbin.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial Durbin and impacts</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="nslx.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Nonlinear SLX</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="spsearch.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Specification search</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="california.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial error model:<wbr> California housing</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="regimes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial regimes</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    <span>SUR</span>
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="#" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>SUR</span>
+    
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary">
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#two-equations" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Two equations</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#endogenous-regressors" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Endogenous regressors</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#regimes" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Regimes</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#at-scale" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>At scale</span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="sur_error.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial error SUR</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="sur_lag.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial lag SUR</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="panels.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial panels</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="raster.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Raster scale</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="simulation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Simulating spatial data</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="differentiable.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Differentiable spatial likelihoods</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Benchmarks</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Benchmarks</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../benchmarks/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Benchmarks</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Reference</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Reference</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>API reference</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Glossary</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../references.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>References</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary">
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#two-equations" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Two equations</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#endogenous-regressors" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Endogenous regressors</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#regimes" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Regimes</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#at-scale" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>At scale</span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset" role="main">
+                
+                
+                  
+
+
+  
+  
+
+<h1 id="sur">SUR<a class="headerlink" href="#sur" title="Link to this heading">¶</a></h1>
+<p>Seemingly unrelated regressions fit <span class="math notranslate nohighlight">\(G\)</span> equations
+<span class="math notranslate nohighlight">\(y_g = X_g \beta_g + \varepsilon_g\)</span> whose errors are correlated across
+equations, <span class="math notranslate nohighlight">\(E[\varepsilon_g \varepsilon_h'] = \sigma_{gh} I\)</span>, by feasible GLS
+<span class="bibtex-citation" id="id1">[<a class="reference internal" href="../references.html#id42" title="Arnold Zellner. An efficient method of estimating seemingly unrelated regressions and tests for aggregation bias. Journal of the American Statistical Association, 57(298):348–368, 1962. doi:10.1080/01621459.1962.10480664.">Zellner, 1962</a>]</span>. Three-stage least squares adds <a class="reference internal" href="../glossary.html#term-endogenous" title="endogenous (glossary term)"><span class="xref std std-term">endogenous</span></a> regressors
+<span class="bibtex-citation" id="id2">[<a class="reference internal" href="../references.html#id43" title="Arnold Zellner and Henri Theil. Three-stage least squares: simultaneous estimation of simultaneous equations. Econometrica, 30(1):54–78, 1962. doi:10.2307/1911287.">Zellner and Theil, 1962</a>]</span>. Both mirror <code class="docutils literal notranslate"><span class="pre">spreg.sur</span></code> <span class="bibtex-citation" id="id3">[<a class="reference internal" href="../references.html#id2" title="Luc Anselin. Spatial Econometrics: Methods and Models. Kluwer Academic, 1988. doi:10.1007/978-94-015-7799-1.">Anselin, 1988</a>]</span>:</p>
+<table class="docutils data align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Class</p></th>
+<th class="head"><p>Estimator</p></th>
+<th class="head"><p>Tests</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/torchspreg.SUR.html#torchspreg.SUR" title="torchspreg.SUR (Python class) — Bases: BaseSUR"><code class="xref py py-class docutils literal notranslate"><span class="pre">SUR</span></code></a></p></td>
+<td><p>two-step FGLS, or iterated to <a class="reference internal" href="../glossary.html#term-maximum-likelihood" title="maximum likelihood (glossary term)"><span class="xref std std-term">ML</span></a> (<code class="docutils literal notranslate"><span class="pre">iter=True</span></code>)</p></td>
+<td><p><a class="reference internal" href="../glossary.html#term-LM-test" title="LM test (glossary term)"><span class="xref std std-term">LM</span></a> <span class="bibtex-citation" id="id4">[<a class="reference internal" href="../references.html#id14" title="Trevor S. Breusch and Adrian R. Pagan. The Lagrange multiplier test and its applications to model specification in econometrics. Review of Economic Studies, 47(1):239–253, 1980. doi:10.2307/2297111.">Breusch and Pagan, 1980</a>]</span> and LR on <span class="math notranslate nohighlight">\(\Sigma\)</span>, <a class="reference internal" href="../glossary.html#term-Chow-test" title="Chow test (glossary term)"><span class="xref std std-term">Chow</span></a> between equations, LM error and lag with <code class="docutils literal notranslate"><span class="pre">spat_diag</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/torchspreg.ThreeSLS.html#torchspreg.ThreeSLS" title="torchspreg.ThreeSLS (Python class) — Bases: BaseThreeSLS"><code class="xref py py-class docutils literal notranslate"><span class="pre">ThreeSLS</span></code></a></p></td>
+<td><p>3SLS from the <a class="reference internal" href="../glossary.html#term-2SLS" title="2SLS (glossary term)"><span class="xref std std-term">2SLS</span></a> residuals</p></td>
+<td><p>Chow between equations</p></td>
+</tr>
+</tbody>
+</table>
+<p>The data pass is one Gram matrix of all distinct columns, on the device. Every
+FGLS iteration and first stage is then <span class="math notranslate nohighlight">\((\sum k)\)</span>-sized algebra on the CPU,
+so iterating costs no further passes over the data.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">libpysal</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">libpysal.graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">Graph</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">figstyle</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torchspreg</span>
+
+<span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">)</span>  <span class="c1"># islands in the contiguity graph</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">use</span><span class="p">()</span>
+
+<span class="n">libpysal</span><span class="o">.</span><span class="n">examples</span><span class="o">.</span><span class="n">load_example</span><span class="p">(</span><span class="s2">"NCOVR"</span><span class="p">)</span>
+<span class="n">gdf</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">read_file</span><span class="p">(</span><span class="n">libpysal</span><span class="o">.</span><span class="n">examples</span><span class="o">.</span><span class="n">get_path</span><span class="p">(</span><span class="s2">"NAT.shp"</span><span class="p">))</span>
+<span class="n">w</span> <span class="o">=</span> <span class="n">Graph</span><span class="o">.</span><span class="n">build_contiguity</span><span class="p">(</span><span class="n">gdf</span><span class="p">,</span> <span class="n">rook</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="s2">"r"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<h2 id="two-equations">Two equations<a class="headerlink" href="#two-equations" title="Link to this heading">¶</a></h2>
+<p>Homicide rates in 1980 and 1990, each on its own year’s population structure
+(<code class="docutils literal notranslate"><span class="pre">PS</span></code>) and unemployment (<code class="docutils literal notranslate"><span class="pre">UE</span></code>). Names come from <code class="docutils literal notranslate"><span class="pre">df</span></code>, and a constant is
+added to each equation:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">reg</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">SUR</span><span class="p">(</span>
+    <span class="p">[</span><span class="s2">"HR80"</span><span class="p">,</span> <span class="s2">"HR90"</span><span class="p">],</span> <span class="p">[[</span><span class="s2">"PS80"</span><span class="p">,</span> <span class="s2">"UE80"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"PS90"</span><span class="p">,</span> <span class="s2">"UE90"</span><span class="p">]],</span>
+    <span class="n">df</span><span class="o">=</span><span class="n">gdf</span><span class="p">,</span> <span class="n">w</span><span class="o">=</span><span class="n">w</span><span class="p">,</span> <span class="n">spat_diag</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="nb">iter</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">name_ds</span><span class="o">=</span><span class="s2">"NCOVR"</span><span class="p">,</span> <span class="n">name_w</span><span class="o">=</span><span class="s2">"queen"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">reg</span><span class="o">.</span><span class="n">summary</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>REGRESSION
+----------
+SUMMARY OF OUTPUT: SEEMINGLY UNRELATED REGRESSIONS (SUR)
+--------------------------------------------------------
+Data set            :       NCOVR
+Weights matrix      :       queen
+Number of Equations :           2                Number of Observations:        3085
+Log likelihood (SUR):  -19860.068                Number of Iterations  :           3
+----------
+
+SUMMARY OF EQUATION 1
+---------------------
+Dependent Variable  :        HR80                Number of Variables   :           3
+Mean dependent var  :      6.9276                Degrees of Freedom    :        3082
+S.D. dependent var  :      6.8251
+
+------------------------------------------------------------------------------------
+            Variable     Coefficient       Std.Error     z-Statistic     Probability
+------------------------------------------------------------------------------------
+          Constant_1       5.1842323       0.2593924      19.9860602       0.0000000
+                PS80       0.6775792       0.1219113       5.5579678       0.0000000
+                UE80       0.2570650       0.0338051       7.6043173       0.0000000
+------------------------------------------------------------------------------------
+
+SUMMARY OF EQUATION 2
+---------------------
+Dependent Variable  :        HR90                Number of Variables   :           3
+Mean dependent var  :      6.1829                Degrees of Freedom    :        3082
+S.D. dependent var  :      6.6403
+
+------------------------------------------------------------------------------------
+            Variable     Coefficient       Std.Error     z-Statistic     Probability
+------------------------------------------------------------------------------------
+          Constant_2       3.7973181       0.2531089      15.0027035       0.0000000
+                PS90       1.0241120       0.1133298       9.0365598       0.0000000
+                UE90       0.3589567       0.0340440      10.5438928       0.0000000
+------------------------------------------------------------------------------------
+
+
+REGRESSION DIAGNOSTICS
+                                     TEST         DF       VALUE           PROB
+                         LM test on Sigma         1      680.168           0.0000
+                         LR test on Sigma         1      854.181           0.0000
+
+OTHER DIAGNOSTICS - CHOW TEST BETWEEN EQUATIONS
+                                VARIABLES         DF       VALUE           PROB
+                   Constant_1, Constant_2         1       23.457           0.0000
+                               PS80, PS90         1        8.700           0.0032
+                               UE80, UE90         1        6.843           0.0089
+
+DIAGNOSTICS FOR SPATIAL DEPENDENCE
+TEST                              DF       VALUE           PROB
+Lagrange Multiplier (error)       2        1270.877        0.0000
+Lagrange Multiplier (lag)         2        1219.993        0.0000
+
+ERROR CORRELATION MATRIX
+  EQUATION 1  EQUATION 2
+    1.000000    0.507913
+    0.507913    1.000000
+================================ END OF REPORT =====================================
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>The LM and LR tests reject a diagonal <span class="math notranslate nohighlight">\(\Sigma\)</span>, so <a class="reference internal" href="../glossary.html#term-SUR" title="SUR (glossary term)"><span class="xref std std-term">SUR</span></a> is more efficient than
+equation-by-equation <a class="reference internal" href="../glossary.html#term-OLS" title="OLS (glossary term)"><span class="xref std std-term">OLS</span></a>. A county that is above its predicted rate in 1980
+tends to be above it in 1990 too; that tilt is the error correlation SUR uses:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mf">4.5</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">reg</span><span class="o">.</span><span class="n">bigE</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">reg</span><span class="o">.</span><span class="n">bigE</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">s</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">figstyle</span><span class="o">.</span><span class="n">CATEGORICAL</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+           <span class="n">alpha</span><span class="o">=</span><span class="mf">0.4</span><span class="p">,</span> <span class="n">linewidths</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">figstyle</span><span class="o">.</span><span class="n">BASELINE</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">figstyle</span><span class="o">.</span><span class="n">BASELINE</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"1980 residual (homicides per 100,000)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"1990 residual (homicides per 100,000)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"One dot per county; correlation </span><span class="si">{</span><span class="n">reg</span><span class="o">.</span><span class="n">corr</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">);</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../_images/6ef1d00276dba5f331b86eee2c7baec8267e5b6f3dac186671f5535254dc614c.png"><img alt="../_images/6ef1d00276dba5f331b86eee2c7baec8267e5b6f3dac186671f5535254dc614c.png" height="425" src="../_images/6ef1d00276dba5f331b86eee2c7baec8267e5b6f3dac186671f5535254dc614c.png" width="461" />
+</a>
+</div>
+</div>
+<p>The Chow tests ask whether each coefficient is the same in both years. Look
+for intervals that do not overlap:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">se</span> <span class="o">=</span> <span class="p">{</span><span class="n">g</span><span class="p">:</span> <span class="n">reg</span><span class="o">.</span><span class="n">sur_inf</span><span class="p">[</span><span class="n">g</span><span class="p">][:,</span> <span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">)}</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">coefficients</span><span class="p">(</span>
+    <span class="p">{</span><span class="s2">"1980"</span><span class="p">:</span> <span class="p">(</span><span class="n">reg</span><span class="o">.</span><span class="n">bSUR</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">se</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="s2">"1990"</span><span class="p">:</span> <span class="p">(</span><span class="n">reg</span><span class="o">.</span><span class="n">bSUR</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">se</span><span class="p">[</span><span class="mi">1</span><span class="p">])},</span>
+    <span class="n">names</span><span class="o">=</span><span class="p">[</span><span class="s2">"Constant"</span><span class="p">,</span> <span class="s2">"Population structure (PS)"</span><span class="p">,</span> <span class="s2">"Unemployment (UE)"</span><span class="p">],</span>
+    <span class="n">title</span><span class="o">=</span><span class="s2">"SUR coefficients by year"</span><span class="p">,</span>
+<span class="p">);</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../_images/a0e4a20dfe850541d3d37fe90e8217a65e63634711544beabc9a818b2ced4817.png"><img alt="../_images/a0e4a20dfe850541d3d37fe90e8217a65e63634711544beabc9a818b2ced4817.png" height="348" src="../_images/a0e4a20dfe850541d3d37fe90e8217a65e63634711544beabc9a818b2ced4817.png" width="743" />
+</a>
+</div>
+</div>
+<p>The spatial LM tests <span class="bibtex-citation" id="id5">[<a class="reference internal" href="../references.html#id3" title="Luc Anselin. A test for spatial autocorrelation in seemingly unrelated regressions. Economics Letters, 28(4):335–341, 1988. doi:10.1016/0165-1765(88)90009-2.">Anselin, 1988</a>, <a class="reference internal" href="../references.html#id2" title="Luc Anselin. Spatial Econometrics: Methods and Models. Kluwer Academic, 1988. doi:10.1007/978-94-015-7799-1.">Anselin, 1988</a>]</span> need <span class="math notranslate nohighlight">\(WE\)</span>, <span class="math notranslate nohighlight">\(WY\)</span>,
+<span class="math notranslate nohighlight">\(W\hat Y\)</span> (one product with <span class="math notranslate nohighlight">\(W\)</span>) and the exact traces of <span class="math notranslate nohighlight">\(WW\)</span> and <span class="math notranslate nohighlight">\(W'W\)</span>;
+nothing <span class="math notranslate nohighlight">\(n \times n\)</span> is formed. Since 1.8.3, spreg’s LM lag score uses a matrix
+product where an elementwise one belongs. torchspreg uses the elementwise one
+(it matches a dense re-derivation and spreg’s documented value);
+<code class="docutils literal notranslate"><span class="pre">spreg_compat=True</span></code> reproduces spreg.</p>
+<h2 id="endogenous-regressors">Endogenous regressors<a class="headerlink" href="#endogenous-regressors" title="Link to this heading">¶</a></h2>
+<p><a class="reference internal" href="../generated/torchspreg.ThreeSLS.html#torchspreg.ThreeSLS" title="torchspreg.ThreeSLS (Python class) — Bases: BaseThreeSLS"><code class="xref py py-class docutils literal notranslate"><span class="pre">ThreeSLS</span></code></a> <a class="reference internal" href="../glossary.html#term-instrument" title="instrument (glossary term)"><span class="xref std std-term">instruments</span></a> <code class="docutils literal notranslate"><span class="pre">RD</span></code> (resource deprivation) with
+<code class="docutils literal notranslate"><span class="pre">FP</span></code> (share of families below poverty):</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">tsls</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">ThreeSLS</span><span class="p">(</span>
+    <span class="p">[</span><span class="s2">"HR80"</span><span class="p">,</span> <span class="s2">"HR90"</span><span class="p">],</span> <span class="p">[[</span><span class="s2">"PS80"</span><span class="p">,</span> <span class="s2">"UE80"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"PS90"</span><span class="p">,</span> <span class="s2">"UE90"</span><span class="p">]],</span>
+    <span class="p">[[</span><span class="s2">"RD80"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"RD90"</span><span class="p">]],</span> <span class="p">[[</span><span class="s2">"FP79"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"FP89"</span><span class="p">]],</span> <span class="n">df</span><span class="o">=</span><span class="n">gdf</span><span class="p">,</span> <span class="n">name_ds</span><span class="o">=</span><span class="s2">"NCOVR"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">tsls</span><span class="o">.</span><span class="n">name_bigy</span><span class="p">[</span><span class="n">r</span><span class="p">]:</span> <span class="n">tsls</span><span class="o">.</span><span class="n">b3SLS</span><span class="p">[</span><span class="n">r</span><span class="p">]</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">tsls</span><span class="o">.</span><span class="n">b3SLS</span><span class="p">},</span>
+             <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"CONSTANT"</span><span class="p">,</span> <span class="s2">"PS"</span><span class="p">,</span> <span class="s2">"UE"</span><span class="p">,</span> <span class="s2">"RD"</span><span class="p">])</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>HR80</th>
+      <th>HR90</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>CONSTANT</th>
+      <td>6.924</td>
+      <td>7.624</td>
+    </tr>
+    <tr>
+      <th>PS</th>
+      <td>1.429</td>
+      <td>1.65</td>
+    </tr>
+    <tr>
+      <th>UE</th>
+      <td>5.0e-04</td>
+      <td>-0.2168</td>
+    </tr>
+    <tr>
+      <th>RD</th>
+      <td>3.583</td>
+      <td>3.913</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<h2 id="regimes">Regimes<a class="headerlink" href="#regimes" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">regimes</span></code> lets every coefficient vary by <a class="reference internal" href="../glossary.html#term-regimes" title="regimes (glossary term)"><span class="xref std std-term">regime</span></a>; the summary adds Chow tests
+across regimes within each equation. For <a class="reference internal" href="../generated/torchspreg.ThreeSLS.html#torchspreg.ThreeSLS" title="torchspreg.ThreeSLS (Python class) — Bases: BaseThreeSLS"><code class="xref py py-class docutils literal notranslate"><span class="pre">ThreeSLS</span></code></a>,
+spreg’s Chow tests pair the wrong coefficients (it ignores that the endogenous
+variables come after the exogenous ones of every regime); torchspreg fixes them and <code class="docutils literal notranslate"><span class="pre">spreg_compat=True</span></code> reproduces spreg.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">south</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">SUR</span><span class="p">(</span>
+    <span class="p">[</span><span class="s2">"HR80"</span><span class="p">,</span> <span class="s2">"HR90"</span><span class="p">],</span> <span class="p">[[</span><span class="s2">"PS80"</span><span class="p">,</span> <span class="s2">"UE80"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"PS90"</span><span class="p">,</span> <span class="s2">"UE90"</span><span class="p">]],</span>
+    <span class="n">df</span><span class="o">=</span><span class="n">gdf</span><span class="p">,</span> <span class="n">regimes</span><span class="o">=</span><span class="n">gdf</span><span class="p">[</span><span class="s2">"SOUTH"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">name_regimes</span><span class="o">=</span><span class="s2">"SOUTH"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">joint</span><span class="p">,</span> <span class="n">regi</span> <span class="o">=</span> <span class="n">south</span><span class="o">.</span><span class="n">chow_regimes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">with_p</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">regi</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">south</span><span class="o">.</span><span class="n">name_x_r</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"chi2"</span><span class="p">,</span> <span class="s2">"p"</span><span class="p">]))</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>chi2</th>
+      <th>p</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Constant_1</th>
+      <td>164.2</td>
+      <td>&lt; 1e-16</td>
+    </tr>
+    <tr>
+      <th>PS80</th>
+      <td>19.15</td>
+      <td>1.2e-05</td>
+    </tr>
+    <tr>
+      <th>UE80</th>
+      <td>0.4923</td>
+      <td>0.4829</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<h2 id="at-scale">At scale<a class="headerlink" href="#at-scale" title="Link to this heading">¶</a></h2>
+<p>Five equations with <span class="math notranslate nohighlight">\(10^6\)</span> observations each and correlated errors, iterated
+to convergence:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">n</span><span class="p">,</span> <span class="n">G</span> <span class="o">=</span> <span class="mi">10</span><span class="o">**</span><span class="mi">6</span><span class="p">,</span> <span class="mi">5</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">E</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">multivariate_normal</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">G</span><span class="p">),</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">G</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">n</span><span class="p">)</span>
+<span class="n">bigX</span> <span class="o">=</span> <span class="p">{</span><span class="n">g</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">2</span><span class="p">))])</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">G</span><span class="p">)}</span>
+<span class="n">bigy</span> <span class="o">=</span> <span class="p">{</span><span class="n">g</span><span class="p">:</span> <span class="n">bigX</span><span class="p">[</span><span class="n">g</span><span class="p">]</span> <span class="o">@</span> <span class="p">[[</span><span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.5</span><span class="p">]]</span> <span class="o">+</span> <span class="n">E</span><span class="p">[:,</span> <span class="p">[</span><span class="n">g</span><span class="p">]]</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">G</span><span class="p">)}</span>
+
+<span class="n">device</span> <span class="o">=</span> <span class="s2">"cuda"</span> <span class="k">if</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">is_available</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"cpu"</span>
+<span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+<span class="n">big</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">BaseSUR</span><span class="p">(</span><span class="n">bigy</span><span class="p">,</span> <span class="n">bigX</span><span class="p">,</span> <span class="nb">iter</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">device</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">t0</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> s, niter = </span><span class="si">{</span><span class="n">big</span><span class="o">.</span><span class="n">niter</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">big</span><span class="o">.</span><span class="n">corr</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>cpu: 0.3 s, niter = 1
+[[1.    0.5   0.5   0.5   0.499]
+ [0.5   1.    0.5   0.5   0.5  ]
+ [0.5   0.5   1.    0.5   0.499]
+ [0.5   0.5   0.5   1.    0.5  ]
+ [0.499 0.5   0.499 0.5   1.   ]]
+</code></pre></div>
+</div>
+</div>
+</div>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="regimes.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Spatial regimes">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Spatial regimes
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="sur_error.html" class="md-footer__link md-footer__link--next" aria-label="Next: Spatial error SUR">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Spatial error SUR
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  
+  
+  <div class="md-footer-meta md-typeset">
+    
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-footer-copyright__highlight">
+        &#169; Copyright 2026, James Horine.
+        
+    </div>
+  
+    Created using
+    <a href="https://www.sphinx-doc.org/" target="_blank" rel="noopener">Sphinx</a>
+    9.2.0.
+     and
+    <a href="https://github.com/jbms/sphinx-immaterial/" target="_blank" rel="noopener">Sphinx-Immaterial</a>
+  
+</div>
+      
+    </div>
+    
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.footer", "toc.follow", "toc.sticky", "search.highlight"], "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+      
+        <script src="../_static/sphinx_immaterial_theme.ce3f826234c1e494c.min.js?v=6917d573"></script>
+        <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../_static/copybutton.js?v=f281be69"></script>
+        <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+        <script id="MathJax-script" src="../_static/mathjax/tex-mml-chtml.js"></script>
+    
+  </body>
+</html>

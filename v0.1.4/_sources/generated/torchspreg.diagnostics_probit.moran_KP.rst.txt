@@ -1,0 +1,6 @@
+﻿torchspreg.diagnostics\_probit.moran\_KP
+========================================
+
+.. currentmodule:: torchspreg.diagnostics_probit
+
+.. autofunction:: moran_KP

@@ -21,7 +21,7 @@
     
     
       
-        <title>Nonlinear SLX - torchspreg 0.1.3</title>
+        <title>Nonlinear SLX - torchspreg 0.1.4</title>
       
     
     
@@ -45,7 +45,7 @@
         <link rel="stylesheet" type="text/css" href="../_static/sphinx_immaterial_theme.6efbe22605a23fcd6.min.css?v=b2ceb110" />
         <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
         <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
-        <link rel="stylesheet" type="text/css" href="../_static/outputs.css?v=a9863001" />
+        <link rel="stylesheet" type="text/css" href="../_static/outputs.css?v=e86095d7" />
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.3" class="md-header__button md-logo" aria-label="torchspreg 0.1.3" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4" class="md-header__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.3
+            torchspreg 0.1.4
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.3" class="md-nav__button md-logo" aria-label="torchspreg 0.1.3" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.3
+    torchspreg 0.1.4
   </label>
   
     <div class="md-nav__source">
@@ -1108,6 +1108,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Glossary</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../references.html" class="md-nav__link">
         
   
@@ -1205,12 +1229,12 @@
   
 
 <h1 id="nonlinear-slx">Nonlinear SLX<a class="headerlink" href="#nonlinear-slx" title="Link to this heading">¶</a></h1>
-<p>The nonlinear SLX model lags regressors with weights that decay with distance
+<p>The nonlinear <a class="reference internal" href="../glossary.html#term-SLX" title="SLX (glossary term)"><span class="xref std std-term">SLX</span></a> model lags regressors with weights that decay with distance
 at an estimated rate <span class="math notranslate nohighlight">\(\alpha\)</span> <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../references.html#id21" title="Solmaria Halleck Vega and J. Paul Elhorst. The SLX model. Journal of Regional Science, 55(3):339–363, 2015. doi:10.1111/jors.12188.">Halleck Vega and Elhorst, 2015</a>]</span>:</p>
 <div class="math notranslate nohighlight">
 \[y = X\beta + \sum_i W(\alpha_i) x_i + \varepsilon, \qquad
 W(\alpha)_{ij} = e^{-\alpha d_{ij}} \ \text{or}\ (1 - d_{ij})^{\alpha},\]</div>
-<p>where <span class="math notranslate nohighlight">\(d_{ij}\)</span> is the distance to each of the <span class="math notranslate nohighlight">\(k\)</span> nearest neighbours divided
+<p>where <span class="math notranslate nohighlight">\(d_{ij}\)</span> is the distance to each of the <span class="math notranslate nohighlight">\(k\)</span> <a class="reference internal" href="../glossary.html#term-k-nearest-neighbours" title="k nearest neighbours (glossary term)"><span class="xref std std-term">nearest neighbours</span></a> divided
 by the largest. <a class="reference internal" href="../generated/torchspreg.NSLX.html#torchspreg.NSLX" title="torchspreg.NSLX (Python class) — Bases: BaseNSLX"><code class="xref py py-class docutils literal notranslate"><span class="pre">NSLX</span></code></a> builds the neighbour graph once and
 recomputes the <span class="math notranslate nohighlight">\(nk\)</span> weights on the device at each step; nothing <span class="math notranslate nohighlight">\(n \times n\)</span>
 is formed.</p>
@@ -1285,7 +1309,7 @@ Distance upper bound: inf
 </div>
 </div>
 <h2 id="comparison-with-spreg">Comparison with spreg<a class="headerlink" href="#comparison-with-spreg" title="Link to this heading">¶</a></h2>
-<p>The coefficients agree with spreg’s. The standard errors do not: torchspreg
+<p>The coefficients agree with spreg’s. The <a class="reference internal" href="../glossary.html#term-standard-error" title="standard error (glossary term)"><span class="xref std std-term">standard errors</span></a> do not: torchspreg
 uses the Gauss-Newton covariance from the exact Jacobian, while spreg’s
 analytic gradient is wrong. <code class="docutils literal notranslate"><span class="pre">spreg_compat=True</span></code> reproduces spreg’s matrix:</p>
 <div class="cell docutils container">
@@ -1300,8 +1324,8 @@ analytic gradient is wrong. <code class="docutils literal notranslate"><span cla
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>betas     1.2222357570479403e-08
-SE alpha  0.08431197460102355 spreg 0.1349706533265889 compat 0.13497065249300239
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>betas     3.082335031656669e-08
+SE alpha  0.08431197460102355 spreg 0.13497064801012917 compat 0.13497065249300239
 </code></pre></div>
 </div>
 </div>
@@ -1322,7 +1346,7 @@ SE alpha  0.08431197460102355 spreg 0.1349706533265889 compat 0.1349706524930023
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 1,000,000 in 4.1 s; alpha = 2.993
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 1,000,000 in 3.3 s; alpha = 2.993
 </code></pre></div>
 </div>
 </div>

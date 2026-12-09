@@ -1,0 +1,6 @@
+﻿torchspreg.panel.panel\_means
+=============================
+
+.. currentmodule:: torchspreg.panel
+
+.. autofunction:: panel_means

@@ -21,7 +21,7 @@
     
     
       
-        <title>Spatial lag SUR - torchspreg 0.1.3</title>
+        <title>Spatial lag SUR - torchspreg 0.1.4</title>
       
     
     
@@ -45,7 +45,7 @@
         <link rel="stylesheet" type="text/css" href="../_static/sphinx_immaterial_theme.6efbe22605a23fcd6.min.css?v=b2ceb110" />
         <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
         <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
-        <link rel="stylesheet" type="text/css" href="../_static/outputs.css?v=a9863001" />
+        <link rel="stylesheet" type="text/css" href="../_static/outputs.css?v=e86095d7" />
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.3" class="md-header__button md-logo" aria-label="torchspreg 0.1.3" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4" class="md-header__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.3
+            torchspreg 0.1.4
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.3" class="md-nav__button md-logo" aria-label="torchspreg 0.1.3" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.3
+    torchspreg 0.1.4
   </label>
   
     <div class="md-nav__source">
@@ -1098,6 +1098,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Glossary</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../references.html" class="md-nav__link">
         
   
@@ -1185,11 +1209,11 @@
   
 
 <h1 id="spatial-lag-sur">Spatial lag SUR<a class="headerlink" href="#spatial-lag-sur" title="Link to this heading">¶</a></h1>
-<p><a class="reference internal" href="../generated/torchspreg.SURlagIV.html#torchspreg.SURlagIV" title="torchspreg.SURlagIV (Python class) — Bases: object"><code class="xref py py-class docutils literal notranslate"><span class="pre">SURlagIV</span></code></a> adds a spatial lag to each equation of a
+<p><a class="reference internal" href="../generated/torchspreg.SURlagIV.html#torchspreg.SURlagIV" title="torchspreg.SURlagIV (Python class) — Bases: object"><code class="xref py py-class docutils literal notranslate"><span class="pre">SURlagIV</span></code></a> adds a <a class="reference internal" href="../glossary.html#term-spatial-lag-model" title="spatial lag model (glossary term)"><span class="xref std std-term">spatial lag</span></a> to each equation of a
 <a class="reference internal" href="sur.html"><span class="doc">SUR</span></a> system,</p>
 <div class="math notranslate nohighlight">
 \[y_g = X_g \beta_g + \rho_g W y_g + \varepsilon_g ,\]</div>
-<p>and fits it by 3SLS with <span class="math notranslate nohighlight">\(W X_g, \dots, W^l X_g\)</span> as instruments for <span class="math notranslate nohighlight">\(W y_g\)</span>
+<p>and fits it by 3SLS with <span class="math notranslate nohighlight">\(W X_g, \dots, W^l X_g\)</span> as <a class="reference internal" href="../glossary.html#term-instrument" title="instrument (glossary term)"><span class="xref std std-term">instruments</span></a> for <span class="math notranslate nohighlight">\(W y_g\)</span>
 <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../references.html#id27" title="Harry H. Kelejian and Ingmar R. Prucha. Estimation of simultaneous systems of spatially interrelated cross sectional equations. Journal of Econometrics, 118(1-2):27–50, 2004. doi:10.1016/S0304-4076(03)00133-7.">Kelejian and Prucha, 2004</a>]</span>, as <code class="docutils literal notranslate"><span class="pre">spreg.SURlagIV</span></code>. Each lag order is one product of
 the weights with the columns of all equations; nothing <span class="math notranslate nohighlight">\(n \times n\)</span> is formed.</p>
 <table class="docutils data align-default">
@@ -1200,7 +1224,7 @@ the weights with the columns of all equations; nothing <span class="math notrans
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bigyend</span></code>, <code class="docutils literal notranslate"><span class="pre">bigq</span></code></p></td>
-<td><p>other endogenous variables and their instruments (lagged too unless <code class="docutils literal notranslate"><span class="pre">lag_q=False</span></code>)</p></td>
+<td><p>other <a class="reference internal" href="../glossary.html#term-endogenous" title="endogenous (glossary term)"><span class="xref std std-term">endogenous</span></a> variables and their instruments (lagged too unless <code class="docutils literal notranslate"><span class="pre">lag_q=False</span></code>)</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">w_lags</span></code></p></td>
 <td><p>highest order <span class="math notranslate nohighlight">\(l\)</span> of the <span class="math notranslate nohighlight">\(W^l X\)</span> instruments</p></td>
@@ -1209,7 +1233,7 @@ the weights with the columns of all equations; nothing <span class="math notrans
 <td><p><code class="docutils literal notranslate"><span class="pre">joinrho</span></code>: Wald test that every <span class="math notranslate nohighlight">\(\rho_g\)</span> is zero</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">regimes</span></code></p></td>
-<td><p>coefficients by regime; <span class="math notranslate nohighlight">\(\rho_g\)</span> too with <code class="docutils literal notranslate"><span class="pre">regime_lag_sep=True</span></code></p></td>
+<td><p>coefficients by <a class="reference internal" href="../glossary.html#term-regimes" title="regimes (glossary term)"><span class="xref std std-term">regime</span></a>; <span class="math notranslate nohighlight">\(\rho_g\)</span> too with <code class="docutils literal notranslate"><span class="pre">regime_lag_sep=True</span></code></p></td>
 </tr>
 </tbody>
 </table>
@@ -1221,9 +1245,11 @@ the weights with the columns of all equations; nothing <span class="math notrans
 <span class="kn">import</span><span class="w"> </span><span class="nn">libpysal</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">libpysal.graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">Graph</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">figstyle</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torchspreg</span>
 
 <span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">)</span>  <span class="c1"># islands in the contiguity graph</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">use</span><span class="p">()</span>
 
 <span class="n">libpysal</span><span class="o">.</span><span class="n">examples</span><span class="o">.</span><span class="n">load_example</span><span class="p">(</span><span class="s2">"NCOVR"</span><span class="p">)</span>
 <span class="n">gdf</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">read_file</span><span class="p">(</span><span class="n">libpysal</span><span class="o">.</span><span class="n">examples</span><span class="o">.</span><span class="n">get_path</span><span class="p">(</span><span class="s2">"NAT.shp"</span><span class="p">))</span>
@@ -1314,6 +1340,24 @@ ERROR CORRELATION MATRIX
 </div>
 </div>
 </div>
+<p>Each year has its own <span class="math notranslate nohighlight">\(\rho_g\)</span>. Look at where each interval sits against
+zero: neighbours’ homicide rates add nothing in 1980 once <code class="docutils literal notranslate"><span class="pre">RD</span></code> is in the
+model, but do in 1990:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">rho</span> <span class="o">=</span> <span class="p">[</span><span class="n">reg</span><span class="o">.</span><span class="n">b3SLS</span><span class="p">[</span><span class="n">g</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">)]</span>  <span class="c1"># W_HR is the last coefficient</span>
+<span class="n">se</span> <span class="o">=</span> <span class="p">[</span><span class="n">reg</span><span class="o">.</span><span class="n">tsls_inf</span><span class="p">[</span><span class="n">g</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">)]</span>
+<span class="n">ax</span> <span class="o">=</span> <span class="n">figstyle</span><span class="o">.</span><span class="n">coefficients</span><span class="p">({</span><span class="s2">"rho"</span><span class="p">:</span> <span class="p">(</span><span class="n">rho</span><span class="p">,</span> <span class="n">se</span><span class="p">)},</span> <span class="n">names</span><span class="o">=</span><span class="p">[</span><span class="s2">"1980"</span><span class="p">,</span> <span class="s2">"1990"</span><span class="p">],</span>
+                           <span class="n">title</span><span class="o">=</span><span class="sa">r</span><span class="s2">"Spatial lag $\rho_g$ by year"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="o">-</span><span class="mf">0.6</span><span class="p">,</span> <span class="mf">1.6</span><span class="p">);</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../_images/62870ccffaec3eb2c8f43acd8124797a9f5756e55a501adf4854b5883dd19e1e.png"><img alt="../_images/62870ccffaec3eb2c8f43acd8124797a9f5756e55a501adf4854b5883dd19e1e.png" height="238" src="../_images/62870ccffaec3eb2c8f43acd8124797a9f5756e55a501adf4854b5883dd19e1e.png" width="603" />
+</a>
+</div>
+</div>
 <h2 id="differences-from-spreg">Differences from spreg<a class="headerlink" href="#differences-from-spreg" title="Link to this heading">¶</a></h2>
 <p>torchspreg corrects these by default; <code class="docutils literal notranslate"><span class="pre">spreg_compat=True</span></code> reproduces spreg.</p>
 <table class="docutils data align-default">
@@ -1329,7 +1373,7 @@ ERROR CORRELATION MATRIX
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">joinrho</span></code> with <code class="docutils literal notranslate"><span class="pre">regime_lag_sep</span></code> tests only the last regime’s <span class="math notranslate nohighlight">\(\rho_g\)</span></p></td>
 <td><p>tests all of them</p></td>
 </tr>
-<tr class="row-even"><td><p>Chow tests within an equation pair the wrong coefficients when <span class="math notranslate nohighlight">\(\rho_g\)</span> or endogenous variables vary by regime</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../glossary.html#term-Chow-test" title="Chow test (glossary term)"><span class="xref std std-term">Chow tests</span></a> within an equation pair the wrong coefficients when <span class="math notranslate nohighlight">\(\rho_g\)</span> or endogenous variables vary by regime</p></td>
 <td><p>each variable against its own copy</p></td>
 </tr>
 </tbody>

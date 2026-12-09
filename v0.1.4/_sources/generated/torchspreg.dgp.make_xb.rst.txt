@@ -1,0 +1,6 @@
+﻿torchspreg.dgp.make\_xb
+=======================
+
+.. currentmodule:: torchspreg.dgp
+
+.. autofunction:: make_xb

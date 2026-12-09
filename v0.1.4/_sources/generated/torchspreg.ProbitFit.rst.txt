@@ -1,0 +1,8 @@
+﻿torchspreg.ProbitFit
+====================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: ProbitFit
+   :members:
+   :show-inheritance:

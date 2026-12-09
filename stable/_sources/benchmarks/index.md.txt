@@ -12,7 +12,7 @@ mystnb:
 
 # Benchmarks
 
-Speed, memory and accuracy of torchspreg's ML estimators against exact
+Speed, memory and accuracy of torchspreg's {term}`ML <maximum likelihood>` estimators against exact
 computation and [spreg](https://github.com/pysal/spreg).
 
 ```{code-cell} ipython3
@@ -47,21 +47,23 @@ sp, lu = ca["spreg LU"], ca["lu cpu"]
 same = max(sp["d_spatial_in_se"], sp["max_d_beta_in_se"]) < 1e-3
 cpu, mps = rs["cheb cpu"], rs["cheb mps"]
 Markdown(
-    "| Data | n | spreg `\"LU\"` | torchspreg |\n|---|---:|---|---|\n"
-    f"| California housing, spatial error | {ca_rec['data']['n']:,} | "
-    f"{fmt(sp['total_s'])} s, {mem(sp['peak_memory_gib'])} GiB | "
-    f"`\"lu\"`: {fmt(lu['total_s'])} s, {mem(lu['peak_memory_gib'])} GiB"
-    + (", same estimates |" if same else " |")
-    + f"\n| simulated raster, spatial lag | {rs_rec['design']['n']:,} | "
-    "not run (dense n × n inverse) | "
-    f"`\"cheb\"`: {fmt(mps['total_s'])} s, {mem(mps['peak_memory_gib'])} GiB (MPS, float32); "
-    f"{fmt(cpu['total_s'])} s, {mem(cpu['peak_memory_gib'])} GiB (CPU, float64) |"
+    "| Data | n | Method | Time (s) | Peak memory (GiB) |\n|---|---:|---|---:|---:|\n"
+    f"| California housing, spatial error | {ca_rec['data']['n']:,} | spreg `\"LU\"` | "
+    f"{fmt(sp['total_s'])} | {mem(sp['peak_memory_gib'])} |\n"
+    f"| | | torchspreg `\"lu\"` | {fmt(lu['total_s'])} | {mem(lu['peak_memory_gib'])} |\n"
+    f"| simulated raster, spatial lag | {rs_rec['design']['n']:,} | spreg `\"LU\"` | — | — |\n"
+    f"| | | torchspreg `\"cheb\"`, MPS, float32 | {fmt(mps['total_s'])} | "
+    f"{mem(mps['peak_memory_gib'])} |\n"
+    f"| | | torchspreg `\"cheb\"`, CPU, float64 | {fmt(cpu['total_s'])} | "
+    f"{mem(cpu['peak_memory_gib'])} |\n\n"
+    "—: not run (spreg's dense n × n inverse)."
+    + (" On California housing, spreg and torchspreg give the same estimates." if same else "")
 )
 ```
 
 **Status: preliminary.** Every result so far is from one Apple M2 laptop,
 below [#2](https://github.com/jameshorine/torchspreg/issues/2)'s protocol. The
-full run on dedicated hardware and CUDA
+full run on dedicated hardware and {term}`CUDA`
 ([#48](https://github.com/jameshorine/torchspreg/issues/48)) are pending.
 
 | Page | Answers |

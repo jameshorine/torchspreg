@@ -1,0 +1,6 @@
+﻿torchspreg.tsls\_fit
+====================
+
+.. currentmodule:: torchspreg
+
+.. autofunction:: tsls_fit

@@ -21,7 +21,7 @@
     
     
       
-        <title>Differentiable spatial likelihoods - torchspreg 0.1.3</title>
+        <title>Differentiable spatial likelihoods - torchspreg 0.1.4</title>
       
     
     
@@ -45,7 +45,7 @@
         <link rel="stylesheet" type="text/css" href="../_static/sphinx_immaterial_theme.6efbe22605a23fcd6.min.css?v=b2ceb110" />
         <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
         <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
-        <link rel="stylesheet" type="text/css" href="../_static/outputs.css?v=a9863001" />
+        <link rel="stylesheet" type="text/css" href="../_static/outputs.css?v=e86095d7" />
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -81,7 +81,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.3" class="md-header__button md-logo" aria-label="torchspreg 0.1.3" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4" class="md-header__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -94,7 +94,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.3
+            torchspreg 0.1.4
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -296,12 +296,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.3" class="md-nav__button md-logo" aria-label="torchspreg 0.1.3" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.3
+    torchspreg 0.1.4
   </label>
   
     <div class="md-nav__source">
@@ -1042,6 +1042,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Glossary</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../references.html" class="md-nav__link">
         
   
@@ -1101,7 +1125,7 @@
   
 
 <h1 id="differentiable-spatial-likelihoods">Differentiable spatial likelihoods<a class="headerlink" href="#differentiable-spatial-likelihoods" title="Link to this heading">¶</a></h1>
-<p>The log-Jacobian <span class="math notranslate nohighlight">\(\log|I - \rho W|\)</span> is differentiable with every method except
+<p>The <a class="reference internal" href="../glossary.html#term-log-determinant" title="log-determinant (glossary term)"><span class="xref std std-term">log-Jacobian</span></a> <span class="math notranslate nohighlight">\(\log|I - \rho W|\)</span> is differentiable with every method except
 <code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code>. <code class="docutils literal notranslate"><span class="pre">torchspreg.nn.SpatialLagNLL</span></code> is the negative
 log-likelihood of</p>
 <div class="math notranslate nohighlight">
@@ -1110,17 +1134,19 @@ log-likelihood of</p>
 autocorrelation can be estimated jointly with a flexible model.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">figstyle</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">torchspreg</span><span class="w"> </span><span class="kn">import</span> <span class="n">RasterWeights</span><span class="p">,</span> <span class="n">SpatialLag</span><span class="p">,</span> <span class="n">resolvent</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">torchspreg.nn</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpatialLagNLL</span>
 
+<span class="n">figstyle</span><span class="o">.</span><span class="n">use</span><span class="p">()</span>
 <span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <span class="n">op</span> <span class="o">=</span> <span class="n">RasterWeights</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="mi">60</span><span class="p">,</span> <span class="mi">60</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">),</span> <span class="n">contiguity</span><span class="o">=</span><span class="s2">"rook"</span><span class="p">)</span>
 <span class="n">n</span> <span class="o">=</span> <span class="n">op</span><span class="o">.</span><span class="n">n</span>
-
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">smooth_field</span><span class="p">():</span>
@@ -1138,7 +1164,7 @@ autocorrelation can be estimated jointly with a flexible model.</p>
 </div>
 </div>
 </div>
-<p>A linear spatial lag model cannot represent <span class="math notranslate nohighlight">\(f\)</span>. Because the covariates are
+<p>A linear <a class="reference internal" href="../glossary.html#term-spatial-lag-model" title="spatial lag model (glossary term)"><span class="xref std std-term">spatial lag model</span></a> cannot represent <span class="math notranslate nohighlight">\(f\)</span>. Because the covariates are
 spatially smooth, the part of <span class="math notranslate nohighlight">\(f\)</span> it misses is spatially autocorrelated too,
 and <span class="math notranslate nohighlight">\(\hat\rho\)</span> absorbs it:</p>
 <div class="cell docutils container">
@@ -1155,8 +1181,8 @@ and <span class="math notranslate nohighlight">\(\hat\rho\)</span> absorbs it:</
 </div>
 </div>
 </div>
-<p>Now fit a small MLP and <span class="math notranslate nohighlight">\(\rho\)</span> jointly by gradient descent on the exact
-spatial likelihood (<span class="math notranslate nohighlight">\(\sigma^2\)</span> is profiled out):</p>
+<p>Now fit a small <a class="reference internal" href="../glossary.html#term-MLP" title="MLP (glossary term)"><span class="xref std std-term">MLP</span></a> and <span class="math notranslate nohighlight">\(\rho\)</span> jointly by gradient descent on the exact
+spatial likelihood (<span class="math notranslate nohighlight">\(\sigma^2\)</span> is <a class="reference internal" href="../glossary.html#term-concentrated-likelihood" title="concentrated likelihood (glossary term)"><span class="xref std std-term">profiled out</span></a>):</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">net</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span>
@@ -1167,11 +1193,13 @@ spatial likelihood (<span class="math notranslate nohighlight">\(\sigma^2\)</spa
 <span class="n">nll</span> <span class="o">=</span> <span class="n">SpatialLagNLL</span><span class="p">(</span><span class="n">op</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"cheb"</span><span class="p">)</span>
 <span class="n">opt</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">Adam</span><span class="p">([</span><span class="o">*</span><span class="n">net</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">raw_rho</span><span class="p">],</span> <span class="n">lr</span><span class="o">=</span><span class="mf">1e-2</span><span class="p">)</span>
 
+<span class="n">path</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># (loss, rho) at each step</span>
 <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1500</span><span class="p">):</span>
     <span class="n">opt</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">()</span>
     <span class="n">loss</span> <span class="o">=</span> <span class="n">nll</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">net</span><span class="p">(</span><span class="n">X</span><span class="p">),</span> <span class="n">torch</span><span class="o">.</span><span class="n">tanh</span><span class="p">(</span><span class="n">raw_rho</span><span class="p">))</span>
     <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
     <span class="n">opt</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+    <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">loss</span><span class="o">.</span><span class="n">item</span><span class="p">(),</span> <span class="n">torch</span><span class="o">.</span><span class="n">tanh</span><span class="p">(</span><span class="n">raw_rho</span><span class="p">)</span><span class="o">.</span><span class="n">item</span><span class="p">()))</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"neural SAR: rho = </span><span class="si">{</span><span class="n">torch</span><span class="o">.</span><span class="n">tanh</span><span class="p">(</span><span class="n">raw_rho</span><span class="p">)</span><span class="o">.</span><span class="n">item</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">  (true </span><span class="si">{</span><span class="n">rho_true</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
 </code></pre></div>
@@ -1181,6 +1209,28 @@ spatial likelihood (<span class="math notranslate nohighlight">\(\sigma^2\)</spa
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>neural SAR: rho = 0.501  (true 0.5)
 </code></pre></div>
 </div>
+</div>
+</div>
+<p>The loss flattens within a few hundred steps, and <span class="math notranslate nohighlight">\(\hat\rho\)</span> settles at the
+true value, well below the linear model’s inflated estimate:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">loss_path</span><span class="p">,</span> <span class="n">rho_path</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mf">3.4</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s2">"constrained"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">loss_path</span> <span class="o">/</span> <span class="n">n</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"step"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"negative log-likelihood / n"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Loss"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">rho_path</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"MLP + ρ"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="n">rho_true</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">figstyle</span><span class="o">.</span><span class="n">INK</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">"--"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"true ρ"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="n">linear</span><span class="o">.</span><span class="n">spatial</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">figstyle</span><span class="o">.</span><span class="n">CATEGORICAL</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">ls</span><span class="o">=</span><span class="s2">":"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span>
+              <span class="n">label</span><span class="o">=</span><span class="s2">"linear SAR"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"step"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"ρ"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"ρ during training"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">();</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../_images/b7953c51aa129073be72f978619adae1d92454dec8fd7371f8fbd52b98b536b3.png"><img alt="../_images/b7953c51aa129073be72f978619adae1d92454dec8fd7371f8fbd52b98b536b3.png" height="351" src="../_images/b7953c51aa129073be72f978619adae1d92454dec8fd7371f8fbd52b98b536b3.png" width="1011" />
+</a>
 </div>
 </div>
 

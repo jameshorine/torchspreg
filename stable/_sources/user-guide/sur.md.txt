@@ -17,13 +17,13 @@ guide:
 Seemingly unrelated regressions fit $G$ equations
 $y_g = X_g \beta_g + \varepsilon_g$ whose errors are correlated across
 equations, $E[\varepsilon_g \varepsilon_h'] = \sigma_{gh} I$, by feasible GLS
-{cite:p}`zellner1962`. Three-stage least squares adds endogenous regressors
+{cite:p}`zellner1962`. Three-stage least squares adds {term}`endogenous` regressors
 {cite:p}`zellner1962threesls`. Both mirror `spreg.sur` {cite:p}`anselin1988`:
 
 | Class | Estimator | Tests |
 |---|---|---|
-| {class}`~torchspreg.SUR` | two-step FGLS, or iterated to ML (`iter=True`) | LM {cite:p}`breusch1980` and LR on $\Sigma$, Chow between equations, LM error and lag with `spat_diag` |
-| {class}`~torchspreg.ThreeSLS` | 3SLS from the 2SLS residuals | Chow between equations |
+| {class}`~torchspreg.SUR` | two-step FGLS, or iterated to {term}`ML <maximum likelihood>` (`iter=True`) | {term}`LM <LM test>` {cite:p}`breusch1980` and LR on $\Sigma$, {term}`Chow <Chow test>` between equations, LM error and lag with `spat_diag` |
+| {class}`~torchspreg.ThreeSLS` | 3SLS from the {term}`2SLS` residuals | Chow between equations |
 
 The data pass is one Gram matrix of all distinct columns, on the device. Every
 FGLS iteration and first stage is then $(\sum k)$-sized algebra on the CPU,
@@ -37,12 +37,15 @@ import geopandas as gpd
 import libpysal
 import numpy as np
 import pandas as pd
+import matplotlib.pyplot as plt
 import torch
 from libpysal.graph import Graph
 
+import figstyle
 import torchspreg
 
 warnings.filterwarnings("ignore")  # islands in the contiguity graph
+figstyle.use()
 
 libpysal.examples.load_example("NCOVR")
 gdf = gpd.read_file(libpysal.examples.get_path("NAT.shp"))
@@ -63,9 +66,32 @@ reg = torchspreg.SUR(
 print(reg.summary)
 ```
 
-The LM and LR tests reject a diagonal $\Sigma$, so SUR is more efficient than
-equation-by-equation OLS. The Chow tests ask whether each coefficient is the
-same in both years.
+The LM and LR tests reject a diagonal $\Sigma$, so {term}`SUR` is more efficient than
+equation-by-equation {term}`OLS`. A county that is above its predicted rate in 1980
+tends to be above it in 1990 too; that tilt is the error correlation SUR uses:
+
+```{code-cell} ipython3
+fig, ax = plt.subplots(figsize=(5, 4.5))
+ax.scatter(reg.bigE[:, 0], reg.bigE[:, 1], s=4, color=figstyle.CATEGORICAL[0],
+           alpha=0.4, linewidths=0)
+ax.axhline(0, color=figstyle.BASELINE, linewidth=1, zorder=0)
+ax.axvline(0, color=figstyle.BASELINE, linewidth=1, zorder=0)
+ax.set_xlabel("1980 residual (homicides per 100,000)")
+ax.set_ylabel("1990 residual (homicides per 100,000)")
+ax.set_title(f"One dot per county; correlation {reg.corr[0, 1]:.2f}");
+```
+
+The Chow tests ask whether each coefficient is the same in both years. Look
+for intervals that do not overlap:
+
+```{code-cell} ipython3
+se = {g: reg.sur_inf[g][:, 0] for g in range(2)}
+figstyle.coefficients(
+    {"1980": (reg.bSUR[0], se[0]), "1990": (reg.bSUR[1], se[1])},
+    names=["Constant", "Population structure (PS)", "Unemployment (UE)"],
+    title="SUR coefficients by year",
+);
+```
 
 The spatial LM tests {cite:p}`anselin1988sur,anselin1988` need $WE$, $WY$,
 $W\hat Y$ (one product with $W$) and the exact traces of $WW$ and $W'W$;
@@ -76,7 +102,7 @@ product where an elementwise one belongs. torchspreg uses the elementwise one
 
 ## Endogenous regressors
 
-{class}`~torchspreg.ThreeSLS` instruments `RD` (resource deprivation) with
+{class}`~torchspreg.ThreeSLS` {term}`instruments <instrument>` `RD` (resource deprivation) with
 `FP` (share of families below poverty):
 
 ```{code-cell} ipython3
@@ -84,13 +110,13 @@ tsls = torchspreg.ThreeSLS(
     ["HR80", "HR90"], [["PS80", "UE80"], ["PS90", "UE90"]],
     [["RD80"], ["RD90"]], [["FP79"], ["FP89"]], df=gdf, name_ds="NCOVR",
 )
-pd.DataFrame({r: tsls.b3SLS[r].ravel() for r in tsls.b3SLS},
+pd.DataFrame({tsls.name_bigy[r]: tsls.b3SLS[r].ravel() for r in tsls.b3SLS},
              index=["CONSTANT", "PS", "UE", "RD"]).round(4)
 ```
 
 ## Regimes
 
-`regimes` lets every coefficient vary by regime; the summary adds Chow tests
+`regimes` lets every coefficient vary by {term}`regime <regimes>`; the summary adds Chow tests
 across regimes within each equation. For {class}`~torchspreg.ThreeSLS`,
 spreg's Chow tests pair the wrong coefficients (it ignores that the endogenous
 variables come after the exogenous ones of every regime); torchspreg fixes them and `spreg_compat=True` reproduces spreg.
@@ -101,7 +127,7 @@ south = torchspreg.SUR(
     df=gdf, regimes=gdf["SOUTH"].tolist(), name_regimes="SOUTH",
 )
 joint, regi = south.chow_regimes[0]
-pd.DataFrame(regi, index=south.name_x_r[0], columns=["chi2", "p"]).round(4)
+figstyle.with_p(pd.DataFrame(regi, index=south.name_x_r[0], columns=["chi2", "p"]))
 ```
 
 ## At scale

@@ -1,0 +1,6 @@
+﻿torchspreg.dgp.dgp\_errproc
+===========================
+
+.. currentmodule:: torchspreg.dgp
+
+.. autofunction:: dgp_errproc

@@ -21,7 +21,7 @@
     
     
       
-        <title>Tutorial: county homicide rates - torchspreg 0.1.3</title>
+        <title>Tutorial: county homicide rates - torchspreg 0.1.4</title>
       
     
     
@@ -45,7 +45,7 @@
         <link rel="stylesheet" type="text/css" href="../_static/sphinx_immaterial_theme.6efbe22605a23fcd6.min.css?v=b2ceb110" />
         <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
         <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
-        <link rel="stylesheet" type="text/css" href="../_static/outputs.css?v=a9863001" />
+        <link rel="stylesheet" type="text/css" href="../_static/outputs.css?v=e86095d7" />
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.3" class="md-header__button md-logo" aria-label="torchspreg 0.1.3" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4" class="md-header__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.3
+            torchspreg 0.1.4
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.3" class="md-nav__button md-logo" aria-label="torchspreg 0.1.3" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.3
+    torchspreg 0.1.4
   </label>
   
     <div class="md-nav__source">
@@ -958,6 +958,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Glossary</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../references.html" class="md-nav__link">
         
   
@@ -1123,9 +1147,9 @@
 <h1 id="tutorial-county-homicide-rates">Tutorial: county homicide rates<a class="headerlink" href="#tutorial-county-homicide-rates" title="Link to this heading">¶</a></h1>
 <p>This tutorial runs a spatial regression analysis from start to finish:</p>
 <ol class="arabic simple">
-<li><p>fit OLS and test its residuals for spatial dependence;</p></li>
-<li><p>fit spatial lag and spatial error models;</p></li>
-<li><p>compare the models and read the impacts;</p></li>
+<li><p>fit <a class="reference internal" href="../glossary.html#term-OLS" title="OLS (glossary term)"><span class="xref std std-term">OLS</span></a> and test its residuals for spatial dependence;</p></li>
+<li><p>fit <a class="reference internal" href="../glossary.html#term-spatial-lag-model" title="spatial lag model (glossary term)"><span class="xref std std-term">spatial lag</span></a> and <a class="reference internal" href="../glossary.html#term-spatial-error-model" title="spatial error model (glossary term)"><span class="xref std std-term">spatial error models</span></a>;</p></li>
+<li><p>compare the models and read the <a class="reference internal" href="../glossary.html#term-direct-impact" title="direct impact (glossary term)"><span class="xref std std-term">impacts</span></a>;</p></li>
 <li><p>check robustness;</p></li>
 <li><p>switch to the method that scales to millions of observations.</p></li>
 </ol>
@@ -1211,8 +1235,8 @@ Appalachia and west Texas. Neighbouring counties look alike:</p>
 </a>
 </div>
 </div>
-<p>The spatial weights say which counties are neighbours. Queen contiguity
-counts counties that share an edge or a corner. Row-standardizing makes
+<p>The <a class="reference internal" href="../glossary.html#term-weights-matrix" title="weights matrix (glossary term)"><span class="xref std std-term">spatial weights</span></a> say which counties are neighbours. <a class="reference internal" href="../glossary.html#term-queen-contiguity"><span class="xref std std-term">Queen contiguity</span></a>
+counts counties that share an edge or a corner. <a class="reference internal" href="../glossary.html#term-row-standardized" title="row-standardized (glossary term)"><span class="xref std std-term">Row-standardizing</span></a> makes
 <span class="math notranslate nohighlight">\(Wy\)</span> the average of the neighbours’ values:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -1232,8 +1256,8 @@ counts counties that share an edge or a corner. Row-standardizing makes
 takes scipy sparse matrices and its own operators. Every model below takes
 the same <code class="docutils literal notranslate"><span class="pre">y</span></code>, <code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">w</span></code>.</p>
 <h2 id="ols-and-diagnostics">OLS and diagnostics<a class="headerlink" href="#ols-and-diagnostics" title="Link to this heading">¶</a></h2>
-<p>Start with OLS. <code class="docutils literal notranslate"><span class="pre">spat_diag=True</span></code> adds the Lagrange multiplier (LM) tests for
-spatial dependence <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../references.html#id5" title="Luc Anselin, Anil K. Bera, Raymond Florax, and Mann J. Yoon. Simple diagnostic tests for spatial dependence. Regional Science and Urban Economics, 26(1):77–104, 1996. doi:10.1016/0166-0462(95)02111-6.">Anselin <em>et al.</em>, 1996</a>]</span>; <code class="docutils literal notranslate"><span class="pre">moran=True</span></code> adds Moran’s I of the
+<p>Start with OLS. <code class="docutils literal notranslate"><span class="pre">spat_diag=True</span></code> adds the <a class="reference internal" href="../glossary.html#term-LM-test" title="LM test (glossary term)"><span class="xref std std-term">Lagrange multiplier</span></a> (LM) tests for
+spatial dependence <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../references.html#id5" title="Luc Anselin, Anil K. Bera, Raymond Florax, and Mann J. Yoon. Simple diagnostic tests for spatial dependence. Regional Science and Urban Economics, 26(1):77–104, 1996. doi:10.1016/0166-0462(95)02111-6.">Anselin <em>et al.</em>, 1996</a>]</span>; <code class="docutils literal notranslate"><span class="pre">moran=True</span></code> adds <a class="reference internal" href="../glossary.html#term-Moran-s-I" title="Moran's I (glossary term)"><span class="xref std std-term">Moran’s I</span></a> of the
 residuals:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -1326,7 +1350,7 @@ so we come back to this under <a class="reference internal" href="#tutorial-robu
 <div class="math notranslate nohighlight">
 \[y = \rho W y + X\beta + \varepsilon .\]</div>
 <p>Homicide in one county then raises it in the next, which raises it in the
-next, and so on. <code class="docutils literal notranslate"><span class="pre">ML_Lag</span></code> fits it by maximum likelihood.
+next, and so on. <code class="docutils literal notranslate"><span class="pre">ML_Lag</span></code> fits it by <a class="reference internal" href="../glossary.html#term-maximum-likelihood" title="maximum likelihood (glossary term)"><span class="xref std std-term">maximum likelihood</span></a>.
 <code class="docutils literal notranslate"><span class="pre">spat_impacts=&quot;full&quot;</span></code> reports what that feedback implies for each regressor:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -1429,7 +1453,7 @@ spillover) <span class="bibtex-citation" id="id3">[<a class="reference internal"
     <tr>
       <th>PS90</th>
       <td>1.807</td>
-      <td>0.520</td>
+      <td>0.52</td>
       <td>2.327</td>
     </tr>
     <tr>
@@ -1518,7 +1542,7 @@ against OLS has one degree of freedom:</p>
     <span class="n">rows</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"spatial parameter"</span><span class="p">:</span> <span class="n">param</span><span class="p">,</span> <span class="s2">"log L"</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">logll</span><span class="p">,</span> <span class="s2">"AIC"</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">aic</span><span class="p">,</span>
                    <span class="s2">"LR vs OLS"</span><span class="p">:</span> <span class="n">lr</span> <span class="k">if</span> <span class="n">param</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
                    <span class="s2">"p"</span><span class="p">:</span> <span class="n">chi2</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="n">lr</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="n">param</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">}</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">with_p</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">))</span>
 </code></pre></div>
 </div>
 </div>
@@ -1552,26 +1576,26 @@ against OLS has one degree of freedom:</p>
     <tr>
       <th>OLS</th>
       <td>NaN</td>
-      <td>-4497.372</td>
-      <td>9006.744</td>
+      <td>-4,497</td>
+      <td>9,007</td>
       <td>NaN</td>
       <td>NaN</td>
     </tr>
     <tr>
       <th>lag</th>
-      <td>0.231</td>
-      <td>-4474.661</td>
-      <td>8963.322</td>
-      <td>45.421</td>
-      <td>0.0</td>
+      <td>0.2315</td>
+      <td>-4,475</td>
+      <td>8,963</td>
+      <td>45.42</td>
+      <td>1.6e-11</td>
     </tr>
     <tr>
       <th>error</th>
-      <td>0.298</td>
-      <td>-4471.384</td>
-      <td>8954.767</td>
-      <td>51.977</td>
-      <td>0.0</td>
+      <td>0.2981</td>
+      <td>-4,471</td>
+      <td>8,955</td>
+      <td>51.98</td>
+      <td>5.6e-13</td>
     </tr>
   </tbody>
 </table>
@@ -1580,7 +1604,7 @@ against OLS has one degree of freedom:</p>
 <p>The error model has the lower Akaike information criterion (AIC). That
 agrees with the robust LM tests.</p>
 <h3 id="spatial-durbin-model">Spatial Durbin model<a class="headerlink" href="#spatial-durbin-model" title="Link to this heading">¶</a></h3>
-<p>The spatial Durbin model nests both models. It adds the neighbours’ average
+<p>The <a class="reference internal" href="../glossary.html#term-spatial-Durbin-model" title="spatial Durbin model (glossary term)"><span class="xref std std-term">spatial Durbin model</span></a> nests both models. It adds the neighbours’ average
 regressors, <span class="math notranslate nohighlight">\(WX\)</span>, to the lag model <span class="bibtex-citation" id="id4">[<a class="reference internal" href="../references.html#id32" title="James LeSage and R. Kelley Pace. Introduction to Spatial Econometrics. Chapman &amp; Hall/CRC, 2009. doi:10.1201/9781420064254.">LeSage and Pace, 2009</a>]</span>:</p>
 <div class="math notranslate nohighlight">
 \[y = \rho W y + X\beta + W X\theta + \varepsilon .\]</div>
@@ -1706,7 +1730,7 @@ test rejects that restriction:</p>
     <tr>
       <th>PS90</th>
       <td>1.399</td>
-      <td>1.190</td>
+      <td>1.19</td>
       <td>2.589</td>
     </tr>
     <tr>
@@ -1718,7 +1742,7 @@ test rejects that restriction:</p>
     <tr>
       <th>DV90</th>
       <td>0.549</td>
-      <td>-0.060</td>
+      <td>-0.06</td>
       <td>0.489</td>
     </tr>
     <tr>
@@ -1736,7 +1760,7 @@ neighbours: counties near high unemployment have lower homicide rates.
 <span class="bibtex-citation" id="id5">Baller <em>et al.</em> [<a class="reference internal" href="../references.html#id11" title="Robert D. Baller, Luc Anselin, Steven F. Messner, Glenn Deane, and Darnell F. Hawkins. Structural covariates of U.S. county homicide rates: incorporating spatial effects. Criminology, 39(3):561–588, 2001. doi:10.1111/j.1745-9125.2001.tb00933.x.">2001</a>]</span> found the same, negative, sign for unemployment.</p>
 <h2 id="tutorial-robust"><span id="robustness-heteroskedasticity"></span>Robustness: heteroskedasticity<a class="headerlink" href="#tutorial-robust" title="Link to this heading">¶</a></h2>
 <p>The ML estimators assume constant error variance, and Breusch-Pagan rejected
-that. <code class="docutils literal notranslate"><span class="pre">GM_Error_Het</span></code> estimates the error model by GMM, with standard errors
+that. <code class="docutils literal notranslate"><span class="pre">GM_Error_Het</span></code> estimates the error model by <a class="reference internal" href="../glossary.html#term-GMM" title="GMM (glossary term)"><span class="xref std std-term">GMM</span></a>, with <a class="reference internal" href="../glossary.html#term-standard-error" title="standard error (glossary term)"><span class="xref std std-term">standard errors</span></a>
 that allow the variance to differ across counties <span class="bibtex-citation" id="id6">[<a class="reference internal" href="../references.html#id9" title="Irani Arraiz, David M. Drukker, Harry H. Kelejian, and Ingmar R. Prucha. A spatial Cliff-Ord-type model with heteroskedastic innovations: small and large sample results. Journal of Regional Science, 50(2):592–614, 2010. doi:10.1111/j.1467-9787.2009.00618.x.">Arraiz <em>et al.</em>, 2010</a>]</span>:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -1790,13 +1814,13 @@ that allow the variance to differ across counties <span class="bibtex-citation" 
     <tr>
       <th>PS90</th>
       <td>1.763</td>
-      <td>1.780</td>
+      <td>1.78</td>
       <td>0.226</td>
       <td>0.355</td>
     </tr>
     <tr>
       <th>UE90</th>
-      <td>-0.380</td>
+      <td>-0.38</td>
       <td>-0.393</td>
       <td>0.079</td>
       <td>0.097</td>
@@ -1829,7 +1853,7 @@ that allow the variance to differ across counties <span class="bibtex-citation" 
 <p>The estimates barely move. The standard errors of <code class="docutils literal notranslate"><span class="pre">RD90</span></code> and <code class="docutils literal notranslate"><span class="pre">PS90</span></code> grow by
 about half, and all but <code class="docutils literal notranslate"><span class="pre">MA90</span></code> stay significant.</p>
 <h2 id="at-scale-the-matrix-free-method">At scale: the matrix-free method<a class="headerlink" href="#at-scale-the-matrix-free-method" title="Link to this heading">¶</a></h2>
-<p>Every model so far computed the log-determinant <span class="math notranslate nohighlight">\(\log|I - \lambda W|\)</span>
+<p>Every model so far computed the <a class="reference internal" href="../glossary.html#term-log-determinant" title="log-determinant (glossary term)"><span class="xref std std-term">log-determinant</span></a> <span class="math notranslate nohighlight">\(\log|I - \lambda W|\)</span>
 exactly (<code class="docutils literal notranslate"><span class="pre">method=&quot;full&quot;</span></code>). That needs an <span class="math notranslate nohighlight">\(n \times n\)</span> matrix and stops
 working at tens of thousands of observations. <code class="docutils literal notranslate"><span class="pre">method=&quot;cheb&quot;</span></code> estimates it
 from products with <span class="math notranslate nohighlight">\(W\)</span> alone <span class="bibtex-citation" id="id7">[<a class="reference internal" href="../references.html#id39" title="R. Kelley Pace and James P. LeSage. Chebyshev approximation of log-determinants of spatial weight matrices. Computational Statistics &amp; Data Analysis, 45:179–196, 2004. doi:10.1016/S0167-9473(02)00321-3.">Pace and LeSage, 2004</a>]</span>, so memory grows linearly in
@@ -1871,20 +1895,20 @@ from products with <span class="math notranslate nohighlight">\(W\)</span> alone
   <tbody>
     <tr>
       <th>CONSTANT</th>
-      <td>6.5183</td>
-      <td>6.5139</td>
+      <td>6.518</td>
+      <td>6.514</td>
       <td>-0.0022</td>
     </tr>
     <tr>
       <th>RD90</th>
-      <td>4.3951</td>
-      <td>4.3948</td>
+      <td>4.395</td>
+      <td>4.395</td>
       <td>-0.0013</td>
     </tr>
     <tr>
       <th>PS90</th>
-      <td>1.7631</td>
-      <td>1.7627</td>
+      <td>1.763</td>
+      <td>1.763</td>
       <td>-0.0014</td>
     </tr>
     <tr>
@@ -1895,9 +1919,9 @@ from products with <span class="math notranslate nohighlight">\(W\)</span> alone
     </tr>
     <tr>
       <th>DV90</th>
-      <td>0.4920</td>
+      <td>0.492</td>
       <td>0.4921</td>
-      <td>0.0005</td>
+      <td>5.0e-04</td>
     </tr>
     <tr>
       <th>MA90</th>
@@ -1916,7 +1940,7 @@ from products with <span class="math notranslate nohighlight">\(W\)</span> alone
 </div></div></div>
 </div>
 <p>The two methods differ by less than 2% of a standard error. The same call
-fits a raster with millions of cells. <code class="docutils literal notranslate"><span class="pre">device=&quot;cuda&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">device=&quot;mps&quot;</span></code>
+fits a <a class="reference internal" href="../glossary.html#term-raster" title="raster (glossary term)"><span class="xref std std-term">raster</span></a> with millions of cells. <code class="docutils literal notranslate"><span class="pre">device=&quot;cuda&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">device=&quot;mps&quot;</span></code>
 runs it on a GPU (<a class="reference internal" href="raster.html"><span class="doc">Raster scale</span></a>).</p>
 <h2 id="where-next">Where next<a class="headerlink" href="#where-next" title="Link to this heading">¶</a></h2>
 <table class="docutils data align-default">
@@ -1932,7 +1956,7 @@ runs it on a GPU (<a class="reference internal" href="raster.html"><span class="
 <tr class="row-odd"><td><p>OLS diagnostics and robust standard errors</p></td>
 <td><p><a class="reference internal" href="ols.html"><span class="doc">OLS with spatial diagnostics</span></a></p></td>
 </tr>
-<tr class="row-even"><td><p>GMM and endogenous regressors</p></td>
+<tr class="row-even"><td><p>GMM and <a class="reference internal" href="../glossary.html#term-endogenous" title="endogenous (glossary term)"><span class="xref std std-term">endogenous</span></a> regressors</p></td>
 <td><p><a class="reference internal" href="gmm.html"><span class="doc">GMM spatial models</span></a></p></td>
 </tr>
 <tr class="row-odd"><td><p>Durbin models and impact methods</p></td>

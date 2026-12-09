@@ -1,0 +1,6 @@
+﻿torchspreg.diagnostics\_probit.sp\_tests
+========================================
+
+.. currentmodule:: torchspreg.diagnostics_probit
+
+.. autofunction:: sp_tests

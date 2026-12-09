@@ -67,6 +67,11 @@ def s(t):
 
 def gib(m):
     return f"{m:.2f} GiB"
+
+
+def num(t):
+    """A table value without its unit (the unit goes in the caption)."""
+    return f"{t:.2f}" if t < 10 else f"{t:.1f}"
 ```
 
 (results-scaling)=
@@ -98,15 +103,22 @@ res = {(r["model"], r["n"], r["k"], r["label"]): r for r in sc["results"]}
 ns = sorted({r["n"] for r in sc["results"] if r["k"] == 2})
 
 
-def cell(r, n):
-    if r is None:
-        return f"not run (n > {st['lu_max_n']:,})"
-    if "skipped" in r:
-        return f"not run ({8 * n * n / 2**30:,.0f} GiB dense inverse)"
-    return f"{s(r['stats']['median'])}, {gib(r['peak_memory_gib'])}"
+NAMES = ['spreg `"LU"`', '`"lu"`, CPU', '`"cheb"`, CPU', '`"cheb"`, MPS']
 
 
-rows = [[f"{n:,}", *(cell(res.get(("lag", n, 2, lab)), n) for lab in LABELS)] for n in ns]
+def cell(r, key):
+    if r is None or "skipped" in r:
+        return "—"
+    return num(r["stats"]["median"] if key == "time" else r["peak_memory_gib"])
+
+
+def rows_for(key):
+    return [[name, *(cell(res.get(("lag", n, 2, lab)), key) for n in ns)]
+            for name, lab in zip(NAMES, LABELS, strict=True)]
+
+
+head = ["method", *(f"n = {n:,}" for n in ns)]
+sp_skip = min(r["n"] for r in sc["results"] if r["label"] == "spreg LU" and "skipped" in r)
 timed = [r for r in sc["results"] if "skipped" not in r]
 med = {(r["model"], r["n"], r["k"], r["label"]): r["stats"]["median"] for r in timed}
 err_vs_lag = max(abs(med["error", n, k, lab] / t - 1)
@@ -120,8 +132,11 @@ k_up = {lab: max(med[m, k_side, k, lab] / med[m, k_side, ks[0], lab]
         for lab in ("lu cpu", "cheb cpu", "cheb mps")}
 mps_small = min(med[m, ns[0], 2, "cheb mps"] for m in ("lag", "error"))
 Markdown(
-    "Lag model, k = 2: median time, peak memory.\n\n"
-    + table(["n", 'spreg `"LU"`', '`"lu"`, CPU', '`"cheb"`, CPU', '`"cheb"`, MPS'], rows)
+    "Lag model, k = 2, median time (s):\n\n" + table(head, rows_for("time"))
+    + "\n\nPeak memory (GiB):\n\n" + table(head, rows_for("memory"))
+    + f"\n\n—: not run. spreg's dense n × n inverse needs "
+    f"{8 * sp_skip**2 / 2**30:,.0f} GiB at n = {sp_skip:,}; `\"lu\"` is not run "
+    f"above n = {st['lu_max_n']:,}."
     + f"\n\n* Error-model times are within {err_vs_lag:.0%} of the lag model's."
     + f"\n* Speedup over spreg, geometric mean over n ≤ 10⁴: {sp['geometric_mean']:.0f}×; "
     f"at n = 10⁴, {min(at_1e4):.0f}–{max(at_1e4):.0f}×."
@@ -150,7 +165,7 @@ recorded(CA, f"time of the first fit in a fresh process ({ca[0]['settings']['rep
 ```
 
 Time and peak memory of the error / lag fit, the largest difference from
-`"lu"` over both models, in `"lu"`'s standard errors (SE), and the
+`"lu"` over both models, in `"lu"`'s {term}`standard errors <standard error>` (SE), and the
 log-likelihood difference from `"lu"`.
 
 ```{code-cell} ipython3
@@ -232,18 +247,31 @@ recorded(RS, f"time of the first fit in a fresh process ({rs[0]['settings']['rep
 ```{code-cell} ipython3
 :tags: [remove-input]
 
-rows, spreg_d = [], []
-for rec in rs:
-    by = {(r["model"], r["label"]): r for r in rec["results"]}
+spreg_d = []
+cols = [(rec, m) for rec in rs for m in ("lag", "error")]
+by_rec = [{(r["model"], r["label"]): r for r in rec["results"]} for rec in rs]
+get = {(id(rec), m, lab): b.get((m, lab)) for rec, b in zip(rs, by_rec, strict=True)
+       for m in ("lag", "error") for lab in ("cheb cpu", "cheb mps", "spreg LU")}
+
+
+def val(rec, m, lab, field):
+    r = get[id(rec), m, lab]
+    return "—" if r is None else num(r[field])
+
+
+head = ["method", *(f"n = {rec['design']['n']:,}, {m}" for rec, m in cols)]
+time_rows = [
+    ['`"cheb"`, CPU', *(val(rec, m, "cheb cpu", "total_s") for rec, m in cols)],
+    ['`"cheb"`, MPS', *(val(rec, m, "cheb mps", "total_s") for rec, m in cols)],
+    ['`"cheb"`, MPS, warm', *(val(rec, m, "cheb mps", "warm_total_s") for rec, m in cols)],
+    ['spreg `"LU"`', *(val(rec, m, "spreg LU", "total_s") for rec, m in cols)]]
+mem_rows = [[name, *(val(rec, m, lab, "peak_memory_gib") for rec, m in cols)]
+            for name, lab in (('`"cheb"`, CPU', "cheb cpu"), ('`"cheb"`, MPS', "cheb mps"),
+                              ('spreg `"LU"`', "spreg LU"))]
+for rec, by in zip(rs, by_rec, strict=True):
     for m in ("lag", "error"):
         cpu, mps = by[m, "cheb cpu"], by[m, "cheb mps"]
         sp_ = by.get((m, "spreg LU"))
-        rows.append([f"{rec['design']['n']:,}", m,
-                     f"{s(cpu['total_s'])}, {gib(cpu['peak_memory_gib'])}",
-                     f"{s(mps['total_s'])} ({mps['warm_total_s']:.2f} warm), "
-                     f"{gib(mps['peak_memory_gib'])}",
-                     f"{s(sp_['total_s'])}, {gib(sp_['peak_memory_gib'])}" if sp_
-                     else "not run (dense n × n inverse)"])
         if sp_:
             ref = np.r_[sp_["betas"], sp_["spatial"]]
             se = np.r_[sp_["std_err"], sp_["se_spatial"]]
@@ -251,8 +279,10 @@ for rec in rs:
                         for r in (cpu, mps)]
 big = {r["model"]: r for r in rs[1]["results"] if r["label"] == "cheb cpu"}
 Markdown(
-    "Time and peak memory, `\"cheb\"` against spreg `\"LU\"`.\n\n"
-    + table(["n", "model", '`"cheb"`, CPU', '`"cheb"`, MPS', 'spreg `"LU"`'], rows)
+    "Time (s), `\"cheb\"` against spreg `\"LU\"`:\n\n" + table(head, time_rows)
+    + "\n\nPeak memory (GiB):\n\n" + table(head, mem_rows)
+    + "\n\n—: not run (spreg's dense n × n inverse). *warm*: the fastest later fit "
+    "in the same process."
     + f"\n\n* At n = {rs[1]['design']['n']:,}: ρ̂ = {big['lag']['spatial']:.4f} "
     f"(SE {big['lag']['se_spatial']:.4f}), λ̂ = {big['error']['spatial']:.4f} "
     f"(SE {big['error']['se_spatial']:.4f}); true value {rs[1]['design']['rho']}."
@@ -274,7 +304,7 @@ recorded([TR], f"`--config small`: {tr['settings']['repeat']} timed fits after "
          f"{tr['settings']['threads']['threads']} threads, a laptop")
 ```
 
-The {doc}`raster tutorial's <../user-guide/tutorial-raster>` masked raster;
+The {doc}`raster tutorial's <../user-guide/tutorial-raster>` masked {term}`raster`;
 its {ref}`Timings <tutorial-raster-timings>` section has IQR, memory and
 accuracy.
 
@@ -368,7 +398,7 @@ follow-up.
 | Run | Issue |
 |---|---|
 | full #2 protocol run, dedicated CPU box | [#2](https://github.com/jameshorine/torchspreg/issues/2) |
-| CUDA | [#48](https://github.com/jameshorine/torchspreg/issues/48) |
+| {term}`CUDA` | [#48](https://github.com/jameshorine/torchspreg/issues/48) |
 | NYC block-level earnings | [#97](https://github.com/jameshorine/torchspreg/issues/97) |
 
 New machines are added here as sections; {doc}`design` and {doc}`setup` do
