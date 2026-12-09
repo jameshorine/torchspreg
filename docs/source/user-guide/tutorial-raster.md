@@ -401,10 +401,12 @@ print(f"float32 on {device} against float64 on cpu, both cheb")
 pd.DataFrame(rows).T.style.format("{:.1e}")
 ```
 
-The recorded benchmark run (see {ref}`Timings <tutorial-raster-timings>`)
+The recorded benchmark run ([`tutorial-raster-small-apple-m2.json`](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/results/tutorial-raster-small-apple-m2.json); see {ref}`Timings <tutorial-raster-timings>`)
 holds `cheb` fits on MPS in float32 and on the CPU in float64 at each size:
 
 ```{code-cell} ipython3
+:tags: [remove-input]
+
 root = next(p for p in [Path.cwd(), *Path.cwd().parents]
             if (p / "benchmarks" / "results").is_dir())
 rec = json.loads((root / "benchmarks/results/tutorial-raster-small-apple-m2.json").read_text())
@@ -496,10 +498,13 @@ print(f"max: a cell with {card[top]} neighbours, each with "
 
 The page does not time large rasters. `benchmarks/tutorial_raster.py`
 times each backend in a fresh process ({ref}`protocol <tutorial-raster-protocol>`);
-its small configuration (10³ to 10⁵ cells, CPU and MPS) is recorded here.
+its small configuration (10³ to 10⁵ cells, CPU and MPS) is recorded in
+[`tutorial-raster-small-apple-m2.json`](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/results/tutorial-raster-small-apple-m2.json).
 First, the recorded rasters are this page's:
 
 ```{code-cell} ipython3
+:tags: [remove-input]
+
 recorded = {r["side"]: r for r in rec["design"]["rasters"]}
 print("same cells at each step:", all(
     recorded[s]["steps"] == steps[f"{s} x {s}"].to_dict() for s in (SMALL, STUDY)))
@@ -521,6 +526,8 @@ The script counts cells and weights at every size, 10⁶ and 10⁷ included,
 on the grid (no fit, no matrix):
 
 ```{code-cell} ipython3
+:tags: [remove-input]
+
 sizes = {}
 for r in rec["design"]["rasters"]:
     st = list(r["steps"].values())  # grid, land and islets, minus lake, gaps, isolated
@@ -550,6 +557,8 @@ pending: 10⁶ and 10⁷ cells
 ([#48](https://github.com/jameshorine/torchspreg/issues/48)):
 
 ```{code-cell} ipython3
+:tags: [remove-cell]
+
 lag = pd.DataFrame([{"method": r["label"], "n": r["n"], "time": r["stats"]["median"],
                      "memory": r["peak_memory_gib"]}
                     for r in rec["results"] if r["model"] == "lag" and "skipped" not in r])
@@ -559,23 +568,29 @@ sizes = sorted(r["n"] for r in rec["design"]["rasters"])
 
 def by_size(value):
     t = lag.pivot(index="method", columns="n", values=value).reindex(order, columns=sizes)
-    t = t.map(lambda v: "—" if pd.isna(v) else figstyle.number(v))
+    t = t.map(lambda v: "—" if pd.isna(v) else f"{v:#.3g}")
     return t.rename(columns="{:,}".format).rename_axis(index=None, columns="valid cells")
 ```
 
 Median time (s):
 
 ```{code-cell} ipython3
+:tags: [remove-input]
+
 by_size("time")
 ```
 
 Peak memory (GiB):
 
 ```{code-cell} ipython3
+:tags: [remove-input]
+
 by_size("memory")
 ```
 
 ```{code-cell} ipython3
+:tags: [remove-input]
+
 n5 = max(n for n, _, _ in by)
 for model in ("lag", "error"):
     cpu, gpu, lu, mc = (by[n5, model, k]["stats"]["median"]
@@ -599,7 +614,7 @@ dist.rename_axis(["cells", "model"]).style.format("{:.4f}")
 * `cheb`'s distance from `lu` does not fall steadily with size: it is
   largest at 10⁴ cells, still under 0.05 s.e.
 * Peak memory at 10⁵ cells is lower for `cheb` than for `lu`; most of it
-  is the interpreter and libraries, as the 10³ and 10⁴ rows show.
+  is the interpreter and libraries, as the 10³ and 10⁴ columns show.
 * The 10⁶ and 10⁷ columns and {term}`CUDA` wait for the benchmark machine
   ([#2](https://github.com/jameshorine/torchspreg/issues/2)) and CUDA
   validation ([#48](https://github.com/jameshorine/torchspreg/issues/48)),
