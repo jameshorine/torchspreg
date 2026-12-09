@@ -30,7 +30,14 @@ is the setting of {cite:t}`baller2001`.
 contiguous US. We keep the South:
 
 ```{code-cell} ipython3
+:tags: [remove-cell]
+# Hidden setup: dependencies raise FutureWarnings unrelated to this page.
 import warnings
+
+warnings.filterwarnings("ignore", category=FutureWarning)
+```
+
+```{code-cell} ipython3
 
 import geopandas as gpd
 import libpysal
@@ -41,7 +48,6 @@ from libpysal.graph import Graph
 import figstyle
 import torchspreg
 
-warnings.filterwarnings("ignore", category=FutureWarning)
 figstyle.use()
 
 nat = gpd.read_file(libpysal.examples.get_path("NAT.shp"))

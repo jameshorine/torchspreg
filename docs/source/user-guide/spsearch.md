@@ -29,10 +29,20 @@ Each returns spreg's label and the final model. Every fit and test is the
 {term}`matrix-free` torchspreg counterpart, so a search runs at {term}`raster` scale.
 
 ```{code-cell} ipython3
+:tags: [remove-cell]
+# Hidden setup: dependencies raise FutureWarnings unrelated to this page.
+import warnings
+
+import numpy as np
+
+warnings.filterwarnings("ignore", category=FutureWarning)
+warnings.filterwarnings("ignore", category=np.exceptions.ComplexWarning)  # in spreg
+```
+
+```{code-cell} ipython3
 import contextlib
 import io
 import time
-import warnings
 
 import geopandas as gpd
 import libpysal
@@ -46,8 +56,6 @@ import figstyle
 import torchspreg
 from torchspreg import RasterWeights, dgp
 
-warnings.filterwarnings("ignore", category=FutureWarning)
-warnings.filterwarnings("ignore", category=np.exceptions.ComplexWarning)  # in spreg
 figstyle.use()
 
 gdf = gpd.read_file(libpysal.examples.get_path("columbus.shp"))

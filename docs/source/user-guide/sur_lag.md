@@ -33,7 +33,14 @@ the weights with the columns of all equations; nothing $n \times n$ is formed.
 | `regimes` | coefficients by {term}`regime <regimes>`; $\rho_g$ too with `regime_lag_sep=True` |
 
 ```{code-cell} ipython3
+:tags: [remove-cell]
+# Hidden setup: the contiguity graph has islands; each fit warns about them.
 import warnings
+
+warnings.filterwarnings("ignore")
+```
+
+```{code-cell} ipython3
 
 import geopandas as gpd
 import libpysal
@@ -42,7 +49,6 @@ from libpysal.graph import Graph
 import figstyle
 import torchspreg
 
-warnings.filterwarnings("ignore")  # islands in the contiguity graph
 figstyle.use()
 
 libpysal.examples.load_example("NCOVR")

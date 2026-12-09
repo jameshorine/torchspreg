@@ -28,6 +28,14 @@ recomputes the $nk$ weights on the device at each step; nothing $n \times n$
 is formed.
 
 ```{code-cell} ipython3
+:tags: [remove-cell]
+# Hidden setup: dependencies raise FutureWarnings unrelated to this page.
+import warnings
+
+warnings.filterwarnings("ignore", category=FutureWarning)
+```
+
+```{code-cell} ipython3
 import time
 import warnings
 
@@ -37,7 +45,6 @@ import spreg
 import torchspreg
 from torchspreg.nslx import fit_nslx, nslx_weights
 
-warnings.filterwarnings("ignore", category=FutureWarning)
 
 
 def simulate(n, alpha=3.0, k=8, seed=0):

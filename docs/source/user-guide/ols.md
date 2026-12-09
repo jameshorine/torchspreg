@@ -19,6 +19,14 @@ spatial diagnostics are {term}`matrix-free`, so they also run on a {term}`raster
 millions of cells.
 
 ```{code-cell} ipython3
+:tags: [remove-cell]
+# Hidden setup: dependencies raise FutureWarnings unrelated to this page.
+import warnings
+
+warnings.filterwarnings("ignore", category=FutureWarning)
+```
+
+```{code-cell} ipython3
 import contextlib
 import io
 import time
@@ -35,7 +43,6 @@ import figstyle
 import torchspreg
 from torchspreg import RasterWeights, dgp
 
-warnings.filterwarnings("ignore", category=FutureWarning)
 figstyle.use()
 
 gdf = gpd.read_file(libpysal.examples.get_path("columbus.shp"))

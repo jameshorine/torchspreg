@@ -34,6 +34,14 @@ NCOVR's `NAT.shp` {cite:p}`baller2001` holds the 3,085 counties of the
 contiguous US. `libpysal.examples.get_path` downloads it on first use:
 
 ```{code-cell} ipython3
+:tags: [remove-cell]
+# Hidden setup: dependencies raise FutureWarnings unrelated to this page.
+import warnings
+
+warnings.filterwarnings("ignore", category=FutureWarning)
+```
+
+```{code-cell} ipython3
 import contextlib
 import io
 import warnings
@@ -49,7 +57,6 @@ from scipy.sparse.csgraph import connected_components
 import figstyle
 import torchspreg
 
-warnings.filterwarnings("ignore", category=FutureWarning)
 figstyle.use()
 
 yname, xnames = "HR90", ["RD90", "PS90", "UE90", "DV90", "MA90"]
