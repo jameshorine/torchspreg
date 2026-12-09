@@ -33,10 +33,17 @@ blocks without forming the {term}`Kronecker product`.
 | {class}`~torchspreg.GM_ErrorRE` | random-effects spatial error by GM {cite:p}`kapoor2007` | `spreg.GM_ErrorRE` |
 
 ```{code-cell} ipython3
+:tags: [remove-cell]
+# Hidden setup: the contiguity graph has islands; each fit warns about them.
+import warnings
+
+warnings.filterwarnings("ignore")
+```
+
+```{code-cell} ipython3
 import contextlib
 import io
 import time
-import warnings
 
 import geopandas as gpd
 import libpysal
@@ -53,7 +60,6 @@ import figstyle
 import torchspreg
 from torchspreg import PanelOperator, RasterWeights
 
-warnings.filterwarnings("ignore")  # islands in the contiguity graph
 figstyle.use()
 
 libpysal.examples.load_example("NCOVR")

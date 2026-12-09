@@ -37,8 +37,15 @@ The error models also take `model="ma"`: $u + \lambda W u$.
 With a NumPy generator, the draws are spreg's, so the data match `spreg.dgp`:
 
 ```{code-cell} ipython3
-import time
+:tags: [remove-cell]
+# Hidden setup: dependencies raise FutureWarnings unrelated to this page.
 import warnings
+
+warnings.filterwarnings("ignore", category=FutureWarning)
+```
+
+```{code-cell} ipython3
+import time
 
 import geopandas as gpd
 import libpysal
@@ -51,7 +58,6 @@ from libpysal.graph import Graph
 import figstyle
 from torchspreg import RasterWeights, SpatialLag, dgp
 
-warnings.filterwarnings("ignore", category=FutureWarning)
 figstyle.use()
 
 gdf = gpd.read_file(libpysal.examples.get_path("columbus.shp"))

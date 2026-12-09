@@ -31,10 +31,17 @@ Each model has a `_Regimes` counterpart (e.g.
 {class}`~torchspreg.GMM_Error_Regimes` or `GMM_Error(regimes=...)`.
 
 ```{code-cell} ipython3
+:tags: [remove-cell]
+# Hidden setup: dependencies raise FutureWarnings unrelated to this page.
+import warnings
+
+warnings.filterwarnings("ignore", category=FutureWarning)
+```
+
+```{code-cell} ipython3
 import contextlib
 import io
 import time
-import warnings
 
 import geopandas as gpd
 import libpysal
@@ -48,7 +55,6 @@ import figstyle
 import torchspreg
 from torchspreg import RasterWeights, dgp
 
-warnings.filterwarnings("ignore", category=FutureWarning)
 figstyle.use()
 
 gdf = gpd.read_file(libpysal.examples.get_path("columbus.shp"))

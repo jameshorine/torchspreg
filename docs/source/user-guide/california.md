@@ -19,8 +19,15 @@ introduced: 20,640 California census block groups from the 1990 Census
 {cite:p}`pace1999data`.
 
 ```{code-cell} ipython3
-import time
+:tags: [remove-cell]
+# Hidden setup: dependencies raise FutureWarnings unrelated to this page.
 import warnings
+
+warnings.filterwarnings("ignore", category=FutureWarning)
+```
+
+```{code-cell} ipython3
+import time
 
 import geopandas as gpd
 import libpysal
@@ -31,7 +38,6 @@ import figstyle
 import torchspreg
 from torchspreg.datasets import california_housing
 
-warnings.filterwarnings("ignore", category=FutureWarning)
 figstyle.use()
 
 data = california_housing()  # downloads 537 kB once

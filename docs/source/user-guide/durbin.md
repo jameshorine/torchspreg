@@ -28,10 +28,17 @@ impact, and the difference the **indirect** ({term}`spillover <direct impact>`) 
 {cite:p}`lesage2009`. torchspreg computes them without forming $S_r$.
 
 ```{code-cell} ipython3
+:tags: [remove-cell]
+# Hidden setup: dependencies raise FutureWarnings unrelated to this page.
+import warnings
+
+warnings.filterwarnings("ignore", category=FutureWarning)
+```
+
+```{code-cell} ipython3
 import contextlib
 import io
 import time
-import warnings
 
 import geopandas as gpd
 import libpysal
@@ -44,7 +51,6 @@ import figstyle
 import torchspreg
 from torchspreg import RasterWeights, dgp
 
-warnings.filterwarnings("ignore", category=FutureWarning)
 figstyle.use()
 
 gdf = gpd.read_file(libpysal.examples.get_path("columbus.shp"))

@@ -31,7 +31,14 @@ and `"mc"` for large $n$. The `vm` traces are dense for $n \le 5000$, else
 log-determinant derivatives and {term}`Hutchinson <Hutchinson estimator>` {term}`probes <probe>` shared by the equations.
 
 ```{code-cell} ipython3
+:tags: [remove-cell]
+# Hidden setup: the contiguity graph has islands; each fit warns about them.
 import warnings
+
+warnings.filterwarnings("ignore")
+```
+
+```{code-cell} ipython3
 
 import geopandas as gpd
 import libpysal
@@ -43,7 +50,6 @@ from libpysal.graph import Graph
 import figstyle
 import torchspreg
 
-warnings.filterwarnings("ignore")  # islands in the contiguity graph
 figstyle.use()
 
 libpysal.examples.load_example("NCOVR")
