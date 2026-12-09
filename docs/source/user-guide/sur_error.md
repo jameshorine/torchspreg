@@ -103,4 +103,5 @@ pd.DataFrame(
   $-\infty$). torchspreg fits each equation; `spreg_compat=True` reproduces
   spreg.
 - `method="cheb"` with three equations on a $10^6$-cell {term}`raster` runs in the
-  scale benchmarks (`benchmarks/scale/test_sur.py`), on the CPU and on {term}`MPS`.
+  scale benchmarks (`benchmarks/scale/test_sur.py`), on the CPU, on {term}`MPS`
+  and on {term}`CUDA` (a T4, [#228](https://github.com/jameshorine/torchspreg/issues/228)).

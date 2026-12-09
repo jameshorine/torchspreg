@@ -56,15 +56,27 @@ def _fit(model: str, y, x, w, **kw):
         return cls(y, x, w, **kw)
 
 
-def _table(rows: list[dict], cols: list[str]) -> str:
+def _table(rows: list[dict], cols: dict) -> str:
+    """Markdown table; ``cols`` maps each header to a row formatter."""
     lines = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
-    lines += ["| " + " | ".join(str(r.get(c, "")) for c in cols) + " |" for r in rows]
+    lines += ["| " + " | ".join(f(r) for f in cols.values()) + " |" for r in rows]
     return "\n".join(lines)
 
 
-def _write(out: str, payload: dict) -> None:
+def _gib(v) -> str:
+    return "—" if v is None else f"{v:.2f}"
+
+
+def _ok(r) -> str:
+    return "pass" if r["ok"] else "FAIL"
+
+
+def _write(out: str, payload: dict, cols: dict) -> None:
+    """Save numeric rows plus the formatted table (printed and saved as ``table``)."""
+    payload["table"] = _table(payload["rows"], cols)
+    print("\n" + payload["table"])
     Path(out).parent.mkdir(parents=True, exist_ok=True)
-    Path(out).write_text(json.dumps(payload, indent=2, default=str))
+    Path(out).write_text(json.dumps(payload, indent=2, default=str) + "\n")
 
 
 def cmd_env(args) -> None:
@@ -93,7 +105,8 @@ def cmd_env(args) -> None:
         ).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         env["nvidia_smi"] = None
-    _write(args.out, env)
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.out).write_text(json.dumps(env, indent=2, default=str) + "\n")
     keys = (
         "gpu",
         "cuda_device",
@@ -142,19 +155,28 @@ def cmd_precision(args) -> None:
                     d = float(np.max(np.abs(r.betas.ravel() - b_ref) / se_ref))
                     rows.append(
                         {
-                            "n": f"{n:,}",
+                            "n": n,
                             "model": model,
                             "method": method,
                             "dtype": dt,
                             "reference": ref_label,
-                            "spatial": f"{float(r.betas.ravel()[-1]):.5f}",
-                            "max |diff| / SE": f"{d:.3f}",
-                            "ok": "pass" if d <= TOL_SE else "FAIL",
+                            "spatial": float(r.betas.ravel()[-1]),
+                            "max_diff_se": d,
+                            "ok": d <= TOL_SE,
                         }
                     )
                     print(rows[-1], flush=True)
-    print("\n" + _table(rows, list(rows[0])))
-    _write(args.out, {"device": args.device, "tol_se": TOL_SE, "rows": rows})
+    cols = {
+        "n": lambda r: f"{r['n']:,}",
+        "model": lambda r: r["model"],
+        "method": lambda r: r["method"],
+        "dtype": lambda r: r["dtype"],
+        "reference": lambda r: r["reference"],
+        "spatial": lambda r: f"{r['spatial']:.5f}",
+        "max |diff| / SE": lambda r: f"{r['max_diff_se']:.3f}",
+        "ok": _ok,
+    }
+    _write(args.out, {"device": args.device, "tol_se": TOL_SE, "rows": rows}, cols)
 
 
 def cmd_nn(args) -> None:
@@ -190,11 +212,11 @@ def cmd_nn(args) -> None:
         tol = 1e-3 if dt == "float32" else 1e-6
         rows.append(
             {
-                "check": "impacts (simple) vs CPU float64",
+                "check": "impacts",
                 "dtype": dt,
-                "value": f"max rel. diff {rel:.1e}",
-                "tolerance": f"{tol:.0e}",
-                "ok": "pass" if rel <= tol else "FAIL",
+                "max_rel_diff": rel,
+                "tolerance": tol,
+                "ok": rel <= tol,
             }
         )
 
@@ -216,19 +238,38 @@ def cmd_nn(args) -> None:
                 loss.backward()
                 opt.step()
         rho_gd = float(torch.tanh(r).detach())
-        gap = abs(rho_gd - float(np.ravel(dev.rho)[0]))
+        rho_ml = float(np.ravel(dev.rho)[0])
         rows.append(
             {
-                "check": f"nn: Adam, {args.epochs} epochs, rho vs ML_Lag",
+                "check": "nn",
                 "dtype": dt,
-                "value": f"{rho_gd:.5f} vs {float(np.ravel(dev.rho)[0]):.5f}",
-                "tolerance": "1e-02",
-                "ok": "pass" if gap <= 1e-2 else "FAIL",
+                "epochs": args.epochs,
+                "rho_nn": rho_gd,
+                "rho_ml": rho_ml,
+                "tolerance": 1e-2,
+                "ok": abs(rho_gd - rho_ml) <= 1e-2,
             }
         )
         print(rows[-2], rows[-1], sep="\n", flush=True)
-    print("\n" + _table(rows, list(rows[0])))
-    _write(args.out, {"device": args.device, "side": args.side, "rows": rows})
+
+    def label(r):
+        if r["check"] == "impacts":
+            return "impacts (simple) vs CPU float64"
+        return f"nn: Adam, {r['epochs']} epochs, rho vs ML_Lag"
+
+    def value(r):
+        if r["check"] == "impacts":
+            return f"max rel. diff {r['max_rel_diff']:.1e}"
+        return f"{r['rho_nn']:.5f} vs {r['rho_ml']:.5f}"
+
+    cols = {
+        "check": label,
+        "dtype": lambda r: r["dtype"],
+        "value": value,
+        "tolerance": lambda r: f"{r['tolerance']:.0e}",
+        "ok": _ok,
+    }
+    _write(args.out, {"device": args.device, "side": args.side, "rows": rows}, cols)
 
 
 def memory_fit(x, y, side, device, dtype):
@@ -262,17 +303,24 @@ def cmd_memory(args) -> None:
             gpu, host = out.get("cuda_peak_gib"), out.get("peak_memory_gib")
             rows.append(
                 {
-                    "n": f"{y.shape[0]:,}",
+                    "n": int(y.shape[0]),
                     "dtype": dt,
-                    "device peak (GiB)": "—" if gpu is None else f"{gpu:.2f}",
-                    "host peak (GiB)": f"{host:.2f}" if host else "—",
-                    "spatial": f"{out['spatial']:.5f}" if "spatial" in out else "—",
+                    "device_peak_gib": gpu,
+                    "host_peak_gib": host or None,
+                    "spatial": out.get("spatial"),
                     "note": out.get("skipped", ""),
                 }
             )
             print(rows[-1], flush=True)
-    print("\n" + _table(rows, list(rows[0])))
-    _write(args.out, {"device": args.device, "rows": rows})
+    cols = {
+        "n": lambda r: f"{r['n']:,}",
+        "dtype": lambda r: r["dtype"],
+        "device peak (GiB)": lambda r: _gib(r["device_peak_gib"]),
+        "host peak (GiB)": lambda r: _gib(r["host_peak_gib"]),
+        "spatial": lambda r: "—" if r["spatial"] is None else f"{r['spatial']:.5f}",
+        "note": lambda r: r["note"],
+    }
+    _write(args.out, {"device": args.device, "rows": rows}, cols)
 
 
 def main() -> None:

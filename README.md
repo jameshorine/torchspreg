@@ -119,8 +119,8 @@ torchspreg give the same estimates.
 Every estimator is tested against spreg on libpysal example data (columbus,
 baltim, NCOVR): attributes, summaries and tests, at rtol 1e-6 to 1e-8. The
 matrix-free methods are checked against the exact ones within their error
-bounds, `RasterWeights` against libpysal, and each model at n = 10⁶ on CPU and
-MPS. Where spreg has a known defect, torchspreg corrects it by default and
+bounds, `RasterWeights` against libpysal, and each model at n = 10⁶ on CPU,
+MPS and CUDA (a T4, [#228](https://github.com/jameshorine/torchspreg/issues/228)). Where spreg has a known defect, torchspreg corrects it by default and
 reproduces spreg with `spreg_compat=True`.
 
 ## Scope
