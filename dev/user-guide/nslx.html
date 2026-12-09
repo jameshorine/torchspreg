@@ -21,7 +21,7 @@
     
     
       
-        <title>Nonlinear SLX - torchspreg 0.1.5.dev1</title>
+        <title>Nonlinear SLX - torchspreg 0.1.5.dev3</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.5.dev1" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev1" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev3" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev3" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.5.dev1
+            torchspreg 0.1.5.dev3
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.5.dev1" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev1" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev3" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev3" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.5.dev1
+    torchspreg 0.1.5.dev3
   </label>
   
     <div class="md-nav__source">
@@ -1249,7 +1249,6 @@ is formed.</p>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torchspreg</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">torchspreg.nslx</span><span class="w"> </span><span class="kn">import</span> <span class="n">fit_nslx</span><span class="p">,</span> <span class="n">nslx_weights</span>
 
-<span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="ne">FutureWarning</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">simulate</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">3.0</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
@@ -1324,8 +1323,8 @@ analytic gradient is wrong. <code class="docutils literal notranslate"><span cla
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>betas     3.082335031656669e-08
-SE alpha  0.08431197460102355 spreg 0.13497064801012917 compat 0.13497065249300239
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>betas     6.923114304058231e-09
+SE alpha  0.08431197460102356 spreg 0.13497065163102454 compat 0.13497065249300236
 </code></pre></div>
 </div>
 </div>
@@ -1346,7 +1345,7 @@ SE alpha  0.08431197460102355 spreg 0.13497064801012917 compat 0.134970652493002
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 1,000,000 in 2.5 s; alpha = 2.993
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 1,000,000 in 2.4 s; alpha = 2.993
 </code></pre></div>
 </div>
 </div>

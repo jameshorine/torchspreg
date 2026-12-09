@@ -51,6 +51,14 @@ $$
 Every computation below runs on the CPU in {term}`float64 <dtype>` with fixed seeds:
 
 ```{code-cell} ipython3
+:tags: [remove-cell]
+# Hidden setup: dependencies raise FutureWarnings unrelated to this page.
+import warnings
+
+warnings.filterwarnings("ignore", category=FutureWarning)
+```
+
+```{code-cell} ipython3
 import contextlib
 import io
 import json
@@ -73,7 +81,6 @@ import torchspreg
 from torchspreg import RasterWeights, dgp, resolvent
 from torchspreg.nn import SpatialErrorNLL, SpatialLagNLL
 
-warnings.filterwarnings("ignore", category=FutureWarning)
 figstyle.use()
 DEVICE, DTYPE = "cpu", torch.float64
 timings = {}

@@ -30,8 +30,15 @@ FGLS iteration and first stage is then $(\sum k)$-sized algebra on the CPU,
 so iterating costs no further passes over the data.
 
 ```{code-cell} ipython3
-import time
+:tags: [remove-cell]
+# Hidden setup: the contiguity graph has islands; each fit warns about them.
 import warnings
+
+warnings.filterwarnings("ignore")
+```
+
+```{code-cell} ipython3
+import time
 
 import geopandas as gpd
 import libpysal
@@ -44,7 +51,6 @@ from libpysal.graph import Graph
 import figstyle
 import torchspreg
 
-warnings.filterwarnings("ignore")  # islands in the contiguity graph
 figstyle.use()
 
 libpysal.examples.load_example("NCOVR")

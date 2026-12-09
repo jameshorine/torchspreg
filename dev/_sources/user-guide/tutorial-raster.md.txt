@@ -41,6 +41,14 @@ same geography. The benchmark script
 uses the same code.
 
 ```{code-cell} ipython3
+:tags: [remove-cell]
+# Hidden setup: dependencies raise FutureWarnings unrelated to this page.
+import warnings
+
+warnings.filterwarnings("ignore", category=FutureWarning)
+```
+
+```{code-cell} ipython3
 import io
 import json
 import warnings
@@ -60,7 +68,6 @@ import figstyle
 import torchspreg
 from torchspreg import RasterWeights, SpatialError, SpatialLag, dgp, i_multipliers
 
-warnings.filterwarnings("ignore", category=FutureWarning)
 figstyle.use()
 
 

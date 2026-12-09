@@ -29,8 +29,15 @@ run one model per regime operator ({func}`~torchspreg.regimes.separate_ml`).
 Both accept the {term}`matrix-free` `"cheb"` and `"mc"` methods.
 
 ```{code-cell} ipython3
-import time
+:tags: [remove-cell]
+# Hidden setup: dependencies raise FutureWarnings unrelated to this page.
 import warnings
+
+warnings.filterwarnings("ignore", category=FutureWarning)
+```
+
+```{code-cell} ipython3
+import time
 
 import geopandas as gpd
 import libpysal
@@ -44,7 +51,6 @@ import figstyle
 import torchspreg
 from torchspreg import RasterWeights
 
-warnings.filterwarnings("ignore", category=FutureWarning)
 figstyle.use()
 
 gdf = gpd.read_file(libpysal.examples.get_path("columbus.shp"))

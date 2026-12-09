@@ -36,6 +36,14 @@ contiguous US, with each variable measured in four decades (suffixes `60`,
 `70`, `80`, `90`). `libpysal.examples.get_path` downloads it on first use:
 
 ```{code-cell} ipython3
+:tags: [remove-cell]
+# Hidden setup: dependencies raise FutureWarnings unrelated to this page.
+import warnings
+
+warnings.filterwarnings("ignore", category=FutureWarning)
+```
+
+```{code-cell} ipython3
 import contextlib
 import io
 import json
@@ -54,7 +62,6 @@ import figstyle
 import torchspreg
 from torchspreg import PanelOperator
 
-warnings.filterwarnings("ignore", category=FutureWarning)
 figstyle.use()
 
 decades = ["60", "70", "80", "90"]

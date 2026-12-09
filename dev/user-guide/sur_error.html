@@ -21,7 +21,7 @@
     
     
       
-        <title>Spatial error SUR - torchspreg 0.1.5.dev1</title>
+        <title>Spatial error SUR - torchspreg 0.1.5.dev3</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.5.dev1" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev1" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev3" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev3" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.5.dev1
+            torchspreg 0.1.5.dev3
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.5.dev1" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev1" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev3" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev3" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.5.dev1
+    torchspreg 0.1.5.dev3
   </label>
   
     <div class="md-nav__source">
@@ -1261,9 +1261,7 @@ and <code class="docutils literal notranslate"><span class="pre">&quot;mc&quot;<
 log-determinant derivatives and <a class="reference internal" href="../glossary.html#term-Hutchinson-estimator" title="Hutchinson estimator (glossary term)"><span class="xref std std-term">Hutchinson</span></a> <a class="reference internal" href="../glossary.html#term-probe" title="probe (glossary term)"><span class="xref std std-term">probes</span></a> shared by the equations.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
-
-<span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">libpysal</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -1273,7 +1271,6 @@ log-determinant derivatives and <a class="reference internal" href="../glossary.
 <span class="kn">import</span><span class="w"> </span><span class="nn">figstyle</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torchspreg</span>
 
-<span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">)</span>  <span class="c1"># islands in the contiguity graph</span>
 <span class="n">figstyle</span><span class="o">.</span><span class="n">use</span><span class="p">()</span>
 
 <span class="n">libpysal</span><span class="o">.</span><span class="n">examples</span><span class="o">.</span><span class="n">load_example</span><span class="p">(</span><span class="s2">"NCOVR"</span><span class="p">)</span>
@@ -1315,10 +1312,10 @@ S.D. dependent var  :      6.8251
 ------------------------------------------------------------------------------------
             Variable     Coefficient       Std.Error     z-Statistic     Probability
 ------------------------------------------------------------------------------------
-          Constant_1       4.0222859       0.3669218      10.9622441       0.0000000
+          Constant_1       4.0222860       0.3669218      10.9622443       0.0000000
                 PS80       0.8848964       0.1412908       6.2629455       0.0000000
-                UE80       0.4240285       0.0426795       9.9351694       0.0000000
-            lambda_1       0.5436199       0.0203623      26.6973055       0.0000000
+                UE80       0.4240285       0.0426795       9.9351693       0.0000000
+            lambda_1       0.5436199       0.0203623      26.6973084       0.0000000
 ------------------------------------------------------------------------------------
 
 SUMMARY OF EQUATION 2
@@ -1330,10 +1327,10 @@ S.D. dependent var  :      6.6403
 ------------------------------------------------------------------------------------
             Variable     Coefficient       Std.Error     z-Statistic     Probability
 ------------------------------------------------------------------------------------
-          Constant_2       3.0492303       0.3313997       9.2010664       0.0000000
-                PS90       1.1097263       0.1335259       8.3109440       0.0000000
-                UE90       0.4707568       0.0400410      11.7568778       0.0000000
-            lambda_2       0.5044546       0.0212989      23.6845499       0.0000000
+          Constant_2       3.0492303       0.3313997       9.2010662       0.0000000
+                PS90       1.1097263       0.1335259       8.3109438       0.0000000
+                UE90       0.4707568       0.0400410      11.7568776       0.0000000
+            lambda_2       0.5044546       0.0212989      23.6845489       0.0000000
 ------------------------------------------------------------------------------------
 
 
