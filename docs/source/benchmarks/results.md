@@ -385,6 +385,77 @@ Markdown(f"{d['model']}; {d['weights']}; f(x) = {d['f']}.\n\n"
          + table(["n", "device", "dtype", "setup", "ms / epoch (median)", "peak memory"], rows))
 ```
 
+(results-cuda-t4)=
+## CUDA on a T4 (preliminary)
+
+```{code-cell} ipython3
+:tags: [remove-input]
+
+import re
+import xml.etree.ElementTree as ET
+
+T4 = "colab-cuda-t4-2026-12-09"
+env = load(f"{T4}/env.json")
+Markdown(
+    f"**{env['gpu']}**, Google Colab · {T4[-10:]} · torchspreg 0.1.4 from PyPI, "
+    f"torch {env['packages']['torch']} (CUDA {env['torch_cuda']}) · "
+    f"[#228]({REPO}/issues/228) · [`{T4}/`]({REPO}/tree/main/benchmarks/results/{T4})"
+    "\n\n**Preliminary:** one fit per check; no timing, because Colab GPUs are "
+    "shared.")
+```
+
+Correctness and memory on CUDA, from the
+[validation notebook](https://github.com/jameshorine/torchspreg/blob/main/notebooks/colab_cuda_validation.ipynb).
+
+```{code-cell} ipython3
+:tags: [remove-input]
+
+
+def junit(name):
+    """Cases run, failed, and CUDA cases run, from a JUnit XML file."""
+    path = ROOT / "benchmarks" / "results" / T4 / name
+    cases = list(ET.parse(path).getroot().iter("testcase"))
+    failed = sum(c.find("failure") is not None or c.find("error") is not None
+                 for c in cases)
+    cuda = sum(bool(re.search(r"\[[^\]]*\bcuda\b", c.get("name", "")))
+               and c.find("skipped") is None for c in cases)
+    return f"{len(cases):,} run, {failed} failed ({cuda} `cuda` cases)"
+
+
+def val(x):
+    """A number from this run's formatted strings ("9,998,244", "0.48")."""
+    return float(str(x).replace(",", ""))
+
+
+prec = load(f"{T4}/precision.json")["rows"]
+nn = load(f"{T4}/nn.json")["rows"]
+cheb = max(val(r["max |diff| / SE"]) for r in prec if r["method"] == "cheb")
+sizes = " and ".join(sorted({r["n"] for r in prec}, key=val))
+impacts = max(float(r["value"].split()[-1]) for r in nn
+              if r["check"].startswith("impacts"))
+train = next(r for r in nn if r["check"].startswith("nn"))
+Markdown(table(["check", "result"], [
+    ["test suite", junit("tests.xml")],
+    ["scale checks", junit("scale.xml")],
+    ["`cheb`, float32 and float64, against CPU float64",
+     f"within {cheb:.3f} s.e. (n = {sizes}; lag and error)"],
+    ["impacts against CPU float64", f"max relative difference {impacts:.1e}"],
+    ["`torchspreg.nn` training (Adam)",
+     f"ρ̂ {train['value'].replace(' vs ', ' vs `ML_Lag` ')}"],
+]))
+```
+
+```{code-cell} ipython3
+:tags: [remove-input]
+
+mem = load(f"{T4}/memory.json")["rows"]
+peak = {(r["n"], r["dtype"]): r["device peak (GiB)"] for r in mem}
+ns = sorted({r["n"] for r in mem}, key=val)
+Markdown("Peak GPU memory (`torch.cuda.max_memory_allocated`), one `cheb` lag fit, "
+         "GiB:\n\n" + table(["n", "float32", "float64"],
+                             [[n, peak[n, "float32"], peak[n, "float64"]] for n in ns]))
+```
+
 (results-scale)=
 ## Scale checks
 
@@ -398,7 +469,7 @@ follow-up.
 | Run | Issue |
 |---|---|
 | full #2 protocol run, dedicated CPU box | [#2](https://github.com/jameshorine/torchspreg/issues/2) |
-| {term}`CUDA` | [#48](https://github.com/jameshorine/torchspreg/issues/48) |
+| {term}`CUDA` timing | [#48](https://github.com/jameshorine/torchspreg/issues/48) |
 | NYC block-level earnings | [#97](https://github.com/jameshorine/torchspreg/issues/97) |
 
 New machines are added here as sections; {doc}`design` and {doc}`setup` do

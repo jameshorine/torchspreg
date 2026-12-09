@@ -635,7 +635,7 @@ dist.map("{:#.3g}".format).rename_axis(["valid cells", "model"])
   is the interpreter and libraries, as the 10³ and 10⁴ columns show.
 * The 10⁶ and 10⁷ columns and {term}`CUDA` wait for the benchmark machine
   ([#2](https://github.com/jameshorine/torchspreg/issues/2)) and CUDA
-  validation ([#48](https://github.com/jameshorine/torchspreg/issues/48)),
+  timing ([#48](https://github.com/jameshorine/torchspreg/issues/48)),
   whose run replaces these laptop times. The load average at the end
   includes the benchmark's own threads.
 
