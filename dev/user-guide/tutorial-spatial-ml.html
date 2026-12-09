@@ -21,7 +21,7 @@
     
     
       
-        <title>Tutorial: the spatial likelihood as a PyTorch loss - torchspreg 0.1.4.dev19</title>
+        <title>Tutorial: the spatial likelihood as a PyTorch loss - torchspreg 0.1.4.dev24</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.4.dev19" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev19" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev24" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev24" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4.dev19
+            torchspreg 0.1.4.dev24
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.4.dev19" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev19" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev24" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev24" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4.dev19
+    torchspreg 0.1.4.dev24
   </label>
   
     <div class="md-nav__source">
@@ -1661,7 +1661,7 @@ specification as the reference. Every model on this page uses
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>check: max |gradient descent - ML_Lag| = 4.0e-10, max |ML_Lag - spreg| = 2.7e-12, both &lt; 1e-05; max |estimate - true| / SE = 1.46 &lt; 3: True
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>check: max |gradient descent - ML_Lag| = 4.1e-10, max |ML_Lag - spreg| = 4.9e-12, both &lt; 1e-05; max |estimate - true| / SE = 1.46 &lt; 3: True
 </code></pre></div>
 </div>
 </div>
@@ -1688,9 +1688,9 @@ specification as the reference. Every model on this page uses
 </div>
 </div>
 <div class="cell_output docutils container">
-<a class="reference internal image-reference" href="../_images/15d33d63e41b29d343b1a2f84e15e5d3e111212ae4b7fa347f28f07f5b6659c8.png"><img alt="../_images/15d33d63e41b29d343b1a2f84e15e5d3e111212ae4b7fa347f28f07f5b6659c8.png" height="351" src="../_images/15d33d63e41b29d343b1a2f84e15e5d3e111212ae4b7fa347f28f07f5b6659c8.png" width="1011" />
+<a class="reference internal image-reference" href="../_images/f6909eeff25c80a2dec8d2d7c2dbe30c655a1aa27b2a67d40f6c9cc9ef9b18fd.png"><img alt="../_images/f6909eeff25c80a2dec8d2d7c2dbe30c655a1aa27b2a67d40f6c9cc9ef9b18fd.png" height="351" src="../_images/f6909eeff25c80a2dec8d2d7c2dbe30c655a1aa27b2a67d40f6c9cc9ef9b18fd.png" width="1011" />
 </a>
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>gap below 1e-6 from epoch 199, at the rounding floor from epoch 328
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>gap below 1e-6 from epoch 199, at the rounding floor from epoch 329
 </code></pre></div>
 </div>
 </div>
@@ -1898,8 +1898,8 @@ true basis <span class="math notranslate nohighlight">\([\sin(2x_1), x_2^2]\)</s
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>MLP + rho: loss change over the last 100 steps -7.7
-MLP, no rho: loss change over the last 100 steps -7.2
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>MLP + rho: loss change over the last 100 steps -11.3
+MLP, no rho: loss change over the last 100 steps -7.0
 </code></pre></div>
 </div>
 </div>
@@ -1970,7 +1970,7 @@ from <span class="math notranslate nohighlight">\(x\)</span> and <span class="ma
       <th>MLP + rho</th>
       <td>0.497</td>
       <td>NaN</td>
-      <td>0.216</td>
+      <td>0.213</td>
       <td>0.601</td>
     </tr>
     <tr>
@@ -1984,7 +1984,7 @@ from <span class="math notranslate nohighlight">\(x\)</span> and <span class="ma
       <th>MLP, no rho</th>
       <td>0</td>
       <td>NaN</td>
-      <td>1.068</td>
+      <td>1.057</td>
       <td>0.7</td>
     </tr>
     <tr>
@@ -2024,7 +2024,7 @@ can be estimated from this sample. The check for MLP + <span class="math notrans
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>check: |rho - 0.5| = 0.003 &lt; 0.034; RMSE of f = 0.216 &lt; 0.242: True
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>check: |rho - 0.5| = 0.003 &lt; 0.034; RMSE of f = 0.213 &lt; 0.242: True
 ML_Lag (linear): rho is 6.8 SE from the true value
 </code></pre></div>
 </div>
@@ -2057,7 +2057,7 @@ linear model, but worse than MLP + <span class="math notranslate nohighlight">\(
 </div>
 </div>
 <div class="cell_output docutils container">
-<a class="reference internal image-reference" href="../_images/934d6db217fe6123818f0d23c2f4ba883e76836222ba5216ce29e4bd167cf51f.png"><img alt="../_images/934d6db217fe6123818f0d23c2f4ba883e76836222ba5216ce29e4bd167cf51f.png" height="371" src="../_images/934d6db217fe6123818f0d23c2f4ba883e76836222ba5216ce29e4bd167cf51f.png" width="1011" />
+<a class="reference internal image-reference" href="../_images/51853cd626efdd296675d2c95b7de3484e4f3fd95e10db04589aa7e69d678606.png"><img alt="../_images/51853cd626efdd296675d2c95b7de3484e4f3fd95e10db04589aa7e69d678606.png" height="371" src="../_images/51853cd626efdd296675d2c95b7de3484e4f3fd95e10db04589aa7e69d678606.png" width="1011" />
 </a>
 </div>
 </div>
@@ -2079,7 +2079,7 @@ linear model, but worse than MLP + <span class="math notranslate nohighlight">\(
 </div>
 </div>
 <div class="cell_output docutils container">
-<a class="reference internal image-reference" href="../_images/403415644a72699752649394e5f574522d5978e9270a236e4ad3b07067fe4f8d.png"><img alt="../_images/403415644a72699752649394e5f574522d5978e9270a236e4ad3b07067fe4f8d.png" height="371" src="../_images/403415644a72699752649394e5f574522d5978e9270a236e4ad3b07067fe4f8d.png" width="1111" />
+<a class="reference internal image-reference" href="../_images/8ee78b3fe1f19bb5171daa23ee3b308bda46cd48914102826a46902e901d3e9b.png"><img alt="../_images/8ee78b3fe1f19bb5171daa23ee3b308bda46cd48914102826a46902e901d3e9b.png" height="371" src="../_images/8ee78b3fe1f19bb5171daa23ee3b308bda46cd48914102826a46902e901d3e9b.png" width="1111" />
 </a>
 <div class="output text_html"><div>
 <style scoped>
@@ -2107,9 +2107,9 @@ linear model, but worse than MLP + <span class="math notranslate nohighlight">\(
   <tbody>
     <tr>
       <th>MLP + rho</th>
-      <td>0.98</td>
+      <td>0.99</td>
       <td>0.01</td>
-      <td>-0</td>
+      <td>0</td>
     </tr>
     <tr>
       <th>ML_Lag (linear)</th>
@@ -2121,7 +2121,7 @@ linear model, but worse than MLP + <span class="math notranslate nohighlight">\(
       <th>MLP, no rho</th>
       <td>1.12</td>
       <td>0.9</td>
-      <td>1.02</td>
+      <td>1.01</td>
     </tr>
   </tbody>
 </table>
@@ -2507,7 +2507,7 @@ stray output (#117, part 1) is discarded again.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>check: max |GD - ML_Lag| = 4.2e-08, max |ML_Lag - spreg| = 1.1e-10, |log L difference| = 0.0e+00, all &lt; 1e-05: True
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>check: max |GD - ML_Lag| = 4.2e-08, max |ML_Lag - spreg| = 1.2e-10, |log L difference| = 1.8e-12, all &lt; 1e-05: True
 </code></pre></div>
 </div>
 </div>
@@ -2535,8 +2535,8 @@ stray output (#117, part 1) is discarded again.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>lambda: gradient descent 0.326136696, ML_Error 0.326136697, spreg 0.326136737
-check: max |GD - ML_Error| = 5.9e-09, max |ML_Error - spreg| = 3.5e-07, both &lt; 1e-05: True
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>lambda: gradient descent 0.326136696, ML_Error 0.326136696, spreg 0.326136698
+check: max |GD - ML_Error| = 5.4e-09, max |ML_Error - spreg| = 1.6e-08, both &lt; 1e-05: True
 </code></pre></div>
 </div>
 </div>
@@ -2690,43 +2690,43 @@ is not what drives the spatial dependence.</p></li>
       <th>1. linear, simulated</th>
       <td>900</td>
       <td>600</td>
-      <td>0.221</td>
-      <td>0.369</td>
+      <td>0.23</td>
+      <td>0.383</td>
     </tr>
     <tr>
       <th>2. MLP + rho, simulated</th>
       <td>1600</td>
       <td>1500</td>
-      <td>1.305</td>
-      <td>0.87</td>
+      <td>1.811</td>
+      <td>1.208</td>
     </tr>
     <tr>
       <th>2. MLP, no rho, simulated</th>
       <td>1600</td>
       <td>1500</td>
-      <td>1.202</td>
-      <td>0.802</td>
+      <td>1.727</td>
+      <td>1.151</td>
     </tr>
     <tr>
       <th>3. linear, NCOVR</th>
       <td>3085</td>
       <td>1000</td>
-      <td>0.38</td>
-      <td>0.38</td>
+      <td>0.383</td>
+      <td>0.383</td>
     </tr>
     <tr>
       <th>3. linear error, NCOVR</th>
       <td>3085</td>
       <td>1000</td>
-      <td>0.442</td>
-      <td>0.442</td>
+      <td>0.433</td>
+      <td>0.433</td>
     </tr>
     <tr>
       <th>3. MLP + rho, NCOVR</th>
       <td>3085</td>
       <td>800</td>
-      <td>0.491</td>
-      <td>0.614</td>
+      <td>0.52</td>
+      <td>0.65</td>
     </tr>
   </tbody>
 </table>

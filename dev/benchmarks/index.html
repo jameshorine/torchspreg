@@ -21,7 +21,7 @@
     
     
       
-        <title>Benchmarks - torchspreg 0.1.4.dev19</title>
+        <title>Benchmarks - torchspreg 0.1.4.dev24</title>
       
     
     
@@ -81,7 +81,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.4.dev19" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev19" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev24" class="md-header__button md-logo" aria-label="torchspreg 0.1.4.dev24" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -94,7 +94,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4.dev19
+            torchspreg 0.1.4.dev24
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -296,12 +296,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.4.dev19" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev19" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.4.dev24" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4.dev24" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4.dev19
+    torchspreg 0.1.4.dev24
   </label>
   
     <div class="md-nav__source">
@@ -943,23 +943,45 @@ computation and <a class="reference external" href="https://github.com/pysal/spr
 <thead>
 <tr class="row-odd"><th class="head"><p>Data</p></th>
 <th class="head text-right"><p>n</p></th>
-<th class="head"><p>spreg <code class="docutils literal notranslate"><span class="pre">&quot;LU&quot;</span></code></p></th>
-<th class="head"><p>torchspreg</p></th>
+<th class="head"><p>Method</p></th>
+<th class="head text-right"><p>Time (s)</p></th>
+<th class="head text-right"><p>Peak memory (GiB)</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>California housing, spatial error</p></td>
 <td class="text-right"><p>20,640</p></td>
-<td><p>101 s, 10.1 GiB</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code>: 1.3 s, 0.36 GiB, same estimates</p></td>
+<td><p>spreg <code class="docutils literal notranslate"><span class="pre">&quot;LU&quot;</span></code></p></td>
+<td class="text-right"><p>101</p></td>
+<td class="text-right"><p>10.1</p></td>
 </tr>
-<tr class="row-odd"><td><p>simulated raster, spatial lag</p></td>
+<tr class="row-odd"><td><p></p></td>
+<td class="text-right"><p></p></td>
+<td><p>torchspreg <code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code></p></td>
+<td class="text-right"><p>1.3</p></td>
+<td class="text-right"><p>0.36</p></td>
+</tr>
+<tr class="row-even"><td><p>simulated raster, spatial lag</p></td>
 <td class="text-right"><p>1,000,000</p></td>
-<td><p>not run (dense n × n inverse)</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">&quot;cheb&quot;</span></code>: 6.4 s, 1.66 GiB (MPS, float32); 16 s, 1.46 GiB (CPU, float64)</p></td>
+<td><p>spreg <code class="docutils literal notranslate"><span class="pre">&quot;LU&quot;</span></code></p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+</tr>
+<tr class="row-odd"><td><p></p></td>
+<td class="text-right"><p></p></td>
+<td><p>torchspreg <code class="docutils literal notranslate"><span class="pre">&quot;cheb&quot;</span></code>, MPS, float32</p></td>
+<td class="text-right"><p>6.4</p></td>
+<td class="text-right"><p>1.66</p></td>
+</tr>
+<tr class="row-even"><td><p></p></td>
+<td class="text-right"><p></p></td>
+<td><p>torchspreg <code class="docutils literal notranslate"><span class="pre">&quot;cheb&quot;</span></code>, CPU, float64</p></td>
+<td class="text-right"><p>16</p></td>
+<td class="text-right"><p>1.46</p></td>
 </tr>
 </tbody>
 </table>
+<p>—: not run (spreg’s dense n × n inverse). On California housing, spreg and torchspreg give the same estimates.</p>
 </div>
 </div>
 <p><strong>Status: preliminary.</strong> Every result so far is from one Apple M2 laptop,
