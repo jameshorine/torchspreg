@@ -187,7 +187,7 @@ show(axes[2], y[:, 0], "y, window", label="y", signed=True)
 ## Weights
 
 `RasterWeights` stores no matrix: $Wy$ is the mean of shifted copies of the
-grid. Rook counts the 4 edge neighbours, queen also the 4 corners:
+grid (a {term}`stencil`). Rook counts the 4 edge neighbours, queen also the 4 corners:
 
 ```{code-cell} ipython3
 def describe(op):

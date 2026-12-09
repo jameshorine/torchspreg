@@ -15,7 +15,7 @@ guide:
 # Raster scale
 
 `RasterWeights` represents {term}`row-standardized` {term}`rook <rook contiguity>` or {term}`queen contiguity` on a grid as
-a stencil, so no {term}`weights matrix` is stored. Combined with the {term}`matrix-free`
+a {term}`stencil`, so no {term}`weights matrix` is stored. Combined with the {term}`matrix-free`
 {term}`Chebyshev log-determinant`, {term}`ML <maximum likelihood>` estimation scales to millions of cells.
 
 ```{code-cell} ipython3

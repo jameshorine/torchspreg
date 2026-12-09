@@ -21,7 +21,7 @@
     
     
       
-        <title>Glossary - torchspreg 0.1.5.dev3</title>
+        <title>Glossary - torchspreg 0.1.5.dev5</title>
       
     
     
@@ -81,7 +81,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="index.html" title="torchspreg 0.1.5.dev3" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev3" data-md-component="logo">
+    <a href="index.html" title="torchspreg 0.1.5.dev5" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev5" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -94,7 +94,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.5.dev3
+            torchspreg 0.1.5.dev5
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -296,12 +296,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="index.html" title="torchspreg 0.1.5.dev3" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev3" data-md-component="logo">
+    <a href="index.html" title="torchspreg 0.1.5.dev5" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev5" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.5.dev3
+    torchspreg 0.1.5.dev5
   </label>
   
     <div class="md-nav__source">
@@ -766,7 +766,9 @@ variable. The spatial lag model by 2SLS uses <span class="math notranslate nohig
 </dd>
 <dt id="term-Chebyshev-log-determinant">Chebyshev log-determinant<a class="headerlink" href="#term-Chebyshev-log-determinant" title="Link to this term">¶</a></dt><dd><p><code class="docutils literal notranslate"><span class="pre">method=&quot;cheb&quot;</span></code>: approximates the <a class="reference internal" href="#term-log-determinant" title="log-determinant (glossary term)"><span class="xref std std-term">log-determinant</span></a> by a Chebyshev
 polynomial series in <span class="math notranslate nohighlight">\(W\)</span>, with the traces estimated by random
-<a class="reference internal" href="#term-probe" title="probe (glossary term)"><span class="xref std std-term">probes</span></a>. <a class="reference internal" href="#term-matrix-free"><span class="xref std std-term">Matrix-free</span></a>.</p>
+<a class="reference internal" href="#term-probe" title="probe (glossary term)"><span class="xref std std-term">probes</span></a>. Each probe needs one product <span class="math notranslate nohighlight">\(Wx\)</span> per degree: by
+default 120 degrees × 32 probes = 3,840 products, each a <a class="reference internal" href="#term-stencil" title="stencil (glossary term)"><span class="xref std std-term">stencil</span></a>
+step on a <a class="reference internal" href="#term-raster" title="raster (glossary term)"><span class="xref std std-term">raster</span></a>. <a class="reference internal" href="#term-matrix-free"><span class="xref std std-term">Matrix-free</span></a>.</p>
 </dd>
 <dt id="term-Chow-test">Chow test<a class="headerlink" href="#term-Chow-test" title="Link to this term">¶</a></dt><dd><p>Tests whether coefficients differ across <a class="reference internal" href="#term-regimes" title="regimes (glossary term)"><span class="xref std std-term">regimes</span></a>.</p>
 </dd>
@@ -848,7 +850,7 @@ residuals, is similar at neighbouring units.</p>
 </dd>
 <dt id="term-operator">operator<a class="headerlink" href="#term-operator" title="Link to this term">¶</a></dt><dt id="term-weights-operator">weights operator<a class="headerlink" href="#term-weights-operator" title="Link to this term">¶</a></dt><dd><p>An object that computes <span class="math notranslate nohighlight">\(Wx\)</span> (and <span class="math notranslate nohighlight">\(W^\top x\)</span>) without storing <span class="math notranslate nohighlight">\(W\)</span> as a
 dense matrix, for example from a sparse matrix or a <a class="reference internal" href="#term-raster" title="raster (glossary term)"><span class="xref std std-term">raster</span></a>
-stencil.</p>
+<a class="reference internal" href="#term-stencil" title="stencil (glossary term)"><span class="xref std std-term">stencil</span></a>.</p>
 </dd>
 <dt id="term-queen-contiguity">queen contiguity<a class="headerlink" href="#term-queen-contiguity" title="Link to this term">¶</a></dt><dd><p>Neighbours share an edge or a corner. See <a class="reference internal" href="#term-rook-contiguity" title="rook contiguity (glossary term)"><span class="xref std std-term">rook contiguity</span></a>.</p>
 </dd>
@@ -856,8 +858,8 @@ stencil.</p>
 regressors.</p>
 </dd>
 <dt id="term-raster">raster<a class="headerlink" href="#term-raster" title="Link to this term">¶</a></dt><dd><p>A grid of cells, as in an image or satellite product. torchspreg builds its
-<a class="reference internal" href="#term-rook-contiguity" title="rook contiguity (glossary term)"><span class="xref std std-term">contiguity</span></a> weights from a stencil, so no <span class="math notranslate nohighlight">\(W\)</span> is
-stored.</p>
+<a class="reference internal" href="#term-rook-contiguity" title="rook contiguity (glossary term)"><span class="xref std std-term">contiguity</span></a> weights from a <a class="reference internal" href="#term-stencil" title="stencil (glossary term)"><span class="xref std std-term">stencil</span></a>, so no
+<span class="math notranslate nohighlight">\(W\)</span> is stored.</p>
 </dd>
 <dt id="term-regimes">regimes<a class="headerlink" href="#term-regimes" title="Link to this term">¶</a></dt><dd><p>Groups of observations, each with its own coefficients.</p>
 </dd>
@@ -877,6 +879,11 @@ neighbours’ outcomes.</p>
 </dd>
 <dt id="term-standard-error">standard error<a class="headerlink" href="#term-standard-error" title="Link to this term">¶</a></dt><dd><p>The estimated standard deviation of an estimate; the basis of z- and
 t-statistics and p-values.</p>
+</dd>
+<dt id="term-stencil">stencil<a class="headerlink" href="#term-stencil" title="Link to this term">¶</a></dt><dd><p>Computes <span class="math notranslate nohighlight">\(Wx\)</span> on a <a class="reference internal" href="#term-raster" title="raster (glossary term)"><span class="xref std std-term">raster</span></a> without storing <span class="math notranslate nohighlight">\(W\)</span>: shift the grid one
+cell in each neighbour direction, add the shifted copies, and divide each
+cell by its number of neighbours. One stencil step is one pass over the
+grid.</p>
 </dd>
 <dt id="term-SUR">SUR<a class="headerlink" href="#term-SUR" title="Link to this term">¶</a></dt><dt id="term-seemingly-unrelated-regressions">seemingly unrelated regressions<a class="headerlink" href="#term-seemingly-unrelated-regressions" title="Link to this term">¶</a></dt><dd><p>Several regression equations whose errors are correlated across
 equations, estimated jointly.</p>
