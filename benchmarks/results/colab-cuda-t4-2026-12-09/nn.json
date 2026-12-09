@@ -1,0 +1,34 @@
+{
+  "device": "cuda",
+  "side": 100,
+  "rows": [
+    {
+      "check": "impacts (simple) vs CPU float64",
+      "dtype": "float32",
+      "value": "max rel. diff 2.0e-06",
+      "tolerance": "1e-03",
+      "ok": "pass"
+    },
+    {
+      "check": "nn: Adam, 600 epochs, rho vs ML_Lag",
+      "dtype": "float32",
+      "value": "0.69722 vs 0.69722",
+      "tolerance": "1e-02",
+      "ok": "pass"
+    },
+    {
+      "check": "impacts (simple) vs CPU float64",
+      "dtype": "float64",
+      "value": "max rel. diff 2.3e-11",
+      "tolerance": "1e-06",
+      "ok": "pass"
+    },
+    {
+      "check": "nn: Adam, 600 epochs, rho vs ML_Lag",
+      "dtype": "float64",
+      "value": "0.69722 vs 0.69722",
+      "tolerance": "1e-02",
+      "ok": "pass"
+    }
+  ]
+}

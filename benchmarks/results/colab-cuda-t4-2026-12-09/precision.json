@@ -1,0 +1,166 @@
+{
+  "device": "cuda",
+  "tol_se": 0.25,
+  "rows": [
+    {
+      "n": "10,000",
+      "model": "lag",
+      "method": "cheb",
+      "dtype": "float32",
+      "reference": "lu, CPU float64",
+      "spatial": "0.69722",
+      "max |diff| / SE": "0.002",
+      "ok": "pass"
+    },
+    {
+      "n": "10,000",
+      "model": "lag",
+      "method": "cheb",
+      "dtype": "float64",
+      "reference": "lu, CPU float64",
+      "spatial": "0.69722",
+      "max |diff| / SE": "0.002",
+      "ok": "pass"
+    },
+    {
+      "n": "10,000",
+      "model": "lag",
+      "method": "mc",
+      "dtype": "float32",
+      "reference": "lu, CPU float64",
+      "spatial": "0.69705",
+      "max |diff| / SE": "0.034",
+      "ok": "pass"
+    },
+    {
+      "n": "10,000",
+      "model": "lag",
+      "method": "mc",
+      "dtype": "float64",
+      "reference": "lu, CPU float64",
+      "spatial": "0.69705",
+      "max |diff| / SE": "0.034",
+      "ok": "pass"
+    },
+    {
+      "n": "10,000",
+      "model": "error",
+      "method": "cheb",
+      "dtype": "float32",
+      "reference": "lu, CPU float64",
+      "spatial": "0.69287",
+      "max |diff| / SE": "0.005",
+      "ok": "pass"
+    },
+    {
+      "n": "10,000",
+      "model": "error",
+      "method": "cheb",
+      "dtype": "float64",
+      "reference": "lu, CPU float64",
+      "spatial": "0.69287",
+      "max |diff| / SE": "0.004",
+      "ok": "pass"
+    },
+    {
+      "n": "10,000",
+      "model": "error",
+      "method": "mc",
+      "dtype": "float32",
+      "reference": "lu, CPU float64",
+      "spatial": "0.69228",
+      "max |diff| / SE": "0.062",
+      "ok": "pass"
+    },
+    {
+      "n": "10,000",
+      "model": "error",
+      "method": "mc",
+      "dtype": "float64",
+      "reference": "lu, CPU float64",
+      "spatial": "0.69228",
+      "max |diff| / SE": "0.062",
+      "ok": "pass"
+    },
+    {
+      "n": "1,000,000",
+      "model": "lag",
+      "method": "cheb",
+      "dtype": "float32",
+      "reference": "cheb, CPU float64",
+      "spatial": "0.70028",
+      "max |diff| / SE": "0.000",
+      "ok": "pass"
+    },
+    {
+      "n": "1,000,000",
+      "model": "lag",
+      "method": "cheb",
+      "dtype": "float64",
+      "reference": "cheb, CPU float64",
+      "spatial": "0.70028",
+      "max |diff| / SE": "0.000",
+      "ok": "pass"
+    },
+    {
+      "n": "1,000,000",
+      "model": "lag",
+      "method": "mc",
+      "dtype": "float32",
+      "reference": "cheb, CPU float64",
+      "spatial": "0.70030",
+      "max |diff| / SE": "0.039",
+      "ok": "pass"
+    },
+    {
+      "n": "1,000,000",
+      "model": "lag",
+      "method": "mc",
+      "dtype": "float64",
+      "reference": "cheb, CPU float64",
+      "spatial": "0.70030",
+      "max |diff| / SE": "0.039",
+      "ok": "pass"
+    },
+    {
+      "n": "1,000,000",
+      "model": "error",
+      "method": "cheb",
+      "dtype": "float32",
+      "reference": "cheb, CPU float64",
+      "spatial": "0.70081",
+      "max |diff| / SE": "0.000",
+      "ok": "pass"
+    },
+    {
+      "n": "1,000,000",
+      "model": "error",
+      "method": "cheb",
+      "dtype": "float64",
+      "reference": "cheb, CPU float64",
+      "spatial": "0.70080",
+      "max |diff| / SE": "0.000",
+      "ok": "pass"
+    },
+    {
+      "n": "1,000,000",
+      "model": "error",
+      "method": "mc",
+      "dtype": "float32",
+      "reference": "cheb, CPU float64",
+      "spatial": "0.70087",
+      "max |diff| / SE": "0.073",
+      "ok": "pass"
+    },
+    {
+      "n": "1,000,000",
+      "model": "error",
+      "method": "mc",
+      "dtype": "float64",
+      "reference": "cheb, CPU float64",
+      "spatial": "0.70087",
+      "max |diff| / SE": "0.072",
+      "ok": "pass"
+    }
+  ]
+}
