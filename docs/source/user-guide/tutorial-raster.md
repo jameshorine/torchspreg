@@ -401,10 +401,12 @@ print(f"float32 on {device} against float64 on cpu, both cheb")
 pd.DataFrame(rows).T.style.format("{:.1e}")
 ```
 
-The recorded benchmark run (see {ref}`Timings <tutorial-raster-timings>`)
+The recorded benchmark run ([`tutorial-raster-small-apple-m2.json`](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/results/tutorial-raster-small-apple-m2.json); see {ref}`Timings <tutorial-raster-timings>`)
 holds `cheb` fits on MPS in float32 and on the CPU in float64 at each size:
 
 ```{code-cell} ipython3
+:tags: [remove-input]
+
 root = next(p for p in [Path.cwd(), *Path.cwd().parents]
             if (p / "benchmarks" / "results").is_dir())
 rec = json.loads((root / "benchmarks/results/tutorial-raster-small-apple-m2.json").read_text())
@@ -496,10 +498,13 @@ print(f"max: a cell with {card[top]} neighbours, each with "
 
 The page does not time large rasters. `benchmarks/tutorial_raster.py`
 times each backend in a fresh process ({ref}`protocol <tutorial-raster-protocol>`);
-its small configuration (10³ to 10⁵ cells, CPU and MPS) is recorded here.
+its small configuration (10³ to 10⁵ cells, CPU and MPS) is recorded in
+[`tutorial-raster-small-apple-m2.json`](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/results/tutorial-raster-small-apple-m2.json).
 First, the recorded rasters are this page's:
 
 ```{code-cell} ipython3
+:tags: [remove-input]
+
 recorded = {r["side"]: r for r in rec["design"]["rasters"]}
 print("same cells at each step:", all(
     recorded[s]["steps"] == steps[f"{s} x {s}"].to_dict() for s in (SMALL, STUDY)))
@@ -521,6 +526,8 @@ The script counts cells and weights at every size, 10⁶ and 10⁷ included,
 on the grid (no fit, no matrix):
 
 ```{code-cell} ipython3
+:tags: [remove-input]
+
 sizes = {}
 for r in rec["design"]["rasters"]:
     st = list(r["steps"].values())  # grid, land and islets, minus lake, gaps, isolated
@@ -542,48 +549,72 @@ pd.DataFrame(sizes, dtype=object).T
 ### Time and memory
 
 torchspreg times include building `RasterWeights`; spreg's libpysal W is
-built untimed. Time is the median and interquartile range (IQR) of the
-timed fits; memory is the process's peak. Lag model (error-model times are
-in the JSON):
+built untimed. Time is the median of the timed fits (the IQR is in the
+JSON); memory is the process's peak. Lag model (error-model times are in
+the JSON). "—": not measured, either beyond the method's size limit or
+pending: 10⁶ and 10⁷ cells
+([#2](https://github.com/jameshorine/torchspreg/issues/2)) and CUDA
+([#48](https://github.com/jameshorine/torchspreg/issues/48)):
 
 ```{code-cell} ipython3
-cols = ["full cpu", "ord cpu", "lu cpu", "cheb cpu", "mc cpu", "cheb mps", "spreg LU"]
-limits = rec["settings"]["limits"]  # largest n per backend in the full configuration
-table = {}
-for r in rec["results"]:
-    if r["model"] != "lag":
-        continue
-    row = table.setdefault(f"{r['n']:,}", {c: "" for c in cols})
-    if "skipped" in r:
-        row[r["label"]] = "not run: " + r["skipped"].split(" (")[0]
-    else:
-        row[r["label"]] = (f"{r['stats']['median']:.2f} s (IQR {r['stats']['iqr']:.2f}), "
-                           f"{r['peak_memory_gib']:.2f} GiB")
-for r in rec["design"]["rasters"]:
-    if not r["fitted"]:
-        table[f"{r['n']:,}"] = {
-            c: "pending (#2)" if r["n"] <= limits.get(c.split()[0], np.inf)
-            else f"not run: n > {limits[c.split()[0]]:,}" for c in cols}
-table = pd.DataFrame(table).T
-table["cheb cuda"] = "pending (#48)"
-table.index.name = "valid cells"
-table
+:tags: [remove-cell]
+
+lag = pd.DataFrame([{"method": r["label"], "n": r["n"], "time": r["stats"]["median"],
+                     "memory": r["peak_memory_gib"]}
+                    for r in rec["results"] if r["model"] == "lag" and "skipped" not in r])
+order = ["full cpu", "ord cpu", "lu cpu", "cheb cpu", "mc cpu", "cheb mps", "spreg LU"]
+sizes = sorted(r["n"] for r in rec["design"]["rasters"])
+
+
+def by_size(value):
+    t = lag.pivot(index="method", columns="n", values=value).reindex(order, columns=sizes)
+    t = t.map(lambda v: "—" if pd.isna(v) else f"{v:#.3g}")
+    return t.rename(columns="{:,}".format).rename_axis(index=None, columns="valid cells")
 ```
 
+Median time (s):
+
 ```{code-cell} ipython3
+:tags: [remove-input]
+
+by_size("time")
+```
+
+Peak memory (GiB):
+
+```{code-cell} ipython3
+:tags: [remove-input]
+
+by_size("memory")
+```
+
+Speed ratios at the largest recorded size (median times):
+
+```{code-cell} ipython3
+:tags: [remove-input]
+
 n5 = max(n for n, _, _ in by)
-for model in ("lag", "error"):
-    cpu, gpu, lu, mc = (by[n5, model, k]["stats"]["median"]
-                        for k in ("cheb cpu", "cheb mps", "lu cpu", "mc cpu"))
-    print(f"{model}, n = {n5:,}: lu / cheb cpu = {lu / cpu:.1f}x, mc cpu / cheb cpu = "
-          f"{mc / cpu:.1f}x, cheb cpu / cheb mps = {cpu / gpu:.1f}x")
+med = {(m, k): by[n5, m, k]["stats"]["median"] for m in ("lag", "error")
+       for k in ("cheb cpu", "cheb mps", "lu cpu", "mc cpu")}
+pd.DataFrame({m: {"lu cpu ÷ cheb cpu": med[m, "lu cpu"] / med[m, "cheb cpu"],
+                  "mc cpu ÷ cheb cpu": med[m, "mc cpu"] / med[m, "cheb cpu"],
+                  "cheb cpu ÷ cheb mps": med[m, "cheb cpu"] / med[m, "cheb mps"]}
+              for m in ("lag", "error")}).T.map("{:#.3g}".format).rename_axis(
+    index=None, columns=f"{n5:,} cells")
+```
+
+Largest distance from `lu`, in `lu`'s standard errors (every recorded
+equivalence check passed):
+
+```{code-cell} ipython3
+:tags: [remove-input]
+
+assert rec["equivalence"]["passed"]
 dist = pd.DataFrame({(f"{n_:,}", model): {
     lab: max(r["equivalence"]["d_spatial_in_se"], r["equivalence"]["max_d_beta_in_se"])
     for lab in ("cheb cpu", "cheb mps", "mc cpu") if (r := by[n_, model, lab])}
     for (n_, model, lab) in by if lab == "lu cpu"}).T
-print("every recorded check passed:", rec["equivalence"]["passed"])
-print("largest distance from lu, in lu's s.e.:")
-dist.rename_axis(["cells", "model"]).style.format("{:.4f}")
+dist.map("{:#.3g}".format).rename_axis(["valid cells", "model"])
 ```
 
 * At 10³ cells every method takes a fraction of a second, and the exact
@@ -594,8 +625,8 @@ dist.rename_axis(["cells", "model"]).style.format("{:.4f}")
 * `cheb`'s distance from `lu` does not fall steadily with size: it is
   largest at 10⁴ cells, still under 0.05 s.e.
 * Peak memory at 10⁵ cells is lower for `cheb` than for `lu`; most of it
-  is the interpreter and libraries, as the 10³ and 10⁴ rows show.
-* The 10⁶ and 10⁷ rows and the {term}`CUDA` column wait for the benchmark machine
+  is the interpreter and libraries, as the 10³ and 10⁴ columns show.
+* The 10⁶ and 10⁷ columns and {term}`CUDA` wait for the benchmark machine
   ([#2](https://github.com/jameshorine/torchspreg/issues/2)) and CUDA
   validation ([#48](https://github.com/jameshorine/torchspreg/issues/48)),
   whose run replaces these laptop times. The load average at the end
