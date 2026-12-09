@@ -588,22 +588,33 @@ Peak memory (GiB):
 by_size("memory")
 ```
 
+Speed ratios at the largest recorded size (median times):
+
 ```{code-cell} ipython3
 :tags: [remove-input]
 
 n5 = max(n for n, _, _ in by)
-for model in ("lag", "error"):
-    cpu, gpu, lu, mc = (by[n5, model, k]["stats"]["median"]
-                        for k in ("cheb cpu", "cheb mps", "lu cpu", "mc cpu"))
-    print(f"{model}, n = {n5:,}: lu / cheb cpu = {lu / cpu:.1f}x, mc cpu / cheb cpu = "
-          f"{mc / cpu:.1f}x, cheb cpu / cheb mps = {cpu / gpu:.1f}x")
+med = {(m, k): by[n5, m, k]["stats"]["median"] for m in ("lag", "error")
+       for k in ("cheb cpu", "cheb mps", "lu cpu", "mc cpu")}
+pd.DataFrame({m: {"lu cpu ÷ cheb cpu": med[m, "lu cpu"] / med[m, "cheb cpu"],
+                  "mc cpu ÷ cheb cpu": med[m, "mc cpu"] / med[m, "cheb cpu"],
+                  "cheb cpu ÷ cheb mps": med[m, "cheb cpu"] / med[m, "cheb mps"]}
+              for m in ("lag", "error")}).T.map("{:#.3g}".format).rename_axis(
+    index=None, columns=f"{n5:,} cells")
+```
+
+Largest distance from `lu`, in `lu`'s standard errors (every recorded
+equivalence check passed):
+
+```{code-cell} ipython3
+:tags: [remove-input]
+
+assert rec["equivalence"]["passed"]
 dist = pd.DataFrame({(f"{n_:,}", model): {
     lab: max(r["equivalence"]["d_spatial_in_se"], r["equivalence"]["max_d_beta_in_se"])
     for lab in ("cheb cpu", "cheb mps", "mc cpu") if (r := by[n_, model, lab])}
     for (n_, model, lab) in by if lab == "lu cpu"}).T
-print("every recorded check passed:", rec["equivalence"]["passed"])
-print("largest distance from lu, in lu's s.e.:")
-dist.rename_axis(["cells", "model"]).style.format("{:.4f}")
+dist.map("{:#.3g}".format).rename_axis(["valid cells", "model"])
 ```
 
 * At 10³ cells every method takes a fraction of a second, and the exact
