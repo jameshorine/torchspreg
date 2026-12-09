@@ -1,0 +1,12 @@
+/* Great Tables follows the docs theme (light and dark) */
+:root, [data-md-color-scheme] {
+  --gt-font-family: var(--md-text-font-family);
+  --gt-color-background: transparent;
+  --gt-table-background-color: transparent;
+  --gt-color-foreground: var(--md-default-fg-color);
+  --gt-table-font-color: var(--md-default-fg-color);
+  --gt-table-font-color-light: var(--md-default-fg-color);
+  --gt-color-border: var(--md-default-fg-color--lightest);
+  --gt-color-border-strong: var(--md-default-fg-color--lighter);
+  --gt-color-stripe: var(--md-default-fg-color--lightest);
+}
