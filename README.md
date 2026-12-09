@@ -99,10 +99,16 @@ row-standardized W. Definitions and accuracy:
 Apple M2, each configuration in a fresh process; preliminary
 ([design, setup and all results](https://jameshorine.github.io/torchspreg/stable/benchmarks/index.html)):
 
-| data | n | spreg `"LU"` | torchspreg |
-|---|---:|---|---|
-| California housing¹, spatial error | 20,640 | 101 s, 10.1 GiB | `"lu"`: 1.3 s, 0.36 GiB, same estimates |
-| simulated raster, spatial lag | 10⁶ | not feasible | `"cheb"`: 6.4 s, 1.66 GiB (MPS, float32); 16 s, 1.46 GiB (CPU, float64) |
+| data | n | method | time (s) | peak memory (GiB) |
+|---|---:|---|---:|---:|
+| California housing¹, spatial error | 20,640 | spreg `"LU"` | 101 | 10.1 |
+| | | torchspreg `"lu"` | 1.3 | 0.36 |
+| simulated raster, spatial lag | 10⁶ | spreg `"LU"` | — | — |
+| | | torchspreg `"cheb"`, MPS, float32 | 6.4 | 1.66 |
+| | | torchspreg `"cheb"`, CPU, float64 | 16 | 1.46 |
+
+—: not feasible (spreg's dense n × n inverse). On California housing, spreg and
+torchspreg give the same estimates.
 
 ¹ Data: Pace (1999). Model: equation (8) of Pace & Barry (1997), with their
 4-nearest-neighbour weights.
