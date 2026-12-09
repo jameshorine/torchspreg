@@ -13,7 +13,7 @@ tutorial:
 
 # Tutorial: the spatial likelihood as a PyTorch loss
 
-The spatial lag model
+The {term}`spatial lag model`
 
 $$
 y = \rho W y + f(X) + \varepsilon, \qquad \varepsilon \sim N(0, \sigma^2 I),
@@ -31,21 +31,24 @@ trained with it by gradient descent.
 
 ## The loss
 
-With $\sigma^2$ profiled out, the loss is {cite:p}`anselin1988`
+For given $\rho$ and $f$, the $\sigma^2$ that maximizes the likelihood has a
+closed form, $\hat\sigma^2 = \tfrac{1}{n}\lVert y - \rho W y - f(X)\rVert^2$.
+Substituting it into the likelihood {term}`profiles out <concentrated likelihood>`
+$\sigma^2$, and the negative of what remains is the loss {cite:p}`anselin1988`
 
 $$
 \ell(\rho, f) = \tfrac{n}{2}\left[\log 2\pi + \log\left(\tfrac{1}{n}\lVert y - \rho W y - f(X)\rVert^2\right) + 1\right] - \log\lvert I - \rho W\rvert .
 $$
 
 - `method="ord"` computes the eigenvalues of $W$ once {cite:p}`ord1975`;
-  the log-determinant is then exact and cheap at every step.
-  `method="cheb"` is the matrix-free choice for large $n$ ({doc}`raster`).
-- $\rho$ must stay where $I - \rho W$ is invertible. For a row-standardized
+  the {term}`log-determinant` is then exact and cheap at every step.
+  `method="cheb"` is the {term}`matrix-free` choice for large $n$ ({doc}`raster`).
+- $\rho$ must stay where $I - \rho W$ is invertible. For a {term}`row-standardized`
   $W$ every eigenvalue has modulus at most 1 (real, in $[-1, 1]$, for
   contiguity weights), so $\rho = \tanh(r) \in (-1, 1)$ with an
   unconstrained $r$ always keeps $I - \rho W$ invertible.
 
-Every computation below runs on the CPU in float64 with fixed seeds:
+Every computation below runs on the CPU in {term}`float64 <dtype>` with fixed seeds:
 
 ```{code-cell} ipython3
 import contextlib
@@ -114,7 +117,7 @@ def linear(k):
 
 ### Weights
 
-A 30 × 30 raster with queen contiguity, row-standardized, zero diagonal:
+A 30 × 30 {term}`raster` with {term}`queen contiguity`, row-standardized, zero diagonal:
 
 ```{code-cell} ipython3
 op = RasterWeights(np.ones((30, 30), dtype=bool), contiguity="queen")
@@ -137,7 +140,7 @@ describe_weights(op.to_scipy())
 ```
 
 Corner cells have 3 neighbours, edge cells 5, interior cells 8. No cell is
-an island, so no island policy is needed.
+an {term}`island <isolate>`, so no island policy is needed.
 
 ### Data
 
@@ -162,8 +165,17 @@ print(tuple(X1.shape), tuple(y1.shape))
 
 ### Gradient descent against `ML_Lag`
 
-`ML_Lag` maximizes the same likelihood by a bounded one-dimensional search
-over $\rho$ ($\beta$ and $\sigma^2$ concentrated out). spreg runs the same
+`ML_Lag` maximizes the same likelihood with $f(X) = X\beta$, and also
+concentrates out $\beta$: for each $\rho$,
+$\hat\beta(\rho) = (X^\top X)^{-1} X^\top (I - \rho W) y$ and
+$\hat\sigma^2(\rho) = \tfrac{1}{n}\lVert (I - \rho W) y - X\hat\beta(\rho)\rVert^2$,
+which leaves the concentrated log-likelihood
+
+$$
+\ell_c(\rho) = -\tfrac{n}{2}\left[\log 2\pi + \log\hat\sigma^2(\rho) + 1\right] + \log\lvert I - \rho W\rvert ,
+$$
+
+maximized by a bounded one-dimensional search over $\rho$. spreg runs the same
 specification as the reference. Every model on this page uses
 `method="ord"`. The loss below starts at $\beta = 0$, $\rho = 0$.
 
@@ -201,8 +213,34 @@ print(f"check: max |gradient descent - ML_Lag| = {d1:.1e}, max |ML_Lag - spreg| 
 assert ok1
 ```
 
+The path of gradient descent to `ML_Lag`'s optimum:
+
+```{code-cell} ipython3
+FLOOR = 1e-12  # below this the gap is floating-point rounding
+gap1 = np.maximum(np.abs(np.array(hist1["loss"]) + ml1.logll), FLOOR)
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.4), layout="constrained")
+ax[0].plot(hist1["rho"], label="gradient descent")
+ax[0].axhline(ml1.rho, color=figstyle.INK, ls="--", lw=1, label="ML_Lag ρ̂")
+ax[0].set(xlabel="epoch", ylabel="ρ", title="ρ over epochs")
+ax[0].legend()
+ax[1].semilogy(gap1)
+ax[1].axhline(FLOOR, color=figstyle.INK_2, ls=":", lw=1)
+ax[1].text(600, FLOOR * 3, "rounding floor", ha="right", color=figstyle.INK_2, fontsize=8)
+ax[1].set(xlabel="epoch", ylabel="|loss − (−log L of ML_Lag)|",
+          title="Gap to the ML_Lag log-likelihood")
+plt.show()
+print(f"gap below 1e-6 from epoch {int(np.argmax(gap1 < 1e-6))}, "
+      f"at the rounding floor from epoch {int(np.argmax(gap1 <= FLOOR))}")
+```
+
+- $\rho$ overshoots to about 0.7 in the first epochs, while $\beta$ is far
+  from its optimum, then settles on the $\hat\rho$ of `ML_Lag` by about
+  epoch 150.
+- The gap to the `ML_Lag` log-likelihood falls geometrically, about four orders of magnitude
+  per 100 epochs, until it reaches floating-point rounding (printed).
+
 Gradient descent, torchspreg and spreg agree to well within the tolerance,
-and every estimate is within 3 standard errors of its true value. The fixed
+and every estimate is within 3 {term}`standard errors <standard error>` of its true value. The fixed
 seeds make the run reproducible: training again gives the same numbers bit
 for bit:
 
@@ -258,12 +296,30 @@ x2h, y2h = simulate(20)    # held-out map
 describe_weights(op2.to_scipy())
 ```
 
+The training map:
+
+```{code-cell} ipython3
+fig, ax = plt.subplots(1, 4, figsize=(12, 3.2), layout="constrained")
+panels = [(x2[:, 0], "$x_1$", True), (x2[:, 1], "$x_2$", True),
+          (f_true(x2), "true $f(x)$", False), (y2.ravel(), "$y$", False)]
+for a, (v, title, signed) in zip(ax, panels, strict=True):
+    figstyle.raster(a, op2.unflatten(v.numpy()), label="", title=title, signed=signed)
+plt.show()
+```
+
+- $x_1$ and $x_2$ form patches a few cells wide: the $(I - 0.8W)^{-1}$
+  smoothing.
+- $f$ follows the covariates' patches. $y$ adds the spatial multiplier
+  $(I - \rho W)^{-1}$: its values are larger (mean about twice that of $f$
+  at $\rho = 0.5$) and its patches broader.
+- Each panel has its own colour scale.
+
 ### Three models
 
 | Model | Mean | Spatial term |
 |---|---|---|
-| MLP + $\rho$ | MLP, 2 → 32 → 32 → 1, tanh | $\rho = \tanh(r)$, trained |
-| `ML_Lag` | $X\beta$ | $\rho$ by ML |
+| {term}`MLP` + $\rho$ | MLP, 2 → 32 → 32 → 1, tanh | $\rho = \tanh(r)$, trained |
+| `ML_Lag` | $X\beta$ | $\rho$ by {term}`ML <maximum likelihood>` |
 | MLP, no $\rho$ | same MLP | none ($\rho = 0$) |
 
 Both networks start from the same weights (seed 0) and take 1500 Adam steps
@@ -428,6 +484,16 @@ No county is removed. The outcome is not transformed:
 nat[[yname, *xnames]].describe().T[["mean", "std", "min", "max"]].round(2)
 ```
 
+```{code-cell} ipython3
+figstyle.choropleth(nat, yname, label="Homicides per 100,000 (1990)",
+                    scheme="FisherJenks");
+```
+
+Homicide rates are highest across the South, from the Carolinas to Texas,
+and in parts of the Southwest. A fifth of the
+counties have no homicide in the period, so the classes are natural breaks
+(Fisher–Jenks), not quantiles.
+
 ### Weights
 
 Queen contiguity, row-standardized:
@@ -485,7 +551,7 @@ print(f"check: max |GD - ML_Lag| = {d_gd:.1e}, max |ML_Lag - spreg| = {d_sp:.1e}
 assert ok3
 ```
 
-The spatial error counterpart, $y = X\beta + u$ with $u = \lambda W u +
+The {term}`spatial error <spatial error model>` counterpart, $y = X\beta + u$ with $u = \lambda W u +
 \varepsilon$, uses `SpatialErrorNLL` and reproduces `ML_Error` the same way:
 
 ```{code-cell} ipython3
@@ -535,6 +601,24 @@ print(f"MLP + rho: loss change over the last 100 steps "
 res3.astype({"parameters": int}).round(3)
 ```
 
+Where the network's $f$ departs from the linear $X\hat\beta$ of `ML_Lag`
+(both before the spatial multiplier):
+
+```{code-cell} ipython3
+with torch.no_grad():
+    f_net3 = net3(Z3).numpy().ravel()
+xb3 = ml3.betas[0, 0] + x3 @ ml3.betas[1:-1, 0]
+d3 = f_net3 - xb3
+figstyle.diverging_map(nat, d3, label="network f − linear Xβ",
+                       title="Nonlinear part of the mean");
+print(f"network f − linear Xβ: s.d. {d3.std():.2f}, range {d3.min():.1f} to {d3.max():.1f} "
+      f"(HR90 s.d. {y3.std():.2f})")
+```
+
+- The departures are small next to the spread of `HR90` (printed s.d.).
+- Most counties are within half a standard deviation of the linear mean; the
+  largest are scattered single counties and small groups, not whole regions.
+
 - In-sample, the network gains more log-likelihood than its extra parameters
   cost in AIC. This suggests a nonlinear relation, no more: the Gaussian
   likelihood ignores the skew of `HR90`, and a held-out check needs a spatial
@@ -554,7 +638,7 @@ tt.astype({"n": int, "epochs": int}).round(3)
 
 `benchmarks/spatial_ml_devices.py` times the part 2 model (with the
 matrix-free `method="cheb"`) on larger rasters, on the CPU and on the Apple
-GPU (MPS, float32 only), each configuration in a fresh process. Recorded
+GPU ({term}`MPS`, float32 only), each configuration in a fresh process. Recorded
 results:
 
 ```{code-cell} ipython3
@@ -564,7 +648,15 @@ print(f"{rec['environment']['cpu']}, torch {rec['environment']['packages']['torc
       f"{rec['design']['timed_epochs']} timed epochs after {rec['design']['warmup_epochs']}")
 dev = pd.DataFrame(rec["results"])
 dev["ms / epoch"] = 1e3 * dev["epoch_median_s"]
-dev[["n", "device", "dtype", "setup_s", "ms / epoch", "peak_memory_gib"]].round(2)
+fig, ax = plt.subplots(figsize=(6.5, 3.8), layout="constrained")
+for (device, dtype), g in dev.groupby(["device", "dtype"], sort=False):
+    ax.loglog(g["n"], g["ms / epoch"], "o-", label=f"{device.upper()}, {dtype}")
+ax.set(xlabel="cells n", ylabel="ms per epoch (median)", title="Time per epoch")
+ax.legend()
+plt.show()
+dev = dev.rename(columns={"setup_s": "setup (s)", "peak_memory_gib": "peak memory (GiB)"})
+dev["n"] = dev["n"].map("{:,}".format)
+dev.set_index(["n", "device", "dtype"])[["setup (s)", "ms / epoch", "peak memory (GiB)"]].round(2)
 ```
 
 - At 1,600 cells the CPU is faster than MPS in both dtypes.

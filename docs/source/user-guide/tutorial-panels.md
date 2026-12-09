@@ -19,11 +19,11 @@ tutorial answers both with four decades of county homicide rates:
 
 | Step | Class |
 |---|---|
-| Pooled OLS, tests for unit effects and spatial error | {class}`~torchspreg.PooledOLS`, {func}`~torchspreg.BSK_tests` |
-| Fixed effects, spatial lag and error | {class}`~torchspreg.ML_LagFE`, {class}`~torchspreg.ML_ErrorFE` |
-| Random effects, spatial lag and error | {class}`~torchspreg.ML_LagRE`, {class}`~torchspreg.ML_ErrorRE` |
+| Pooled {term}`OLS`, tests for unit effects and {term}`spatial error <spatial error model>` | {class}`~torchspreg.PooledOLS`, {func}`~torchspreg.BSK_tests` |
+| {term}`Fixed effects`, {term}`spatial lag <spatial lag model>` and error | {class}`~torchspreg.ML_LagFE`, {class}`~torchspreg.ML_ErrorFE` |
+| {term}`Random effects`, spatial lag and error | {class}`~torchspreg.ML_LagRE`, {class}`~torchspreg.ML_ErrorRE` |
 | Pooled spatial error | {class}`~torchspreg.ML_ErrorPooled` |
-| GM alternatives to ML | {class}`~torchspreg.GM_ErrorPooled`, {class}`~torchspreg.GM_ErrorRE` |
+| {term}`GM <GMM>` alternatives to {term}`ML <maximum likelihood>` | {class}`~torchspreg.GM_ErrorPooled`, {class}`~torchspreg.GM_ErrorRE` |
 | Fixed or random effects | {func}`~torchspreg.panel_Hausman` |
 
 Every fit is checked against spreg at the end. Neither package has a pooled
@@ -50,13 +50,16 @@ import pandas as pd
 import spreg
 from libpysal.graph import Graph
 
+import figstyle
 import torchspreg
 from torchspreg import PanelOperator
 
 warnings.filterwarnings("ignore", category=FutureWarning)
+figstyle.use()
 
 decades = ["60", "70", "80", "90"]
 names = ["HR", "RD", "PS", "UE", "DV", "MA"]
+libpysal.examples.load_example("NCOVR")  # downloads once
 nat = gpd.read_file(libpysal.examples.get_path("NAT.shp"))
 steps = {"read NAT.shp": len(nat)}
 nat = nat.dropna(subset=[f"{v}{d}" for v in names for d in decades])
@@ -123,7 +126,7 @@ fixed effects estimate its coefficient from little information.
 
 ## Weights
 
-Queen contiguity on all 3,085 counties, row-standardized (zero diagonal):
+{term}`Queen contiguity` on all 3,085 counties, {term}`row-standardized` (zero diagonal):
 
 ```{code-cell} ipython3
 w = Graph.build_contiguity(nat, rook=False).transform("r")
@@ -136,7 +139,7 @@ pd.Series({
 }, name="value", dtype=object).to_frame()
 ```
 
-No county is an island, so no island policy is needed. The neighbour counts:
+No county is an {term}`island <isolate>`, so no island policy is needed. The neighbour counts:
 
 ```{code-cell} ipython3
 w.cardinalities.value_counts().sort_index().rename("counties").to_frame().T
@@ -144,7 +147,7 @@ w.cardinalities.value_counts().sort_index().rename("counties").to_frame().T
 
 The same $N \times N$ weights apply in every decade. The panel weights are
 $I_T \otimes W$; {class}`~torchspreg.PanelOperator` applies them to the
-$(N, T)$ blocks without forming the Kronecker product:
+$(N, T)$ blocks without forming the {term}`Kronecker product`:
 
 ```{code-cell} ipython3
 P = PanelOperator(w, T)
@@ -183,7 +186,7 @@ both. The conditional tests allow for the other effect:
 t0 = time.perf_counter()
 bsk = torchspreg.BSK_tests(pooled, w)  # refits RE and the pooled SEM as needed
 seconds["BSK_tests"] = time.perf_counter() - t0
-bsk
+figstyle.with_p(bsk.set_index("Test").rename_axis(None), "p-value")
 ```
 
 LM1, LM2 and the two conditional tests are standard normal with one-sided
@@ -221,7 +224,7 @@ conditions instead of the likelihood, so they have no log-likelihood.
 
 ## Pooled vs fixed vs random effects
 
-Coefficients (standard errors) of the five regressors and the spatial
+Coefficients ({term}`standard errors <standard error>`) of the five regressors and the spatial
 parameter; decade effects are left out:
 
 ```{code-cell} ipython3
@@ -254,8 +257,22 @@ def est(m, what):
 
 
 fe, re = models["FE error"], models["RE error"]
-pd.DataFrame({f"{what}, FE / RE": est(fe, what) / est(re, what)
-              for what in ("betas", "std_err")}).T.round(2)
+pd.DataFrame({f"{label}, FE / RE": est(fe, what) / est(re, what)
+              for what, label in (("betas", "coefficients"), ("std_err", "std. errors"))}).T.round(2)
+```
+
+The error models' coefficients with 95% intervals: pooled and RE nearly
+coincide, while FE's sit apart, closer to zero or, for population structure,
+reversed and far less precise:
+
+```{code-cell} ipython3
+labels = {"RD": "Resource deprivation", "PS": "Population structure",
+          "UE": "Unemployment (%)", "DV": "Divorced males (%)",
+          "MA": "Median age (years)"}
+figstyle.coefficients(
+    {k: (est(models[k], "betas"), est(models[k], "std_err"))
+     for k in ("pooled error", "RE error", "FE error")},
+    names=[labels[v] for v in names[1:]], title="Spatial error models");
 ```
 
 - **Within vs between.** Pooled-error and RE-error estimates are close; FE
@@ -450,7 +467,7 @@ betas pass only with #41's atol: their largest relative difference, at
 
 Writing this page found one torchspreg defect, fixed in the same change:
 `BSK_tests` refitted the pooled spatial error model with an approximate
-log-determinant for $N$ above 3,000, so here its conditional RE test missed
+{term}`log-determinant` for $N$ above 3,000, so here its conditional RE test missed
 spreg's by more than the tolerance
 ([#121](https://github.com/jameshorine/torchspreg/issues/121)).
 
@@ -460,7 +477,7 @@ spreg's by more than the tolerance
   deprivation's and divorce's coefficients to about a third and reverse
   population structure's (from the 1% of its variance within counties); most
   of the pooled association is stable differences between counties.
-- **Fixed effects, spatial error.** The BSK tests find county effects and
+- **Fixed effects, spatial error.** The {term}`BSK tests` find county effects and
   spatial error correlation; the Hausman test rejects random effects (also on
   the five regressors alone); the FE
   error model has the higher log-likelihood of the two FE models.
@@ -473,6 +490,6 @@ spreg's by more than the tolerance
 
 | Topic | Page |
 |---|---|
-| Panel classes, layouts, and panels on rasters | {doc}`panels` |
-| Lag or error model, and impacts, on one cross-section | {doc}`tutorial` |
+| Panel classes, layouts, and panels on {term}`rasters <raster>` | {doc}`panels` |
+| Lag or error model, and {term}`impacts <direct impact>`, on one cross-section | {doc}`tutorial` |
 | GMM estimators | {doc}`gmm` |

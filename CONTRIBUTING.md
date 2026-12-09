@@ -74,6 +74,25 @@ figstyle.choropleth(gdf, "HR90", label="Homicides per 100,000")
 
 Label categories by name, never by code. Figures need no network at build time.
 
+The docs check fails on a missing or broken figure (#195): a plotting cell that
+raises fails the build, and [`docs/check_figures.py`](docs/check_figures.py)
+compares each page's figure count with its `EXPECTED` list and checks that every
+image resolves. Adding or removing a figure means updating `EXPECTED` in the same
+PR. Run it locally after `make -C docs html`:
+`python docs/check_figures.py docs/build/html`.
+
+### Tables
+
+pandas tables pick up the theme's table style from `_static/outputs.css` (#209). `figstyle.use()` sets 4 significant digits and thousands separators, so new tables need no `.round()`.
+
+- Show p-values with `figstyle.with_p(df, "p")`: floating-point zeros read `< 1e-16`, not `0`.
+- Label rows and columns by name, not by code (`robust LM lag`, not `rlm_lag`; no 0..n row index).
+- Regression reports (`print(model.summary)`) stay as fixed-width text.
+
+### Jargon
+
+Link each term's first use on a page to the glossary (`docs/source/glossary.md`, #186): {term}`raster`, or {term}`spatial lag <spatial lag model>` when the wording differs. Readers arrive at any page, so every page links its own first uses. Add new terms to the glossary. Where a term carries the argument, also define it in place (one line or the equation).
+
 Hotfix: `fix/N-slug` from `main`, PR into `main`, tag, then merge `main` back
 into `dev`. GitHub does not delete merged branches automatically, because
 that would delete `dev` when it is promoted (#150). Scale and performance claims are proved by `benchmarks/` on
@@ -190,7 +209,8 @@ pinned in `ci/313-oldest.yaml`.
 Releases are cut by tagging `vX.Y.Z` on `main` by hand, after `dev` is
 promoted and CI on `main` is green. The `release.yml` workflow
 builds the distributions, checks that `CITATION.cff` has the tag's version and
-date, publishes to PyPI through trusted publishing, and creates a GitHub
+date, waits for the owner to approve the `pypi` environment (Review deployments
+on the run, #108), publishes to PyPI through trusted publishing, and creates a GitHub
 release with generated notes (or attaches the files to a release already
 published from GitHub's Releases page, #183). A conda-forge recipe
 (staged-recipes) will follow the first PyPI release.

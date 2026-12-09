@@ -17,15 +17,15 @@ guide:
 {mod}`torchspreg.dgp` has the functions of `spreg.dgp`, with the same names,
 arguments and defaults. They return torch tensors, run on the device of the
 weights, simulate many replications at once, and never form an $n \times n$
-matrix, so they work at raster scale.
+matrix, so they work at {term}`raster` scale.
 
 | Model | $y$ | Function |
 |---|---|---|
-| OLS | $X\beta + u$ | {func}`~torchspreg.dgp.dgp_ols` |
-| SLX | $X\beta + WX\gamma + u$ | {func}`~torchspreg.dgp.dgp_slx` |
-| Spatial error | $X\beta + (I - \lambda W)^{-1} u$ | {func}`~torchspreg.dgp.dgp_sperror` |
-| Spatial lag | $(I - \rho W)^{-1}(X\beta + u)$ | {func}`~torchspreg.dgp.dgp_lag` |
-| Spatial Durbin | $(I - \rho W)^{-1}(X\beta + WX\gamma + u)$ | {func}`~torchspreg.dgp.dgp_spdurbin` |
+| {term}`OLS` | $X\beta + u$ | {func}`~torchspreg.dgp.dgp_ols` |
+| {term}`SLX` | $X\beta + WX\gamma + u$ | {func}`~torchspreg.dgp.dgp_slx` |
+| {term}`Spatial error <spatial error model>` | $X\beta + (I - \lambda W)^{-1} u$ | {func}`~torchspreg.dgp.dgp_sperror` |
+| {term}`Spatial lag <spatial lag model>` | $(I - \rho W)^{-1}(X\beta + u)$ | {func}`~torchspreg.dgp.dgp_lag` |
+| Spatial {term}`Durbin <spatial Durbin model>` | $(I - \rho W)^{-1}(X\beta + WX\gamma + u)$ | {func}`~torchspreg.dgp.dgp_spdurbin` |
 | SARAR | $(I - \rho W)^{-1}(X\beta + (I - \lambda W)^{-1} u)$ | {func}`~torchspreg.dgp.dgp_lagerr` |
 | General nesting | $(I - \rho W)^{-1}(X\beta + WX\gamma + (I - \lambda W)^{-1} u)$ | {func}`~torchspreg.dgp.dgp_gns` |
 | MESS {cite:p}`lesage2007` | $e^{-\alpha W}(X\beta + u)$, $\alpha = \ln(1 - \rho)$ | {func}`~torchspreg.dgp.dgp_mess` |

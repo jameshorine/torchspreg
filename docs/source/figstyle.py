@@ -46,8 +46,43 @@ DIVERGING = [
 US_ALBERS = "EPSG:5070"
 
 
+def number(v: float) -> str:
+    """Format a table value: 4 significant digits, thousands separators.
+
+    >>> [number(v) for v in (45.45909, 0.0051901, 1.0, 972931.0, 3.2e-11)]
+    ['45.46', '0.00519', '1', '972,931', '3.2e-11']
+    """
+    if not np.isfinite(v) or v == 0:
+        return f"{v:g}"
+    a = abs(v)
+    if a >= 1000:
+        return f"{v:,.0f}"
+    if a >= 1e-3:
+        return f"{v:.4g}"
+    return f"{v:.1e}"
+
+
+def pvalue(p: float) -> str:
+    """Format a p-value; below 1e-16 (floating-point zero) as ``< 1e-16``.
+
+    >>> [pvalue(p) for p in (0.0, 3.1e-11, 0.07974, float("nan"))]
+    ['< 1e-16', '3.1e-11', '0.07974', 'NaN']
+    """
+    if not np.isfinite(p):
+        return "NaN"  # as pandas shows missing values
+    return "< 1e-16" if p < 1e-16 else number(p)
+
+
+def with_p(df, *cols: str):
+    """Copy of ``df`` with p-value columns (default ``"p"``) shown by `pvalue`."""
+    return df.assign(**{c: df[c].map(pvalue) for c in cols or ("p",)})
+
+
 def use() -> None:
-    """Apply the house style and render inline figures at 2x."""
+    """Apply the house style: figures at 2x, table numbers via `number`."""
+    import pandas as pd
+
+    pd.set_option("display.float_format", number)
     mpl.rcParams.update(
         {
             "figure.facecolor": SURFACE,
@@ -166,7 +201,9 @@ def choropleth(
 
     if crs is not None:
         gdf = gdf.to_crs(crs)
-    values = np.asarray(gdf[column] if isinstance(column, str) else column, float)
+    values = np.asarray(
+        gdf[column] if isinstance(column, str) else column, float
+    ).ravel()
     bins = getattr(mapclassify, scheme)(values, k=k)
     colors = _pick(BLUES, k)
     ax = _map_axes(ax, figsize)
@@ -208,7 +245,7 @@ def diverging_map(
     """
     if crs is not None:
         gdf = gdf.to_crs(crs)
-    v = np.asarray(gdf[values] if isinstance(values, str) else values, float)
+    v = np.asarray(gdf[values] if isinstance(values, str) else values, float).ravel()
     s = v.std()
     cuts = np.array([-2.5, -1.5, -0.5, 0.5, 1.5, 2.5]) * s
     idx = np.searchsorted(cuts, v)

@@ -14,7 +14,7 @@ guide:
 
 # Differentiable spatial likelihoods
 
-The log-Jacobian $\log|I - \rho W|$ is differentiable with every method except
+The {term}`log-Jacobian <log-determinant>` $\log|I - \rho W|$ is differentiable with every method except
 `"lu"`. `torchspreg.nn.SpatialLagNLL` is the negative
 log-likelihood of
 
@@ -24,17 +24,19 @@ for **any** mean function $f$, such as a neural network, so spatial
 autocorrelation can be estimated jointly with a flexible model.
 
 ```{code-cell} ipython3
+import matplotlib.pyplot as plt
 import numpy as np
 import torch
 
+import figstyle
 from torchspreg import RasterWeights, SpatialLag, resolvent
 from torchspreg.nn import SpatialLagNLL
 
+figstyle.use()
 torch.manual_seed(0)
 rng = np.random.default_rng(0)
 op = RasterWeights(np.ones((60, 60), dtype=bool), contiguity="rook")
 n = op.n
-
 
 
 def smooth_field():
@@ -50,7 +52,7 @@ y = resolvent(op, rho_true, torch.from_numpy(f_true + 0.3 * rng.standard_normal(
 X = torch.from_numpy(x)
 ```
 
-A linear spatial lag model cannot represent $f$. Because the covariates are
+A linear {term}`spatial lag model` cannot represent $f$. Because the covariates are
 spatially smooth, the part of $f$ it misses is spatially autocorrelated too,
 and $\hat\rho$ absorbs it:
 
@@ -60,8 +62,8 @@ linear = SpatialLag(op, method="cheb").fit(y.numpy(), Xl)
 print(f"linear SAR: rho = {linear.spatial:.3f}  (true {rho_true})")
 ```
 
-Now fit a small MLP and $\rho$ jointly by gradient descent on the exact
-spatial likelihood ($\sigma^2$ is profiled out):
+Now fit a small {term}`MLP` and $\rho$ jointly by gradient descent on the exact
+spatial likelihood ($\sigma^2$ is {term}`profiled out <concentrated likelihood>`):
 
 ```{code-cell} ipython3
 net = torch.nn.Sequential(
@@ -72,11 +74,29 @@ raw_rho = torch.zeros((), dtype=torch.float64, requires_grad=True)
 nll = SpatialLagNLL(op, method="cheb")
 opt = torch.optim.Adam([*net.parameters(), raw_rho], lr=1e-2)
 
+path = []  # (loss, rho) at each step
 for step in range(1500):
     opt.zero_grad()
     loss = nll(y, net(X), torch.tanh(raw_rho))
     loss.backward()
     opt.step()
+    path.append((loss.item(), torch.tanh(raw_rho).item()))
 
 print(f"neural SAR: rho = {torch.tanh(raw_rho).item():.3f}  (true {rho_true})")
+```
+
+The loss flattens within a few hundred steps, and $\hat\rho$ settles at the
+true value, well below the linear model's inflated estimate:
+
+```{code-cell} ipython3
+loss_path, rho_path = np.array(path).T
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.4), layout="constrained")
+ax[0].plot(loss_path / n)
+ax[0].set(xlabel="step", ylabel="negative log-likelihood / n", title="Loss")
+ax[1].plot(rho_path, label="MLP + ρ")
+ax[1].axhline(rho_true, color=figstyle.INK, ls="--", lw=1, label="true ρ")
+ax[1].axhline(linear.spatial, color=figstyle.CATEGORICAL[1], ls=":", lw=1.5,
+              label="linear SAR")
+ax[1].set(xlabel="step", ylabel="ρ", title="ρ during training")
+ax[1].legend();
 ```

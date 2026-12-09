@@ -13,14 +13,14 @@ tutorial:
 
 # Tutorial: a raster from 10³ to 10⁷ cells
 
-This tutorial fits spatial lag and error models on a raster with nodata
+This tutorial fits {term}`spatial lag <spatial lag model>` and error models on a {term}`raster` with nodata
 cells, and asks what changes as the raster grows from 10³ to 10⁷ cells:
 
 1. simulate a masked raster with known parameters;
-2. build rook and queen weights and check them against libpysal;
+2. build {term}`rook <rook contiguity>` and {term}`queen <queen contiguity>` weights and check them against libpysal;
 3. check the estimators against spreg at 10³ cells;
-4. fit at 10⁵ cells: exact against Chebyshev, CPU against GPU;
-5. map the data, the fitted spatial lag and cell-level direct impacts;
+4. fit at 10⁵ cells: exact against {term}`Chebyshev <Chebyshev log-determinant>`, CPU against GPU;
+5. map the data, the fitted spatial lag and cell-level {term}`direct impacts <direct impact>`;
 6. read the recorded timings, 10³ to 10⁷ cells.
 
 ## The raster
@@ -81,7 +81,7 @@ def layers(side, seed=0):
 ```
 
 Preparation, step by step. A cell with no valid rook neighbour has no
-neighbours' average, so it is dropped (the island policy); islets of two or
+neighbours' average, so it is dropped (the {term}`island <isolate>` policy); islets of two or
 more cells stay, as separate components:
 
 ```{code-cell} ipython3
@@ -125,7 +125,7 @@ steps.join(removed.rename(columns=lambda c: f"removed ({c})"))
 | lag model | $y = (I - \rho W)^{-1}(X\beta + \varepsilon)$, $\rho = 0.7$ |
 | error model | $y = X\beta + (I - \lambda W)^{-1}\varepsilon$, $\lambda = 0.7$ |
 
-with $X = [1, x_1, x_2]$, $\beta = (1, 2, -1)$ and $W$ row-standardized rook
+with $X = [1, x_1, x_2]$, $\beta = (1, 2, -1)$ and $W$ {term}`row-standardized` rook
 contiguity. All variables are unitless. {mod}`torchspreg.dgp` draws from
 `numpy.random.default_rng(0)` and applies $(I - \rho W)^{-1}$ without a
 matrix ({doc}`simulation`):
@@ -205,7 +205,7 @@ pd.DataFrame({c: describe(RasterWeights(masks[STUDY], c))
 * No cell is isolated: the island policy dropped them.
 * Discs that fall on the island merge with it, and touching discs merge
   with each other; the rest are the islets above. Each component adds an
-  eigenvalue 1 to $W$ (and, for rook, $-1$); every log-determinant method
+  eigenvalue 1 to $W$ (and, for rook, $-1$); every {term}`log-determinant` method
   handles them exactly.
 * The other sizes are in the {ref}`table by size <tutorial-raster-sizes>`.
 
@@ -252,7 +252,7 @@ pd.DataFrame(rows)
 
 `ML_Lag` and `ML_Error` take spreg's arguments and accept a
 `RasterWeights` directly. Each log-determinant method is checked against
-spreg with the same method; spreg has no matrix-free method, so `cheb` and
+spreg with the same method; spreg has no {term}`matrix-free` method, so `cheb` and
 `mc` are checked against spreg's `LU`. spreg gets its own weights, built by
 libpysal from the study raster:
 
@@ -296,7 +296,7 @@ print("cheb, mc: estimates within 0.25 s.e. of spreg LU:",
 check.style.format("{:.1e}", subset=check.columns[3:])
 ```
 
-* The exact methods reproduce spreg, standard errors included.
+* The exact methods reproduce spreg, {term}`standard errors <standard error>` included.
 * `cheb` moves the estimates by far less than the 0.25 s.e. tolerance;
   `mc` moves them more.
 * 0.25 s.e. is the benchmark suite's rule for approximate log-determinants;
@@ -327,7 +327,7 @@ The likelihood needs $\log|I - \rho W|$ at every trial $\rho$:
 | `cheb` | Chebyshev series in traces of $W$ {cite:p}`pace2004` | linear in $n$ | any size; needs a symmetric pattern, as rook and queen are |
 | `mc` | Taylor series in traces of $W$ {cite:p}`barry1999` | linear in $n$ | any size; any row-standardized $W$ |
 
-`cheb` and `mc` estimate the traces from random probes
+`cheb` and `mc` estimate the traces from random {term}`probes <probe>`
 {cite:p}`hutchinson1990`, once per fit, on the fit's device. At 10⁵ cells
 the dense methods would need
 
@@ -342,7 +342,7 @@ the reference.
 ## Exact against Chebyshev at 10⁵ cells
 
 `SpatialLag` and `SpatialError` are the estimators behind `ML_Lag` and
-`ML_Error`; they take the weights operator and return the estimates and
+`ML_Error`; they take the {term}`weights operator` and return the estimates and
 standard errors without spreg's summary attributes:
 
 ```{code-cell} ipython3
@@ -374,7 +374,7 @@ est.round(4)
 
 ## On a GPU: float32
 
-Pass `device="mps"` (Apple silicon) or `device="cuda"`. MPS has no float64,
+Pass `device="mps"` (Apple silicon) or `device="cuda"`. {term}`MPS` has no {term}`float64 <dtype>`,
 so products with $W$ and the trace probes run in float32; the search over
 $\rho$ and the information matrix stay in float64 on the CPU. The cell
 below uses the GPU of the machine that builds the page; the published docs
@@ -401,10 +401,12 @@ print(f"float32 on {device} against float64 on cpu, both cheb")
 pd.DataFrame(rows).T.style.format("{:.1e}")
 ```
 
-The recorded benchmark run (see {ref}`Timings <tutorial-raster-timings>`)
+The recorded benchmark run ([`tutorial-raster-small-apple-m2.json`](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/results/tutorial-raster-small-apple-m2.json); see {ref}`Timings <tutorial-raster-timings>`)
 holds `cheb` fits on MPS in float32 and on the CPU in float64 at each size:
 
 ```{code-cell} ipython3
+:tags: [remove-input]
+
 root = next(p for p in [Path.cwd(), *Path.cwd().parents]
             if (p / "benchmarks" / "results").is_dir())
 rec = json.loads((root / "benchmarks/results/tutorial-raster-small-apple-m2.json").read_text())
@@ -496,10 +498,13 @@ print(f"max: a cell with {card[top]} neighbours, each with "
 
 The page does not time large rasters. `benchmarks/tutorial_raster.py`
 times each backend in a fresh process ({ref}`protocol <tutorial-raster-protocol>`);
-its small configuration (10³ to 10⁵ cells, CPU and MPS) is recorded here.
+its small configuration (10³ to 10⁵ cells, CPU and MPS) is recorded in
+[`tutorial-raster-small-apple-m2.json`](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/results/tutorial-raster-small-apple-m2.json).
 First, the recorded rasters are this page's:
 
 ```{code-cell} ipython3
+:tags: [remove-input]
+
 recorded = {r["side"]: r for r in rec["design"]["rasters"]}
 print("same cells at each step:", all(
     recorded[s]["steps"] == steps[f"{s} x {s}"].to_dict() for s in (SMALL, STUDY)))
@@ -521,6 +526,8 @@ The script counts cells and weights at every size, 10⁶ and 10⁷ included,
 on the grid (no fit, no matrix):
 
 ```{code-cell} ipython3
+:tags: [remove-input]
+
 sizes = {}
 for r in rec["design"]["rasters"]:
     st = list(r["steps"].values())  # grid, land and islets, minus lake, gaps, isolated
@@ -542,48 +549,72 @@ pd.DataFrame(sizes, dtype=object).T
 ### Time and memory
 
 torchspreg times include building `RasterWeights`; spreg's libpysal W is
-built untimed. Time is the median and interquartile range (IQR) of the
-timed fits; memory is the process's peak. Lag model (error-model times are
-in the JSON):
+built untimed. Time is the median of the timed fits (the IQR is in the
+JSON); memory is the process's peak. Lag model (error-model times are in
+the JSON). "—": not measured, either beyond the method's size limit or
+pending: 10⁶ and 10⁷ cells
+([#2](https://github.com/jameshorine/torchspreg/issues/2)) and CUDA
+([#48](https://github.com/jameshorine/torchspreg/issues/48)):
 
 ```{code-cell} ipython3
-cols = ["full cpu", "ord cpu", "lu cpu", "cheb cpu", "mc cpu", "cheb mps", "spreg LU"]
-limits = rec["settings"]["limits"]  # largest n per backend in the full configuration
-table = {}
-for r in rec["results"]:
-    if r["model"] != "lag":
-        continue
-    row = table.setdefault(f"{r['n']:,}", {c: "" for c in cols})
-    if "skipped" in r:
-        row[r["label"]] = "not run: " + r["skipped"].split(" (")[0]
-    else:
-        row[r["label"]] = (f"{r['stats']['median']:.2f} s (IQR {r['stats']['iqr']:.2f}), "
-                           f"{r['peak_memory_gib']:.2f} GiB")
-for r in rec["design"]["rasters"]:
-    if not r["fitted"]:
-        table[f"{r['n']:,}"] = {
-            c: "pending (#2)" if r["n"] <= limits.get(c.split()[0], np.inf)
-            else f"not run: n > {limits[c.split()[0]]:,}" for c in cols}
-table = pd.DataFrame(table).T
-table["cheb cuda"] = "pending (#48)"
-table.index.name = "valid cells"
-table
+:tags: [remove-cell]
+
+lag = pd.DataFrame([{"method": r["label"], "n": r["n"], "time": r["stats"]["median"],
+                     "memory": r["peak_memory_gib"]}
+                    for r in rec["results"] if r["model"] == "lag" and "skipped" not in r])
+order = ["full cpu", "ord cpu", "lu cpu", "cheb cpu", "mc cpu", "cheb mps", "spreg LU"]
+sizes = sorted(r["n"] for r in rec["design"]["rasters"])
+
+
+def by_size(value):
+    t = lag.pivot(index="method", columns="n", values=value).reindex(order, columns=sizes)
+    t = t.map(lambda v: "—" if pd.isna(v) else f"{v:#.3g}")
+    return t.rename(columns="{:,}".format).rename_axis(index=None, columns="valid cells")
 ```
 
+Median time (s):
+
 ```{code-cell} ipython3
+:tags: [remove-input]
+
+by_size("time")
+```
+
+Peak memory (GiB):
+
+```{code-cell} ipython3
+:tags: [remove-input]
+
+by_size("memory")
+```
+
+Speed ratios at the largest recorded size (median times):
+
+```{code-cell} ipython3
+:tags: [remove-input]
+
 n5 = max(n for n, _, _ in by)
-for model in ("lag", "error"):
-    cpu, gpu, lu, mc = (by[n5, model, k]["stats"]["median"]
-                        for k in ("cheb cpu", "cheb mps", "lu cpu", "mc cpu"))
-    print(f"{model}, n = {n5:,}: lu / cheb cpu = {lu / cpu:.1f}x, mc cpu / cheb cpu = "
-          f"{mc / cpu:.1f}x, cheb cpu / cheb mps = {cpu / gpu:.1f}x")
+med = {(m, k): by[n5, m, k]["stats"]["median"] for m in ("lag", "error")
+       for k in ("cheb cpu", "cheb mps", "lu cpu", "mc cpu")}
+pd.DataFrame({m: {"lu cpu ÷ cheb cpu": med[m, "lu cpu"] / med[m, "cheb cpu"],
+                  "mc cpu ÷ cheb cpu": med[m, "mc cpu"] / med[m, "cheb cpu"],
+                  "cheb cpu ÷ cheb mps": med[m, "cheb cpu"] / med[m, "cheb mps"]}
+              for m in ("lag", "error")}).T.map("{:#.3g}".format).rename_axis(
+    index=None, columns=f"{n5:,} cells")
+```
+
+Largest distance from `lu`, in `lu`'s standard errors (every recorded
+equivalence check passed):
+
+```{code-cell} ipython3
+:tags: [remove-input]
+
+assert rec["equivalence"]["passed"]
 dist = pd.DataFrame({(f"{n_:,}", model): {
     lab: max(r["equivalence"]["d_spatial_in_se"], r["equivalence"]["max_d_beta_in_se"])
     for lab in ("cheb cpu", "cheb mps", "mc cpu") if (r := by[n_, model, lab])}
     for (n_, model, lab) in by if lab == "lu cpu"}).T
-print("every recorded check passed:", rec["equivalence"]["passed"])
-print("largest distance from lu, in lu's s.e.:")
-dist.rename_axis(["cells", "model"]).style.format("{:.4f}")
+dist.map("{:#.3g}".format).rename_axis(["valid cells", "model"])
 ```
 
 * At 10³ cells every method takes a fraction of a second, and the exact
@@ -594,8 +625,8 @@ dist.rename_axis(["cells", "model"]).style.format("{:.4f}")
 * `cheb`'s distance from `lu` does not fall steadily with size: it is
   largest at 10⁴ cells, still under 0.05 s.e.
 * Peak memory at 10⁵ cells is lower for `cheb` than for `lu`; most of it
-  is the interpreter and libraries, as the 10³ and 10⁴ rows show.
-* The 10⁶ and 10⁷ rows and the CUDA column wait for the benchmark machine
+  is the interpreter and libraries, as the 10³ and 10⁴ columns show.
+* The 10⁶ and 10⁷ columns and {term}`CUDA` wait for the benchmark machine
   ([#2](https://github.com/jameshorine/torchspreg/issues/2)) and CUDA
   validation ([#48](https://github.com/jameshorine/torchspreg/issues/48)),
   whose run replaces these laptop times. The load average at the end
