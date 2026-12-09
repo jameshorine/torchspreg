@@ -83,6 +83,7 @@ torchspreg = ["py.typed"]
 [tool.ruff]
 line-length = 88
 extend-include = ["*.ipynb"]
+extend-exclude = ["benchmarks/results"]  # recorded outputs, kept as run
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "N", "B", "A", "C4", "SIM", "ARG", "RUF022"]
