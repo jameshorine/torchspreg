@@ -1,10 +1,11 @@
 """The shared spreg-compatible facade layer and its parity harness."""
 
 import copy
-import importlib
-import inspect
 import json
 import pkgutil
+import subprocess
+import sys
+import textwrap
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -39,16 +40,44 @@ NAMES = {
 }
 
 
-@pytest.mark.parametrize("name", sorted(C.REUSED))
-def test_spreg_helper_drift(name):
-    """Every reused spreg helper exists and accepts what torchspreg passes."""
-    module, params = C.REUSED[name]
-    obj = getattr(importlib.import_module(module), name, None)
-    assert obj is not None, f"{module}.{name} is gone"
-    if params:
-        sig = inspect.signature(obj).parameters
-        missing = [p for p in params if p not in sig]
-        assert not missing, f"{module}.{name} lost parameters {missing}"
+def test_no_spreg_at_run_time():
+    """torchspreg imports, fits and prints its summary with spreg blocked (#82)."""
+    code = textwrap.dedent(
+        """
+        import builtins, sys
+        real = builtins.__import__
+        def guard(name, *args, **kwargs):
+            if name == "spreg" or name.startswith("spreg."):
+                raise ImportError("spreg is blocked")
+            return real(name, *args, **kwargs)
+        builtins.__import__ = guard
+        import numpy as np
+        import scipy.sparse as sp
+        import torchspreg
+        rng = np.random.default_rng(0)
+        n = 49
+        A = sp.random(n, n, density=0.1, random_state=1, format="csr")
+        A = A + A.T
+        A.setdiag(0)
+        A.eliminate_zeros()
+        A.data[:] = 1.0
+        d = np.asarray(A.sum(1)).ravel()
+        d[d == 0] = 1.0
+        W = sp.diags(1.0 / d) @ A
+        x = rng.normal(size=(n, 2))
+        y = x @ [1.0, -1.0] + rng.normal(size=n)
+        ols = torchspreg.OLS(y, x, w=W, spat_diag=True)
+        for model in (ols, torchspreg.ML_Lag(y, x, W)):
+            assert "END OF REPORT" in model.summary
+        assert not any(m == "spreg" or m.startswith("spreg.") for m in sys.modules)
+        """
+    )
+    subprocess.run([sys.executable, "-c", code], check=True)
+
+
+def test_reused_is_empty():
+    """No spreg helper runs at run time (#82)."""
+    assert C.REUSED == {}
 
 
 def test_reimplemented_keeps_snapshot():
@@ -68,8 +97,7 @@ def test_reimplemented_rejects_duplicates(monkeypatch):
         C.collect_reimplemented()
 
 
-def test_private_helpers_resolve_lazily():
-    assert C._nonspat_top is importlib.import_module("spreg.output")._nonspat_top
+def test_compat_unknown_attribute():
     with pytest.raises(AttributeError):
         C._not_a_helper  # noqa: B018
 

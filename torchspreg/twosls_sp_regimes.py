@@ -573,7 +573,7 @@ class GM_Lag_Regimes(TSLS_Regimes):  # noqa: N801 (spreg's name)
         if not by_regime:
             return C._spat_pseudo_r2(self)
         if np.all(np.abs(self.rho) < 1):
-            from spreg.diagnostics_tsls import pr2_spatial
+            from ._output import pr2_spatial
 
             self.pr2_e = pr2_spatial(self)
             return f"{'Spatial Pseudo R-squared':<20s}:  {self.pr2_e:5.4f}\n"

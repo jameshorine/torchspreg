@@ -1,43 +1,40 @@
-"""Glue to spreg's input checks and summary output.
+"""Glue between the facades and spreg's conventions.
 
-The facades reuse spreg's own helpers so that names, attribute types and the
-printed summary are identical to ``spreg``. Several are private spreg functions.
-They are listed in :data:`REUSED` and resolved lazily, so a helper that spreg
-renames or removes breaks only the facades that use it (and the named test
-``test_facade.py::test_spreg_helper_drift``), not ``import torchspreg``. CI
-runs against the latest spreg release and spreg ``main``.
-
-Helpers whose spreg version would densify or require a libpysal ``W`` are
-reimplemented instead and listed in :data:`REIMPLEMENTED` (spreg function:
-how torchspreg does it); the impacts report, for example, comes from the
-matrix-free :mod:`torchspreg.impacts`. No spreg code runs for these. Each
-module lists its own in a ``_REIMPLEMENTED`` dict; :data:`REIMPLEMENTED`
-merges them on first access.
+The facades follow spreg's names, attribute types and printed summary. Since
+#82 no spreg code runs: the input checks and naming rules are in
+:mod:`torchspreg._user`, the summary report and the statistics it prints are
+in :mod:`torchspreg._output`, and the attribute mixins and warning helpers
+are here. Each module lists the spreg helpers it replaces in a
+``_REIMPLEMENTED`` dict (spreg function: how torchspreg does it);
+:data:`REIMPLEMENTED` merges them on first access. :data:`REUSED` (spreg
+helpers called at run time) is empty.
 """
 
 from __future__ import annotations
 
-import contextlib
 import importlib
-import io
 import pkgutil
+from itertools import compress
 
 import numpy as np
-import spreg.diagnostics as DIAG  # noqa: N812
-import spreg.user_output as USER  # noqa: N812
+import pandas as pd
 import torch
-from spreg.utils import RegressionPropsVM, RegressionPropsY, iter_msg, set_warn
 
+from . import _output as O  # noqa: N812
+from . import _user as USER  # noqa: N812
 from . import impacts as I  # noqa: N812
 from ._config import as_cpu64, to_device
 from .models import comfac_test, spatial_lags
 
 __all__ = [
-    "DIAG",
     "REIMPLEMENTED",
     "REUSED",
     "SUPPORTED_METHODS",
     "USER",
+    "akaike",
+    "pr2_aspatial",
+    "pr2_spatial",
+    "schwarz",
     "RegressionPropsVM",
     "RegressionPropsY",
     "check_method",
@@ -54,54 +51,19 @@ __all__ = [
     "summary_impacts",
 ]
 
-#: spreg helpers the facades call: name -> (module, parameters torchspreg passes).
-#: The private (underscore) ones are resolved lazily through ``__getattr__``.
-REUSED: dict[str, tuple[str, tuple[str, ...]]] = {
-    "output": ("spreg.output", ("reg", "vm", "other_end", "robust", "latex")),
-    "_nonspat_top": ("spreg.output", ("reg", "ml")),
-    "_spat_pseudo_r2": ("spreg.output", ("reg",)),
-    "_summary_dwh": ("spreg.output", ("reg",)),
-    "_summary_iteration": ("spreg.output", ("reg",)),
-    "_probit_out": ("spreg.output", ("reg", "spat_diag")),
-    "_nslx_out": ("spreg.output", ("reg", "section")),
-    "_summary_impacts": (
-        "spreg.output",
-        ("reg", "w", "spat_impacts", "slx_lags", "slx_vars"),
-    ),
-    "pr2_aspatial": ("spreg.diagnostics_tsls", ("tslsreg",)),
-    "pr2_spatial": ("spreg.diagnostics_tsls", ("tslsreg",)),
-    "akaike": ("spreg.diagnostics", ("reg",)),
-    "schwarz": ("spreg.diagnostics", ("reg",)),
-    "set_warn": ("spreg.utils", ("reg", "warn")),
-    "iter_msg": ("spreg.utils", ("iteration", "max_iter")),
-    "RegressionPropsY": ("spreg.utils", ()),
-    "RegressionPropsVM": ("spreg.utils", ()),
-    "check_arrays": ("spreg.user_output", ()),
-    "check_y": ("spreg.user_output", ("y", "n", "name_y")),
-    "check_endog": ("spreg.user_output", ("arrays", "names")),
-    "check_constant": ("spreg.user_output", ("x", "name_x", "just_rem")),
-    "check_numeric_bool": ("spreg.user_output", ("array",)),
-    "check_robust": ("spreg.user_output", ("robust", "wk")),
-    "check_spat_diag": ("spreg.user_output", ("spat_diag", "w", "robust", "slx_lags")),
-    "set_robust": ("spreg.user_output", ("robust",)),
-    "set_name_ds": ("spreg.user_output", ("name_ds",)),
-    "set_name_y": ("spreg.user_output", ("name_y",)),
-    "set_name_x": ("spreg.user_output", ("name_x", "x", "constant")),
-    "set_name_yend": ("spreg.user_output", ("name_yend", "yend")),
-    "set_name_q": ("spreg.user_output", ("name_q", "q")),
-    "set_name_h": ("spreg.user_output", ("name_x", "name_q")),
-    "set_name_yend_sp": ("spreg.user_output", ("name_y",)),
-    "set_name_spatial_lags": ("spreg.user_output", ("names", "w_lags", "slx_vars")),
-    "set_name_q_sp": (
-        "spreg.user_output",
-        ("name_x", "w_lags", "name_q", "lag_q", "force_all"),
-    ),
-    "set_name_w": ("spreg.user_output", ("name_w", "w")),
-    "_sp_effects": (
-        "spreg.sputils",
-        ("reg", "variables", "spmult", "slx_lags", "slx_vars"),
-    ),
-}
+#: spreg helpers called at run time: name -> (module, parameters). Empty
+#: since #82; kept so code that reads it still works.
+REUSED: dict[str, tuple[str, tuple[str, ...]]] = {}
+
+# spreg's private report helpers under their spreg names
+_nonspat_top = O.nonspat_top
+_spat_pseudo_r2 = O.spat_pseudo_r2
+_summary_dwh = O.summary_dwh
+_summary_iteration = O.summary_iteration
+_probit_out = O.probit_out
+_nslx_out = O.nslx_out
+akaike, schwarz = O.akaike, O.schwarz
+pr2_aspatial, pr2_spatial = O.pr2_aspatial, O.pr2_spatial
 
 #: spreg helpers this module reimplements: spreg name -> how torchspreg does
 #: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.
@@ -159,29 +121,103 @@ def collect_reimplemented() -> dict[str, str]:
 
 
 def __getattr__(name: str):
-    """Resolve :data:`REIMPLEMENTED` or a private spreg helper on first use.
+    """Build :data:`REIMPLEMENTED` on first use.
 
-    :data:`REIMPLEMENTED` is built lazily because the modules it collects
-    import this one.
+    It is built lazily because the modules it collects import this one.
     """
     if name == "REIMPLEMENTED":
         globals()[name] = collect_reimplemented()
         return globals()[name]
-    if name.startswith("_") and name in REUSED:
-        return getattr(importlib.import_module(REUSED[name][0]), name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 def quiet_output(**kwargs) -> None:
-    """Call ``spreg.output.output`` without its stray diagnostic ``print``.
+    """Build the summary report (:func:`torchspreg._output.output`)."""
+    O.output(**kwargs)
 
-    ``out_part_top`` prints the class name of every non-OLS model (removed by
-    the open spreg PR 220); the redirect absorbs it either way.
+
+def set_warn(reg, warn) -> None:
+    """Append ``"Warning: <warn>"`` to ``reg.warning`` (spreg's ``set_warn``)."""
+    if warn:
+        try:
+            reg.warning += "Warning: " + warn + "\n"
+        except AttributeError:
+            reg.warning = "Warning: " + warn + "\n"
+
+
+def iter_msg(iteration, max_iter) -> str:
+    """Why an iterative estimator stopped."""
+    if iteration == max_iter:
+        return "Maximum number of iterations reached."
+    return "Convergence threshold (epsilon) reached."
+
+
+def _cached(name: str, compute):
+    """Property cached in ``self._cache`` and settable, as spreg's."""
+
+    def fget(self):
+        cache = self.__dict__.setdefault("_cache", {})
+        if name not in cache:
+            cache[name] = compute(self)
+        return cache[name]
+
+    def fset(self, val):
+        self.__dict__.setdefault("_cache", {})[name] = val
+
+    return property(fget, fset)
+
+
+class RegressionPropsY:
+    """``mean_y`` and ``std_y`` (``ddof=1``) of ``self.y``, cached."""
+
+    mean_y = _cached("mean_y", lambda self: np.mean(self.y))
+    std_y = _cached("std_y", lambda self: np.std(self.y, ddof=1))
+
+
+class RegressionPropsVM:
+    """``utu``, ``sig2n``, ``sig2n_k`` and ``vm = sig2 * xtxi``, cached."""
+
+    utu = _cached("utu", lambda self: np.sum(self.u**2))
+    sig2n = _cached("sig2n", lambda self: self.utu / self.n)
+    sig2n_k = _cached("sig2n_k", lambda self: self.utu / (self.n - self.k))
+    vm = _cached("vm", lambda self: np.dot(self.sig2, self.xtxi))
+
+
+def _sp_effects(reg, variables, spmult, slx_lags=0, slx_vars="All"):
+    """Total, direct and indirect effects from the scalar multipliers.
+
+    spreg's ``sputils._sp_effects``: ``variables`` is the ``output`` rows of
+    the ``x`` coefficients; SLX coefficients add to the total (indirect)
+    effect.
     """
-    from spreg.output import output
-
-    with contextlib.redirect_stdout(io.StringIO()):
-        output(**kwargs)
+    idx = variables.index
+    btot = spmult["ati"] * reg.betas[idx]
+    bdir = spmult["adi"] * reg.betas[idx]
+    if slx_lags <= 0:
+        return btot, bdir, spmult["aii"] * reg.betas[idx]
+    if reg.output.regime.nunique() > 1:
+        btot_idx = pd.Series(btot.flatten(), index=idx)
+        first = reg.output.regime.iloc[0]
+        chunk = len(variables[variables["regime"] == first])
+        for i in range(slx_lags):
+            bmult = spmult["ati"] * reg.betas[idx + (i + 1) * chunk]
+            btot_idx[idx] += bmult.flatten()
+            btot = btot_idx.to_numpy().reshape(btot.shape)
+    else:
+        wx_idx = reg.output.query("var_type == 'wx'").index
+        if hasattr(reg, "slx_vars") and isinstance(slx_vars, list):
+            lagged = list(compress(idx, slx_vars))
+        else:
+            lagged = idx
+        if "o" in reg.output["var_type"].values:
+            xind = [h - 1 for h in lagged]
+        else:
+            xind = list(lagged)
+        chunk = len(wx_idx) // slx_lags
+        for i in range(slx_lags):
+            cols = wx_idx[i * chunk : (i + 1) * chunk]
+            btot[xind] = btot[xind] + spmult["ati"] * reg.betas[cols]
+    return btot, bdir, btot - bdir
 
 
 def _impact_selection(reg, slx_lags: int, slx_vars) -> np.ndarray:
