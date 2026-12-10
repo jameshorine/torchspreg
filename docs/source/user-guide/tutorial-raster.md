@@ -409,7 +409,9 @@ pd.DataFrame(rows).T.style.format("{:.1e}")
 ```
 
 The recorded benchmark run ([`tutorial-raster-small-apple-m2.json`](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/results/tutorial-raster-small-apple-m2.json); see {ref}`Timings <tutorial-raster-timings>`)
-holds `cheb` fits on MPS in float32 and on the CPU in float64 at each size:
+holds `cheb` fits on MPS in float32 and on the CPU in float64 at each size. At
+n ≈ 10³ every fit's standard errors are a dense solve on the CPU, inside the
+timed fit, on MPS too:
 
 ```{code-cell} ipython3
 :tags: [remove-input]

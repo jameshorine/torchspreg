@@ -326,8 +326,15 @@ def main():
         action="store_true",
         help="make the neighbour relation symmetric (needed by cheb)",
     )
-    ap.add_argument("--models", nargs="+", default=["error", "lag"])
-    ap.add_argument("--methods", nargs="+", default=["lu", "cheb", "mc"])
+    ap.add_argument(
+        "--models", nargs="+", default=["error", "lag"], choices=["error", "lag"]
+    )
+    ap.add_argument(
+        "--methods",
+        nargs="+",
+        default=["lu", "cheb", "mc"],
+        choices=["lu", "cheb", "mc"],
+    )
     ap.add_argument("--devices", nargs="+", default=["cpu"])
     ap.add_argument("--probes", type=int, default=32)
     ap.add_argument("--order", type=int, default=None)
@@ -354,6 +361,18 @@ def main():
         f"neighbours{', symmetrized' if args.symmetrize else ''} ({A.nnz:,} links, "
         f"{card.min()}-{card.max()} per row)"
     )
+    # "cheb" needs W similar to a symmetric matrix; the m-nearest-neighbour
+    # relation is not symmetric unless --symmetrize, so "cheb" is not a
+    # combination this design can run: leave it out before any fit (#241).
+    from torchspreg import as_operator
+
+    methods = list(dict.fromkeys(args.methods))
+    if "cheb" in methods and not as_operator(_graph(A)).symmetrizable:
+        methods.remove("cheb")
+        print(
+            '"cheb" left out: W is not similar to a symmetric matrix (the '
+            "neighbour relation is not symmetric; see --symmetrize)"
+        )
     kw = {"probes": args.probes}
     if args.order is not None:
         kw["order"] = args.order
@@ -371,7 +390,7 @@ def main():
         ref.update(model=model, method="lu", device="cpu", label="lu cpu")
         _report(ref, ref)
         results.append(ref)
-        for method in args.methods:
+        for method in methods:
             if method == "lu":  # the CPU reference above
                 continue
             for device in args.devices:
@@ -426,7 +445,7 @@ def main():
             },
             "settings": {
                 "models": args.models,
-                "methods": args.methods,
+                "methods": methods,
                 "devices": args.devices,
                 "logdet_kw": kw,
                 "warmup": args.warmup,
@@ -442,7 +461,11 @@ def main():
             },
             "equivalence": {
                 "rules": EQUIVALENCE_RULES,
-                "checks": {"exact": "spreg LU vs lu", "approximate": "cheb, mc vs lu"},
+                "checks": {
+                    "exact": "spreg LU vs lu",
+                    "approximate": ", ".join(m for m in methods if m != "lu")
+                    + " vs lu",
+                },
                 "passed": not failed,
                 "failed": failed,
             },
