@@ -16,6 +16,7 @@ reproduce the interface and results of [spreg](https://pysal.org/spreg/).
 | run a spatial regression analysis from start to finish | {doc}`user-guide/tutorial` |
 | work through an applied analysis: panels, regimes, rasters, neural networks | {doc}`tutorials` |
 | switch from spreg | {doc}`user-guide/quickstart` |
+| get numbers out of a fitted model | {doc}`user-guide/results` |
 | find a model or topic | {doc}`user-guide/index` |
 | look up a class or function | {doc}`api` |
 | look up a term | {doc}`glossary` |
@@ -27,6 +28,7 @@ reproduce the interface and results of [spreg](https://pysal.org/spreg/).
 installation
 tutorials
 user-guide/quickstart
+user-guide/results
 ```
 
 ```{toctree}
