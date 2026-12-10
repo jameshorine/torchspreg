@@ -52,6 +52,7 @@ import torch
 
 from . import _spreg_compat as C  # noqa: N812
 from . import diagnostics as D  # noqa: N812
+from ._attrdoc import attributes
 from ._config import as_cpu64, to_device
 from .error_sp import GMFit, _host64, _ols, _times, optim_moments
 from .error_sp_het import _fit_gm_error_het
@@ -415,6 +416,12 @@ class _GMPanelFacade(_PanelFacade):
         self.lam, self.sig2_v, self.sig2_1 = fit.lam, fit.sig2_v, fit.sig2_1
 
 
+@attributes(
+    (
+        "device dtype k mean_y n name_ds name_w name_x name_y other_top sig2n sig2n_k "
+        "slx_lags slx_vars std_y title utu warning x y"
+    ),
+)
 class GM_ErrorPooled(_GMPanelFacade):
     """Pooled spatial error panel model by GM, with spreg's interface.
 
@@ -568,6 +575,12 @@ class GM_ErrorPooled(_GMPanelFacade):
         self._summarize(vm=vm, other_end=other_end, latex=latex)
 
 
+@attributes(
+    (
+        "device dtype k mean_y n name_ds name_w name_x name_y sig2n sig2n_k slx_lags "
+        "slx_vars std_y title utu warning x y"
+    ),
+)
 class GM_ErrorRE(_GMPanelFacade):
     __doc__ = (
         r"""Random-effects spatial error panel model by GM (KKP 2007), spreg's
@@ -719,6 +732,16 @@ def _kkp_panel_data(y, x, N: int, name_y, name_x):
     return y, x, name_y, name_x
 
 
+@attributes(
+    (
+        "device dtype k mean_y name_ds name_w name_x name_y pr2 sig2n sig2n_k std_err "
+        "std_y title utu warning y z_stat"
+    ),
+    regimes=(
+        "cols2regi constant_regi kf kr kryd name_regimes name_x_r nr regime_err_sep "
+        "regimes regimes_set"
+    ),
+)
 class GM_KKP(_GMPanelFacade):
     __doc__ = (
         r"""Deprecated alias of :class:`GM_ErrorRE` (``spreg.sp_panels.GM_KKP``).
@@ -754,8 +777,8 @@ class GM_KKP(_GMPanelFacade):
     x : ndarray or scipy.sparse.csr_array
         The regimes design is sparse, as spreg.
     chow : Chow
-        With ``regimes``; also ``kr``, ``kf``, ``kryd``, ``nr``,
-        ``regimes_set`` and ``name_x_r``.
+        Chow tests across regimes. Only with ``regimes``, which also sets
+        ``kr``, ``kf``, ``kryd``, ``nr``, ``regimes_set`` and ``name_x_r``.
     summary : str
     torch_fit : KKPFit
     """

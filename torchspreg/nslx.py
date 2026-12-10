@@ -94,6 +94,7 @@ from scipy.spatial import cKDTree
 
 from . import _spreg_compat as C  # noqa: N812
 from . import diagnostics as D  # noqa: N812
+from ._attrdoc import attributes
 from ._config import as_cpu64, resolve_device_dtype, to_device
 from ._facade import SpregFacade
 from .ols import _cross
@@ -796,6 +797,9 @@ def _options(options) -> dict:
     return OPTIONS | {key: options[key] for key in OPTIONS.keys() & options.keys()}
 
 
+@attributes(
+    "mean_y sig2n sig2n_k std_y",
+)
 class BaseNSLX(SpregFacade):
     """Nonlinear SLX model without checks or summary (``spreg.nslx.BaseNSLX``).
 
@@ -839,7 +843,8 @@ class BaseNSLX(SpregFacade):
     vm : ndarray, shape (k + h, k + h)
         Covariance of ``betas``.
     ihess : ndarray
-        Inverse Hessian of the sum of squares (``var_flag=0`` only).
+        Inverse Hessian of the sum of squares. Only with ``var_flag=0`` and
+        when the optimizer returns it.
     predy, u : ndarray, shape (n, 1)
         Fitted values and residuals.
     success, status, message, nit
@@ -938,6 +943,13 @@ class BaseNSLX(SpregFacade):
         self.device, self.dtype = fit.device, fit.dtype
 
 
+@attributes(
+    (
+        "device dtype k mean_y n name_ds name_x name_y options other_mid other_top "
+        "sig2n sig2n_k std_y title verbose x xw y"
+    ),
+    ihess="ihess",
+)
 class NSLX(BaseNSLX):
     """Nonlinear SLX model with spreg's interface (``spreg.NSLX``).
 

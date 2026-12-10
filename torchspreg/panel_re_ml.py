@@ -99,6 +99,7 @@ from scipy.optimize import minimize, minimize_scalar
 from scipy.sparse.linalg import splu
 
 from . import _spreg_compat as C  # noqa: N812
+from ._attrdoc import attributes
 from ._config import as_cpu64, to_device
 from ._probes import probe_batches
 from .logdet import make_logdet
@@ -996,6 +997,12 @@ class _REFacade(_PanelMLFacade):
         )
 
 
+@attributes(
+    (
+        "device dtype epsilon k mean_y method n name_ds name_w name_x name_y other_mid "
+        "other_top output sig2n sig2n_k slx_lags slx_vars std_y t title utu warning"
+    ),
+)
 class ML_LagRE(_REFacade):
     __doc__ = (
         """Random-effects spatial lag panel model by ML, with spreg's interface.
@@ -1039,6 +1046,8 @@ class ML_LagRE(_REFacade):
     logll, aic, schwarz, pr2, std_err, z_stat
         Fit statistics, as spreg.
     sp_multipliers, impacts : dict
+        Spatial multipliers and :class:`~torchspreg.impacts.Impacts` by
+        method. Only when ``spat_impacts`` is not None.
     summary : str
     torch_fit : dict
 
@@ -1126,6 +1135,13 @@ class ML_LagRE(_REFacade):
         self._summarize(vm=vm, other_end=other_end or "", latex=latex)
 
 
+@attributes(
+    (
+        "device dtype epsilon k mean_y method n name_ds name_w name_x name_y nfev "
+        "output sig2n sig2n_k slx_lags slx_vars std_y t title torch_fit utu warning x "
+        "y"
+    ),
+)
 class ML_ErrorRE(_REFacade):
     __doc__ = (
         """Random-effects spatial error panel model by ML, with spreg's interface.
@@ -1240,6 +1256,14 @@ class ML_ErrorRE(_REFacade):
         self._summarize(vm=vm, other_end=False, latex=latex)
 
 
+@attributes(
+    (
+        "aic betas device dtype e_pred epsilon k logll mean_y method n name_ds name_w "
+        "name_x name_y phi pr2 pr2_e predy predy_e rho schwarz sig2 sig2n sig2n_k "
+        "slx_lags slx_vars std_err std_y summary t title torch_fit u utu varb vm vm1 "
+        "warning x y z_stat"
+    ),
+)
 class Panel_RE_Lag(_REFacade):
     """Deprecated alias of :class:`ML_LagRE` (``spreg.panel_re.Panel_RE_Lag``).
 
@@ -1316,6 +1340,14 @@ class Panel_RE_Lag(_REFacade):
         self._legacy_summary(vm, lag=True)
 
 
+@attributes(
+    (
+        "aic betas device dtype e_filtered epsilon k lam logll mean_y method n name_ds "
+        "name_w name_x name_y nfev phi pr2 predy schwarz sig2 sig2_u sig2n sig2n_k "
+        "slx_lags slx_vars std_err std_y summary t title torch_fit u utu varb vm "
+        "warning x y z_stat"
+    ),
+)
 class Panel_RE_Error(_REFacade):
     """Deprecated alias of :class:`ML_ErrorRE` (``spreg.panel_re``).
 

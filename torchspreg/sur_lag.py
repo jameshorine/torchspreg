@@ -33,6 +33,7 @@ import scipy.sparse as sp
 import torch
 
 from . import _spreg_compat as C  # noqa: N812
+from ._attrdoc import attributes
 from ._config import as_cpu64
 from .diagnostics_sur import _operator, _wald, sur_chow, sur_joinrho, sur_setp
 from .operators import spreg_matmat
@@ -127,6 +128,16 @@ def _hstack(parts):
     return np.hstack(parts)
 
 
+@attributes(
+    (
+        "b2SLS bigK bigZ bigZHZH bigZHy bigy device dtype n n_eq name_bigX name_bigq "
+        "name_bigy name_bigyend name_ds name_w tslsE w"
+    ),
+    regimes=(
+        "cols2regi constant_regi kf kr kryd name_regimes name_x_r nr regime_err_sep "
+        "regimes regimes_set"
+    ),
+)
 class SURlagIV:
     r"""Spatial lag SUR by IV / 3SLS, with diagnostics (``spreg.SURlagIV``).
 
@@ -183,7 +194,8 @@ class SURlagIV:
     surchow : list of tuple or None
         Chow test of each coefficient across equations (equal ``k`` only).
     chow_regimes : dict
-        With regimes: ``(joint, per-variable)`` Chow tests by equation.
+        ``(joint, per-variable)`` Chow tests by equation. Only with
+        ``regimes``.
     title, summary : str
         spreg's title and legacy report.
 

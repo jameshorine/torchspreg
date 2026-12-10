@@ -40,6 +40,7 @@ from scipy.sparse import csgraph as cg
 
 from . import _spreg_compat as C  # noqa: N812
 from . import regimes as R  # noqa: N812
+from ._attrdoc import attributes
 from ._config import as_cpu64, resolve_device_dtype
 from .ols_regimes import OLS_Regimes
 from .operators import SparseWeights, WeightsOperator, _to_csr, spreg_matmat
@@ -404,9 +405,9 @@ class Skater_reg:  # noqa: N801 (spreg's name)
     Attributes
     ----------
     current_labels_ : ndarray of int32, shape (n,)
-        Region of each observation.
+        Region of each observation. Only after :meth:`fit`.
     minimum_spanning_forest_ : scipy.sparse.csr_array
-        The forest after the cuts.
+        The forest after the cuts. Only after :meth:`fit`.
     _trace : list of (labels, deletion)
         With ``trace``: the labels and ``deletion(in_node, out_node, score)``
         after each cut, after spreg's initial ``([], deletion(nan, nan, inf))``.
@@ -1198,3 +1199,32 @@ for _cls in (OLS_Endog_Regimes, TSLS_Endog_Regimes, GM_Lag_Endog_Regimes):
         "attrs": _ENDOG_ATTRS,
         "notes": _ENDOG_NOTES,
     }
+
+# The docstrings are templates, so complete their Attributes after filling them.
+attributes(
+    (
+        "betas chow cols2regi constant_regi device dtype hac_var kf kr kryd mean_y "
+        "multi n name_ds name_gwk name_regimes name_w name_x name_x_r name_y nr output "
+        "output_chow predy regime_err_sep regimes regimes_set sig2n slx_lags std_y "
+        "summary torch_fit u utu vm y"
+    ),
+    warning="warning",
+)(OLS_Endog_Regimes)
+attributes(
+    (
+        "betas chow cols2regi constant_regi device dtype hac_var k kf kr kryd mean_y "
+        "multi n name_ds name_gwk name_h name_q name_regimes name_w name_x name_x_r "
+        "name_y name_yend name_z nr output output_chow predy regime_err_sep regimes "
+        "regimes_set sig2n sig2n_k std_y summary torch_fit u utu vm y"
+    ),
+)(TSLS_Endog_Regimes)
+attributes(
+    (
+        "ak_test betas chow cols2regi constant_regi device dtype e_pred h hth hthi htz "
+        "k kf kr kryd kstar mean_y n name_ds name_gwk name_h name_q name_regimes "
+        "name_w name_x name_x_r name_y name_yend name_z nr other_top output "
+        "output_chow pfora1a2 pr2 pr2_e predy predy_e q regime_err_sep regime_lag_sep "
+        "regimes regimes_set rho robust sig2 sig2n sig2n_k slx_lags std_err std_y "
+        "summary title torch_fit u utu varb vm x y yend z z_stat zthhthi"
+    ),
+)(GM_Lag_Endog_Regimes)

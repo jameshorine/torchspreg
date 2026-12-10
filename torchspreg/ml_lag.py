@@ -7,12 +7,20 @@ import pandas as pd
 
 from . import _spreg_compat as C  # noqa: N812
 from . import regimes as R  # noqa: N812
+from ._attrdoc import attributes
 from ._facade import RegimeResult, SpregFacade
 from .models import SpatialLag
 
 __all__ = ["ML_Lag", "ML_Lag_Regimes"]
 
 
+@attributes(
+    (
+        "device dtype epsilon k mean_y method n name_ds name_w name_x name_y other_top "
+        "output sig2n sig2n_k slx_lags slx_vars std_y title utu x y"
+    ),
+    warning="warning",
+)
 class ML_Lag(SpregFacade):
     """ML spatial lag and spatial Durbin models, with spreg's interface.
 
@@ -93,14 +101,15 @@ class ML_Lag(SpregFacade):
     z_stat : list of tuple
         z statistics and p-values.
     sp_multipliers : dict
-        Spatial multipliers ``(adi, aii, ati)`` by method (when
-        ``spat_impacts`` is set).
+        Spatial multipliers ``(adi, aii, ati)`` by method. Only when
+        ``spat_impacts`` is not None.
     impacts : dict
         :class:`torchspreg.impacts.Impacts` by method, with simulated standard
-        errors when ``impacts_kw["draws"]`` is set (when ``spat_impacts`` is
-        set).
+        errors when ``impacts_kw["draws"]`` is set. Only when
+        ``spat_impacts`` is not None.
     cfh_test : tuple
-        Common factor hypothesis test (Wald statistic, p-value), when reported.
+        Common factor hypothesis test (Wald statistic, p-value). Only with
+        ``slx_lags=1`` and ``slx_vars='All'``.
     summary : str
         spreg-formatted summary.
     torch_fit : MLFit
@@ -241,6 +250,17 @@ class ML_Lag(SpregFacade):
         self._summarize(vm=vm, other_end=other_end or None, latex=latex)
 
 
+@attributes(
+    (
+        "cols2regi constant_regi device dtype epsilon mean_y method n name_ds "
+        "name_regimes name_w name_x name_x_r name_y output regime_lag_sep regimes "
+        "regimes_set sig2n std_y utu y"
+    ),
+    cfh="cfh_test",
+    options="impacts sp_multipliers",
+    sep="k other_top sig2n_k slx_lags std_err title z_stat",
+    warning="warning",
+)
 class ML_Lag_Regimes(SpregFacade):
     """ML spatial lag and Durbin models with regimes, with spreg's interface.
 
@@ -299,10 +319,12 @@ class ML_Lag_Regimes(SpregFacade):
         Coefficients by regime (spreg's order), then rho; for separate fits,
         each regime's coefficients and rho.
     rho : float
-        Global rho (pooled fits).
-    vm, vm1, u, predy, predy_e, e_pred, logll, sig2, aic, schwarz, pr2, pr2_e
-        As :class:`torchspreg.ML_Lag` (separate fits: ``vm`` block diagonal,
-        per-regime statistics in ``multi``).
+        Global rho. Not set when the regimes are fitted separately.
+    vm, u, predy, predy_e, e_pred
+        As :class:`torchspreg.ML_Lag` (separate fits: ``vm`` block diagonal).
+    vm1, logll, sig2, aic, schwarz, pr2, pr2_e
+        As :class:`torchspreg.ML_Lag`. Not set when the regimes are fitted
+        separately; see ``multi``.
     chow : torchspreg.regimes.Chow
         Chow tests that each coefficient (and all jointly) is equal across
         regimes.
@@ -312,8 +334,10 @@ class ML_Lag_Regimes(SpregFacade):
     multi : dict
         Separate fits: ``{regime: RegimeResult}`` with spreg's per-regime
         attributes (``betas``, ``rho``, ``vm``, ``summary`` parts, ``w``, ...).
+        Only when the regimes are fitted separately.
     x : scipy.sparse.csr_array, shape (n, K)
-        The regime design (pooled fits; built for output only).
+        The regime design (built for output only). Not set when the regimes
+        are fitted separately.
     summary : str
         spreg-formatted summary.
     torch_fit : MLFit or dict of MLFit

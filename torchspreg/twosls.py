@@ -30,6 +30,7 @@ import torch
 
 from . import _spreg_compat as C  # noqa: N812
 from . import diagnostics as D  # noqa: N812
+from ._attrdoc import attributes
 from ._config import as_cpu64, resolve_device_dtype, to_device
 from ._facade import SpregFacade
 from .diagnostics_sp import SpatialDiagCache
@@ -440,6 +441,13 @@ def _ak_summary(ak: float, p: float) -> str:
     return out
 
 
+@attributes(
+    (
+        "device dtype h k kstar mean_y n name_ds name_gwk name_q name_w name_x name_y "
+        "name_yend q sig2 sig2n sig2n_k std_y torch_fit utu x y yend z"
+    ),
+    warning="warning",
+)
 class TSLS(BaseTSLS):
     r"""Two-stage least squares with results and diagnostics (``spreg.TSLS``).
 
@@ -505,14 +513,14 @@ class TSLS(BaseTSLS):
         z statistics and p-values.
     dwh : tuple of float
         Durbin-Wu-Hausman statistic (F with ``kstar`` and ``n - k - kstar``
-        degrees of freedom) and p-value, with ``nonspat_diag``.
+        degrees of freedom) and p-value. Only with ``nonspat_diag=True``.
     ak_test : tuple of float
-        Anselin-Kelejian statistic and p-value, with ``spat_diag``. It is the
-        general case of :class:`~torchspreg.diagnostics_sp.AKtest`
-        (``case="gen"``), as in spreg's summary, whereas ``AKtest`` defaults
-        to ``case="nosp"``: on columbus (CRIME on INC and HOVAL, HOVAL
-        instrumented by DISCBD, queen weights) ``ak_test[0]`` is 1.096 while
-        ``AKtest(reg, w).ak`` is 3.751.
+        Anselin-Kelejian statistic and p-value. Only with ``spat_diag=True``
+        (not with HAC standard errors). It is the general case of
+        :class:`~torchspreg.diagnostics_sp.AKtest` (``case="gen"``), as in
+        spreg's summary, whereas ``AKtest`` defaults to ``case="nosp"``: on
+        columbus (CRIME on INC and HOVAL, HOVAL instrumented by DISCBD, queen
+        weights) ``ak_test[0]`` is 1.096 while ``AKtest(reg, w).ak`` is 3.751.
     robust : str
         ``"unadjusted"`` or the ``robust`` argument.
     name_z, name_h : list of str
