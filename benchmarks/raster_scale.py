@@ -188,7 +188,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0], allow_abbrev=False)
     ap.add_argument("--side", type=int, default=1000)
     ap.add_argument("--rho", type=float, default=0.7)
-    ap.add_argument("--models", nargs="+", default=["lag", "error"])
+    ap.add_argument(
+        "--models", nargs="+", default=["lag", "error"], choices=["lag", "error"]
+    )
     ap.add_argument("--method", default="cheb", choices=["cheb", "mc"])
     ap.add_argument("--devices", nargs="+", default=["cpu"])
     ap.add_argument("--probes", type=int, default=32)

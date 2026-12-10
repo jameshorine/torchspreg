@@ -166,7 +166,9 @@ def main():
         "--k-side", type=int, default=316, help="raster side of the k sweep"
     )
     ap.add_argument("--rho", type=float, default=0.7)
-    ap.add_argument("--models", nargs="+", default=["lag", "error"])
+    ap.add_argument(
+        "--models", nargs="+", default=["lag", "error"], choices=["lag", "error"]
+    )
     ap.add_argument("--devices", nargs="+", default=["cpu"])
     ap.add_argument("--probes", type=int, default=32)
     ap.add_argument("--order", type=int, default=120)

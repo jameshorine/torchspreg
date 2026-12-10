@@ -14,9 +14,11 @@ Metal or CUDA is initialized.
 from __future__ import annotations
 
 import functools
+import itertools
 
 import numpy as np
 import torch
+from asv_runner.benchmarks.mark import skip_for_params
 
 KINDS = ["sparse", "raster"]
 DEVICES = ["cpu", "mps", "cuda"]
@@ -44,6 +46,21 @@ def require_lu(device: str, side: int) -> None:
         raise NotImplementedError("the sparse LU runs on the CPU only")
     if side > LU_MAX_SIDE:
         raise NotImplementedError(f"the sparse LU is timed up to side {LU_MAX_SIDE}")
+
+
+def host_memory_only(cls):
+    """Skip the class's ``peakmem_*`` benchmarks off the CPU.
+
+    asv's ``peakmem`` reads the process's peak host resident set size, which
+    does not count CUDA memory, so on a GPU it would report host memory as the
+    run's memory (#241).
+    """
+    i = cls.param_names.index("device")
+    off_cpu = [p for p in itertools.product(*cls.params) if p[i] != "cpu"]
+    for name in dir(cls):
+        if name.startswith("peakmem_"):
+            setattr(cls, name, skip_for_params(off_cpu)(getattr(cls, name)))
+    return cls
 
 
 def dtype_for(device: str) -> torch.dtype:
