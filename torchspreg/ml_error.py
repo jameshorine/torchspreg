@@ -203,6 +203,7 @@ class ML_Error(SpregFacade):
     ),
     sep="epsilon k method other_top sig2n_k std_err title z_stat",
     warning="warning",
+    chow="output_chow",
 )
 class ML_Error_Regimes(SpregFacade):
     """ML spatial error and SLX-error models with regimes, with spreg's interface.

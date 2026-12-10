@@ -260,6 +260,7 @@ class ML_Lag(SpregFacade):
     options="impacts sp_multipliers",
     sep="k other_top sig2n_k slx_lags std_err title z_stat",
     warning="warning",
+    chow="output_chow",
 )
 class ML_Lag_Regimes(SpregFacade):
     """ML spatial lag and Durbin models with regimes, with spreg's interface.

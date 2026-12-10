@@ -959,6 +959,7 @@ _ATTRS = """
     ),
     sep="k pr2 sig2n_k std_err title z_stat",
     warning="warning",
+    chow="output_chow",
 )
 class GM_Error_Regimes(_ErrorRegimes):  # noqa: N801 (spreg's name)
     __doc__ = (
@@ -1044,6 +1045,7 @@ class GM_Error_Regimes(_ErrorRegimes):  # noqa: N801 (spreg's name)
     ),
     sep="k other_top pr2 sig2n_k std_err title z_stat",
     warning="warning",
+    chow="output_chow",
 )
 class GM_Error_Het_Regimes(_ErrorRegimes):  # noqa: N801 (spreg's name)
     __doc__ = (
@@ -1340,6 +1342,7 @@ _COMBO_ATTRS = """
         "regimes regimes_set sig2n std_y utu y"
     ),
     sep="k pr2 sig2 sig2n_k std_err title yend z z_stat",
+    chow="output_chow",
 )
 class GM_Endog_Error_Regimes(_EndogRegimes):  # noqa: N801 (spreg's name)
     __doc__ = (
@@ -1411,6 +1414,7 @@ class GM_Endog_Error_Regimes(_EndogRegimes):  # noqa: N801 (spreg's name)
         "regimes regimes_set sig2n std_y utu y"
     ),
     sep="k other_top pr2 sig2n_k std_err title yend z z_stat",
+    chow="output_chow",
 )
 class GM_Endog_Error_Het_Regimes(_EndogRegimes):  # noqa: N801 (spreg's name)
     __doc__ = (
@@ -1507,6 +1511,7 @@ class GM_Endog_Error_Het_Regimes(_EndogRegimes):  # noqa: N801 (spreg's name)
     ),
     sep="k other_top pr2 sig2 sig2n_k std_err title yend z z_stat",
     warning="warning",
+    chow="output_chow",
 )
 class GM_Combo_Regimes(_EndogRegimes):  # noqa: N801 (spreg's name)
     __doc__ = (
@@ -1590,6 +1595,7 @@ class GM_Combo_Regimes(_EndogRegimes):  # noqa: N801 (spreg's name)
     ),
     sep="h k other_top pr2 sig2n_k std_err title yend z z_stat",
     warning="warning",
+    chow="output_chow",
 )
 class GM_Combo_Het_Regimes(_EndogRegimes):  # noqa: N801 (spreg's name)
     __doc__ = (
@@ -1711,6 +1717,7 @@ _ATTRS_HOM = _ATTRS.replace(" (KP98: lambda excluded, as spreg)", ", lambda incl
     ),
     sep="k other_top pr2 sig2n_k std_err title z_stat",
     warning="warning",
+    chow="output_chow",
 )
 class GM_Error_Hom_Regimes(_ErrorRegimes):  # noqa: N801 (spreg's name)
     __doc__ = (
@@ -1794,6 +1801,7 @@ class GM_Error_Hom_Regimes(_ErrorRegimes):  # noqa: N801 (spreg's name)
         "regimes regimes_set sig2n std_y utu y"
     ),
     sep="k other_top pr2 sig2n_k std_err title yend z z_stat",
+    chow="output_chow",
 )
 class GM_Endog_Error_Hom_Regimes(_EndogRegimes):  # noqa: N801 (spreg's name)
     __doc__ = (
@@ -1880,6 +1888,7 @@ class GM_Endog_Error_Hom_Regimes(_EndogRegimes):  # noqa: N801 (spreg's name)
     ),
     sep="h k other_top pr2 sig2n_k std_err title yend z z_stat",
     warning="warning",
+    chow="output_chow",
 )
 class GM_Combo_Hom_Regimes(_EndogRegimes):  # noqa: N801 (spreg's name)
     __doc__ = (
@@ -1990,6 +1999,7 @@ _ESTIMATORS = {
     sep="k pr2 sig2n_k std_err title x z_stat",
     multi="multi",
     warning="warning",
+    chow="output_chow",
 )
 class GMM_Error_Regimes(  # noqa: N801 (spreg's name)
     GM_Error_Regimes,

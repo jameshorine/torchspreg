@@ -46,6 +46,10 @@ CONDITIONS = {
     "ihess": "Only when the optimizer returns an inverse Hessian.",
     "bigyend": "Only with ``bigyend``.",
     "bigq": "Only with ``bigq``.",
+    "chow": (
+        "Only when the summary prints the Chow block: with ``regimes``, on numpy "
+        "older than 2.5, as in spreg."
+    ),
 }
 
 _HEADER = re.compile(r"^(\S[^\n]*)\n(-{3,})$", re.M)

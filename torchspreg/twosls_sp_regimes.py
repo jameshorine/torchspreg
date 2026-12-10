@@ -181,6 +181,7 @@ def _methods(spat_impacts) -> list[str]:
         "std_err varb x yend z z_stat zthhthi"
     ),
     warning="warning",
+    chow="output_chow",
 )
 class GM_Lag_Regimes(TSLS_Regimes):  # noqa: N801 (spreg's name)
     r"""Spatial two-stage least squares with regimes (``spreg.GM_Lag_Regimes``).

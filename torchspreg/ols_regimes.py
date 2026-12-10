@@ -94,6 +94,7 @@ class _RegimeOLS(SpregFacade):
     ),
     warning="warning",
     white="white",
+    chow="output_chow",
 )
 class OLS_Regimes(SpregFacade):  # noqa: N801 (spreg's name)
     """OLS with spatial regimes (``spreg.OLS_Regimes``).

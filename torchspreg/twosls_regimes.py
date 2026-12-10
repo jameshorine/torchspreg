@@ -658,6 +658,7 @@ def _chow(cols: np.ndarray, nr: int, betas, vm) -> R.Chow:
     ),
     options="hac_var kstar pfora1a2 pr2 robust sig2 std_err z_stat",
     warning="warning",
+    chow="output_chow",
 )
 class TSLS_Regimes(BaseTSLS):  # noqa: N801 (spreg's name)
     r"""Two-stage least squares with regimes (``spreg.TSLS_Regimes``).
