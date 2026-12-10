@@ -21,7 +21,7 @@
     
     
       
-        <title>Results - torchspreg 0.1.5.dev13</title>
+        <title>Results - torchspreg 0.1.5.dev18</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.5.dev13" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev13" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev18" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev18" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.5.dev13
+            torchspreg 0.1.5.dev18
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.5.dev13" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev13" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev18" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev18" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.5.dev13
+    torchspreg 0.1.5.dev18
   </label>
   
     <div class="md-nav__source">
@@ -776,6 +776,16 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#results-cuda-t4" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span title="results-cuda-t4 (reference label)"><span>CUDA on a T4 <wbr>(preliminary)</span></span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#results-scale" class="md-nav__link">
     
     <span class="md-ellipsis">
@@ -1026,6 +1036,16 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#results-cuda-t4" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span title="results-cuda-t4 (reference label)"><span>CUDA on a T4 <wbr>(preliminary)</span></span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#results-scale" class="md-nav__link">
     
     <span class="md-ellipsis">
@@ -1163,8 +1183,8 @@ dedicated hardware; <a class="reference internal" href="setup.html"><span class=
 <li><p>Error-model times are within 21% of the lag model’s.</p></li>
 <li><p>Speedup over spreg, geometric mean over n ≤ 10⁴: 16×; at n = 10⁴, 70–193×.</p></li>
 <li><p>k barely matters: up to k = 128, a fit takes at most 1.4× its k = 2 time with <code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code>, 1.1× with <code class="docutils literal notranslate"><span class="pre">&quot;cheb&quot;</span></code>.</p></li>
-<li><p>MPS has a fixed cost of about 0.1 s, so it leads only from n ≈ 10⁴.</p></li>
-<li><p>Equivalence checks (spreg <code class="docutils literal notranslate"><span class="pre">&quot;LU&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;cheb&quot;</span></code> against <code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code>): all passed.</p></li>
+<li><p>MPS costs about 0.1 s at n ≈ 10³ (there the standard errors are a dense solve on the CPU, on any device), so it leads only from n ≈ 10⁴.</p></li>
+<li><p>Equivalence checks (spreg <code class="docutils literal notranslate"><span class="pre">&quot;LU&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;cheb&quot;</span></code> against <code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code>): all passed where <code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code> runs (n ≤ 100,000); larger fits have no reference.</p></li>
 </ul>
 </div>
 </div>
@@ -1180,7 +1200,7 @@ dedicated hardware; <a class="reference internal" href="setup.html"><span class=
 log-likelihood difference from <code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code>.</p>
 <div class="cell tag_remove-input docutils container">
 <div class="cell_output docutils container">
-<p>The paper’s weights (<code class="docutils literal notranslate"><span class="pre">&quot;cheb&quot;</span></code> does not apply, W is not symmetric):</p>
+<p>The paper’s weights (<code class="docutils literal notranslate"><span class="pre">&quot;cheb&quot;</span></code> does not apply: the 4-nearest-neighbour relation is not symmetric, so W is not similar to a symmetric matrix):</p>
 <table class="docutils data align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>method</p></th>
@@ -1592,6 +1612,75 @@ model, with <code class="docutils literal notranslate"><span class="pre">method=
 </table>
 </div>
 </div>
+<h2 id="results-cuda-t4"><span id="cuda-on-a-t4-preliminary"></span>CUDA on a T4 (preliminary)<a class="headerlink" href="#results-cuda-t4" title="Link to this heading">¶</a></h2>
+<div class="cell tag_remove-input docutils container">
+<div class="cell_output docutils container">
+<p><strong>Tesla T4</strong>, Google Colab · 2026-12-09 · torchspreg 0.1.4 from PyPI, torch 2.15.0 (CUDA 13.2) · <a class="reference external" href="https://github.com/jameshorine/torchspreg/issues/228">#228</a> · <a class="reference external" href="https://github.com/jameshorine/torchspreg/tree/main/benchmarks/results/colab-cuda-t4-2026-12-09"><code class="docutils literal notranslate"><span class="pre">colab-cuda-t4-2026-12-09/</span></code></a></p>
+<p><strong>Preliminary:</strong> one fit per check; no timing, because Colab GPUs are shared.</p>
+</div>
+</div>
+<p>Correctness and memory on CUDA, from the
+<a class="reference external" href="https://github.com/jameshorine/torchspreg/blob/main/notebooks/colab_cuda_validation.ipynb">validation notebook</a>.</p>
+<div class="cell tag_remove-input docutils container">
+<div class="cell_output docutils container">
+<table class="docutils data align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>check</p></th>
+<th class="head text-right"><p>result</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>test suite</p></td>
+<td class="text-right"><p>1,718 run, 0 failed (73 <code class="docutils literal notranslate"><span class="pre">cuda</span></code> cases)</p></td>
+</tr>
+<tr class="row-odd"><td><p>scale checks</p></td>
+<td class="text-right"><p>88 run, 0 failed (40 <code class="docutils literal notranslate"><span class="pre">cuda</span></code> cases)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cheb</span></code>, float32 and float64, against <code class="docutils literal notranslate"><span class="pre">lu</span></code> on the CPU in float64</p></td>
+<td class="text-right"><p>within 0.005 s.e. (n = 10,000; lag and error)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cheb</span></code>, float32 and float64, against <code class="docutils literal notranslate"><span class="pre">cheb</span></code> on the CPU in float64</p></td>
+<td class="text-right"><p>within 0.000 s.e. (n = 1,000,000; lag and error)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mc</span></code>, float32 and float64, against <code class="docutils literal notranslate"><span class="pre">lu</span></code> on the CPU in float64</p></td>
+<td class="text-right"><p>within 0.062 s.e. (n = 10,000; lag and error)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mc</span></code>, float32 and float64, against <code class="docutils literal notranslate"><span class="pre">cheb</span></code> on the CPU in float64</p></td>
+<td class="text-right"><p>within 0.073 s.e. (n = 1,000,000; lag and error)</p></td>
+</tr>
+<tr class="row-even"><td><p>impacts against CPU float64</p></td>
+<td class="text-right"><p>max relative difference 2.0e-06</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">torchspreg.nn</span></code> training (Adam)</p></td>
+<td class="text-right"><p>ρ̂ 0.69722 vs <code class="docutils literal notranslate"><span class="pre">ML_Lag</span></code> 0.69722</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell tag_remove-input docutils container">
+<div class="cell_output docutils container">
+<p>Peak GPU memory (<code class="docutils literal notranslate"><span class="pre">torch.cuda.max_memory_allocated</span></code>), one <code class="docutils literal notranslate"><span class="pre">cheb</span></code> lag fit, GiB:</p>
+<table class="docutils data align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>n</p></th>
+<th class="head text-right"><p>float32</p></th>
+<th class="head text-right"><p>float64</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1,000,000</p></td>
+<td class="text-right"><p>0.48</p></td>
+<td class="text-right"><p>0.93</p></td>
+</tr>
+<tr class="row-odd"><td><p>9,998,244</p></td>
+<td class="text-right"><p>4.69</p></td>
+<td class="text-right"><p>9.31</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
 <h2 id="results-scale"><span id="scale-checks"></span>Scale checks<a class="headerlink" href="#results-scale" title="Link to this heading">¶</a></h2>
 <p>Pass or fail per release, with the hardware, on the release issue
 (<a class="reference internal" href="setup.html#setup-scale-checks"><span class="std std-ref">setup</span></a>). No timing or memory recorded yet; that
@@ -1608,7 +1697,7 @@ follow-up.</p>
 <tr class="row-even"><td><p>full #2 protocol run, dedicated CPU box</p></td>
 <td><p><a class="reference external" href="https://github.com/jameshorine/torchspreg/issues/2">#2</a></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../glossary.html#term-CUDA" title="CUDA (glossary term)"><span class="xref std std-term">CUDA</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../glossary.html#term-CUDA" title="CUDA (glossary term)"><span class="xref std std-term">CUDA</span></a> timing</p></td>
 <td><p><a class="reference external" href="https://github.com/jameshorine/torchspreg/issues/48">#48</a></p></td>
 </tr>
 <tr class="row-even"><td><p>NYC block-level earnings</p></td>

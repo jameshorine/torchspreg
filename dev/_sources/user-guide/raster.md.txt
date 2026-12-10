@@ -116,6 +116,11 @@ Pass `device="cuda"` or `device="mps"`. On Apple silicon the `n`-length work
 runs in {term}`float32 <dtype>`, because Metal has no float64. The likelihood search and
 information matrix still use float64 on the CPU.
 
+On CUDA, `dtype=torch.float32` halves GPU memory: one `"cheb"` lag fit at 10⁷
+cells peaked at 4.7 GiB in float32 and 9.3 GiB in float64, with the same
+$\hat\rho$ to five decimals (preliminary, on a T4:
+[#228](https://github.com/jameshorine/torchspreg/issues/228)).
+
 ```python
 op_gpu = RasterWeights(mask, contiguity="queen", device="mps")
 fit_gpu = SpatialLag(op_gpu, method="cheb").fit(y, X)
