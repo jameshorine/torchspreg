@@ -1,7 +1,6 @@
 """Random-effects spatial panel ML (issue #41): ML_LagRE, ML_ErrorRE, the
 deprecated Panel_RE_Lag / Panel_RE_Error and panel_Hausman against spreg."""
 
-import inspect
 import warnings
 
 import geopandas as gpd
@@ -11,6 +10,7 @@ import pytest
 import scipy.sparse as sp
 import test_panel_ml
 import torch
+from _nospreg import getsource
 from _parity import (
     CLOSED_RTOL,
     ITER,
@@ -71,7 +71,7 @@ def P213(P):
 
 def _has_pr215(P) -> bool:
     """spreg PR 215 (ML_LagRE's phi information entries) is merged."""
-    return "2 * N / self.phi" in inspect.getsource(P.BaseML_LagRE)
+    return "2 * N / self.phi" in getsource(P.BaseML_LagRE)
 
 
 @pytest.fixture
@@ -443,7 +443,7 @@ def test_panel_re_error_ncovr_east(ncovr):
 # ---------------------------------------------------------------------------
 def _hausman_fixed() -> bool:
     diag = pytest.importorskip("spreg.diagnostics_panel")
-    return "panel_fe.varb - panel_re.varb" in inspect.getsource(diag.panel_Hausman)
+    return "panel_fe.varb - panel_re.varb" in getsource(diag.panel_Hausman)
 
 
 @KRON

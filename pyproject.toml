@@ -38,12 +38,14 @@ dependencies = [
     "numpy>=2.1",
     "pandas>=2.3",
     "scipy>=1.14.1",
-    "spreg>=1.9",
     "torch>=2.10",
 ]
 
 [project.optional-dependencies]
 raster = ["xarray>=2024.10"]
+# spreg's own summary report (set_summary_style("spreg")); the tests compare
+# against spreg
+spreg = ["spreg>=1.9"]
 tests = [
     "numba>=0.61; python_version < '3.14'",
     "numba>=0.63; python_version >= '3.14'",
@@ -52,6 +54,7 @@ tests = [
     "pytest-doctestplus",
     "pytest-xdist",
     "filelock",
+    "torchspreg[spreg]",
     "xarray>=2024.10",
 ]
 docs = [

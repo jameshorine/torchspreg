@@ -7,7 +7,8 @@ in :mod:`torchspreg._output`, and the attribute mixins and warning helpers
 are here. Each module lists the spreg helpers it replaces in a
 ``_REIMPLEMENTED`` dict (spreg function: how torchspreg does it);
 :data:`REIMPLEMENTED` merges them on first access. :data:`REUSED` (spreg
-helpers called at run time) is empty.
+helpers called at run time) is empty: spreg runs only when the user asks for
+spreg's report (``set_summary_style("spreg")``, :mod:`torchspreg._style`).
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ import pandas as pd
 import torch
 
 from . import _output as O  # noqa: N812
+from . import _style as STYLE  # noqa: N812
 from . import _user as USER  # noqa: N812
 from . import impacts as I  # noqa: N812
 from ._config import as_cpu64, to_device
@@ -132,8 +134,15 @@ def __getattr__(name: str):
 
 
 def quiet_output(**kwargs) -> None:
-    """Build the summary report (:func:`torchspreg._output.output`)."""
-    O.output(**kwargs)
+    """Build the summary report in the current style.
+
+    :func:`torchspreg._output.output` by default; ``spreg.output.output``
+    under ``set_summary_style("spreg")`` (:mod:`torchspreg._style`).
+    """
+    if STYLE.get_summary_style() == "spreg":
+        STYLE.spreg_output(**kwargs)
+    else:
+        O.output(**kwargs)
 
 
 def set_warn(reg, warn) -> None:
