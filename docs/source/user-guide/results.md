@@ -228,7 +228,8 @@ evaluations.
 cheb = torchspreg.ML_Lag(y, x, w, method="cheb", **names)
 fit = cheb.torch_fit
 print(f"spatial = {fit.spatial:.5f}   (rho = {cheb.rho:.5f})")
-print(f"method = {fit.method}   log-determinant bound = {fit.logdet_error_bound:.2e}")
+print(f"method = {fit.method}")
+print(f"log-determinant bound = {fit.logdet_error_bound:.2e}")
 print(f"likelihood evaluations = {fit.nfev}")
 ```
 
