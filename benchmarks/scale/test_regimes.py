@@ -198,14 +198,18 @@ class TestOlsRegimes:
         op = RasterWeights(
             np.ones((side, side), dtype=bool), device=device, dtype=dtype
         )
-        for kw in (dict(), dict(regime_err_sep=False, spat_diag=True, moran=True)):
+        # The pooled diagnostics (BP, KB, Moran's I) run in SciPy on the CPU, so
+        # they are checked on the CPU only (#241).
+        pooled = dict(regime_err_sep=False, spat_diag=True, moran=True)
+        for kw in (dict(), pooled) if device == "cpu" else (dict(),):
             m = OLS_Regimes(
                 y[:, None], x, regimes, op, device=device, dtype=dtype, **kw
             )
             assert m.device.type == device and m.betas.shape == (300, 1)
             np.testing.assert_allclose(m.betas.reshape(100, 3), coef, atol=0.06)
             assert m.chow.regi.shape == (3, 2) and m.chow.joint[1] < 1e-10
-        assert abs(m.moran_res[1]) < 4  # no spatial dependence in the errors
+        if device == "cpu":
+            assert abs(m.moran_res[1]) < 4  # no spatial dependence in the errors
 
 
 class TestTwoslsRegimes:
@@ -359,10 +363,11 @@ class TestSkaterReg:
     """From torchspreg/tests/test_skater_reg.py."""
 
     @pytest.mark.parametrize("case", ["polygons", "raster"])
-    @pytest.mark.parametrize("device", DEVICES)
+    @pytest.mark.parametrize("device", ["cpu"])
     def test_scale(self, case, device):
         """Four regimes; cuts follow the MST of the coordinates, so recovery is
-        partial. Accelerators match the CPU run."""
+        partial. CPU only: the tree, cuts and scores run on the CPU on any
+        device, so an accelerator case would time CPU work (#241)."""
         _, _, truth, y, x, _ = {"polygons": _polygons, "raster": _raster_skater_reg}[
             case
         ]()
@@ -374,11 +379,4 @@ class TestSkaterReg:
         exact = Skater_reg().score_spreg(
             data_reg={"reg": "OLS", "y": y, "x": x}, all_labels=res.current_labels_
         )[0]
-        np.testing.assert_allclose(
-            scores[-1], exact, rtol=1e-4 if device != "cpu" else 1e-10
-        )
-        if device != "cpu":
-            cpu, _ = _scale_fit(case, "cpu")
-            assert _agreement(cpu.current_labels_, res.current_labels_) > 0.999
-            cpu_scores = [d.score for _, d in cpu._trace[1:]]
-            np.testing.assert_allclose(scores, cpu_scores, rtol=1e-4)
+        np.testing.assert_allclose(scores[-1], exact, rtol=1e-10)

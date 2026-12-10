@@ -143,9 +143,11 @@ Markdown(
     + f"\n* k barely matters: up to k = {ks[-1]}, a fit takes at most "
     f"{k_up['lu cpu']:.1f}× its k = {ks[0]} time with `\"lu\"`, "
     f"{max(k_up['cheb cpu'], k_up['cheb mps']):.1f}× with `\"cheb\"`."
-    + f"\n* MPS has a fixed cost of about {mps_small:.1f} s, so it leads only from n ≈ 10⁴."
+    + f"\n* MPS costs about {mps_small:.1f} s at n ≈ 10³ (there the standard errors "
+    "are a dense solve on the CPU, on any device), so it leads only from n ≈ 10⁴."
     + "\n* Equivalence checks (spreg `\"LU\"` and `\"cheb\"` against `\"lu\"`): "
-    + ("all passed." if sc["equivalence"]["passed"] else
+    + (f"all passed where `\"lu\"` runs (n ≤ {st['lu_max_n']:,}); larger fits have "
+       "no reference." if sc["equivalence"]["passed"] else
        "**failed** for " + "; ".join(sc["equivalence"]["failed"])
        + f" (float32 error model, [#167]({REPO}/issues/167)).")
 )
@@ -214,7 +216,8 @@ lu_err = next(r for r in ca[0]["results"] if r["label"] == "lu cpu" and r["model
 t_ratio, m_ratio, se_diff = zip(*ratios, strict=True)
 rep, ties = ca[0]["replication_table1_sar"], ca[0]["tie_sensitivity"]
 Markdown(
-    f"The paper's weights (`\"cheb\"` does not apply, W is not symmetric):\n\n{ca_table(ca[0])}"
+    f"The paper's weights (`\"cheb\"` does not apply: the 4-nearest-neighbour "
+    f"relation is not symmetric, so W is not similar to a symmetric matrix):\n\n{ca_table(ca[0])}"
     f"\n\nSymmetrized weights:\n\n{ca_table(ca[1])}"
     f"\n\n* `\"lu\"` and spreg: same estimates and log-likelihood (paper's weights: "
     f"λ̂ = {lu_err['spatial']:.5f}, log-likelihood {lu_err['logll']:.2f}); standard errors "
@@ -417,9 +420,10 @@ def junit(name):
     cases = list(ET.parse(path).getroot().iter("testcase"))
     failed = sum(c.find("failure") is not None or c.find("error") is not None
                  for c in cases)
+    ran = sum(c.find("skipped") is None for c in cases)
     cuda = sum(bool(re.search(r"\[[^\]]*\bcuda\b", c.get("name", "")))
                and c.find("skipped") is None for c in cases)
-    return f"{len(cases):,} run, {failed} failed ({cuda} `cuda` cases)"
+    return f"{ran:,} run, {failed} failed ({cuda} `cuda` cases)"
 
 
 def val(x):
@@ -429,16 +433,25 @@ def val(x):
 
 prec = load(f"{T4}/precision.json")["rows"]
 nn = load(f"{T4}/nn.json")["rows"]
-cheb = max(val(r["max |diff| / SE"]) for r in prec if r["method"] == "cheb")
-sizes = " and ".join(sorted({r["n"] for r in prec}, key=val))
+def worst(method, ref):
+    """The largest difference in SE, and the sizes, against one reference."""
+    rows = [r for r in prec if r["method"] == method and r["reference"].startswith(ref)]
+    return (max(val(r["max |diff| / SE"]) for r in rows),
+            " and ".join(sorted({r["n"] for r in rows}, key=val)))
+
+
+precision_rows = [
+    [f"`{m}`, float32 and float64, against `{ref}` on the CPU in float64",
+     "within {:.3f} s.e. (n = {}; lag and error)".format(*worst(m, ref))]
+    for m in ("cheb", "mc") for ref in ("lu", "cheb")
+]
 impacts = max(float(r["value"].split()[-1]) for r in nn
               if r["check"].startswith("impacts"))
 train = next(r for r in nn if r["check"].startswith("nn"))
 Markdown(table(["check", "result"], [
     ["test suite", junit("tests.xml")],
     ["scale checks", junit("scale.xml")],
-    ["`cheb`, float32 and float64, against CPU float64",
-     f"within {cheb:.3f} s.e. (n = {sizes}; lag and error)"],
+    *precision_rows,
     ["impacts against CPU float64", f"max relative difference {impacts:.1e}"],
     ["`torchspreg.nn` training (Adam)",
      f"ρ̂ {train['value'].replace(' vs ', ' vs `ML_Lag` ')}"],

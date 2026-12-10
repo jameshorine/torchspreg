@@ -12,12 +12,14 @@ from ._fixtures import (
     SIDES,
     TIMEOUT,
     dense,
+    host_memory_only,
     operator,
     reset_trace_cache,
     sync,
 )
 
 
+@host_memory_only
 class Products:
     """``W @ X`` (``matmat``) and ``W' @ X`` (``rmatmat``) for ``X`` of shape
     ``(n, cols)``: one column as in a spatial lag, 16 as in a probe batch."""
@@ -52,9 +54,9 @@ class Products:
 class ExactTraces:
     """``tr(W'W)`` and ``diag(W'W)``, recomputed from the stored weights (sparse)
     or the neighbour counts (raster) at every call. They are computed on the
-    CPU in float64; ``diag_wtw`` then moves to the device."""
+    CPU in float64 on any device, so they are timed on the CPU only (#241)."""
 
-    params = (KINDS, DEVICES, SIDES)
+    params = (KINDS, ["cpu"], SIDES)
     param_names = ["operator", "device", "side"]
     timeout = TIMEOUT
     # setup runs once per sample: one call per sample keeps the cache cold

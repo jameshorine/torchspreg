@@ -42,7 +42,11 @@ from _common import (
     write_json,
 )
 
-DTYPES = {"cpu": ("float64", "float32"), "mps": ("float32",)}
+DTYPES = {
+    "cpu": ("float64", "float32"),
+    "mps": ("float32",),
+    "cuda": ("float64", "float32"),
+}
 
 
 def train(side: int, device: str, dtype: str, warmup: int, epochs: int) -> dict:

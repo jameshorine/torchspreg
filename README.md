@@ -78,9 +78,10 @@ loss.backward()
 
 ## Methods
 
-`method` sets how the log-determinant log|I − ρW| is computed. Every method
-runs with `device="cpu"`, `"mps"` or `"cuda"`; the exact ones compute the
-log-determinant itself on the CPU.
+`method` sets how the log-determinant log|I − ρW| is computed. `"cheb"` and
+`"mc"` run on `device="cpu"`, `"mps"` or `"cuda"`. The exact methods accept any
+device but compute the log-determinant on the CPU, so the benchmarks run them on
+the CPU only.
 
 | `method` | log-determinant | exact | n | log-determinant on |
 |---|---|---|---|---|

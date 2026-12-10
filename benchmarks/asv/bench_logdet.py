@@ -1,10 +1,11 @@
 """Log-determinant ``log|I - rho W|``: setup, and one evaluation at rho = 0.7.
 
 ``"cheb"`` and ``"mc"`` do their work in the setup (Hutchinson estimates of
-the series moments, with products on the device); an evaluation is then a
-short series on the CPU. ``"lu"`` has no setup to speak of and factorizes
-``I - rho W`` on the CPU at every evaluation, so it is timed on the CPU only
-and up to n ~ 10^5.
+the series moments, with products on the device), so the setup is timed on
+every device. An evaluation is then a short series on the CPU, and ``"lu"``
+factorizes ``I - rho W`` on the CPU at every evaluation (up to n ~ 10^5), so
+evaluations are timed on the CPU only: on a GPU they would time CPU work
+(#241).
 """
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ from ._fixtures import (
     RHO,
     SIDES,
     TIMEOUT,
+    host_memory_only,
     logdet,
     operator,
     require_device,
@@ -23,6 +25,8 @@ from ._fixtures import (
 )
 
 METHODS = ["cheb", "mc", "lu"]
+# methods whose setup runs on the device
+DEVICE_METHODS = ["cheb", "mc"]
 
 
 def _check(method, device, side):
@@ -31,10 +35,11 @@ def _check(method, device, side):
         require_lu(device, side)
 
 
+@host_memory_only
 class LogDetSetup:
-    """``make_logdet(op, method)``."""
+    """``make_logdet(op, method)`` for ``"cheb"`` and ``"mc"``."""
 
-    params = (KINDS, METHODS, DEVICES, SIDES)
+    params = (KINDS, DEVICE_METHODS, DEVICES, SIDES)
     param_names = ["operator", "method", "device", "side"]
     timeout = TIMEOUT
 
@@ -58,9 +63,9 @@ class LogDetSetup:
 
 
 class LogDetEval:
-    """``logdet.value(0.7)`` after the setup."""
+    """``logdet.value(0.7)`` after the setup, on the CPU."""
 
-    params = (KINDS, METHODS, DEVICES, SIDES)
+    params = (KINDS, METHODS, ["cpu"], SIDES)
     param_names = ["operator", "method", "device", "side"]
     timeout = TIMEOUT
 
