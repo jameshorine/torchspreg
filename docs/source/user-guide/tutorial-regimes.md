@@ -353,6 +353,7 @@ also prints class names while building its summaries; the cell discards them:
 | defect in spreg 1.9.2 | here |
 |---|---|
 | models with z-statistics print their class name: a leftover `print` in `spreg.output.out_part_top` ([#117](https://github.com/jameshorine/torchspreg/issues/117)) | the torchspreg summary report has no such `print` ([#82](https://github.com/jameshorine/torchspreg/issues/82)) |
+| on numpy 2.5 or later the summary leaves out the Chow block and `output_chow` is not set: `"%f"` on the (1, 1) array u'u raises, and the error is swallowed | the torchspreg summary report prints the block and sets `output_chow` on every numpy ([#255](https://github.com/jameshorine/torchspreg/issues/255)) |
 
 ```{code-cell} ipython3
 wW = w.to_W()
