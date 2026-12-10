@@ -80,3 +80,68 @@ def baltim():
     x = np.array(gdf[["NROOM", "AGE", "SQFT"]], dtype=float)
     g = Graph.build_knn(gdf, k=4).transform("r")
     return {"y": y, "x": x, "w": g.to_W(), "graph": g}
+
+
+# -- spreg-exact summary report (#82) -------------------------------------------
+_SECTIONS = (
+    "_nonspat_top",
+    "_spat_pseudo_r2",
+    "_summary_dwh",
+    "_summary_iteration",
+    "_probit_out",
+    "_nslx_out",
+)
+
+
+@pytest.fixture(autouse=True)
+def _spreg_exact_report(monkeypatch):
+    """Every summary torchspreg builds equals spreg's text exactly (#82).
+
+    With spreg installed, each report section and the full ``output`` are
+    also built by spreg's own function on a shallow copy of the model, and
+    the two must be identical strings (the parity tests compare numbers with
+    a tolerance; this compares the text). Without spreg nothing is checked.
+    """
+    import contextlib
+    import copy
+    import importlib
+    import io
+
+    try:
+        # spreg's package namespace binds "output" to the function, so take
+        # the module from importlib
+        spreg_output = importlib.import_module("spreg.output")
+    except ImportError:
+        return
+
+    import pandas as pd
+
+    from torchspreg import _output as O  # noqa: N812
+    from torchspreg import _spreg_compat as C  # noqa: N812
+
+    def shadow(name):
+        ours = getattr(C, name)
+        theirs = getattr(spreg_output, name)
+
+        def check(reg, *args, **kwargs):
+            ref = copy.copy(reg)
+            with contextlib.redirect_stdout(io.StringIO()):
+                expected = theirs(ref, *args, **kwargs)
+            got = ours(reg, *args, **kwargs)
+            assert got == expected, f"{name} differs from spreg"
+            return got
+
+        return check
+
+    def output(**kwargs):
+        reg = kwargs.pop("reg")
+        ref = copy.copy(reg)
+        with contextlib.redirect_stdout(io.StringIO()):
+            spreg_output.output(reg=ref, **kwargs)
+        O.output(reg=reg, **kwargs)
+        assert reg.summary == ref.summary, "summary differs from spreg"
+        pd.testing.assert_frame_equal(reg.output, ref.output)
+
+    for name in _SECTIONS:
+        monkeypatch.setattr(C, name, shadow(name))
+    monkeypatch.setattr(C, "quiet_output", output)
