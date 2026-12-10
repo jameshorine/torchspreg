@@ -20,33 +20,32 @@ Everything is host side: the n-length results come back to NumPy float64 once
 (in the fit), and the weights enter only through
 :func:`~torchspreg.operators.as_operator`, so nothing ``n x n`` is formed.
 
-Reuse of spreg helpers
-----------------------
+spreg helpers
+-------------
+No spreg code runs (#82). The facades use torchspreg's own counterparts of
+spreg's helpers, with the same output:
+
 ==========================================  ================================
 spreg helper                                torchspreg
 ==========================================  ================================
-``spreg.output.output``                     reused (``quiet_output``)
-``out_part_top`` / ``_middle`` / ``_end``   reused (through ``output``)
-``_nonspat_top``, ``_spat_pseudo_r2``       reused
-``_summary_impacts``                        reimplemented (``_impacts``)
-``spmultiplier``, ``_sp_effects``           reimplemented (:mod:`torchspreg.impacts`)
-``user_output.check_*``, ``set_name_*``     reused
-``user_output.check_weights``               reimplemented (``as_operator``)
-``flex_wx``, ``utils.get_lags``             reimplemented (``_slx``, ``spatial_lags``)
-``diagnostics_sp.comfac_test``              reimplemented (``_ml_spat_diag``)
-``utils.RegressionPropsY`` / ``VM``         reused (base classes)
-``utils.RegressionProps_basic``             reimplemented (``_set_fit``)
-``utils.set_warn``                          reused
-``diagnostics_tsls.pr2_aspatial``           reused (``pr2``, in the summary)
-``diagnostics_tsls.pr2_spatial``            reused (``pr2_e``)
-``diagnostics.akaike`` / ``schwarz``        reused
-``_summary_dwh``                            reused (TSLS)
-``_spat_diag_out`` ('yend')                 reimplemented (``twosls._ak_summary``)
+``spreg.output.output`` and its parts       :func:`torchspreg._output.output`
+``_nonspat_top``, ``_spat_pseudo_r2``       :mod:`torchspreg._output`
+``_summary_dwh``, ``_summary_iteration``    :mod:`torchspreg._output`
+``_summary_impacts``                        ``_impacts`` (:mod:`torchspreg.impacts`)
+``spmultiplier``, ``_sp_effects``           :mod:`torchspreg.impacts`, ``_spreg_compat``
+``user_output.check_*``, ``set_name_*``     :mod:`torchspreg._user`
+``user_output.check_weights``               ``as_operator``
+``flex_wx``, ``utils.get_lags``             ``_slx``, ``spatial_lags``
+``diagnostics_sp.comfac_test``              ``_ml_spat_diag``
+``utils.RegressionPropsY`` / ``VM``         ``_spreg_compat`` (base classes)
+``utils.RegressionProps_basic``             ``_set_fit``
+``utils.set_warn``, ``iter_msg``            ``_spreg_compat``
+``diagnostics_tsls.pr2_aspatial/spatial``   :mod:`torchspreg._output`
+``diagnostics.akaike`` / ``schwarz``        :mod:`torchspreg._output`
+``_spat_diag_out`` ('yend')                 ``twosls._ak_summary``
 ==========================================  ================================
 
-The full list with the parameters torchspreg passes is
-``torchspreg._spreg_compat.REUSED``; a change there fails
-``test_facade.py::test_spreg_helper_drift``.
+The full list is ``torchspreg._spreg_compat.REIMPLEMENTED``.
 """
 
 from __future__ import annotations
@@ -255,8 +254,8 @@ class SpregFacade(C.RegressionPropsY, C.RegressionPropsVM):
 
     def _ml_criteria(self) -> None:
         """Set ``aic`` and ``schwarz`` from ``logll``, ``n`` and ``k``."""
-        self.aic = C.DIAG.akaike(reg=self)
-        self.schwarz = C.DIAG.schwarz(reg=self)
+        self.aic = C.akaike(self)
+        self.schwarz = C.schwarz(self)
 
     def _ml_top(self) -> str:
         """Log likelihood, sigma^2 and information criteria (summary top)."""

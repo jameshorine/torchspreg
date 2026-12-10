@@ -188,7 +188,7 @@ specification as the reference. Every model on this page uses
 
 | defect in spreg 1.9.2 | here |
 |---|---|
-| `ML_Lag`, `ML_Error` (and every model with z-statistics) print the class name while building the summary: a leftover `print` in `spreg.output.out_part_top` ([#117](https://github.com/jameshorine/torchspreg/issues/117)) | the output is discarded |
+| `ML_Lag`, `ML_Error` (and every model with z-statistics) print the class name while building the summary: a leftover `print` in `spreg.output.out_part_top` ([#117](https://github.com/jameshorine/torchspreg/issues/117)) | the torchspreg summary report has no such `print` ([#82](https://github.com/jameshorine/torchspreg/issues/82)) |
 | `ML_Error(method="ord")` passes `tol` to SciPy's bounded `minimize_scalar`, which warns that it treats it as an absolute tolerance ([#117](https://github.com/jameshorine/torchspreg/issues/117)) | the `RuntimeWarning` is silenced |
 
 ```{code-cell} ipython3
