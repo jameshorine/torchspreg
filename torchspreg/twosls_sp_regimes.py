@@ -57,6 +57,7 @@ from scipy.stats import chi2
 from . import _spreg_compat as C  # noqa: N812
 from . import impacts as I  # noqa: N812
 from . import regimes as R  # noqa: N812
+from ._attrdoc import attributes
 from ._config import as_cpu64, to_device
 from .error_sp import _check_slx, _dev, _lags
 from .models import comfac_test
@@ -169,6 +170,19 @@ def _methods(spat_impacts) -> list[str]:
     return ["simple", "full", "power"] if "all" in m else m
 
 
+@attributes(
+    (
+        "cols2regi constant_regi device dtype k mean_y n name_ds name_gwk name_h "
+        "name_q name_regimes name_w name_x name_x_r name_y name_yend name_z regimes "
+        "sig2n sig2n_k std_y utu y"
+    ),
+    options=(
+        "h hac_var hth hthi htz kstar other_top pfora1a2 q robust sig2 slx_lags "
+        "std_err varb x yend z z_stat zthhthi"
+    ),
+    warning="warning",
+    chow="output_chow",
+)
 class GM_Lag_Regimes(TSLS_Regimes):  # noqa: N801 (spreg's name)
     r"""Spatial two-stage least squares with regimes (``spreg.GM_Lag_Regimes``).
 
@@ -246,25 +260,29 @@ class GM_Lag_Regimes(TSLS_Regimes):  # noqa: N801 (spreg's name)
         Coefficients, covariance, residuals and structural predictions.
     rho : numpy.ndarray
         Global ``rho``, shape (1,); with pooled ``regime_lag_sep``, one per
-        regime.
+        regime. Not set when the regimes are fitted separately.
     predy_e, e_pred : numpy.ndarray, shape (n, 1)
         Reduced-form predictions and their errors.
     pr2, pr2_e : float
-        Pseudo and spatial pseudo R-squared (pooled fits).
+        Pseudo and spatial pseudo R-squared. Not set when the regimes are
+        fitted separately; ``pr2_e`` also not when :math:`|\rho| \ge 1`.
     chow : Chow
         Chow test.
     ak_test, cfh_test : tuple of float
-        Anselin-Kelejian and common factor tests (pooled fits; per regime in
-        ``multi``).
+        Anselin-Kelejian and common factor tests; per regime in ``multi``.
+        Only for some combinations of options, as in spreg.
     sp_multipliers : dict
-        Multipliers by impacts method.
+        Multipliers by impacts method. Only for some combinations of options,
+        as in spreg.
     multi : dict
-        Per-regime fits (separate regressions), each with ``rho``, ``w``,
-        ``ak_test``, ``predy_e``, ``sp_multipliers``, ...
+        Per-regime fits, each with ``rho``, ``w``, ``ak_test``, ``predy_e``,
+        ``sp_multipliers``, ... Only when the regimes are fitted separately.
     regime_lag_sep, regime_err_sep, regimes_set, kr, kf, kryd, nr
         As in spreg.
-    title, summary, output
-        Model title, spreg-formatted summary and coefficient table.
+    summary, output
+        spreg-formatted summary and coefficient table.
+    title : str
+        Model title. Not set when the regimes are fitted separately.
     torch_fit : RegimeTSLSFit
         The torch result.
 

@@ -58,6 +58,7 @@ from scipy import stats
 from scipy.optimize import minimize_scalar
 
 from . import _spreg_compat as C  # noqa: N812
+from ._attrdoc import attributes
 from ._config import as_cpu64, to_device
 from .logdet import LogDet, make_logdet
 from .models import MLFit, SpatialError, SpatialLag
@@ -433,6 +434,13 @@ _TORCH_PARAMS = """
 """
 
 
+@attributes(
+    (
+        "device dtype epsilon k mean_mu_i mean_y method n name_ds name_w name_x name_y "
+        "other_mid other_top output sig2n sig2n_k slx_lags slx_vars std_y t title utu "
+        "warning"
+    ),
+)
 class ML_LagFE(_PanelMLFacade):
     __doc__ = (
         """Fixed-effects spatial lag panel model by ML, with spreg's interface.
@@ -475,7 +483,8 @@ class ML_LagFE(_PanelMLFacade):
     logll, aic, schwarz, pr2, std_err, z_stat
         Fit statistics, as spreg.
     sp_multipliers, impacts : dict
-        Spatial multipliers and :class:`~torchspreg.impacts.Impacts` by method.
+        Spatial multipliers and :class:`~torchspreg.impacts.Impacts` by
+        method. Only when ``spat_impacts`` is not None.
     summary : str
     torch_fit : MLFit
 
@@ -558,6 +567,13 @@ class ML_LagFE(_PanelMLFacade):
         self._summarize(vm=vm, other_end=other_end or "", latex=latex)
 
 
+@attributes(
+    (
+        "device dtype epsilon k mean_mu_i mean_y method n name_ds name_w name_x name_y "
+        "other_top output sig2n sig2n_k slx_lags slx_vars std_y t title utu varb "
+        "warning"
+    ),
+)
 class ML_ErrorFE(_PanelMLFacade):
     __doc__ = (
         """Fixed-effects spatial error panel model by ML, with spreg's interface.
@@ -665,6 +681,12 @@ class ML_ErrorFE(_PanelMLFacade):
         self._summarize(vm=vm, other_end=False, latex=latex)
 
 
+@attributes(
+    (
+        "device dtype epsilon k mean_y n name_ds name_w name_x name_y other_top output "
+        "sig2n sig2n_k slx_lags slx_vars std_y t title utu warning x y"
+    ),
+)
 class ML_ErrorPooled(_PanelMLFacade):
     """Pooled spatial error panel model by ML, with spreg's interface.
 
@@ -704,7 +726,8 @@ class ML_ErrorPooled(_PanelMLFacade):
     logll, aic, schwarz, pr2, std_err, z_stat
         Fit statistics, as spreg.
     bsk : pandas.DataFrame
-        The ``LMC_RE`` test (with ``nonspat_diag``).
+        The ``LMC_RE`` test. Only for some combinations of options, as in
+        spreg.
     summary : str
     torch_fit : MLFit
 
@@ -855,6 +878,14 @@ class _LegacyFE(_PanelMLFacade):
         self._legacy_summary(vm, lag)
 
 
+@attributes(
+    (
+        "aic betas device dtype e_pred epsilon k logll mean_y method n name_ds name_w "
+        "name_x name_y pr2 pr2_e predy predy_e rho schwarz sig2 sig2n sig2n_k slx_lags "
+        "slx_vars std_err std_y summary t title torch_fit u utu varb vm vm1 warning x "
+        "y z_stat"
+    ),
+)
 class Panel_FE_Lag(_LegacyFE):
     """Deprecated alias of :class:`ML_LagFE` (``spreg.panel_fe.Panel_FE_Lag``).
 
@@ -887,6 +918,13 @@ class Panel_FE_Lag(_LegacyFE):
     _kind = "lag"
 
 
+@attributes(
+    (
+        "aic betas device dtype e_filtered epsilon k lam logll mean_y method n name_ds "
+        "name_w name_x name_y pr2 predy schwarz sig2 sig2n sig2n_k slx_lags slx_vars "
+        "std_err std_y summary t title torch_fit u utu varb vm vm1 warning x y z_stat"
+    ),
+)
 class Panel_FE_Error(_LegacyFE):
     """Deprecated alias of :class:`ML_ErrorFE` (``spreg.panel_fe``).
 

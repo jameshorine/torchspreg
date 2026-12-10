@@ -508,7 +508,8 @@ class LMtests:
     Attributes
     ----------
     lme, lml, rlme, rlml, sarma, lmwx, lmspdurbin, rlmwx, rlmdurlag, lmslxerr : tuple
-        ``(statistic, p_value)`` of each requested test; see :func:`lm_tests`.
+        ``(statistic, p_value)`` of each test; see :func:`lm_tests`. Only the
+        tests requested in ``tests`` and possible for the fit are set.
     """
 
     def __init__(

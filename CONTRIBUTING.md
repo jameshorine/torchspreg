@@ -103,6 +103,14 @@ dedicated hardware, not by CI.
 - Results are validated against `spreg`. New estimators should include a test
   that compares with spreg (or another reference implementation) on a
   `libpysal.examples` dataset.
+- Every model built in a test is checked against its class docstring (#250,
+  #251): each public attribute must be in the numpydoc `Attributes` section,
+  and each listed attribute must be set unless its text says when it is not
+  ("Only with ...", "Not set when ..."). Write model-specific entries in the
+  docstring; for attributes that mean the same everywhere, add the name to
+  the class's `@attributes(...)` decorator, which takes the text from
+  `torchspreg/_attrglossary.py` (add new names there) and the condition from
+  `CONDITIONS` in `torchspreg/_attrdoc.py`.
 - Tests run with `-W error`. A warning from torchspreg is a failure; a known
   upstream warning goes in the `_FILTERS` list in `torchspreg/tests/conftest.py`
   with a comment.

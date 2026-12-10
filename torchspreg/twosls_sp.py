@@ -51,6 +51,7 @@ import numpy as np
 import torch
 
 from . import _spreg_compat as C  # noqa: N812
+from ._attrdoc import attributes
 from ._config import as_cpu64
 from .diagnostics_sp import SpatialDiagCache
 from .error_sp import _check_slx, _dev, _lags
@@ -233,6 +234,9 @@ def sp_att(op: WeightsOperator, y, predy, w_y, rho, hard_bound: bool = False):
     return np.zeros(y.shape, float), np.zeros(y.shape, float), _OUT_OF_BOUNDS
 
 
+@attributes(
+    "device dtype k kstar mean_y n sig2n sig2n_k std_y torch_fit utu y",
+)
 class BaseGM_Lag(BaseTSLS):
     r"""Spatial two-stage least squares without checks, names or diagnostics.
 
@@ -397,6 +401,14 @@ class BaseGM_Lag(BaseTSLS):
         return yend2[:, -1:]
 
 
+@attributes(
+    (
+        "device dtype h hth hthi htz k kstar mean_y n name_ds name_gwk name_w name_x "
+        "name_y name_yend other_top pfora1a2 q robust sig2 sig2n sig2n_k slx_lags "
+        "slx_vars std_y utu varb x y yend z zthhthi"
+    ),
+    warning="warning",
+)
 class GM_Lag(BaseGM_Lag):
     r"""Spatial two-stage least squares with results and diagnostics (``spreg.GM_Lag``).
 
@@ -481,20 +493,27 @@ class GM_Lag(BaseGM_Lag):
     predy_e, e_pred : numpy.ndarray, shape (n, 1)
         Reduced-form predictions :math:`(I - \rho W)^{-1}(\hat y - \rho W
         y)` and their errors.
-    pr2, pr2_e : float
-        Pseudo R-squared and spatial pseudo R-squared.
+    pr2 : float
+        Pseudo R-squared.
+    pr2_e : float
+        Spatial pseudo R-squared. Not set when :math:`|\rho| \ge 1`.
     vm, std_err, z_stat
         Variance-covariance matrix, standard errors and z statistics.
     ak_test : tuple of float
-        Anselin-Kelejian test (statistic, p-value), with ``spat_diag``.
+        Anselin-Kelejian test (statistic, p-value). Only with
+        ``spat_diag=True`` (not with HAC standard errors).
     cfh_test : tuple of float
-        Common factor hypothesis test, when reported.
+        Common factor hypothesis test. Only with ``spat_diag=True``,
+        ``slx_lags=1``, ``slx_vars='All'`` and no other endogenous variables.
     sp_multipliers : dict
-        ``(adi, aii, ati)`` by method, with ``spat_impacts``.
+        ``(adi, aii, ati)`` by method. Only when ``spat_impacts`` is not None.
     impacts : dict
-        :class:`torchspreg.impacts.Impacts` by method, with ``spat_impacts``.
-    name_z, name_h, name_q, name_x0 : list of str
-        spreg's names (``name_x0`` with ``slx_lags``).
+        :class:`torchspreg.impacts.Impacts` by method. Only when
+        ``spat_impacts`` is not None.
+    name_z, name_h, name_q : list of str
+        spreg's names.
+    name_x0 : list of str
+        Names of the unlagged regressors. Only with ``slx_lags > 0``.
     title, summary : str
         Model title and spreg-formatted summary.
     output : pandas.DataFrame
