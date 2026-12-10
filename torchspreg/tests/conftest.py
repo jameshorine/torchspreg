@@ -82,6 +82,15 @@ def baltim():
     return {"y": y, "x": x, "w": g.to_W(), "graph": g}
 
 
+@pytest.fixture(autouse=True)
+def _attributes_documented(monkeypatch):
+    """Check every model built in a test against its docstring (#250, #251)."""
+    from _attrcheck import model_classes, wrap_init
+
+    for cls in model_classes():
+        monkeypatch.setattr(cls, "__init__", wrap_init(cls))
+
+
 # -- spreg-exact summary report (#82) -------------------------------------------
 _SECTIONS = (
     "_nonspat_top",

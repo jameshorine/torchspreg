@@ -51,6 +51,7 @@ from libpysal import weights as lps_weights
 
 from . import _spreg_compat as C  # noqa: N812
 from . import diagnostics as D  # noqa: N812
+from ._attrdoc import attributes
 from ._config import as_cpu64, resolve_device_dtype, to_device
 from ._facade import SpregFacade
 from .diagnostics_sp import SpatialDiagCache
@@ -612,6 +613,9 @@ class BaseOLS(SpregFacade):
         return Y, X, U
 
 
+@attributes(
+    "device dtype mean_y sig2n sig2n_k std_y torch_fit utu",
+)
 class BaseWLS(BaseOLS):
     """Weighted least squares (``spreg.ols.BaseWLS``).
 
@@ -647,6 +651,13 @@ class BaseWLS(BaseOLS):
         self.weights = w
 
 
+@attributes(
+    (
+        "k mean_y n name_ds name_gwk name_w name_x name_y other_mid other_top robust "
+        "sig2n sig2n_k slx_lags std_y title x y"
+    ),
+    warning="warning",
+)
 class OLS(BaseOLS):
     """Ordinary least squares with spreg's diagnostics (``spreg.OLS``).
 
@@ -723,21 +734,28 @@ class OLS(BaseOLS):
         t statistics and p-values.
     r2, ar2 : float
         R-squared and adjusted R-squared.
-    sig2, sig2ML, utu, logll, aic, schwarz : float
-        Fit statistics (``sig2ML`` and below with ``nonspat_diag``).
+    sig2, utu : float
+        Residual variance and sum of squared residuals.
+    sig2ML, logll, aic, schwarz : float
+        ML residual variance, log-likelihood, Akaike and Schwarz criteria.
+        Only with ``nonspat_diag=True``.
     f_stat : tuple
-        F statistic and p-value.
+        F statistic and p-value. Only with ``nonspat_diag=True``.
     mulColli : float
-        Condition number of :math:`X'X`.
-    jarque_bera, breusch_pagan, koenker_bassett, white : dict
-        Test results (``white`` with ``white_test``; a message when ``X`` is
-        too collinear).
+        Condition number of :math:`X'X`. Only with ``nonspat_diag=True``.
+    jarque_bera, breusch_pagan, koenker_bassett : dict
+        Test results (a message when ``X`` is too collinear). Only with
+        ``nonspat_diag=True``.
+    white : dict or str
+        White's test. Only with ``nonspat_diag=True`` and ``white_test=True``.
     lm_error, lm_lag, rlm_error, rlm_lag, lm_sarma : tuple
-        LM tests (with ``spat_diag``).
+        LM tests. Only with ``spat_diag=True``.
     lm_wx, rlm_wx, lm_spdurbin, rlm_durlag, lm_slxerr : tuple
-        Koley-Bera tests (with ``spat_diag`` and no ``slx_lags``).
+        Koley-Bera tests. Only with ``spat_diag=True`` and without
+        ``slx_lags``.
     moran_res : tuple
-        Moran's I, its z-value and p-value (with ``spat_diag`` and ``moran``).
+        Moran's I, its z-value and p-value. Only with ``spat_diag=True`` and
+        ``moran=True``.
     xtx, xtxi : ndarray
         :math:`X'X` and its inverse.
     output : pandas.DataFrame

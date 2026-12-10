@@ -7,12 +7,20 @@ import pandas as pd
 
 from . import _spreg_compat as C  # noqa: N812
 from . import regimes as R  # noqa: N812
+from ._attrdoc import attributes
 from ._facade import RegimeResult, SpregFacade
 from .models import SpatialError
 
 __all__ = ["ML_Error", "ML_Error_Regimes"]
 
 
+@attributes(
+    (
+        "device dtype epsilon k mean_y method n name_ds name_w name_x name_y other_top "
+        "output sig2n sig2n_k slx_lags slx_vars std_y title utu x y"
+    ),
+    warning="warning",
+)
 class ML_Error(SpregFacade):
     """ML spatial error and SLX-error models, with spreg's interface.
 
@@ -187,6 +195,16 @@ class ML_Error(SpregFacade):
         self._summarize(vm=vm, latex=latex)
 
 
+@attributes(
+    (
+        "cols2regi constant_regi device dtype mean_y n name_ds name_regimes name_w "
+        "name_x name_x_r name_y output regime_err_sep regimes regimes_set sig2n std_y "
+        "utu y"
+    ),
+    sep="epsilon k method other_top sig2n_k std_err title z_stat",
+    warning="warning",
+    chow="output_chow",
+)
 class ML_Error_Regimes(SpregFacade):
     """ML spatial error and SLX-error models with regimes, with spreg's interface.
 
@@ -242,19 +260,24 @@ class ML_Error_Regimes(SpregFacade):
     betas : array, shape (K + 1, 1) or (nr kr, 1)
         Coefficients by regime, then lambda (separate fits: per regime).
     lam : float
-        Global lambda (pooled fits).
-    vm, vm1, u, predy, e_filtered, logll, sig2, aic, schwarz, pr2
+        Global lambda. Not set when the regimes are fitted separately.
+    vm, u, predy, e_filtered
         As :class:`torchspreg.ML_Error` (separate fits: ``vm`` block
-        diagonal, per-regime statistics in ``multi``).
+        diagonal).
+    vm1, logll, sig2, aic, schwarz, pr2
+        As :class:`torchspreg.ML_Error`. Not set when the regimes are fitted
+        separately; see ``multi``.
     chow : torchspreg.regimes.Chow
         Chow tests across regimes (lambda included for separate fits).
     kr, kf, kryd, nr : int
         spreg's regime counts (separate fits: ``kr`` coefficients per regime,
         the constant and the spatial parameter included).
     multi : dict
-        Separate fits: ``{regime: RegimeResult}``.
+        Separate fits: ``{regime: RegimeResult}``. Only when the regimes are
+        fitted separately.
     x : scipy.sparse.csr_array, shape (n, K)
-        The regime design (pooled fits; spreg's is dense).
+        The regime design (spreg's is dense). Not set when the regimes are
+        fitted separately.
     summary : str
         spreg-formatted summary.
     torch_fit : MLFit or dict of MLFit

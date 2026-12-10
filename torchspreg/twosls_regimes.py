@@ -49,6 +49,7 @@ from scipy.stats import chi2
 
 from . import _spreg_compat as C  # noqa: N812
 from . import regimes as R  # noqa: N812
+from ._attrdoc import attributes
 from ._config import as_cpu64, resolve_device_dtype, to_device
 from .operators import _acc_dtype
 from .robust import KernelWeights, as_kernel, check_robust
@@ -650,6 +651,15 @@ def _chow(cols: np.ndarray, nr: int, betas, vm) -> R.Chow:
 # ===========================================================================
 # spreg facade
 # ===========================================================================
+@attributes(
+    (
+        "device dtype k mean_y n name_ds name_gwk name_h name_q name_w name_x name_y "
+        "name_yend name_z regimes sig2n sig2n_k std_y utu y"
+    ),
+    options="hac_var kstar pfora1a2 pr2 robust sig2 std_err z_stat",
+    warning="warning",
+    chow="output_chow",
+)
 class TSLS_Regimes(BaseTSLS):  # noqa: N801 (spreg's name)
     r"""Two-stage least squares with regimes (``spreg.TSLS_Regimes``).
 
@@ -715,23 +725,31 @@ class TSLS_Regimes(BaseTSLS):  # noqa: N801 (spreg's name)
     ----------
     betas, vm, u, predy
         Coefficients, covariance, residuals and predicted values.
-    varb, hth, hthi, htz, zthhthi
-        2SLS matrices of the expanded design (pooled fits).
-    x, z, h, q, yend : scipy.sparse.csr_array
+    varb
+        2SLS matrix of the expanded design.
+    hth, hthi, htz, zthhthi
+        2SLS matrices of the expanded design. Not set when the regimes are
+        fitted separately.
+    z, h : scipy.sparse.csr_array
         The expanded design (``n p`` non-zeros).
+    x, q, yend : scipy.sparse.csr_array
+        The expanded design. Not set when the regimes are fitted separately.
     kr, kf, kryd, nr : int
         spreg's regime counts.
     chow : Chow
         Chow test (``joint``, ``regi``).
     ak_test : tuple of float
-        Anselin-Kelejian statistic and p-value, with ``spat_diag``.
+        Anselin-Kelejian statistic and p-value. Only with ``spat_diag=True``
+        (not with HAC standard errors).
     multi : dict
-        Per-regime fits (:class:`~torchspreg.BaseTSLS`) for separate
-        regressions.
+        Per-regime fits (:class:`~torchspreg.BaseTSLS`). Only when the regimes
+        are fitted separately.
     regimes_set, name_regimes, name_x_r, constant_regi, cols2regi, regime_err_sep
         As in spreg.
-    title, summary, output
-        Model title, spreg-formatted summary and coefficient table.
+    summary, output
+        spreg-formatted summary and coefficient table.
+    title : str
+        Model title. Not set when the regimes are fitted separately.
     torch_fit : RegimeTSLSFit
         The torch result.
 

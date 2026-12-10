@@ -53,6 +53,7 @@ import torch
 from . import _spreg_compat as C  # noqa: N812
 from . import diagnostics as D  # noqa: N812
 from . import diagnostics_probit as PD  # noqa: N812
+from ._attrdoc import attributes
 from ._config import as_cpu64
 from ._facade import SpregFacade
 from .ols import _blocks, _colsum, _cross, _device_of, _tensor
@@ -500,6 +501,9 @@ def fit_probit(
 # ---------------------------------------------------------------------------
 # spreg-compatible classes
 # ---------------------------------------------------------------------------
+@attributes(
+    "mean_y sig2n sig2n_k std_y utu x y",
+)
 class BaseProbit(SpregFacade):
     r"""Probit without checks or diagnostics (``spreg.probit.BaseProbit``).
 
@@ -604,6 +608,9 @@ class BaseProbit(SpregFacade):
         self.device, self.dtype = fit.device, fit.dtype
 
 
+@attributes(
+    "device dtype k mean_y n name_ds name_w name_x name_y sig2n sig2n_k std_y utu x y",
+)
 class Probit(BaseProbit):
     """Classic probit with fit measures and marginal effects (``spreg.Probit``).
 
@@ -690,13 +697,16 @@ class Probit(BaseProbit):
     slopes_z_stat : list of tuple
         ``(z, p-value)`` of the marginal effects.
     Pinkse_error, KP_error, PS_error : ndarray, shape (2,)
-        ``[statistic, p-value]`` of the spatial tests (``spat_diag=True``).
+        ``[statistic, p-value]`` of the spatial tests. Only with
+        ``spat_diag=True``.
     q, xb, predy, predybin, phiy, u_naive, u_gen, u, xmean, warning
         As :class:`BaseProbit`.
     w
         The weights as given.
-    slx_lags, slx_vars, optim, bstart, scalem, predflag, maxiter
+    slx_lags, optim, bstart, scalem, predflag, maxiter
         The options.
+    slx_vars : "All" or list of bool
+        The ``slx_vars`` option. Only with ``slx_lags > 0``.
     title, summary, output, other_top, other_mid
         spreg's report.
     torch_fit : ProbitFit

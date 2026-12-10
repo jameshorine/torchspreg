@@ -60,6 +60,7 @@ from scipy.optimize import minimize, minimize_scalar
 from . import _spreg_compat as C  # noqa: N812
 from . import regimes as R  # noqa: N812
 from . import sur as S  # noqa: N812
+from ._attrdoc import attributes
 from ._config import CPU64, as_cpu64
 from ._probes import probe_batches
 from .diagnostics_sur import _operator, lam_setp, sur_chow, sur_setp
@@ -857,6 +858,16 @@ def _finish(reg, regimes, kx, compat, **summary_kw):
     )
 
 
+@attributes(
+    (
+        "bigK bigX bigXX bigXlag bigXy bigy bigylag device dtype n n_eq name_bigX "
+        "name_bigy name_ds name_w"
+    ),
+    regimes=(
+        "cols2regi constant_regi kf kr kryd name_regimes name_x_r nr regime_err_sep "
+        "regimes regimes_set"
+    ),
+)
 class SURerrorGM(BaseSURerrorGM):
     r"""Spatial error SUR by GM, with spreg's interface and report.
 
@@ -905,7 +916,7 @@ class SURerrorGM(BaseSURerrorGM):
     surchow : list of tuple or None
         Chow test of each coefficient across equations (equal ``k`` only).
     chow_regimes : dict
-        With regimes: Chow tests across regimes by equation.
+        Chow tests across regimes by equation. Only with ``regimes``.
     title, summary : str
         spreg's title and report.
 
@@ -965,6 +976,16 @@ class SURerrorGM(BaseSURerrorGM):
         )
 
 
+@attributes(
+    (
+        "bigK bigX bigXlag bigy bigylag clikerr cliksurerr device dtype n n2 n_eq "
+        "name_bigX name_bigy name_ds name_w"
+    ),
+    regimes=(
+        "cols2regi constant_regi kf kr kryd name_regimes name_x_r nr regime_err_sep "
+        "regimes regimes_set"
+    ),
+)
 class SURerrorML(BaseSURerrorML):
     r"""Spatial error SUR by ML, with spreg's interface, tests and report.
 
@@ -1023,7 +1044,7 @@ class SURerrorML(BaseSURerrorML):
     surchow : list of tuple or None
         Chow test of each coefficient across equations (equal ``k`` only).
     chow_regimes : dict
-        With regimes: Chow tests across regimes by equation.
+        Chow tests across regimes by equation. Only with ``regimes``.
     title, summary : str
         spreg's title and report.
 

@@ -28,6 +28,7 @@ import torch
 from scipy.optimize import minimize_scalar
 from scipy.stats import chi2
 
+from ._attrdoc import attributes
 from ._config import CPU64, as_cpu64, to_cpu64, to_device
 from .logdet import LogDet, make_logdet
 from .operators import SparseWeights, WeightsOperator, as_operator
@@ -436,6 +437,9 @@ class _SpatialML:
         )
 
 
+@attributes(
+    "device dtype epsilon method model op tr3 trace_probes vm_traces",
+)
 class SpatialLag(_SpatialML):
     r"""Maximum-likelihood spatial lag model.
 
@@ -598,6 +602,9 @@ class SpatialLag(_SpatialML):
         )
 
 
+@attributes(
+    "device dtype epsilon method model op tr3 trace_probes vm_traces",
+)
 class SpatialError(_SpatialML):
     r"""Maximum-likelihood spatial error model
     :math:`y = X\beta + u,\; u = \lambda W u + \varepsilon`.

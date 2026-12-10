@@ -43,6 +43,7 @@ import torch
 from numpy import linalg as la
 
 from . import _spreg_compat as C  # noqa: N812
+from ._attrdoc import attributes
 from ._config import as_cpu64, to_device
 from .error_sp import (
     GM_Combo,
@@ -366,6 +367,12 @@ _HOM_ATTRS = """
         The ``A1`` option."""
 
 
+@attributes(
+    (
+        "device dtype k mean_y n name_ds name_w name_x name_y other_top output pr2 "
+        "sig2n sig2n_k std_err std_y summary title utu x y z_stat"
+    ),
+)
 class GM_Error_Hom(_HomFacade):
     __doc__ = (
         r"""GM spatial error model with homoskedasticity, spreg's interface.
@@ -476,6 +483,13 @@ class GM_Error_Hom(_HomFacade):
         self._summarize(vm=vm, latex=latex)
 
 
+@attributes(
+    (
+        "device dtype e_filtered k mean_y n name_ds name_h name_q name_w name_x name_y "
+        "name_yend name_z other_top output pr2 predy sig2n sig2n_k std_err std_y "
+        "summary title u utu x y yend z_stat"
+    ),
+)
 class GM_Endog_Error_Hom(_HomFacade):
     __doc__ = (
         r"""GS2SLS spatial error model with homoskedasticity, spreg's interface.
@@ -587,6 +601,15 @@ class GM_Endog_Error_Hom(_HomFacade):
         self._summarize(vm=vm, latex=latex)
 
 
+@attributes(
+    (
+        "device dtype e_filtered h hth k mean_y n name_ds name_h name_q name_w name_x "
+        "name_y name_yend name_z other_top output predy q sig2n sig2n_k std_err std_y "
+        "summary title u utu x y yend z z_stat"
+    ),
+    slx="name_x0",
+    warning="warning",
+)
 class GM_Combo_Hom(_HomFacade):
     __doc__ = (
         r"""GS2SLS SARAR (combo) model with homoskedasticity, spreg's interface.
@@ -632,8 +655,10 @@ class GM_Combo_Hom(_HomFacade):
         Spatial lag coefficient (``betas[-2]``).
     predy_e, e_pred : array, shape (n, 1)
         Reduced-form predictions and their errors.
-    pr2, pr2_e : float
-        Pseudo R-squared and spatial pseudo R-squared.
+    pr2 : float
+        Pseudo R-squared.
+    pr2_e : float
+        Spatial pseudo R-squared. Not set when :math:`|\rho| \ge 1`.
     vm : array
         Joint variance-covariance matrix of the betas and lambda."""
         + _HOM_ATTRS
@@ -728,6 +753,19 @@ class GM_Combo_Hom(_HomFacade):
 # ---------------------------------------------------------------------------
 # GMM_Error dispatch
 # ---------------------------------------------------------------------------
+@attributes(
+    (
+        "betas device dtype e_filtered k mean_y n name_ds name_w name_x name_y output "
+        "pr2 predy sig2n sig2n_k std_err std_y summary title torch_fit u utu vm x y "
+        "z_stat"
+    ),
+    dispatch=(
+        "A1 h hth iter_stop iteration name_h name_q name_x0 name_yend name_z other_top "
+        "q sig2 step1c xtx yend z"
+    ),
+    add_wy="e_pred pr2_e predy_e rho",
+    warning="warning",
+)
 class GMM_Error(
     GM_Error,
     GM_Endog_Error,

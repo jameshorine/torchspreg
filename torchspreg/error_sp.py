@@ -53,6 +53,7 @@ from numpy import linalg as la
 from scipy import optimize
 
 from . import _spreg_compat as C  # noqa: N812
+from ._attrdoc import attributes
 from ._config import as_cpu64, to_device
 from ._facade import SpregFacade
 from .operators import A1Operator, WeightsOperator, spreg_matmat
@@ -694,6 +695,12 @@ class _GMFacade(SpregFacade):
         C.set_warn(self, warn)
 
 
+@attributes(
+    (
+        "device dtype k mean_y n name_ds name_w name_x name_y sig2n sig2n_k std_y "
+        "title utu x y"
+    ),
+)
 class GM_Error(_GMFacade):
     r"""GM spatial error model (Kelejian and Prucha 1998, 1999), spreg's interface.
 
@@ -800,6 +807,13 @@ class GM_Error(_GMFacade):
         self._summarize(vm=vm, latex=latex)
 
 
+@attributes(
+    (
+        "device dtype k mean_y n name_ds name_h name_q name_w name_x name_y name_yend "
+        "name_z output pr2 sig2n sig2n_k std_err std_y summary title utu x y yend "
+        "z_stat"
+    ),
+)
 class GM_Endog_Error(_GMFacade):
     r"""GM spatial error model with endogenous variables (KP98), spreg's interface.
 
@@ -902,6 +916,15 @@ class GM_Endog_Error(_GMFacade):
         self._summarize(vm=vm, latex=latex)
 
 
+@attributes(
+    (
+        "device dtype e_filtered k mean_y n name_ds name_h name_q name_w name_x name_y "
+        "name_yend name_z other_top output predy sig2 sig2n sig2n_k std_err std_y "
+        "summary title u utu x y yend z z_stat"
+    ),
+    slx="name_x0",
+    warning="warning",
+)
 class GM_Combo(_GMFacade):
     r"""GM SARAR (combo) model, KP98 GS2SLS, with spreg's interface.
 
@@ -948,8 +971,10 @@ class GM_Combo(_GMFacade):
     predy_e, e_pred : array, shape (n, 1)
         Reduced-form predictions and their errors (zeros when
         :math:`|\rho| \ge 1`, with a warning, as spreg).
-    pr2, pr2_e : float
-        Pseudo R-squared and spatial pseudo R-squared.
+    pr2 : float
+        Pseudo R-squared.
+    pr2_e : float
+        Spatial pseudo R-squared. Not set when :math:`|\rho| \ge 1`.
     vm : array
         Variance-covariance matrix of the betas (lambda excluded).
     torch_fit : GMFit
