@@ -17,7 +17,7 @@
     
     
       
-        <title>torchspreg.error_sp - torchspreg 0.1.5.dev22</title>
+        <title>torchspreg.error_sp - torchspreg 0.1.5.dev26</title>
       
     
     
@@ -77,7 +77,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../../index.html" title="torchspreg 0.1.5.dev22" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev22" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.1.5.dev26" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev26" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -90,7 +90,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.5.dev22
+            torchspreg 0.1.5.dev26
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -290,12 +290,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../../index.html" title="torchspreg 0.1.5.dev22" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev22" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.1.5.dev26" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev26" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.5.dev22
+    torchspreg 0.1.5.dev26
   </label>
   
     <div class="md-nav__source">
@@ -790,6 +790,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">optimize</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">_spreg_compat</span> <span class="k">as</span> <span class="n">C</span>  <span class="c1"># noqa: N812</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._attrdoc</span><span class="w"> </span><span class="kn">import</span> <span class="n">attributes</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._config</span><span class="w"> </span><span class="kn">import</span> <span class="n">as_cpu64</span><span class="p">,</span> <span class="n">to_device</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._facade</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpregFacade</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.operators</span><span class="w"> </span><span class="kn">import</span> <span class="n">A1Operator</span><span class="p">,</span> <span class="n">WeightsOperator</span><span class="p">,</span> <span class="n">spreg_matmat</span>
@@ -1433,6 +1434,12 @@
 
 <div class="viewcode-block" id="GM_Error">
 <a class="viewcode-back" href="../../generated/torchspreg.GM_Error.html#torchspreg.GM_Error">[docs]</a>
+<span class="nd">@attributes</span><span class="p">(</span>
+    <span class="p">(</span>
+        <span class="s2">"device dtype k mean_y n name_ds name_w name_x name_y sig2n sig2n_k std_y "</span>
+        <span class="s2">"title utu x y"</span>
+    <span class="p">),</span>
+<span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">GM_Error</span><span class="p">(</span><span class="n">_GMFacade</span><span class="p">):</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""GM spatial error model (Kelejian and Prucha 1998, 1999), spreg's interface.</span>
 
@@ -1542,6 +1549,13 @@
 
 <div class="viewcode-block" id="GM_Endog_Error">
 <a class="viewcode-back" href="../../generated/torchspreg.GM_Endog_Error.html#torchspreg.GM_Endog_Error">[docs]</a>
+<span class="nd">@attributes</span><span class="p">(</span>
+    <span class="p">(</span>
+        <span class="s2">"device dtype k mean_y n name_ds name_h name_q name_w name_x name_y name_yend "</span>
+        <span class="s2">"name_z output pr2 sig2n sig2n_k std_err std_y summary title utu x y yend "</span>
+        <span class="s2">"z_stat"</span>
+    <span class="p">),</span>
+<span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">GM_Endog_Error</span><span class="p">(</span><span class="n">_GMFacade</span><span class="p">):</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""GM spatial error model with endogenous variables (KP98), spreg's interface.</span>
 
@@ -1647,6 +1661,15 @@
 
 <div class="viewcode-block" id="GM_Combo">
 <a class="viewcode-back" href="../../generated/torchspreg.GM_Combo.html#torchspreg.GM_Combo">[docs]</a>
+<span class="nd">@attributes</span><span class="p">(</span>
+    <span class="p">(</span>
+        <span class="s2">"device dtype e_filtered k mean_y n name_ds name_h name_q name_w name_x name_y "</span>
+        <span class="s2">"name_yend name_z other_top output predy sig2 sig2n sig2n_k std_err std_y "</span>
+        <span class="s2">"summary title u utu x y yend z z_stat"</span>
+    <span class="p">),</span>
+    <span class="n">slx</span><span class="o">=</span><span class="s2">"name_x0"</span><span class="p">,</span>
+    <span class="n">warning</span><span class="o">=</span><span class="s2">"warning"</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">GM_Combo</span><span class="p">(</span><span class="n">_GMFacade</span><span class="p">):</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""GM SARAR (combo) model, KP98 GS2SLS, with spreg's interface.</span>
 
@@ -1693,8 +1716,10 @@
 <span class="sd">    predy_e, e_pred : array, shape (n, 1)</span>
 <span class="sd">        Reduced-form predictions and their errors (zeros when</span>
 <span class="sd">        :math:`|\rho| \ge 1`, with a warning, as spreg).</span>
-<span class="sd">    pr2, pr2_e : float</span>
-<span class="sd">        Pseudo R-squared and spatial pseudo R-squared.</span>
+<span class="sd">    pr2 : float</span>
+<span class="sd">        Pseudo R-squared.</span>
+<span class="sd">    pr2_e : float</span>
+<span class="sd">        Spatial pseudo R-squared. Not set when :math:`|\rho| \ge 1`.</span>
 <span class="sd">    vm : array</span>
 <span class="sd">        Variance-covariance matrix of the betas (lambda excluded).</span>
 <span class="sd">    torch_fit : GMFit</span>

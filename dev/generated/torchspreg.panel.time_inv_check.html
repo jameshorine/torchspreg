@@ -21,7 +21,7 @@
     
     
       
-        <title>torchspreg.panel.time_inv_check - torchspreg 0.1.5.dev22</title>
+        <title>torchspreg.panel.time_inv_check - torchspreg 0.1.5.dev26</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.5.dev22" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev22" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev26" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev26" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.5.dev22
+            torchspreg 0.1.5.dev26
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.5.dev22" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev22" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev26" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev26" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.5.dev22
+    torchspreg 0.1.5.dev26
   </label>
   
     <div class="md-nav__source">
@@ -2309,11 +2309,11 @@ most <code class="docutils literal notranslate"><span class="pre">1e-12</span></
 <dl class="field-list simple">
 <dt class="field-odd" id="torchspreg.panel.time_inv_check-parameters">Parameters<span class="colon">:</span><a class="headerlink" href="#torchspreg.panel.time_inv_check-parameters" title="Permalink to this headline">¶</a></dt>
 <dd class="field-odd"><dl class="simple api-field highlight">
-<dt id="torchspreg.panel.time_inv_check.dem_x"><span class="sig-name descname">dem_x</span><span class="p"> : </span><span class="desctype"><span class="desctype">ndarray or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a>, shape (n * t, k)</span></span><a class="headerlink" href="#torchspreg.panel.time_inv_check.dem_x" title="Permalink to this definition">¶</a></dt><dd><p>Demeaned regressors.</p>
+<dt id="torchspreg.panel.time_inv_check.dem_x"><span class="sig-name descname">dem_x</span><span class="p"> : </span><span class="desctype"><span class="desctype">ndarray or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a>, shape (n * t, <a class="reference internal" href="torchspreg.BaseGM_Lag.html#torchspreg.BaseGM_Lag.k" title="torchspreg.BaseGM_Lag.k (Python attribute) — Number of variables for which coefficients are estimated, including the constant.">k</a>)</span></span><a class="headerlink" href="#torchspreg.panel.time_inv_check.dem_x" title="Permalink to this definition">¶</a></dt><dd><p>Demeaned regressors.</p>
 </dd>
 <dt id="torchspreg.panel.time_inv_check.name_x"><span class="sig-name descname">name_x</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a> of <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></span></span><a class="headerlink" href="#torchspreg.panel.time_inv_check.name_x" title="Permalink to this definition">¶</a></dt><dd><p>Their names.</p>
 </dd>
-<dt id="torchspreg.panel.time_inv_check.x"><span class="sig-name descname">x</span><span class="p"> : </span><span class="desctype"><span class="desctype">ndarray or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a>, shape (n * t, k), optional</span></span><a class="headerlink" href="#torchspreg.panel.time_inv_check.x" title="Permalink to this definition">¶</a></dt><dd><p>The regressors before demeaning. For a float32 <code class="docutils literal notranslate"><span class="pre">dem_x</span></code> their
+<dt id="torchspreg.panel.time_inv_check.x"><span class="sig-name descname">x</span><span class="p"> : </span><span class="desctype"><span class="desctype">ndarray or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a>, shape (n * t, <a class="reference internal" href="torchspreg.BaseGM_Lag.html#torchspreg.BaseGM_Lag.k" title="torchspreg.BaseGM_Lag.k (Python attribute) — Number of variables for which coefficients are estimated, including the constant.">k</a>), optional</span></span><a class="headerlink" href="#torchspreg.panel.time_inv_check.x" title="Permalink to this definition">¶</a></dt><dd><p>The regressors before demeaning. For a float32 <code class="docutils literal notranslate"><span class="pre">dem_x</span></code> their
 magnitude raises the threshold above the rounding of the demeaning
 (<code class="docutils literal notranslate"><span class="pre">(64</span> <span class="pre">eps</span> <span class="pre">max|x|)^2</span></code>); without them float32 noise can pass.</p>
 </dd>

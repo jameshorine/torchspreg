@@ -21,7 +21,7 @@
     
     
       
-        <title>torchspreg.sur_error.surerrvm - torchspreg 0.1.5.dev22</title>
+        <title>torchspreg.sur_error.surerrvm - torchspreg 0.1.5.dev26</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.5.dev22" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev22" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev26" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev26" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.5.dev22
+            torchspreg 0.1.5.dev26
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.5.dev22" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev22" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev26" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev26" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.5.dev22
+    torchspreg 0.1.5.dev26
   </label>
   
     <div class="md-nav__source">
@@ -1910,9 +1910,9 @@ and <span class="math notranslate nohighlight">\(\mathrm{tr}(D_i'D_j)\)</span>, 
 <dt id="torchspreg.sur_error.surerrvm.w"><span class="sig-name descname">w</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference internal" href="torchspreg.BaseWLS.html#torchspreg.BaseWLS.weights" title="torchspreg.BaseWLS.weights (Python attribute) — w as given.">weights</a></span></span><a class="headerlink" href="#torchspreg.sur_error.surerrvm.w" title="Permalink to this definition">¶</a></dt><dd><p>libpysal <code class="docutils literal notranslate"><span class="pre">W</span></code> or <code class="docutils literal notranslate"><span class="pre">Graph</span></code>, SciPy sparse or a
 <a class="reference internal" href="torchspreg.WeightsOperator.html#torchspreg.WeightsOperator" title="torchspreg.WeightsOperator (Python class) — Bases: object"><code class="xref py py-class docutils literal notranslate"><span class="pre">WeightsOperator</span></code></a>.</p>
 </dd>
-<dt id="torchspreg.sur_error.surerrvm.lam"><span class="sig-name descname">lam</span><span class="p"> : </span><span class="desctype"><span class="desctype">array-like, shape (n_eq, 1)</span></span><a class="headerlink" href="#torchspreg.sur_error.surerrvm.lam" title="Permalink to this definition">¶</a></dt><dd><p>Spatial error coefficients.</p>
+<dt id="torchspreg.sur_error.surerrvm.lam"><span class="sig-name descname">lam</span><span class="p"> : </span><span class="desctype"><span class="desctype">array-like, shape (<a class="reference internal" href="torchspreg.SUR.html#torchspreg.SUR.n_eq" title="torchspreg.SUR.n_eq (Python attribute) — Number of equations.">n_eq</a>, 1)</span></span><a class="headerlink" href="#torchspreg.sur_error.surerrvm.lam" title="Permalink to this definition">¶</a></dt><dd><p>Spatial error coefficients.</p>
 </dd>
-<dt id="torchspreg.sur_error.surerrvm.sig"><span class="sig-name descname">sig</span><span class="p"> : </span><span class="desctype"><span class="desctype">ndarray, shape (n_eq, n_eq)</span></span><a class="headerlink" href="#torchspreg.sur_error.surerrvm.sig" title="Permalink to this definition">¶</a></dt><dd><p>Cross-equation covariance.</p>
+<dt id="torchspreg.sur_error.surerrvm.sig"><span class="sig-name descname">sig</span><span class="p"> : </span><span class="desctype"><span class="desctype">ndarray, shape (<a class="reference internal" href="torchspreg.SUR.html#torchspreg.SUR.n_eq" title="torchspreg.SUR.n_eq (Python attribute) — Number of equations.">n_eq</a>, <a class="reference internal" href="torchspreg.SUR.html#torchspreg.SUR.n_eq" title="torchspreg.SUR.n_eq (Python attribute) — Number of equations.">n_eq</a>)</span></span><a class="headerlink" href="#torchspreg.sur_error.surerrvm.sig" title="Permalink to this definition">¶</a></dt><dd><p>Cross-equation covariance.</p>
 </dd>
 <dt id="torchspreg.sur_error.surerrvm.how"><span class="sig-name descname">how</span><span class="p"> : </span><span class="desctype"><span class="desctype">{&quot;auto&quot;, &quot;dense&quot;, &quot;stochastic&quot;}</span></span><a class="headerlink" href="#torchspreg.sur_error.surerrvm.how" title="Permalink to this definition">¶</a></dt><dd><p><code class="docutils literal notranslate"><span class="pre">&quot;dense&quot;</span></code> forms each <span class="math notranslate nohighlight">\(D_i\)</span> (exact, <code class="docutils literal notranslate"><span class="pre">O(n^3)</span></code>, CPU);
 <code class="docutils literal notranslate"><span class="pre">&quot;stochastic&quot;</span></code> uses the log-determinant derivatives (if <code class="docutils literal notranslate"><span class="pre">logdet</span></code>

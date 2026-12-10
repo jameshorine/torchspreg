@@ -17,7 +17,7 @@
     
     
       
-        <title>torchspreg.ml_error - torchspreg 0.1.5.dev22</title>
+        <title>torchspreg.ml_error - torchspreg 0.1.5.dev26</title>
       
     
     
@@ -77,7 +77,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../../index.html" title="torchspreg 0.1.5.dev22" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev22" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.1.5.dev26" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev26" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -90,7 +90,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.5.dev22
+            torchspreg 0.1.5.dev26
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -290,12 +290,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../../index.html" title="torchspreg 0.1.5.dev22" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev22" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.1.5.dev26" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev26" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.5.dev22
+    torchspreg 0.1.5.dev26
   </label>
   
     <div class="md-nav__source">
@@ -744,6 +744,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">_spreg_compat</span> <span class="k">as</span> <span class="n">C</span>  <span class="c1"># noqa: N812</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">regimes</span> <span class="k">as</span> <span class="n">R</span>  <span class="c1"># noqa: N812</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._attrdoc</span><span class="w"> </span><span class="kn">import</span> <span class="n">attributes</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._facade</span><span class="w"> </span><span class="kn">import</span> <span class="n">RegimeResult</span><span class="p">,</span> <span class="n">SpregFacade</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpatialError</span>
 
@@ -752,6 +753,13 @@
 
 <div class="viewcode-block" id="ML_Error">
 <a class="viewcode-back" href="../../generated/torchspreg.ML_Error.html#torchspreg.ML_Error">[docs]</a>
+<span class="nd">@attributes</span><span class="p">(</span>
+    <span class="p">(</span>
+        <span class="s2">"device dtype epsilon k mean_y method n name_ds name_w name_x name_y other_top "</span>
+        <span class="s2">"output sig2n sig2n_k slx_lags slx_vars std_y title utu x y"</span>
+    <span class="p">),</span>
+    <span class="n">warning</span><span class="o">=</span><span class="s2">"warning"</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ML_Error</span><span class="p">(</span><span class="n">SpregFacade</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""ML spatial error and SLX-error models, with spreg's interface.</span>
 
@@ -929,6 +937,16 @@
 
 <div class="viewcode-block" id="ML_Error_Regimes">
 <a class="viewcode-back" href="../../generated/torchspreg.ML_Error_Regimes.html#torchspreg.ML_Error_Regimes">[docs]</a>
+<span class="nd">@attributes</span><span class="p">(</span>
+    <span class="p">(</span>
+        <span class="s2">"cols2regi constant_regi device dtype mean_y n name_ds name_regimes name_w "</span>
+        <span class="s2">"name_x name_x_r name_y output regime_err_sep regimes regimes_set sig2n std_y "</span>
+        <span class="s2">"utu y"</span>
+    <span class="p">),</span>
+    <span class="n">sep</span><span class="o">=</span><span class="s2">"epsilon k method other_top sig2n_k std_err title z_stat"</span><span class="p">,</span>
+    <span class="n">warning</span><span class="o">=</span><span class="s2">"warning"</span><span class="p">,</span>
+    <span class="n">chow</span><span class="o">=</span><span class="s2">"output_chow"</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ML_Error_Regimes</span><span class="p">(</span><span class="n">SpregFacade</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""ML spatial error and SLX-error models with regimes, with spreg's interface.</span>
 
@@ -984,19 +1002,24 @@
 <span class="sd">    betas : array, shape (K + 1, 1) or (nr kr, 1)</span>
 <span class="sd">        Coefficients by regime, then lambda (separate fits: per regime).</span>
 <span class="sd">    lam : float</span>
-<span class="sd">        Global lambda (pooled fits).</span>
-<span class="sd">    vm, vm1, u, predy, e_filtered, logll, sig2, aic, schwarz, pr2</span>
+<span class="sd">        Global lambda. Not set when the regimes are fitted separately.</span>
+<span class="sd">    vm, u, predy, e_filtered</span>
 <span class="sd">        As :class:`torchspreg.ML_Error` (separate fits: ``vm`` block</span>
-<span class="sd">        diagonal, per-regime statistics in ``multi``).</span>
+<span class="sd">        diagonal).</span>
+<span class="sd">    vm1, logll, sig2, aic, schwarz, pr2</span>
+<span class="sd">        As :class:`torchspreg.ML_Error`. Not set when the regimes are fitted</span>
+<span class="sd">        separately; see ``multi``.</span>
 <span class="sd">    chow : torchspreg.regimes.Chow</span>
 <span class="sd">        Chow tests across regimes (lambda included for separate fits).</span>
 <span class="sd">    kr, kf, kryd, nr : int</span>
 <span class="sd">        spreg's regime counts (separate fits: ``kr`` coefficients per regime,</span>
 <span class="sd">        the constant and the spatial parameter included).</span>
 <span class="sd">    multi : dict</span>
-<span class="sd">        Separate fits: ``{regime: RegimeResult}``.</span>
+<span class="sd">        Separate fits: ``{regime: RegimeResult}``. Only when the regimes are</span>
+<span class="sd">        fitted separately.</span>
 <span class="sd">    x : scipy.sparse.csr_array, shape (n, K)</span>
-<span class="sd">        The regime design (pooled fits; spreg's is dense).</span>
+<span class="sd">        The regime design (spreg's is dense). Not set when the regimes are</span>
+<span class="sd">        fitted separately.</span>
 <span class="sd">    summary : str</span>
 <span class="sd">        spreg-formatted summary.</span>
 <span class="sd">    torch_fit : MLFit or dict of MLFit</span>

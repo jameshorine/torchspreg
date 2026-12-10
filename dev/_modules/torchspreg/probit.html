@@ -17,7 +17,7 @@
     
     
       
-        <title>torchspreg.probit - torchspreg 0.1.5.dev22</title>
+        <title>torchspreg.probit - torchspreg 0.1.5.dev26</title>
       
     
     
@@ -77,7 +77,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../../index.html" title="torchspreg 0.1.5.dev22" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev22" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.1.5.dev26" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev26" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -90,7 +90,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.5.dev22
+            torchspreg 0.1.5.dev26
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -290,12 +290,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../../index.html" title="torchspreg 0.1.5.dev22" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev22" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.1.5.dev26" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev26" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.5.dev22
+    torchspreg 0.1.5.dev26
   </label>
   
     <div class="md-nav__source">
@@ -790,6 +790,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">_spreg_compat</span> <span class="k">as</span> <span class="n">C</span>  <span class="c1"># noqa: N812</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">diagnostics</span> <span class="k">as</span> <span class="n">D</span>  <span class="c1"># noqa: N812</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">diagnostics_probit</span> <span class="k">as</span> <span class="n">PD</span>  <span class="c1"># noqa: N812</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._attrdoc</span><span class="w"> </span><span class="kn">import</span> <span class="n">attributes</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._config</span><span class="w"> </span><span class="kn">import</span> <span class="n">as_cpu64</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._facade</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpregFacade</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.ols</span><span class="w"> </span><span class="kn">import</span> <span class="n">_blocks</span><span class="p">,</span> <span class="n">_colsum</span><span class="p">,</span> <span class="n">_cross</span><span class="p">,</span> <span class="n">_device_of</span><span class="p">,</span> <span class="n">_tensor</span>
@@ -1248,6 +1249,9 @@
 <span class="c1"># ---------------------------------------------------------------------------</span>
 <div class="viewcode-block" id="BaseProbit">
 <a class="viewcode-back" href="../../generated/torchspreg.BaseProbit.html#torchspreg.BaseProbit">[docs]</a>
+<span class="nd">@attributes</span><span class="p">(</span>
+    <span class="s2">"mean_y sig2n sig2n_k std_y utu x y"</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">BaseProbit</span><span class="p">(</span><span class="n">SpregFacade</span><span class="p">):</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""Probit without checks or diagnostics (``spreg.probit.BaseProbit``).</span>
 
@@ -1355,6 +1359,9 @@
 
 <div class="viewcode-block" id="Probit">
 <a class="viewcode-back" href="../../generated/torchspreg.Probit.html#torchspreg.Probit">[docs]</a>
+<span class="nd">@attributes</span><span class="p">(</span>
+    <span class="s2">"device dtype k mean_y n name_ds name_w name_x name_y sig2n sig2n_k std_y utu x y"</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Probit</span><span class="p">(</span><span class="n">BaseProbit</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Classic probit with fit measures and marginal effects (``spreg.Probit``).</span>
 
@@ -1441,13 +1448,16 @@
 <span class="sd">    slopes_z_stat : list of tuple</span>
 <span class="sd">        ``(z, p-value)`` of the marginal effects.</span>
 <span class="sd">    Pinkse_error, KP_error, PS_error : ndarray, shape (2,)</span>
-<span class="sd">        ``[statistic, p-value]`` of the spatial tests (``spat_diag=True``).</span>
+<span class="sd">        ``[statistic, p-value]`` of the spatial tests. Only with</span>
+<span class="sd">        ``spat_diag=True``.</span>
 <span class="sd">    q, xb, predy, predybin, phiy, u_naive, u_gen, u, xmean, warning</span>
 <span class="sd">        As :class:`BaseProbit`.</span>
 <span class="sd">    w</span>
 <span class="sd">        The weights as given.</span>
-<span class="sd">    slx_lags, slx_vars, optim, bstart, scalem, predflag, maxiter</span>
+<span class="sd">    slx_lags, optim, bstart, scalem, predflag, maxiter</span>
 <span class="sd">        The options.</span>
+<span class="sd">    slx_vars : "All" or list of bool</span>
+<span class="sd">        The ``slx_vars`` option. Only with ``slx_lags &gt; 0``.</span>
 <span class="sd">    title, summary, output, other_top, other_mid</span>
 <span class="sd">        spreg's report.</span>
 <span class="sd">    torch_fit : ProbitFit</span>

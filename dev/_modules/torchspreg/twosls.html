@@ -17,7 +17,7 @@
     
     
       
-        <title>torchspreg.twosls - torchspreg 0.1.5.dev22</title>
+        <title>torchspreg.twosls - torchspreg 0.1.5.dev26</title>
       
     
     
@@ -77,7 +77,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../../index.html" title="torchspreg 0.1.5.dev22" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev22" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.1.5.dev26" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev26" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -90,7 +90,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.5.dev22
+            torchspreg 0.1.5.dev26
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -290,12 +290,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../../index.html" title="torchspreg 0.1.5.dev22" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev22" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.1.5.dev26" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev26" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.5.dev22
+    torchspreg 0.1.5.dev26
   </label>
   
     <div class="md-nav__source">
@@ -767,6 +767,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">_spreg_compat</span> <span class="k">as</span> <span class="n">C</span>  <span class="c1"># noqa: N812</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">diagnostics</span> <span class="k">as</span> <span class="n">D</span>  <span class="c1"># noqa: N812</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._attrdoc</span><span class="w"> </span><span class="kn">import</span> <span class="n">attributes</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._config</span><span class="w"> </span><span class="kn">import</span> <span class="n">as_cpu64</span><span class="p">,</span> <span class="n">resolve_device_dtype</span><span class="p">,</span> <span class="n">to_device</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._facade</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpregFacade</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.diagnostics_sp</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpatialDiagCache</span>
@@ -1191,6 +1192,13 @@
 
 <div class="viewcode-block" id="TSLS">
 <a class="viewcode-back" href="../../generated/torchspreg.TSLS.html#torchspreg.TSLS">[docs]</a>
+<span class="nd">@attributes</span><span class="p">(</span>
+    <span class="p">(</span>
+        <span class="s2">"device dtype h k kstar mean_y n name_ds name_gwk name_q name_w name_x name_y "</span>
+        <span class="s2">"name_yend q sig2 sig2n sig2n_k std_y torch_fit utu x y yend z"</span>
+    <span class="p">),</span>
+    <span class="n">warning</span><span class="o">=</span><span class="s2">"warning"</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">TSLS</span><span class="p">(</span><span class="n">BaseTSLS</span><span class="p">):</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""Two-stage least squares with results and diagnostics (``spreg.TSLS``).</span>
 
@@ -1256,14 +1264,14 @@
 <span class="sd">        z statistics and p-values.</span>
 <span class="sd">    dwh : tuple of float</span>
 <span class="sd">        Durbin-Wu-Hausman statistic (F with ``kstar`` and ``n - k - kstar``</span>
-<span class="sd">        degrees of freedom) and p-value, with ``nonspat_diag``.</span>
+<span class="sd">        degrees of freedom) and p-value. Only with ``nonspat_diag=True``.</span>
 <span class="sd">    ak_test : tuple of float</span>
-<span class="sd">        Anselin-Kelejian statistic and p-value, with ``spat_diag``. It is the</span>
-<span class="sd">        general case of :class:`~torchspreg.diagnostics_sp.AKtest`</span>
-<span class="sd">        (``case="gen"``), as in spreg's summary, whereas ``AKtest`` defaults</span>
-<span class="sd">        to ``case="nosp"``: on columbus (CRIME on INC and HOVAL, HOVAL</span>
-<span class="sd">        instrumented by DISCBD, queen weights) ``ak_test[0]`` is 1.096 while</span>
-<span class="sd">        ``AKtest(reg, w).ak`` is 3.751.</span>
+<span class="sd">        Anselin-Kelejian statistic and p-value. Only with ``spat_diag=True``</span>
+<span class="sd">        (not with HAC standard errors). It is the general case of</span>
+<span class="sd">        :class:`~torchspreg.diagnostics_sp.AKtest` (``case="gen"``), as in</span>
+<span class="sd">        spreg's summary, whereas ``AKtest`` defaults to ``case="nosp"``: on</span>
+<span class="sd">        columbus (CRIME on INC and HOVAL, HOVAL instrumented by DISCBD, queen</span>
+<span class="sd">        weights) ``ak_test[0]`` is 1.096 while ``AKtest(reg, w).ak`` is 3.751.</span>
 <span class="sd">    robust : str</span>
 <span class="sd">        ``"unadjusted"`` or the ``robust`` argument.</span>
 <span class="sd">    name_z, name_h : list of str</span>

@@ -21,7 +21,7 @@
     
     
       
-        <title>torchspreg.sur_utils.sur_est - torchspreg 0.1.5.dev22</title>
+        <title>torchspreg.sur_utils.sur_est - torchspreg 0.1.5.dev26</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.5.dev22" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev22" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev26" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev26" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.5.dev22
+            torchspreg 0.1.5.dev26
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.5.dev22" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev22" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev26" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev26" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.5.dev22
+    torchspreg 0.1.5.dev26
   </label>
   
     <div class="md-nav__source">
@@ -2145,9 +2145,9 @@
 <dt id="torchspreg.sur_utils.sur_est.bigXy"><span class="sig-name descname">bigXy</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a></span></span><a class="headerlink" href="#torchspreg.sur_utils.sur_est.bigXy" title="Permalink to this definition">¶</a></dt><dd><p>Cross products <span class="math notranslate nohighlight">\(X_r'X_t\)</span> and <span class="math notranslate nohighlight">\(X_r'y_t\)</span> keyed by <code class="docutils literal notranslate"><span class="pre">(r,</span> <span class="pre">t)</span></code>
 (<a class="reference internal" href="torchspreg.sur_utils.sur_crossprod.html#torchspreg.sur_utils.sur_crossprod" title="torchspreg.sur_utils.sur_crossprod (Python function) — Every Z_r'Z_s and Z_r'y_s from one Gram matrix."><code class="xref py py-func docutils literal notranslate"><span class="pre">sur_crossprod()</span></code></a>).</p>
 </dd>
-<dt id="torchspreg.sur_utils.sur_est.bigE"><span class="sig-name descname">bigE</span><span class="p"> : </span><span class="desctype"><span class="desctype">ndarray, shape (<a class="reference internal" href="torchspreg.GM_KKP.html#torchspreg.GM_KKP.n" title="torchspreg.GM_KKP.n (Python attribute) — N, as spreg.">n</a>, n_eq)</span></span><a class="headerlink" href="#torchspreg.sur_utils.sur_est.bigE" title="Permalink to this definition">¶</a></dt><dd><p>Residuals that give <span class="math notranslate nohighlight">\(\Sigma = E'E / n\)</span>.</p>
+<dt id="torchspreg.sur_utils.sur_est.bigE"><span class="sig-name descname">bigE</span><span class="p"> : </span><span class="desctype"><span class="desctype">ndarray, shape (<a class="reference internal" href="torchspreg.BaseGM_Lag.html#torchspreg.BaseGM_Lag.n" title="torchspreg.BaseGM_Lag.n (Python attribute) — Number of observations.">n</a>, <a class="reference internal" href="torchspreg.SUR.html#torchspreg.SUR.n_eq" title="torchspreg.SUR.n_eq (Python attribute) — Number of equations.">n_eq</a>)</span></span><a class="headerlink" href="#torchspreg.sur_utils.sur_est.bigE" title="Permalink to this definition">¶</a></dt><dd><p>Residuals that give <span class="math notranslate nohighlight">\(\Sigma = E'E / n\)</span>.</p>
 </dd>
-<dt id="torchspreg.sur_utils.sur_est.bigK"><span class="sig-name descname">bigK</span><span class="p"> : </span><span class="desctype"><span class="desctype">ndarray, shape (n_eq, 1)</span></span><a class="headerlink" href="#torchspreg.sur_utils.sur_est.bigK" title="Permalink to this definition">¶</a></dt><dd><p>Number of variables by equation.</p>
+<dt id="torchspreg.sur_utils.sur_est.bigK"><span class="sig-name descname">bigK</span><span class="p"> : </span><span class="desctype"><span class="desctype">ndarray, shape (<a class="reference internal" href="torchspreg.SUR.html#torchspreg.SUR.n_eq" title="torchspreg.SUR.n_eq (Python attribute) — Number of equations.">n_eq</a>, 1)</span></span><a class="headerlink" href="#torchspreg.sur_utils.sur_est.bigK" title="Permalink to this definition">¶</a></dt><dd><p>Number of variables by equation.</p>
 </dd>
 </dl>
 </dd>

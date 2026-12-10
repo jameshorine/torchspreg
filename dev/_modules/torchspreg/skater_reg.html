@@ -17,7 +17,7 @@
     
     
       
-        <title>torchspreg.skater_reg - torchspreg 0.1.5.dev22</title>
+        <title>torchspreg.skater_reg - torchspreg 0.1.5.dev26</title>
       
     
     
@@ -77,7 +77,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../../index.html" title="torchspreg 0.1.5.dev22" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev22" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.1.5.dev26" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev26" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -90,7 +90,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.5.dev22
+            torchspreg 0.1.5.dev26
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -290,12 +290,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../../index.html" title="torchspreg 0.1.5.dev22" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev22" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.1.5.dev26" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev26" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.5.dev22
+    torchspreg 0.1.5.dev26
   </label>
   
     <div class="md-nav__source">
@@ -777,6 +777,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">_spreg_compat</span> <span class="k">as</span> <span class="n">C</span>  <span class="c1"># noqa: N812</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">regimes</span> <span class="k">as</span> <span class="n">R</span>  <span class="c1"># noqa: N812</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._attrdoc</span><span class="w"> </span><span class="kn">import</span> <span class="n">attributes</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._config</span><span class="w"> </span><span class="kn">import</span> <span class="n">as_cpu64</span><span class="p">,</span> <span class="n">resolve_device_dtype</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.ols_regimes</span><span class="w"> </span><span class="kn">import</span> <span class="n">OLS_Regimes</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.operators</span><span class="w"> </span><span class="kn">import</span> <span class="n">SparseWeights</span><span class="p">,</span> <span class="n">WeightsOperator</span><span class="p">,</span> <span class="n">_to_csr</span><span class="p">,</span> <span class="n">spreg_matmat</span>
@@ -1143,9 +1144,9 @@
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
 <span class="sd">    current_labels_ : ndarray of int32, shape (n,)</span>
-<span class="sd">        Region of each observation.</span>
+<span class="sd">        Region of each observation. Only after :meth:`fit`.</span>
 <span class="sd">    minimum_spanning_forest_ : scipy.sparse.csr_array</span>
-<span class="sd">        The forest after the cuts.</span>
+<span class="sd">        The forest after the cuts. Only after :meth:`fit`.</span>
 <span class="sd">    _trace : list of (labels, deletion)</span>
 <span class="sd">        With ``trace``: the labels and ``deletion(in_node, out_node, score)``</span>
 <span class="sd">        after each cut, after spreg's initial ``([], deletion(nan, nan, inf))``.</span>
@@ -1959,6 +1960,35 @@
         <span class="s2">"attrs"</span><span class="p">:</span> <span class="n">_ENDOG_ATTRS</span><span class="p">,</span>
         <span class="s2">"notes"</span><span class="p">:</span> <span class="n">_ENDOG_NOTES</span><span class="p">,</span>
     <span class="p">}</span>
+
+<span class="c1"># The docstrings are templates, so complete their Attributes after filling them.</span>
+<span class="n">attributes</span><span class="p">(</span>
+    <span class="p">(</span>
+        <span class="s2">"betas chow cols2regi constant_regi device dtype hac_var kf kr kryd mean_y "</span>
+        <span class="s2">"multi n name_ds name_gwk name_regimes name_w name_x name_x_r name_y nr output "</span>
+        <span class="s2">"output_chow predy regime_err_sep regimes regimes_set sig2n slx_lags std_y "</span>
+        <span class="s2">"summary torch_fit u utu vm y"</span>
+    <span class="p">),</span>
+    <span class="n">warning</span><span class="o">=</span><span class="s2">"warning"</span><span class="p">,</span>
+<span class="p">)(</span><span class="n">OLS_Endog_Regimes</span><span class="p">)</span>
+<span class="n">attributes</span><span class="p">(</span>
+    <span class="p">(</span>
+        <span class="s2">"betas chow cols2regi constant_regi device dtype hac_var k kf kr kryd mean_y "</span>
+        <span class="s2">"multi n name_ds name_gwk name_h name_q name_regimes name_w name_x name_x_r "</span>
+        <span class="s2">"name_y name_yend name_z nr output output_chow predy regime_err_sep regimes "</span>
+        <span class="s2">"regimes_set sig2n sig2n_k std_y summary torch_fit u utu vm y"</span>
+    <span class="p">),</span>
+<span class="p">)(</span><span class="n">TSLS_Endog_Regimes</span><span class="p">)</span>
+<span class="n">attributes</span><span class="p">(</span>
+    <span class="p">(</span>
+        <span class="s2">"ak_test betas chow cols2regi constant_regi device dtype e_pred h hth hthi htz "</span>
+        <span class="s2">"k kf kr kryd kstar mean_y n name_ds name_gwk name_h name_q name_regimes "</span>
+        <span class="s2">"name_w name_x name_x_r name_y name_yend name_z nr other_top output "</span>
+        <span class="s2">"output_chow pfora1a2 pr2 pr2_e predy predy_e q regime_err_sep regime_lag_sep "</span>
+        <span class="s2">"regimes regimes_set rho robust sig2 sig2n sig2n_k slx_lags std_err std_y "</span>
+        <span class="s2">"summary title torch_fit u utu varb vm x y yend z z_stat zthhthi"</span>
+    <span class="p">),</span>
+<span class="p">)(</span><span class="n">GM_Lag_Endog_Regimes</span><span class="p">)</span>
 </code></pre></div>
 
 
