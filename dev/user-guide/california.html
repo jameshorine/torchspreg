@@ -21,7 +21,7 @@
     
     
       
-        <title>Spatial error model: California housing - torchspreg 0.1.5.dev26</title>
+        <title>Spatial error model: California housing - torchspreg 0.1.5.dev31</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.5.dev26" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev26" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev31" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev31" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.5.dev26
+            torchspreg 0.1.5.dev31
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.5.dev26" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev26" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev31" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev31" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.5.dev26
+    torchspreg 0.1.5.dev31
   </label>
   
     <div class="md-nav__source">
@@ -426,6 +426,30 @@
   
   <span class="md-ellipsis">
     <span>Quick start:<wbr> a drop-<wbr>in for spreg</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Working with results</span>
     
   </span>
   
@@ -1614,7 +1638,7 @@ LU factorization as in the paper:</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>0.6 s
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>0.9 s
 
 REGRESSION RESULTS
 ------------------
@@ -1634,16 +1658,16 @@ S.E of regression   :      0.2147                Schwarz criterion     :    -603
 ------------------------------------------------------------------------------------
             Variable     Coefficient       Std.Error     z-Statistic     Probability
 ------------------------------------------------------------------------------------
-            CONSTANT        11.67608         0.02901       402.54480         0.00000
-              income         0.03008         0.00739         4.06831         0.00005
+            CONSTANT        11.67608         0.02901       402.54481         0.00000
+              income         0.03008         0.00739         4.06832         0.00005
             income^2         0.01091         0.00119         9.18951         0.00000
             income^3        -0.00073         0.00006       -13.00491         0.00000
-             ln(age)        -0.04215         0.00381       -11.06046         0.00000
-ln(rooms/population)         0.30789         0.01265        24.34471         0.00000
+             ln(age)        -0.04215         0.00381       -11.06045         0.00000
+ln(rooms/population)         0.30789         0.01265        24.34470         0.00000
 ln(bedrooms/population)        -0.19140         0.01638       -11.68745         0.00000
-ln(population/households)        -0.03789         0.01458        -2.59874         0.00936
-      ln(households)         0.00369         0.00221         1.66596         0.09572
-              lambda         0.85729         0.00266       321.95346         0.00000
+ln(population/households)        -0.03789         0.01458        -2.59875         0.00936
+      ln(households)         0.00369         0.00221         1.66597         0.09572
+              lambda         0.85729         0.00266       321.95319         0.00000
 ------------------------------------------------------------------------------------
 ================================ END OF REPORT =====================================
 </code></pre></div>
@@ -1836,14 +1860,14 @@ needs a symmetric neighbour relation, which nearest neighbours are not.</p>
   <tbody>
     <tr>
       <th>lu</th>
-      <td>0.6437</td>
+      <td>0.8609</td>
       <td>0.8573</td>
       <td>0.00266</td>
       <td>346.6</td>
     </tr>
     <tr>
       <th>mc</th>
-      <td>0.1785</td>
+      <td>0.2377</td>
       <td>0.8575</td>
       <td>0.00266</td>
       <td>349</td>

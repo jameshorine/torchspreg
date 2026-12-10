@@ -99,3 +99,8 @@ cheb = torchspreg.ML_Lag(y, x, w, method="cheb", **names)
 print(f"rho: full {lag.rho:.5f}   cheb {cheb.rho:.5f}")
 print("truncation bound at the estimate:", cheb.torch_fit.logdet_error_bound)
 ```
+
+## Next
+
+To read coefficients, standard errors, fit statistics and residuals from any
+model, see {doc}`results`.
