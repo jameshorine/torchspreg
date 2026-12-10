@@ -35,6 +35,7 @@ EXPECTED = {
     "user-guide/quickstart.html": 1,
     "user-guide/raster.html": 1,
     "user-guide/regimes.html": 1,
+    "user-guide/results.html": 1,
     "user-guide/simulation.html": 2,
     "user-guide/spsearch.html": 1,
     "user-guide/sur.html": 2,
