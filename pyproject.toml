@@ -100,6 +100,8 @@ ignore = [
 "benchmarks/scale/*" = ["ARG", "N812"]
 # sorted __all__ only in the package's shared list; module lists are grouped
 "!torchspreg/__init__.py" = ["RUF022"]
+# the summary report keeps spreg's printf formats and bare-except fallbacks (#82)
+"torchspreg/_output.py" = ["UP031", "SIM105"]
 
 [tool.coverage.run]
 source = ["./torchspreg"]

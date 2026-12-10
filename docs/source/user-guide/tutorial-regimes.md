@@ -352,7 +352,7 @@ also prints class names while building its summaries; the cell discards them:
 
 | defect in spreg 1.9.2 | here |
 |---|---|
-| models with z-statistics print their class name: a leftover `print` in `spreg.output.out_part_top` ([#117](https://github.com/jameshorine/torchspreg/issues/117)) | the output is discarded |
+| models with z-statistics print their class name: a leftover `print` in `spreg.output.out_part_top` ([#117](https://github.com/jameshorine/torchspreg/issues/117)) | the torchspreg summary report has no such `print` ([#82](https://github.com/jameshorine/torchspreg/issues/82)) |
 
 ```{code-cell} ipython3
 wW = w.to_W()
