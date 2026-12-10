@@ -634,8 +634,10 @@ GLOSSARY: dict[str, tuple[str, str]] = {
     "torch_fit": (
         "object",
         (
-            "The torch-native result: a fit record such as MLFit or TSLSFit, or a "
-            "dict of them."
+            "The core fit behind the attributes, in NumPy float64 with the core's "
+            "field names: a record such as MLFit, GMFit or TSLSFit, a dict of "
+            "them by regime, or a dict of result arrays. See "
+            ":ref:`results-torch-fit`."
         ),
     ),
     "total": ("ndarray, shape (k,)", "Total impacts for each variable."),

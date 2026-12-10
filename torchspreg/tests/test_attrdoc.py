@@ -175,3 +175,30 @@ class _WithProperty(_Fit):
 
 def test_check_accepts_documented_properties():
     assert_attributes_documented(_WithProperty(n=3))
+
+
+# -- fit records behind ``torch_fit`` (#254) ----------------------------------
+_FITS = [
+    "models.MLFit",
+    "ols.OLSFit",
+    "regimes.RegimeOLSFit",
+    "twosls.TSLSFit",
+    "twosls_regimes.RegimeTSLSFit",
+    "probit.ProbitFit",
+    "nslx.NSLXFit",
+    "error_sp.GMFit",
+    "panel.PanelFit",
+    "panel_gm.KKPFit",
+]
+
+
+@pytest.mark.parametrize("path", _FITS)
+def test_fit_record_fields_documented(path):
+    import dataclasses
+    import importlib
+
+    module, name = path.split(".")
+    cls = getattr(importlib.import_module(f"torchspreg.{module}"), name)
+    fields = {f.name for f in dataclasses.fields(cls)}
+    missing = sorted(fields - set(documented(cls)))
+    assert not missing, f"{name}: fields missing from the docstring: {missing}"

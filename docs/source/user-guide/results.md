@@ -133,7 +133,7 @@ figstyle.diverging_map(gdf, lag.u.ravel(), label="ML lag residual", crs=None,
 | Spatial diagnostics (OLS) | `lm_error`, `lm_lag`, `rlm_error`, `rlm_lag`, `lm_sarma`, `moran_res` | {doc}`ols` |
 | Chow tests (regimes) | `chow.joint`, `chow.regi`, `output_chow` | {doc}`regimes` |
 | Per-regime fits | `multi` | {doc}`regimes` |
-| Torch-native result (tensors, traces, error bounds) | `torch_fit` | {class}`~torchspreg.MLFit` |
+| Core fit (traces, error bounds, optimizer details) | `torch_fit` | {ref}`results-torch-fit` |
 
 With numpy 2.5 or later, regimes summaries leave out the Chow block and
 `output_chow` is not set, as in spreg; the tests are always in `chow`.
@@ -213,3 +213,85 @@ How to read the same quantity everywhere:
 | Statistics as a table | `m.output`, or `pd.DataFrame(m.z_stat, columns=["z", "p"])` (`t_stat` in OLS) |
 | SUR results | dicts by equation: `bSUR[eq]` for coefficients, `sur_inf[eq]` for standard errors, z and p |
 | Probit | `logl` for the log-likelihood; `predy` holds probabilities |
+
+(results-torch-fit)=
+## The core fit: `torch_fit`
+
+Every model also keeps the result of the torchspreg core that produced it as
+`torch_fit`. It holds the same numbers in NumPy float64, under the core's
+field names (decided on [#254](https://github.com/jameshorine/torchspreg/issues/254)),
+plus what spreg has no attribute for: the log-determinant method, its
+truncation bound, the information-matrix traces and the optimizer's
+evaluations.
+
+```{code-cell} ipython3
+cheb = torchspreg.ML_Lag(y, x, w, method="cheb", **names)
+fit = cheb.torch_fit
+print(f"spatial = {fit.spatial:.5f}   (rho = {cheb.rho:.5f})")
+print(f"method = {fit.method}   log-determinant bound = {fit.logdet_error_bound:.2e}")
+print(f"likelihood evaluations = {fit.nfev}")
+```
+
+For `MLFit`, the fields that the model stores under another name:
+
+| `MLFit` field | Model attribute |
+|---|---|
+| `spatial` | `rho` (lag), `lam` (error) |
+| `extra["predy_e"]`, `extra["e_pred"]` | `predy_e`, `e_pred` (lag) |
+| `extra["e_filtered"]` | `e_filtered` (error) |
+| `model`, `traces`, `nfev`, `logdet_error_bound` | none |
+
+```{code-cell} ipython3
+:tags: [remove-cell]
+assert lag.torch_fit.spatial == lag.rho and err.torch_fit.spatial == err.lam
+np.testing.assert_array_equal(lag.torch_fit.extra["predy_e"], lag.predy_e)
+np.testing.assert_array_equal(lag.torch_fit.extra["e_pred"], lag.e_pred)
+np.testing.assert_array_equal(err.torch_fit.extra["e_filtered"], err.e_filtered)
+core = {f.name for f in __import__("dataclasses").fields(lag.torch_fit)}
+assert {n for n in core if not hasattr(lag, n)} == {
+    "model", "spatial", "traces", "nfev", "logdet_error_bound", "extra"
+}, core
+```
+
+The type of `torch_fit` follows the model family; the fields listed are the
+ones the model does not have under the same name. Built from the models
+above when this page is built:
+
+```{code-cell} ipython3
+:tags: [remove-input]
+import dataclasses
+
+
+def fit_kind(tf):
+    if tf is None:
+        return "—"
+    if isinstance(tf, dict):
+        inner = sorted({type(v).__name__ for v in tf.values()})
+        return "dict of " + ", ".join(inner)
+    return type(tf).__name__
+
+
+def core_only(m, tf):
+    if tf is None or not dataclasses.is_dataclass(tf):
+        return "—"
+    names = [f.name for f in dataclasses.fields(tf) if not hasattr(m, f.name)]
+    return ", ".join(names) or "—"
+
+
+pd.set_option("display.max_colwidth", None)
+pd.DataFrame(
+    {
+        label: {
+            "torch_fit": fit_kind(getattr(m, "torch_fit", None)),
+            "fields not on the model": core_only(m, getattr(m, "torch_fit", None)),
+        }
+        for label, m in fits.items()
+    }
+).T
+```
+
+Each record's fields are documented on its API page ({class}`~torchspreg.MLFit`,
+{class}`~torchspreg.OLSFit`, {class}`~torchspreg.TSLSFit`,
+{class}`~torchspreg.error_sp.GMFit`, {class}`~torchspreg.ProbitFit`,
+{class}`~torchspreg.NSLXFit`). `torch_fit` holds results, not tensors: for
+gradients, use the differentiable losses in {doc}`differentiable`.
