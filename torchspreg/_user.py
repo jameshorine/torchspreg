@@ -11,7 +11,9 @@ Copyright (c) 2007-, PySAL Developers. All rights reserved.
 
 from __future__ import annotations
 
+import contextlib
 import copy
+import warnings
 from itertools import compress
 
 import numpy as np
@@ -324,9 +326,10 @@ def check_constant(x, name_x=None, just_rem=False):
         if np.any(diffs == 0):
             xc = np.delete(xc, np.nonzero(diffs == 0), 1)
     else:
-        diffs = (xc.max(axis=0).toarray() - xc.min(axis=0).toarray())[0]
-        if np.any(diffs == 0):
-            xc = xc[:, np.nonzero(diffs > 0)[0]]
+        with _sparse_matrix_ok():
+            diffs = (xc.max(axis=0).toarray() - xc.min(axis=0).toarray())[0]
+            if np.any(diffs == 0):
+                xc = xc[:, np.nonzero(diffs > 0)[0]]
     if np.any(diffs == 0):
         dropped = np.nonzero(diffs == 0)[0]
         if keep_x:
@@ -342,4 +345,15 @@ def check_constant(x, name_x=None, just_rem=False):
     ones = np.ones((xc.shape[0], 1))
     if isinstance(xc, np.ndarray):
         return np.hstack((ones, xc)), keep_x, warn
-    return sp_hstack((ones, xc), format="csr"), keep_x, warn
+    with _sparse_matrix_ok():
+        return sp_hstack((ones, xc), format="csr"), keep_x, warn
+
+
+@contextlib.contextmanager
+def _sparse_matrix_ok():
+    """Keep a caller's scipy ``*_matrix`` type, as spreg does, without
+    repeating scipy's deprecation of those classes (scipy >= 2.0) for each
+    internal step; the caller already gets it when building the matrix."""
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", ".* is being replaced by", DeprecationWarning)
+        yield

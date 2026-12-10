@@ -17,6 +17,7 @@ Copyright (c) 2007-, PySAL Developers. All rights reserved.
 from __future__ import annotations
 
 import textwrap
+import warnings
 from math import pi
 
 import numpy as np
@@ -350,12 +351,19 @@ def _summary_chow(reg) -> str:
         n_clust = reg.nr
     except AttributeError:
         n_clust = len(set(reg.clusters))
-    out += "%-20s:%14.2f\n%-20s:%14d\n" % (
-        "Overall SSR",
-        tot_ssr,
-        "Number of clusters",
-        n_clust,
-    )
+    # spreg formats the (1, 1) array u'u with "%f": numpy < 2.5 warns and
+    # prints it, numpy >= 2.5 raises and the caller drops the Chow block
+    # (#133). Same outcome here, without passing the warning on to users.
+    with warnings.catch_warnings():
+        warnings.filterwarnings(
+            "ignore", "Conversion of an array with ndim > 0", DeprecationWarning
+        )
+        out += "%-20s:%14.2f\n%-20s:%14d\n" % (
+            "Overall SSR",
+            tot_ssr,
+            "Number of clusters",
+            n_clust,
+        )
     out += "\n- CHOW TEST -"
     name_x_r = reg.name_x_r
     joint, regi = reg.chow.joint, reg.chow.regi
