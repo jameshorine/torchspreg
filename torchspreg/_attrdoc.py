@@ -47,8 +47,8 @@ CONDITIONS = {
     "bigyend": "Only with ``bigyend``.",
     "bigq": "Only with ``bigq``.",
     "chow": (
-        "Only when the summary prints the Chow block: with ``regimes``, on numpy "
-        "older than 2.5, as in spreg."
+        "Only when the summary prints the Chow block; as in spreg, the block is "
+        "left out for some ``cols2regi`` and ``constant_regi`` combinations."
     ),
 }
 

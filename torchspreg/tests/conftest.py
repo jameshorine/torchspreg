@@ -125,6 +125,7 @@ def _spreg_exact_report(monkeypatch):
     also built by spreg's own function on a shallow copy of the model, and
     the two must be identical strings (the parity tests compare numbers with
     a tolerance; this compares the text). Without spreg nothing is checked.
+    One documented exception: the Chow block on numpy >= 2.5 (#255).
     """
     import contextlib
     import copy
@@ -138,6 +139,7 @@ def _spreg_exact_report(monkeypatch):
     spreg_output = importlib.import_module("spreg.output")
 
     import pandas as pd
+    from _parity import without_dropped_chow
 
     from torchspreg import _output as O  # noqa: N812
     from torchspreg import _spreg_compat as C  # noqa: N812
@@ -169,7 +171,8 @@ def _spreg_exact_report(monkeypatch):
         with contextlib.redirect_stdout(io.StringIO()):
             spreg_output.output(reg=ref, **kwargs)
         O.output(reg=reg, **kwargs)
-        assert reg.summary == ref.summary, "summary differs from spreg"
+        got, expected = without_dropped_chow(reg.summary, ref.summary)
+        assert got == expected, "summary differs from spreg"
         pd.testing.assert_frame_equal(reg.output, ref.output)
 
     for name in _SECTIONS:

@@ -8,7 +8,8 @@ statistics, R-squared, F test, log likelihood, information criteria, pseudo
 R-squared) are here too, with spreg's formulas, so no spreg code runs.
 
 Differences from spreg: the stray ``print`` of the class name in spreg's
-``out_part_top`` is left out.
+``out_part_top`` is left out, and the Chow block of regimes models is printed
+on every numpy (spreg drops it on numpy >= 2.5, #255).
 
 Portions follow spreg (BSD-3-Clause):
 Copyright (c) 2007-, PySAL Developers. All rights reserved.
@@ -17,7 +18,6 @@ Copyright (c) 2007-, PySAL Developers. All rights reserved.
 from __future__ import annotations
 
 import textwrap
-import warnings
 from math import pi
 
 import numpy as np
@@ -351,19 +351,15 @@ def _summary_chow(reg) -> str:
         n_clust = reg.nr
     except AttributeError:
         n_clust = len(set(reg.clusters))
-    # spreg formats the (1, 1) array u'u with "%f": numpy < 2.5 warns and
-    # prints it, numpy >= 2.5 raises and the caller drops the Chow block
-    # (#133). Same outcome here, without passing the warning on to users.
-    with warnings.catch_warnings():
-        warnings.filterwarnings(
-            "ignore", "Conversion of an array with ndim > 0", DeprecationWarning
-        )
-        out += "%-20s:%14.2f\n%-20s:%14d\n" % (
-            "Overall SSR",
-            tot_ssr,
-            "Number of clusters",
-            n_clust,
-        )
+    # spreg formats the (1, 1) array u'u with "%f": numpy < 2.5 prints it,
+    # numpy >= 2.5 raises and spreg drops the Chow block. Formatting the
+    # scalar gives spreg's numpy < 2.5 text on every numpy (#255).
+    out += "%-20s:%14.2f\n%-20s:%14d\n" % (
+        "Overall SSR",
+        float(np.squeeze(tot_ssr)),
+        "Number of clusters",
+        n_clust,
+    )
     out += "\n- CHOW TEST -"
     name_x_r = reg.name_x_r
     joint, regi = reg.chow.joint, reg.chow.regi
