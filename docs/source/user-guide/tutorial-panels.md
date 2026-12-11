@@ -13,6 +13,10 @@ tutorial:
 
 # Tutorial: spatial panels, county homicide 1960-90
 
+:::{note}
+This page also runs spreg, which is optional: `pip install "torchspreg[spreg]"` ({doc}`../installation`).
+:::
+
 Do county conditions explain homicide within a county over time, or only the
 differences between counties? And which spatial panel model fits? This
 tutorial answers both with four decades of county homicide rates:
@@ -33,7 +37,7 @@ spatial lag model.
 
 NCOVR's `NAT.shp` {cite:p}`baller2001` holds the 3,085 counties of the
 contiguous US, with each variable measured in four decades (suffixes `60`,
-`70`, `80`, `90`). `libpysal.examples.get_path` downloads it on first use:
+`70`, `80`, `90`). `libpysal.examples.load_example` downloads it on first use:
 
 ```{code-cell} ipython3
 :tags: [remove-cell]

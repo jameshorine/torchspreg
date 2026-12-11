@@ -14,6 +14,10 @@ guide:
 
 # Spatial Durbin and impacts
 
+:::{note}
+This page also runs spreg, which is optional: `pip install "torchspreg[spreg]"` ({doc}`../installation`).
+:::
+
 The {term}`spatial Durbin model` adds spatial lags of the regressors to the
 {term}`spatial lag model`:
 

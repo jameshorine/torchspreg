@@ -68,6 +68,7 @@ docs = [
     "sphinx-immaterial",
     "sphinxcontrib-bibtex",
     "torchspreg[raster]",
+    "torchspreg[spreg]",
 ]
 dev = ["pre-commit", "ruff", "torchspreg[tests]"]
 

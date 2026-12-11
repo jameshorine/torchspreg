@@ -14,6 +14,10 @@ guide:
 
 # Spatial panels
 
+:::{note}
+This page also runs spreg, which is optional: `pip install "torchspreg[spreg]"` ({doc}`../installation`).
+:::
+
 A balanced panel observes $N$ units over $T$ periods. torchspreg stacks it
 period by period (time-major), as spreg does, so the panel weights are
 $I_T \otimes W$. {class}`~torchspreg.PanelOperator` applies them to $(N, T)$

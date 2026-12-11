@@ -10,6 +10,10 @@ kernelspec:
 
 # Quick start: a drop-in for spreg
 
+:::{note}
+This page also runs spreg, which is optional: `pip install "torchspreg[spreg]"` ({doc}`../installation`).
+:::
+
 `torchspreg.ML_Lag` and `torchspreg.ML_Error` take the same arguments as their
 `spreg` counterparts and expose the same attributes and summary. With the exact
 {term}`log-determinant` methods (`"full"`, `"lu"`, `"ord"`) they reproduce spreg.
