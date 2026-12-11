@@ -682,7 +682,11 @@ dev.set_index(["n", "device", "dtype"])[cols].round(2)
 - At 1,600 cells the CPU is faster than MPS in both dtypes.
 - At 40,000 cells MPS beats the CPU in float64, but not in float32.
 - At a million cells, MPS and the CPU in float32 take about the same time
-  per epoch; the CPU in float64 takes more than twice as long.
+  per epoch; the CPU in float64 takes about twice as long.
+- In total, 1500 epochs on a million cells take about 3 minutes on MPS or
+  the CPU in float32, and about 6 minutes on the CPU in float64. Setup
+  (building the operator and the Chebyshev moments) is under 20 seconds of
+  that.
 
 ## Where next
 
