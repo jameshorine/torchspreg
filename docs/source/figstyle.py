@@ -75,7 +75,41 @@ def pvalue(p: float) -> str:
 
 def with_p(df, *cols: str):
     """Copy of ``df`` with p-value columns (default ``"p"``) shown by `pvalue`."""
-    return df.assign(**{c: df[c].map(pvalue) for c in cols or ("p",)})
+    out = df.copy()
+    for c in cols or ("p",):
+        out[c] = df[c].map(pvalue)
+    return out
+
+
+def fixed(df, *cols: str, decimals: int = 4, max_decimals: int = 7):
+    """Copy of ``df`` with estimate columns in fixed notation, one decimal count each.
+
+    Each column gets ``decimals`` places, or more (up to ``max_decimals``) so
+    that its smallest nonzero value keeps 2 significant digits. Default: every
+    float column. Column labels may be any hashable (tuples, integers).
+
+    >>> import pandas as pd
+    >>> fixed(pd.DataFrame({"b": [-2.0e-04, 0.2101], "se": [8.9e-04, 0.003084]}))
+              b       se
+    0  -0.00020  0.00089
+    1   0.21010  0.00308
+    """
+    out = df.copy()
+    for c in cols or df.select_dtypes("float").columns:
+        v = np.asarray(df[c], dtype=float)
+        nz = np.abs(v[np.isfinite(v) & (v != 0)])
+        need = 1 - int(np.floor(np.log10(nz.min()))) if nz.size else 0
+        d = min(max(decimals, need), max_decimals)
+        out[c] = [f"{x:,.{d}f}" if np.isfinite(x) else "NaN" for x in v]
+    return out
+
+
+def counts(df):
+    """Copy of ``df`` with integer columns shown with thousands separators."""
+    out = df.copy()
+    for c in df.select_dtypes("integer").columns:
+        out[c] = df[c].map("{:,}".format)
+    return out
 
 
 def use() -> None:

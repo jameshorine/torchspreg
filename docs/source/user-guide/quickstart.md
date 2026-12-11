@@ -71,11 +71,11 @@ The same model in spreg:
 ```{code-cell} ipython3
 with contextlib.redirect_stdout(io.StringIO()):  # spreg prints its class name
     ref = spreg.ML_Lag(y, x, w.to_W(), **names)
-pd.DataFrame(
+figstyle.fixed(pd.DataFrame(
     {"spreg": ref.betas.ravel(), "torchspreg": lag.betas.ravel(),
      "spreg se": ref.std_err, "torchspreg se": lag.std_err},
     index=lag.name_x,
-)
+))
 ```
 
 ## Spatial error
@@ -84,8 +84,10 @@ pd.DataFrame(
 err = torchspreg.ML_Error(y, x, w, **names)
 with contextlib.redirect_stdout(io.StringIO()):
     ref_err = spreg.ML_Error(y, x, w.to_W(), **names)
-print(f"lambda: torchspreg {err.lam:.6f}   spreg {ref_err.lam:.6f}")
-print(f"logll:  torchspreg {err.logll:.6f}   spreg {ref_err.logll:.6f}")
+figstyle.fixed(pd.DataFrame(
+    {"torchspreg": [err.lam, err.logll], "spreg": [ref_err.lam, ref_err.logll]},
+    index=["lambda", "log-likelihood"],
+), decimals=6)
 ```
 
 ## Matrix-free methods
@@ -97,7 +99,7 @@ indistinguishable from the exact one:
 ```{code-cell} ipython3
 cheb = torchspreg.ML_Lag(y, x, w, method="cheb", **names)
 print(f"rho: full {lag.rho:.5f}   cheb {cheb.rho:.5f}")
-print("truncation bound at the estimate:", cheb.torch_fit.logdet_error_bound)
+print(f"truncation bound at the estimate: {cheb.torch_fit.logdet_error_bound:.1e}")
 ```
 
 ## Next

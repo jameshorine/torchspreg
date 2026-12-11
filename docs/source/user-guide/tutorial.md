@@ -52,7 +52,7 @@ figstyle.use()
 
 nat = gpd.read_file(libpysal.examples.get_path("NAT.shp"))
 south = nat[nat["SOUTH"] == 1].reset_index(drop=True)
-len(south)
+print(f"{len(south):,} counties")
 ```
 
 The outcome and regressors:
@@ -84,7 +84,7 @@ $Wy$ the average of the neighbours' values:
 
 ```{code-cell} ipython3
 w = Graph.build_contiguity(south, rook=False).transform("r")
-print(f"{w.n} counties, {w.cardinalities.mean():.1f} neighbours on average, "
+print(f"{w.n:,} counties, {w.cardinalities.mean():.1f} neighbours on average, "
       f"{len(w.isolates)} without neighbours")
 ```
 
@@ -143,7 +143,7 @@ and, through $\rho W y$, every other county's (the **indirect** impact, or
 spillover) {cite:p}`lesage2009`. The impacts table reports the averages:
 
 ```{code-cell} ipython3
-lag.impacts["full"].to_frame().round(3)
+figstyle.fixed(lag.impacts["full"].to_frame(), decimals=3)
 ```
 
 A one-unit rise in resource deprivation everywhere raises homicide by 5.2
@@ -183,7 +183,9 @@ for label, m, param in [("OLS", ols, None), ("lag", lag, lag.rho),
     rows[label] = {"spatial parameter": param, "log L": m.logll, "AIC": m.aic,
                    "LR vs OLS": lr if param is not None else None,
                    "p": chi2.sf(lr, 1) if param is not None else None}
-figstyle.with_p(pd.DataFrame(rows).T.astype(float))
+comparison = pd.DataFrame(rows).T.astype(float)
+figstyle.with_p(figstyle.fixed(figstyle.fixed(comparison, "spatial parameter", decimals=3),
+                               "log L", "AIC", "LR vs OLS", decimals=1))
 ```
 
 The error model has the lower Akaike information criterion (AIC). That
@@ -210,14 +212,14 @@ test rejects that restriction:
 
 ```{code-cell} ipython3
 stat, p = sdm.cfh_test
-print(f"common factor test: {stat:.1f}, p = {p:.1e};  AIC: SDM {sdm.aic:.1f}, "
-      f"error {err.aic:.1f}")
+print(f"common factor test: {stat:.1f}, p = {p:.1e};  AIC: SDM {sdm.aic:,.1f}, "
+      f"error {err.aic:,.1f}")
 ```
 
 The Durbin model also has the lowest AIC. Its impacts show the spillovers:
 
 ```{code-cell} ipython3
-sdm.impacts["full"].to_frame().round(3)
+figstyle.fixed(sdm.impacts["full"].to_frame(), decimals=3)
 ```
 
 Unemployment has little direct effect. Its effect runs through the
@@ -233,9 +235,9 @@ that allow the variance to differ across counties {cite:p}`arraiz2010`:
 
 ```{code-cell} ipython3
 het = torchspreg.GM_Error_Het(y, x, w, **names)
-pd.DataFrame({"ML": err.betas.ravel(), "GMM het": het.betas.ravel(),
-              "ML s.e.": err.std_err, "GMM het s.e.": het.std_err},
-             index=err.name_x).round(3)
+figstyle.fixed(pd.DataFrame({"ML": err.betas.ravel(), "GMM het": het.betas.ravel(),
+                             "ML s.e.": err.std_err, "GMM het s.e.": het.std_err},
+                            index=err.name_x), decimals=3)
 ```
 
 The estimates barely move. The standard errors of `RD90` and `PS90` grow by
@@ -251,10 +253,11 @@ $n$:
 
 ```{code-cell} ipython3
 cheb = torchspreg.ML_Error(y, x, w, method="cheb", **names)
-pd.DataFrame({"full": err.betas.ravel(), "cheb": cheb.betas.ravel(),
-              "difference / s.e.": (cheb.betas.ravel() - err.betas.ravel())
-              / err.std_err},
-             index=err.name_x).round(4)
+at_scale = pd.DataFrame({"full": err.betas.ravel(), "cheb": cheb.betas.ravel(),
+                         "difference / s.e.": (cheb.betas.ravel() - err.betas.ravel())
+                         / err.std_err}, index=err.name_x)
+figstyle.fixed(at_scale, "full", "cheb").assign(
+    **{"difference / s.e.": at_scale["difference / s.e."].map("{:.1e}".format)})
 ```
 
 The two methods differ by less than 2% of a standard error. The same call

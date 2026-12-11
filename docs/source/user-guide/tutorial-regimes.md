@@ -64,7 +64,7 @@ nat = gpd.read_file(libpysal.examples.get_path("NAT.shp"))
 steps = {"read NAT.shp": len(nat)}
 nat = nat.dropna(subset=[yname, *xnames, "SOUTH"]).reset_index(drop=True)
 steps["drop missing values"] = len(nat)
-pd.Series(steps, name="counties").to_frame()
+figstyle.counts(pd.Series(steps, name="counties").to_frame())
 ```
 
 No value is missing and nothing is transformed. Rows stay in the file's
@@ -86,8 +86,8 @@ The regimes are `SOUTH`:
 regime = nat["SOUTH"].map({0: "rest", 1: "South"})
 states = set(nat.loc[nat.SOUTH == 1, "STATE_NAME"]) - {"District of Columbia"}
 print(f"the South: {len(states)} states and DC")
-nat.groupby(regime)[[yname, *xnames]].mean().assign(
-    counties=regime.value_counts()).round(2)
+figstyle.counts(figstyle.fixed(nat.groupby(regime)[[yname, *xnames]].mean().assign(
+    counties=regime.value_counts()), yname, *xnames, decimals=2))
 ```
 
 Homicide is almost three times higher in the South.
@@ -104,8 +104,8 @@ south = nat["SOUTH"].to_numpy()
 cross = south[links.focal] != south[links.neighbor]
 within = [w.sparse[south == r][:, south == r] for r in (0, 1)]  # rest, South
 pd.Series({
-    "counties": w.n,
-    "nonzero weights": w.nonzero,
+    "counties": f"{w.n:,}",
+    "nonzero weights": f"{w.nonzero:,}",
     "neighbours, mean": f"{w.cardinalities.mean():.2f}",
     "islands": len(w.isolates),
     "connected components": w.n_components,
@@ -122,7 +122,8 @@ No county is an {term}`island <isolate>`, in the full weights or within a regime
 policy is needed. The neighbour counts:
 
 ```{code-cell} ipython3
-w.cardinalities.value_counts().sort_index().rename("counties").to_frame().T
+figstyle.counts(w.cardinalities.value_counts().sort_index().rename_axis(
+    "neighbours").rename("counties").to_frame())
 ```
 
 ## OLS by regime
@@ -149,8 +150,14 @@ def by_regime(m, k=6):
                         index=["CONSTANT", *xnames])
 
 
+def shown(m):
+    """`by_regime` as displayed: coefficients 4 decimals, Chow 2."""
+    return figstyle.with_p(figstyle.fixed(figstyle.fixed(by_regime(m), "rest", "South"),
+                                          "Chow", decimals=2))
+
+
 print(f"joint Chow test: {ols.chow.joint[0]:.1f}, p = {ols.chow.joint[1]:.1e}")
-figstyle.with_p(by_regime(ols))
+shown(ols)
 ```
 
 The coefficients differ jointly. One by one, `RD90`, `PS90` and `UE90` differ;
@@ -163,7 +170,8 @@ The spatial diagnostics of the residuals, on the full $W$:
 pd.DataFrame({t: getattr(ols, a)[-2:] for t, a in [
     ("Moran's I (z)", "moran_res"), ("LM lag", "lm_lag"),
     ("robust LM lag", "rlm_lag"), ("LM error", "lm_error"),
-    ("robust LM error", "rlm_error")]}, index=["statistic", "p"]).T.pipe(figstyle.with_p)
+    ("robust LM error", "rlm_error")]}, index=["statistic", "p"]).T.pipe(figstyle.with_p).pipe(
+    figstyle.fixed, "statistic", decimals=2)
 ```
 
 The residuals remain spatially correlated. Robust {term}`LM <LM test>` error is significant and
@@ -202,7 +210,10 @@ for label, m in fits.items():
                    "Chow (spatial)": None if test is None else test[0],
                    "p (spatial)": None if test is None else test[1],
                    "joint Chow": m.chow.joint[0]}
-pd.DataFrame(rows).T.astype(float).round(3)
+spatial_fits = pd.DataFrame(rows).T.astype(float)
+spatial_fits = figstyle.fixed(spatial_fits, "rest", "South", decimals=3)
+spatial_fits = figstyle.fixed(spatial_fits, "Chow (spatial)", decimals=2)
+figstyle.with_p(figstyle.fixed(spatial_fits, "joint Chow", decimals=1), "p (spatial)")
 ```
 
 The spatial parameter is about twice as large in the South, in both models,
@@ -218,8 +229,8 @@ regime:
 
 ```{code-cell} ipython3
 kb = pd.DataFrame({r: m.koenker_bassett for r, m in ols.multi.items()}).T
-figstyle.with_p(kb.rename(index={0: "rest", 1: "South"}).astype(
-    {"kb": float, "df": int, "pvalue": float}), "pvalue")
+figstyle.fixed(figstyle.with_p(kb.rename(index={0: "rest", 1: "South"}).astype(
+    {"kb": float, "df": int, "pvalue": float}), "pvalue"), "kb", decimals=2)
 ```
 
 `GM_Error_Het_Regimes` estimates the error model by {term}`GMM` with {term}`standard errors <standard error>`
@@ -232,7 +243,7 @@ het = torchspreg.GM_Error_Het_Regimes(y, x, sth, w, regime_err_sep=True,
 lam, lam_test = spatial(het)[:2], het.chow.regi[6]
 print(f"lambda: rest {lam[0]:.3f}, South {lam[1]:.3f}; "
       f"Chow {lam_test[0]:.3f}, p = {lam_test[1]:.3f}")
-figstyle.with_p(by_regime(het))
+shown(het)
 ```
 
 The larger spatial parameter in the South holds without the constant
@@ -265,8 +276,8 @@ sk = torchspreg.Skater_reg().fit(
 ssr = [step[1][2] for step in sk._trace[1:]]
 k = torchspreg.optim_k(ssr)
 print(f"optim_k: {k} regimes")
-pd.Series(ssr, index=pd.RangeIndex(2, k_max + 1, name="regimes"),
-          name="SSR").round(0).to_frame().T
+figstyle.fixed(pd.Series(ssr, index=pd.RangeIndex(2, k_max + 1, name="regimes"),
+                         name="SSR").to_frame(), decimals=0)
 ```
 
 {func}`~torchspreg.optim_k` picks the number of regimes by Mojena's rule
@@ -279,8 +290,8 @@ endog = torchspreg.OLS_Endog_Regimes(y, x, w, quorum=quorum, name_y=yname,
 same = (endog.clusters == sk._trace[k - 1][0]).all()
 print(f"same labels as Skater_reg: {same}; joint Chow test: "
       f"{endog.chow.joint[0]:.1f}, p = {endog.chow.joint[1]:.1e}")
-pd.crosstab(endog.clusters, regime, rownames=["data-driven"],
-            colnames=["SOUTH"], margins=True).assign(
+figstyle.counts(pd.crosstab(endog.clusters, regime, rownames=["data-driven"],
+                            colnames=["SOUTH"], margins=True)).assign(
     **{"largest states": nat.groupby(endog.clusters).STATE_NAME.agg(
         lambda s: ", ".join(s.value_counts().index[:4]))}).fillna("")
 ```
@@ -325,7 +336,7 @@ pd.DataFrame({
     "coefficients": [len(np.ravel(m.betas)) for m in fit.values()],
     "SSR": [float(m.utu) for m in fit.values()],
     "Schwarz": [schwarz(m) for m in fit.values()],
-}, index=list(fit)).round(0)
+}, index=list(fit)).pipe(figstyle.fixed, "SSR", "Schwarz", decimals=0)
 ```
 
 SKATER's tree crosses the South border many times, so one cut cannot follow
@@ -335,7 +346,7 @@ it:
 tree = sk.minimum_spanning_forest_.tocoo()  # the tree after the cuts
 cut = np.array([step[1][:2] for step in sk._trace[1:]], dtype=int)
 ends = np.r_[tree.row, cut[:, 0]], np.r_[tree.col, cut[:, 1]]
-print(f"tree edges: {len(ends[0])}, crossing the South border: "
+print(f"tree edges: {len(ends[0]):,}, crossing the South border: "
       f"{(south[ends[0]] != south[ends[1]]).sum()}")
 ```
 
@@ -406,7 +417,9 @@ rows.append({"model": "endogenous", "quantity": "labels (same partition)",
              "max rel. diff.": 0.0 if same else 1.0, "rtol": 0.0, "ok": same})
 checks = pd.DataFrame(rows)
 print(f"all {len(checks)} checks pass: {checks.ok.all()}")
-checks.set_index(["model", "quantity"])
+checks.assign(**{"max rel. diff.": checks["max rel. diff."].map("{:.1e}".format),
+                 "rtol": checks["rtol"].map("{:.1e}".format)}).set_index(
+    ["model", "quantity"])
 ```
 
 One statistic differs by design. With separate regressions, spreg computes
@@ -417,9 +430,10 @@ the residuals come from all of them ($k = 12$). torchspreg uses 12;
 ```{code-cell} ipython3
 compat = torchspreg.OLS_Regimes(y, x, sth, w=w, spat_diag=True, moran=True,
                                 spreg_compat=True, **names)
-pd.DataFrame({"torchspreg": ols.moran_res, "spreg_compat=True": compat.moran_res,
-              "spreg": ref["OLS"].moran_res},
-             index=["Moran's I", "z", "p"]).T
+moran = pd.DataFrame({"torchspreg": ols.moran_res,
+                      "spreg_compat=True": compat.moran_res,
+                      "spreg": ref["OLS"].moran_res}, index=["Moran's I", "z", "p"]).T
+figstyle.with_p(figstyle.fixed(figstyle.fixed(moran, "Moran's I"), "z", decimals=3), "p")
 ```
 
 | defect in spreg (fixed by default) | `spreg_compat=True` |

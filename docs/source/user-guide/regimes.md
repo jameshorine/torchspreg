@@ -68,7 +68,8 @@ each coefficient, and all of them jointly, are equal across regimes:
 ```{code-cell} ipython3
 lag = torchspreg.ML_Lag_Regimes(y, x, gdf["NSA"], w, **names)
 print(lag.summary)
-pd.DataFrame(lag.chow.regi, index=lag.name_x_r[:3], columns=["chi2", "p"])
+figstyle.fixed(pd.DataFrame(lag.chow.regi, index=lag.name_x_r[:3], columns=["chi2", "p"]),
+               "chi2", decimals=3)
 ```
 
 `NSA` splits Columbus into a southern and a northern regime; the slopes
@@ -98,8 +99,8 @@ among its own observations (spreg's `w_regimes`):
 
 ```{code-cell} ipython3
 sep = torchspreg.ML_Lag_Regimes(y, x, gdf["NSA"], w, regime_lag_sep=True, **names)
-pd.DataFrame({regime_names[r]: m.betas.ravel() for r, m in sep.multi.items()},
-             index=["CONSTANT", "INC", "CRIME", "rho"]).round(3)
+figstyle.fixed(pd.DataFrame({regime_names[r]: m.betas.ravel() for r, m in sep.multi.items()},
+                            index=["CONSTANT", "INC", "CRIME", "rho"]), decimals=3)
 ```
 
 ## The spatial error filter
@@ -113,8 +114,8 @@ written:
 ```{code-cell} ipython3
 fits = {c: torchspreg.ML_Error_Regimes(y, x, gdf["NSA"], w, spreg_compat=c, **names)
         for c in (True, False)}
-pd.DataFrame({f"spreg_compat={c}": m.betas.ravel() for c, m in fits.items()},
-             index=fits[True].name_x).round(4)
+figstyle.fixed(pd.DataFrame({f"spreg_compat={c}": m.betas.ravel() for c, m in fits.items()},
+                            index=fits[True].name_x), decimals=4)
 ```
 
 ## At raster scale
@@ -141,8 +142,8 @@ big = torchspreg.ML_Lag_Regimes(ys[:, None], xs, regimes, op, method="cheb",
                                 regime_lag_sep=True, spat_impacts=None)
 print(f"n = {op.n:,} in {time.perf_counter() - t0:.1f} s")
 quadrants = ["top left", "top right", "bottom left", "bottom right"]
-pd.DataFrame({"rho": big.betas[2::3].ravel(), "true": rho},
-             index=pd.Index(quadrants, name="regime")).round(3)
+figstyle.fixed(pd.DataFrame({"rho": big.betas[2::3].ravel(), "true": rho},
+                            index=pd.Index(quadrants, name="regime")), decimals=3)
 ```
 
 ## Endogenous regimes
@@ -191,5 +192,5 @@ t0 = time.perf_counter()
 sk = torchspreg.Skater_reg().fit(4, op, coords, {"reg": "OLS", "y": yr, "x": xr},
                                  quorum=10_000)
 print(f"n = {op.n:,} in {time.perf_counter() - t0:.1f} s")
-pd.crosstab(truth, sk.current_labels_, rownames=["true"], colnames=["found"])
+pd.crosstab(truth, sk.current_labels_, rownames=["true"], colnames=["found"]).map("{:,}".format)
 ```

@@ -22,10 +22,13 @@ a {term}`stencil`, so no {term}`weights matrix` is stored. Combined with the {te
 import time
 
 import numpy as np
+import pandas as pd
 import torch
 
+import figstyle
 from torchspreg import RasterWeights, SpatialLag, resolvent
 
+figstyle.use()
 rng = np.random.default_rng(42)
 side = 300
 mask = rng.random((side, side)) > 0.03           # 3% nodata cells
@@ -47,10 +50,11 @@ y = resolvent(op, rho, torch.from_numpy(X @ beta + rng.standard_normal(n))).nump
 t0 = time.perf_counter()
 fit = SpatialLag(op, method="cheb").fit(y, X)
 print(f"n = {n:,}   fitted in {time.perf_counter() - t0:.2f}s")
-print("estimates:", np.round(fit.betas.ravel(), 4), "   truth:", np.r_[beta, rho])
-print("std. errors:", np.round(fit.std_err, 4))
 print("log-det truncation bound:", f"{fit.logdet_error_bound:.1e}")
 print("trace method:", fit.traces.how, f"(t3 Monte Carlo s.e. {fit.traces.t3_se:.2f})")
+estimates = pd.DataFrame({"estimate": fit.betas.ravel(), "s.e.": fit.std_err,
+                          "truth": np.r_[beta, rho]}, index=["const", "x1", "x2", "rho"])
+figstyle.fixed(estimates, decimals=4)
 ```
 
 The {term}`log-determinant` is estimated from random {term}`probes <probe>`. Refitting with
@@ -59,8 +63,9 @@ error, so the Monte Carlo noise does not affect inference:
 
 ```{code-cell} ipython3
 rhos = [SpatialLag(op, method="cheb", seed=s).fit(y, X).spatial for s in range(4)]
-print("rho-hat across probe seeds:", np.round(rhos, 5))
 print(f"spread / s.e. = {np.ptp(rhos) / fit.std_err[-1]:.3f}")
+seeds = pd.DataFrame({"rho-hat": rhos}).rename_axis("probe seed")
+figstyle.fixed(seeds, decimals=5)
 ```
 
 ## Observation-level impacts
@@ -73,10 +78,7 @@ the edge have fewer neighbours, so they keep more of their own effect:
 ```{code-cell} ipython3
 import matplotlib.pyplot as plt
 
-import figstyle
 from torchspreg import i_multipliers
-
-figstyle.use()
 
 t0 = time.perf_counter()
 imp = i_multipliers(op, fit.spatial)
