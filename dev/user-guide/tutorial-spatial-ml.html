@@ -21,7 +21,7 @@
     
     
       
-        <title>Tutorial: the spatial likelihood as a PyTorch loss - torchspreg 0.1.5.dev46</title>
+        <title>Tutorial: the spatial likelihood as a PyTorch loss - torchspreg 0.1.5.dev50</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.5.dev46" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev46" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev50" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev50" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.5.dev46
+            torchspreg 0.1.5.dev50
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.5.dev46" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev46" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev50" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev50" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.5.dev46
+    torchspreg 0.1.5.dev50
   </label>
   
     <div class="md-nav__source">
@@ -1403,6 +1403,7 @@ unconstrained <span class="math notranslate nohighlight">\(r\)</span> always kee
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">contextlib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">platform</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
@@ -2650,7 +2651,7 @@ stray output (#117, part 1) is discarded again.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>check: max |GD - ML_Lag| = 4.3e-08, max |ML_Lag - spreg| = 3.4e-10, |log L difference| = 1.8e-12, all &lt; 1e-05: True
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>check: max |GD - ML_Lag| = 4.3e-08, max |ML_Lag - spreg| = 4.2e-07, |log L difference| = 1.8e-12, all &lt; 1e-05: True
 </code></pre></div>
 </div>
 </div>
@@ -2826,16 +2827,23 @@ cross-validation design (not covered here).</p></li>
 is not what drives the spatial dependence.</p></li>
 </ul>
 <h2 id="training-time-and-devices">Training time and devices<a class="headerlink" href="#training-time-and-devices" title="Link to this heading">¶</a></h2>
-<p>The training runs on this page, on the CPU in float64:</p>
+<p>The training runs on this page, on the CPU in float64. They are timed when
+the page is built, so on the build machine (for the published site, a GitHub
+Actions runner), not on the machine of the device results below:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">tt</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">timings</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"built on </span><span class="si">{</span><span class="n">platform</span><span class="o">.</span><span class="n">system</span><span class="p">()</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">platform</span><span class="o">.</span><span class="n">machine</span><span class="p">()</span><span class="si">}</span><span class="s2">, "</span>
+      <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">torch</span><span class="o">.</span><span class="n">get_num_threads</span><span class="p">()</span><span class="si">}</span><span class="s2"> threads"</span><span class="p">)</span>
+<span class="n">tt</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">timings</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
 <span class="n">tt</span><span class="p">[</span><span class="s2">"ms / epoch"</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1e3</span> <span class="o">*</span> <span class="n">tt</span><span class="p">[</span><span class="s2">"seconds"</span><span class="p">]</span> <span class="o">/</span> <span class="n">tt</span><span class="p">[</span><span class="s2">"epochs"</span><span class="p">]</span>
 <span class="n">tt</span><span class="o">.</span><span class="n">astype</span><span class="p">({</span><span class="s2">"n"</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="s2">"epochs"</span><span class="p">:</span> <span class="nb">int</span><span class="p">})</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>built on Linux x86_64, 2 threads
+</code></pre></div>
+</div>
 <div class="output text_html"><div>
 <style scoped>
     .dataframe tbody tr th:only-of-type {
@@ -2865,77 +2873,85 @@ is not what drives the spatial dependence.</p></li>
       <th>1. linear, simulated</th>
       <td>900</td>
       <td>600</td>
-      <td>0.346</td>
-      <td>0.576</td>
+      <td>0.133</td>
+      <td>0.222</td>
     </tr>
     <tr>
       <th>2. MLP + rho, simulated</th>
       <td>1600</td>
       <td>1500</td>
-      <td>2.415</td>
-      <td>1.61</td>
+      <td>1.187</td>
+      <td>0.791</td>
     </tr>
     <tr>
       <th>2. MLP, no rho, simulated</th>
       <td>1600</td>
       <td>1500</td>
-      <td>2.27</td>
-      <td>1.513</td>
+      <td>1.11</td>
+      <td>0.74</td>
     </tr>
     <tr>
       <th>3. linear, NCOVR</th>
       <td>3085</td>
       <td>1000</td>
-      <td>0.536</td>
-      <td>0.536</td>
+      <td>0.219</td>
+      <td>0.219</td>
     </tr>
     <tr>
       <th>3. linear error, NCOVR</th>
       <td>3085</td>
       <td>1000</td>
-      <td>0.608</td>
-      <td>0.608</td>
+      <td>0.238</td>
+      <td>0.238</td>
     </tr>
     <tr>
       <th>3. MLP + rho, NCOVR</th>
       <td>3085</td>
       <td>800</td>
-      <td>0.719</td>
-      <td>0.899</td>
+      <td>0.321</td>
+      <td>0.401</td>
     </tr>
   </tbody>
 </table>
 </div></div></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">benchmarks/spatial_ml_devices.py</span></code> times the part 2 model (with the
-matrix-free <code class="docutils literal notranslate"><span class="pre">method=&quot;cheb&quot;</span></code>) on larger rasters, on the CPU and on the Apple
-GPU (<a class="reference internal" href="../glossary.html#term-MPS" title="MPS (glossary term)"><span class="xref std std-term">MPS</span></a>, float32 only), each configuration in a fresh process. Recorded
-results:</p>
+<p><code class="docutils literal notranslate"><span class="pre">benchmarks/spatial_ml_devices.py</span></code> trains the part 2 model (with the
+matrix-free <code class="docutils literal notranslate"><span class="pre">method=&quot;cheb&quot;</span></code>) for the same 1500 epochs on larger rasters, on
+the CPU and on the Apple GPU (<a class="reference internal" href="../glossary.html#term-MPS" title="MPS (glossary term)"><span class="xref std std-term">MPS</span></a>, float32 only), each configuration
+in a fresh process. Total time is setup plus every epoch. Recorded results:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">rec</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">((</span><span class="n">Path</span><span class="p">(</span><span class="n">torchspreg</span><span class="o">.</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="s2">"benchmarks"</span> <span class="o">/</span> <span class="s2">"results"</span>
                   <span class="o">/</span> <span class="s2">"spatial-ml-devices-apple-m2.json"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">())</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">rec</span><span class="p">[</span><span class="s1">'environment'</span><span class="p">][</span><span class="s1">'cpu'</span><span class="p">]</span><span class="si">}</span><span class="s2">, torch </span><span class="si">{</span><span class="n">rec</span><span class="p">[</span><span class="s1">'environment'</span><span class="p">][</span><span class="s1">'packages'</span><span class="p">][</span><span class="s1">'torch'</span><span class="p">]</span><span class="si">}</span><span class="s2">, "</span>
-      <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">rec</span><span class="p">[</span><span class="s1">'design'</span><span class="p">][</span><span class="s1">'timed_epochs'</span><span class="p">]</span><span class="si">}</span><span class="s2"> timed epochs after </span><span class="si">{</span><span class="n">rec</span><span class="p">[</span><span class="s1">'design'</span><span class="p">][</span><span class="s1">'warmup_epochs'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">env</span> <span class="o">=</span> <span class="n">rec</span><span class="p">[</span><span class="s2">"environment"</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">env</span><span class="p">[</span><span class="s1">'cpu'</span><span class="p">]</span><span class="si">}</span><span class="s2">, torch </span><span class="si">{</span><span class="n">env</span><span class="p">[</span><span class="s1">'packages'</span><span class="p">][</span><span class="s1">'torch'</span><span class="p">]</span><span class="si">}</span><span class="s2">, recorded </span><span class="si">{</span><span class="n">rec</span><span class="p">[</span><span class="s1">'created_utc'</span><span class="p">][:</span><span class="mi">10</span><span class="p">]</span><span class="si">}</span><span class="s2">; "</span>
+      <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">rec</span><span class="p">[</span><span class="s1">'design'</span><span class="p">][</span><span class="s1">'epochs'</span><span class="p">]</span><span class="si">}</span><span class="s2"> epochs, median per epoch over the last "</span>
+      <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">rec</span><span class="p">[</span><span class="s1">'design'</span><span class="p">][</span><span class="s1">'timed_epochs'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="n">dev</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rec</span><span class="p">[</span><span class="s2">"results"</span><span class="p">])</span>
 <span class="n">dev</span><span class="p">[</span><span class="s2">"ms / epoch"</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1e3</span> <span class="o">*</span> <span class="n">dev</span><span class="p">[</span><span class="s2">"epoch_median_s"</span><span class="p">]</span>
-<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">6.5</span><span class="p">,</span> <span class="mf">3.8</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s2">"constrained"</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mf">3.8</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s2">"constrained"</span><span class="p">)</span>
 <span class="k">for</span> <span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">dtype</span><span class="p">),</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">dev</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"device"</span><span class="p">,</span> <span class="s2">"dtype"</span><span class="p">],</span> <span class="n">sort</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">loglog</span><span class="p">(</span><span class="n">g</span><span class="p">[</span><span class="s2">"n"</span><span class="p">],</span> <span class="n">g</span><span class="p">[</span><span class="s2">"ms / epoch"</span><span class="p">],</span> <span class="s2">"o-"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">device</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">dtype</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"cells n"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"ms per epoch (median)"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Time per epoch"</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+    <span class="n">label</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">device</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">dtype</span><span class="si">}</span><span class="s2">"</span>
+    <span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">loglog</span><span class="p">(</span><span class="n">g</span><span class="p">[</span><span class="s2">"n"</span><span class="p">],</span> <span class="n">g</span><span class="p">[</span><span class="s2">"ms / epoch"</span><span class="p">],</span> <span class="s2">"o-"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
+    <span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">loglog</span><span class="p">(</span><span class="n">g</span><span class="p">[</span><span class="s2">"n"</span><span class="p">],</span> <span class="n">g</span><span class="p">[</span><span class="s2">"total_s"</span><span class="p">],</span> <span class="s2">"o-"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"cells n"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"ms per epoch (median)"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Time per epoch"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"cells n"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"seconds"</span><span class="p">,</span>
+          <span class="n">title</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Total training time, </span><span class="si">{</span><span class="n">rec</span><span class="p">[</span><span class="s1">'design'</span><span class="p">][</span><span class="s1">'epochs'</span><span class="p">]</span><span class="si">}</span><span class="s2"> epochs"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-<span class="n">dev</span> <span class="o">=</span> <span class="n">dev</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"setup_s"</span><span class="p">:</span> <span class="s2">"setup (s)"</span><span class="p">,</span> <span class="s2">"peak_memory_gib"</span><span class="p">:</span> <span class="s2">"peak memory (GiB)"</span><span class="p">})</span>
+<span class="n">dev</span> <span class="o">=</span> <span class="n">dev</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"setup_s"</span><span class="p">:</span> <span class="s2">"setup (s)"</span><span class="p">,</span> <span class="s2">"total_s"</span><span class="p">:</span> <span class="s2">"total (s)"</span><span class="p">,</span>
+                          <span class="s2">"peak_memory_gib"</span><span class="p">:</span> <span class="s2">"peak memory (GiB)"</span><span class="p">})</span>
 <span class="n">dev</span><span class="p">[</span><span class="s2">"n"</span><span class="p">]</span> <span class="o">=</span> <span class="n">dev</span><span class="p">[</span><span class="s2">"n"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="s2">"</span><span class="si">{:,}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">)</span>
-<span class="n">dev</span><span class="o">.</span><span class="n">set_index</span><span class="p">([</span><span class="s2">"n"</span><span class="p">,</span> <span class="s2">"device"</span><span class="p">,</span> <span class="s2">"dtype"</span><span class="p">])[[</span><span class="s2">"setup (s)"</span><span class="p">,</span> <span class="s2">"ms / epoch"</span><span class="p">,</span> <span class="s2">"peak memory (GiB)"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">cols</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"setup (s)"</span><span class="p">,</span> <span class="s2">"ms / epoch"</span><span class="p">,</span> <span class="s2">"total (s)"</span><span class="p">,</span> <span class="s2">"peak memory (GiB)"</span><span class="p">]</span>
+<span class="n">dev</span><span class="o">.</span><span class="n">set_index</span><span class="p">([</span><span class="s2">"n"</span><span class="p">,</span> <span class="s2">"device"</span><span class="p">,</span> <span class="s2">"dtype"</span><span class="p">])[</span><span class="n">cols</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>Apple M2, torch 2.15.0, 100 timed epochs after 5
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>Apple M2, torch 2.15.0, recorded 2026-12-11; 1500 epochs, median per epoch over the last 1495
 </code></pre></div>
 </div>
-<a class="reference internal image-reference" href="../_images/4d4d856c589aba6cb4730cea03cc351edf532210c05d0f279a311661eb0dcaf5.png"><img alt="../_images/4d4d856c589aba6cb4730cea03cc351edf532210c05d0f279a311661eb0dcaf5.png" height="391" src="../_images/4d4d856c589aba6cb4730cea03cc351edf532210c05d0f279a311661eb0dcaf5.png" width="661" />
+<a class="reference internal image-reference" href="../_images/b465891baeb4d187a45deaf783cdb1d594b4cdc2bc35420b5a2e668da3c50066.png"><img alt="../_images/b465891baeb4d187a45deaf783cdb1d594b4cdc2bc35420b5a2e668da3c50066.png" height="391" src="../_images/b465891baeb4d187a45deaf783cdb1d594b4cdc2bc35420b5a2e668da3c50066.png" width="1011" />
 </a>
 <div class="output text_html"><div>
 <style scoped>
@@ -2959,12 +2975,14 @@ results:</p>
       <th></th>
       <th>setup (s)</th>
       <th>ms / epoch</th>
+      <th>total (s)</th>
       <th>peak memory (GiB)</th>
     </tr>
     <tr>
       <th>n</th>
       <th>device</th>
       <th>dtype</th>
+      <th></th>
       <th></th>
       <th></th>
       <th></th>
@@ -2976,62 +2994,71 @@ results:</p>
       <th rowspan="2" valign="top">cpu</th>
       <th>float64</th>
       <td>0.03</td>
-      <td>1.04</td>
+      <td>0.89</td>
+      <td>1.4</td>
       <td>0.42</td>
     </tr>
     <tr>
       <th>float32</th>
       <td>0.02</td>
       <td>0.74</td>
+      <td>1.16</td>
       <td>0.42</td>
     </tr>
     <tr>
       <th>mps</th>
       <th>float32</th>
-      <td>0.16</td>
+      <td>0.42</td>
       <td>1.9</td>
-      <td>0.44</td>
+      <td>3.47</td>
+      <td>0.43</td>
     </tr>
     <tr>
       <th rowspan="3" valign="top">40,000</th>
       <th rowspan="2" valign="top">cpu</th>
       <th>float64</th>
-      <td>0.44</td>
-      <td>9.52</td>
+      <td>0.32</td>
+      <td>9.84</td>
+      <td>15.51</td>
       <td>0.48</td>
     </tr>
     <tr>
       <th>float32</th>
       <td>0.22</td>
-      <td>4.96</td>
+      <td>5.03</td>
+      <td>8.07</td>
       <td>0.45</td>
     </tr>
     <tr>
       <th>mps</th>
       <th>float32</th>
-      <td>0.34</td>
-      <td>6.78</td>
-      <td>0.48</td>
+      <td>0.41</td>
+      <td>6.9</td>
+      <td>13.76</td>
+      <td>0.47</td>
     </tr>
     <tr>
       <th rowspan="3" valign="top">1,000,000</th>
       <th rowspan="2" valign="top">cpu</th>
       <th>float64</th>
-      <td>18.1</td>
-      <td>294.2</td>
+      <td>17.95</td>
+      <td>233.8</td>
+      <td>380.8</td>
       <td>2.49</td>
     </tr>
     <tr>
       <th>float32</th>
-      <td>10.04</td>
-      <td>125.6</td>
+      <td>9.44</td>
+      <td>120.4</td>
+      <td>194.8</td>
       <td>1.59</td>
     </tr>
     <tr>
       <th>mps</th>
       <th>float32</th>
-      <td>8.09</td>
-      <td>124.7</td>
+      <td>7.37</td>
+      <td>117.6</td>
+      <td>184.8</td>
       <td>1.74</td>
     </tr>
   </tbody>
@@ -3042,7 +3069,11 @@ results:</p>
 <li><p>At 1,600 cells the CPU is faster than MPS in both dtypes.</p></li>
 <li><p>At 40,000 cells MPS beats the CPU in float64, but not in float32.</p></li>
 <li><p>At a million cells, MPS and the CPU in float32 take about the same time
-per epoch; the CPU in float64 takes more than twice as long.</p></li>
+per epoch; the CPU in float64 takes about twice as long.</p></li>
+<li><p>In total, 1500 epochs on a million cells take about 3 minutes on MPS or
+the CPU in float32, and about 6 minutes on the CPU in float64. Setup
+(building the operator and the Chebyshev moments) is under 20 seconds of
+that.</p></li>
 </ul>
 <h2 id="where-next">Where next<a class="headerlink" href="#where-next" title="Link to this heading">¶</a></h2>
 <table class="docutils data align-default">

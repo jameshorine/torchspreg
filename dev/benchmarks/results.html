@@ -21,7 +21,7 @@
     
     
       
-        <title>Results - torchspreg 0.1.5.dev46</title>
+        <title>Results - torchspreg 0.1.5.dev50</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.5.dev46" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev46" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev50" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev50" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.5.dev46
+            torchspreg 0.1.5.dev50
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.5.dev46" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev46" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev50" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev50" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.5.dev46
+    torchspreg 0.1.5.dev50
   </label>
   
     <div class="md-nav__source">
@@ -1549,8 +1549,8 @@ accuracy.</p>
 <h2 id="results-spatial-ml"><span id="spatial-ml-on-devices"></span>Spatial ML on devices<a class="headerlink" href="#results-spatial-ml" title="Link to this heading">¶</a></h2>
 <div class="cell tag_remove-input docutils container">
 <div class="cell_output docutils container">
-<p><strong>Apple M2</strong>, 24 GiB · 2026-11-29 · commit <a class="reference external" href="https://github.com/jameshorine/torchspreg/commit/3b0eb9d7b6dadccfcde3f991e8390e1d191cfcdf"><code class="docutils literal notranslate"><span class="pre">3b0eb9d</span></code></a> · <a class="reference external" href="https://github.com/jameshorine/torchspreg/blob/main/benchmarks/results/spatial-ml-devices-apple-m2.json"><code class="docutils literal notranslate"><span class="pre">spatial-ml-devices-apple-m2.json</span></code></a></p>
-<p><strong>Preliminary:</strong> 100 timed epochs after 5 warm-up, a laptop; below #2’s protocol.</p>
+<p><strong>Apple M2</strong>, 24 GiB · 2026-12-11 · commit <a class="reference external" href="https://github.com/jameshorine/torchspreg/commit/64b3537231fea0b345521f2b1b7b633820c93046"><code class="docutils literal notranslate"><span class="pre">64b3537</span></code></a> · <a class="reference external" href="https://github.com/jameshorine/torchspreg/blob/main/benchmarks/results/spatial-ml-devices-apple-m2.json"><code class="docutils literal notranslate"><span class="pre">spatial-ml-devices-apple-m2.json</span></code></a></p>
+<p><strong>Preliminary:</strong> 1500 epochs, median per epoch over the last 1495, a laptop; below #2’s protocol.</p>
 </div>
 </div>
 <p>The <a class="reference internal" href="../user-guide/tutorial-spatial-ml.html"><span class="doc">spatial ML tutorial’s</span></a> part 2
@@ -1565,6 +1565,7 @@ model, with <code class="docutils literal notranslate"><span class="pre">method=
 <th class="head text-right"><p>dtype</p></th>
 <th class="head text-right"><p>setup</p></th>
 <th class="head text-right"><p>ms / epoch (median)</p></th>
+<th class="head text-right"><p>total, 1500 epochs</p></th>
 <th class="head text-right"><p>peak memory</p></th>
 </tr>
 </thead>
@@ -1573,7 +1574,8 @@ model, with <code class="docutils literal notranslate"><span class="pre">method=
 <td class="text-right"><p>CPU</p></td>
 <td class="text-right"><p>float64</p></td>
 <td class="text-right"><p>0.03 s</p></td>
-<td class="text-right"><p>1.04</p></td>
+<td class="text-right"><p>0.89</p></td>
+<td class="text-right"><p>1.40 s</p></td>
 <td class="text-right"><p>0.42 GiB</p></td>
 </tr>
 <tr class="row-odd"><td><p>1,600</p></td>
@@ -1581,55 +1583,63 @@ model, with <code class="docutils literal notranslate"><span class="pre">method=
 <td class="text-right"><p>float32</p></td>
 <td class="text-right"><p>0.02 s</p></td>
 <td class="text-right"><p>0.74</p></td>
+<td class="text-right"><p>1.16 s</p></td>
 <td class="text-right"><p>0.42 GiB</p></td>
 </tr>
 <tr class="row-even"><td><p>1,600</p></td>
 <td class="text-right"><p>MPS</p></td>
 <td class="text-right"><p>float32</p></td>
-<td class="text-right"><p>0.16 s</p></td>
+<td class="text-right"><p>0.42 s</p></td>
 <td class="text-right"><p>1.90</p></td>
-<td class="text-right"><p>0.44 GiB</p></td>
+<td class="text-right"><p>3.47 s</p></td>
+<td class="text-right"><p>0.43 GiB</p></td>
 </tr>
 <tr class="row-odd"><td><p>40,000</p></td>
 <td class="text-right"><p>CPU</p></td>
 <td class="text-right"><p>float64</p></td>
-<td class="text-right"><p>0.44 s</p></td>
-<td class="text-right"><p>9.52</p></td>
+<td class="text-right"><p>0.32 s</p></td>
+<td class="text-right"><p>9.84</p></td>
+<td class="text-right"><p>15.5 s</p></td>
 <td class="text-right"><p>0.48 GiB</p></td>
 </tr>
 <tr class="row-even"><td><p>40,000</p></td>
 <td class="text-right"><p>CPU</p></td>
 <td class="text-right"><p>float32</p></td>
 <td class="text-right"><p>0.22 s</p></td>
-<td class="text-right"><p>4.96</p></td>
+<td class="text-right"><p>5.03</p></td>
+<td class="text-right"><p>8.07 s</p></td>
 <td class="text-right"><p>0.45 GiB</p></td>
 </tr>
 <tr class="row-odd"><td><p>40,000</p></td>
 <td class="text-right"><p>MPS</p></td>
 <td class="text-right"><p>float32</p></td>
-<td class="text-right"><p>0.34 s</p></td>
-<td class="text-right"><p>6.78</p></td>
-<td class="text-right"><p>0.48 GiB</p></td>
+<td class="text-right"><p>0.41 s</p></td>
+<td class="text-right"><p>6.90</p></td>
+<td class="text-right"><p>13.8 s</p></td>
+<td class="text-right"><p>0.47 GiB</p></td>
 </tr>
 <tr class="row-even"><td><p>1,000,000</p></td>
 <td class="text-right"><p>CPU</p></td>
 <td class="text-right"><p>float64</p></td>
-<td class="text-right"><p>18.1 s</p></td>
-<td class="text-right"><p>294.17</p></td>
+<td class="text-right"><p>18.0 s</p></td>
+<td class="text-right"><p>233.76</p></td>
+<td class="text-right"><p>380.8 s</p></td>
 <td class="text-right"><p>2.49 GiB</p></td>
 </tr>
 <tr class="row-odd"><td><p>1,000,000</p></td>
 <td class="text-right"><p>CPU</p></td>
 <td class="text-right"><p>float32</p></td>
-<td class="text-right"><p>10.0 s</p></td>
-<td class="text-right"><p>125.61</p></td>
+<td class="text-right"><p>9.44 s</p></td>
+<td class="text-right"><p>120.39</p></td>
+<td class="text-right"><p>194.8 s</p></td>
 <td class="text-right"><p>1.59 GiB</p></td>
 </tr>
 <tr class="row-even"><td><p>1,000,000</p></td>
 <td class="text-right"><p>MPS</p></td>
 <td class="text-right"><p>float32</p></td>
-<td class="text-right"><p>8.09 s</p></td>
-<td class="text-right"><p>124.65</p></td>
+<td class="text-right"><p>7.37 s</p></td>
+<td class="text-right"><p>117.60</p></td>
+<td class="text-right"><p>184.8 s</p></td>
 <td class="text-right"><p>1.74 GiB</p></td>
 </tr>
 </tbody>
