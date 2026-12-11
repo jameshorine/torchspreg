@@ -171,6 +171,22 @@ X1 = torch.column_stack([torch.ones(n, dtype=DTYPE), x1])
 print(tuple(X1.shape), tuple(y1.shape))
 ```
 
+```{code-cell} ipython3
+fig, ax = plt.subplots(1, 2, figsize=(8, 3.4), layout="constrained")
+xb1 = (X1 @ torch.tensor(BETA, dtype=DTYPE)).numpy()
+vmax = np.abs(y1.numpy()).max()
+for a, (v, title) in zip(ax, [(xb1, "$X\\beta$"), (y1.numpy().ravel(), "$y$")], strict=True):
+    im = figstyle.raster(a, op.unflatten(v), label="", title=title, signed=True,
+                         colorbar=False, vmin=-vmax, vmax=vmax)
+figstyle.colorbar_for(im, list(ax), label="value")
+plt.show()
+```
+
+- $X\beta$ has no spatial pattern: $x_1$ and $x_2$ are independent draws per
+  cell.
+- $y$ adds the spatial multiplier $(I - \rho W)^{-1}$: neighbouring cells
+  share values, and the map shows patches.
+
 ### Gradient descent against `ML_Lag`
 
 `ML_Lag` maximizes the same likelihood with $f(X) = X\beta$, and also
@@ -454,6 +470,67 @@ The network without $\rho$ lies above the diagonal, shifted up by about the
 printed mean difference: it has absorbed the neighbours' share of the mean,
 $\rho W (I - \rho W)^{-1} f$, into its own $f$.
 
+The learned $f$ along each covariate, with the other held at 0, against the
+true curves $0.5 + \sin(2x_1)$ and $0.5 + 0.5x_2^2$:
+
+```{code-cell} ipython3
+grid = torch.linspace(-2.5, 2.5, 201, dtype=DTYPE)
+zero = torch.zeros_like(grid)
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.6), sharey=True, layout="constrained")
+for j, a in enumerate(ax):
+    xg = torch.column_stack([grid, zero] if j == 0 else [zero, grid])
+    a.plot(grid, f_true(xg), color=figstyle.INK, ls="--", lw=1.5, label="true f")
+    with torch.no_grad():
+        a.plot(grid, net_sp(xg).ravel(), label="MLP + ρ")
+        a.plot(grid, torch.column_stack([torch.ones_like(grid), xg])
+               @ torch.from_numpy(ml2.betas[:3].ravel()), label="ML_Lag (linear)")
+        a.plot(grid, net_ns(xg).ravel(), label="MLP, no ρ")
+    a.set(xlabel=f"$x_{j + 1}$ (other covariate at 0)",
+          title=f"Learned f along $x_{j + 1}$")
+ax[0].set_ylabel("f")
+ax[1].legend()
+plt.show()
+```
+
+- MLP + $\rho$ follows both true curves over the bulk of the data; it departs
+  at the tails, where there are few cells.
+- `ML_Lag` can only fit straight lines; it misses the curvature in $x_2$.
+- MLP, no $\rho$ has the right shapes, shifted up by the neighbours' share
+  of the mean.
+
+### Held-out predictions
+
+Each model's prediction of $y$ on the held-out map, $(I - \hat\rho W)^{-1}
+\hat f(x)$, and its error:
+
+```{code-cell} ipython3
+pred2 = {m: resolvent(op2, rho_hat[m], fh[:, None]).ravel() for m, fh in f_hat.items()}
+fig, ax = plt.subplots(1, 2, figsize=(8, 3.4), layout="constrained")
+vmax = max(y2h.max().item(), pred2["MLP + rho"].max().item())
+for a, (v, title) in zip(ax, [(y2h.ravel(), "held-out $y$"),
+                              (pred2["MLP + rho"], "predicted $y$, MLP + ρ")], strict=True):
+    im = figstyle.raster(a, op2.unflatten(v.numpy()), label="", title=title,
+                         colorbar=False, vmin=0, vmax=vmax)
+figstyle.colorbar_for(im, list(ax), label="y")
+plt.show()
+
+err2 = {m: (p - y2h.ravel()).numpy() for m, p in pred2.items()}
+emax = max(np.abs(e).max() for e in err2.values())
+fig, ax = plt.subplots(1, 3, figsize=(11, 3.4), layout="constrained")
+for a, (m, e) in zip(ax, err2.items(), strict=True):
+    im = figstyle.raster(a, op2.unflatten(e), label="", title=m.replace("rho", "ρ"),
+                         signed=True,
+                         colorbar=False, vmin=-emax, vmax=emax)
+figstyle.colorbar_for(im, list(ax), label="predicted − held-out y")
+plt.show()
+```
+
+- The errors of MLP + $\rho$ look like noise: no patches.
+- `ML_Lag` misses in patches, where the covariates take values its straight
+  lines cannot follow.
+- MLP, no $\rho$ shows no patches either; its errors are a little larger
+  than those of MLP + $\rho$ (RMSE of $y$ in the table above).
+
 ## 3. Real data: NCOVR counties, 1990
 
 ### Data
@@ -608,6 +685,31 @@ print(f"MLP + rho: loss change over the last 100 steps "
       f"{hist3n['loss'][-1] - hist3n['loss'][-101]:.1f}")
 res3.astype({"parameters": int}).round(3)
 ```
+
+Training on the NCOVR data:
+
+```{code-cell} ipython3
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.6), layout="constrained")
+ax[0].plot(np.array(hist3["loss"]) / n3, label="linear, gradient descent")
+ax[0].plot(np.array(hist3n["loss"]) / n3, label="MLP + ρ")
+ax[0].axhline(-ml3.logll / n3, color=figstyle.INK, ls="--", lw=1, label="ML_Lag")
+ax[0].set(xlabel="epoch", ylabel="loss / n", title="Training loss")
+ax[0].legend()
+ax[1].plot(hist3["rho"], label="linear, gradient descent")
+ax[1].plot(hist3n["rho"], label="MLP + ρ")
+ax[1].axhline(ml3.rho, color=figstyle.INK, ls="--", lw=1, label="ML_Lag ρ̂")
+ax[1].set(xlabel="epoch", ylabel="ρ", title="ρ over epochs")
+ax[1].legend()
+plt.show()
+```
+
+- Gradient descent on the linear model reaches the `ML_Lag` loss by about
+  epoch 200 and stays there.
+- MLP + $\rho$ passes below the `ML_Lag` line after about 200 epochs: its
+  in-sample log L is higher (table above), and it is still falling at epoch
+  800.
+- Both overshoot $\rho$ early. The linear fit settles on $\hat\rho$ of
+  `ML_Lag`; MLP + $\rho$ settles a little above it.
 
 Where the network's $f$ departs from the linear $X\hat\beta$ of `ML_Lag`
 (both before the spatial multiplier):
