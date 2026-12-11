@@ -30,8 +30,15 @@ FGLS iteration and first stage is then $(\sum k)$-sized algebra on the CPU,
 so iterating costs no further passes over the data.
 
 ```{code-cell} ipython3
-import time
+:tags: [remove-cell]
+# Hidden setup: the contiguity graph has islands; each fit warns about them.
 import warnings
+
+warnings.filterwarnings("ignore")
+```
+
+```{code-cell} ipython3
+import time
 
 import geopandas as gpd
 import libpysal
@@ -44,7 +51,6 @@ from libpysal.graph import Graph
 import figstyle
 import torchspreg
 
-warnings.filterwarnings("ignore")  # islands in the contiguity graph
 figstyle.use()
 
 libpysal.examples.load_example("NCOVR")
@@ -110,8 +116,8 @@ tsls = torchspreg.ThreeSLS(
     ["HR80", "HR90"], [["PS80", "UE80"], ["PS90", "UE90"]],
     [["RD80"], ["RD90"]], [["FP79"], ["FP89"]], df=gdf, name_ds="NCOVR",
 )
-pd.DataFrame({tsls.name_bigy[r]: tsls.b3SLS[r].ravel() for r in tsls.b3SLS},
-             index=["CONSTANT", "PS", "UE", "RD"]).round(4)
+figstyle.fixed(pd.DataFrame({tsls.name_bigy[r]: tsls.b3SLS[r].ravel() for r in tsls.b3SLS},
+                            index=["CONSTANT", "PS", "UE", "RD"]))
 ```
 
 ## Regimes
@@ -127,7 +133,8 @@ south = torchspreg.SUR(
     df=gdf, regimes=gdf["SOUTH"].tolist(), name_regimes="SOUTH",
 )
 joint, regi = south.chow_regimes[0]
-figstyle.with_p(pd.DataFrame(regi, index=south.name_x_r[0], columns=["chi2", "p"]))
+chow = pd.DataFrame(regi, index=south.name_x_r[0], columns=["chi2", "p"])
+figstyle.fixed(figstyle.with_p(chow), "chi2", decimals=3)
 ```
 
 ## At scale
@@ -146,5 +153,6 @@ device = "cuda" if torch.cuda.is_available() else "cpu"
 t0 = time.perf_counter()
 big = torchspreg.BaseSUR(bigy, bigX, iter=True, device=device)
 print(f"{device}: {time.perf_counter() - t0:.1f} s, niter = {big.niter}")
-print(big.corr.round(3))
+eqs = [f"equation {g + 1}" for g in range(G)]
+figstyle.fixed(pd.DataFrame(big.corr, index=eqs, columns=eqs), decimals=3)
 ```

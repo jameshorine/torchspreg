@@ -10,9 +10,10 @@ Full runs on dedicated hardware only, never on CI or laptops
 
 | Machine | Backends | Status |
 |---|---|---|
-| CPU box | spreg `"LU"`, `"lu"`, `"cheb"` on CPU | full [#2](https://github.com/jameshorine/torchspreg/issues/2) run pending |
-| Apple silicon | `"cheb"` on {term}`MPS` | preliminary runs on an Apple M2 laptop ({doc}`results`) |
+| CPU box | spreg `"LU"` and every torchspreg method on CPU | full [#2](https://github.com/jameshorine/torchspreg/issues/2) run pending |
+| Apple silicon | `"cheb"` and `"mc"` on {term}`MPS` | preliminary runs on an Apple M2 laptop ({doc}`results`) |
 | {term}`CUDA` box | `"cheb"` on CUDA | pending ([#48](https://github.com/jameshorine/torchspreg/issues/48)) |
+| Colab GPU (T4, L4, A100) | data gathering only, not a benchmark machine: tests, scale checks, precision and memory on CUDA; no timing | [validation notebook](https://colab.research.google.com/github/jameshorine/torchspreg/blob/dev/notebooks/colab_cuda_validation.ipynb) ([#228](https://github.com/jameshorine/torchspreg/issues/228)) |
 
 (setup-scale-checks)=
 ## Scale checks
@@ -20,8 +21,8 @@ Full runs on dedicated hardware only, never on CI or laptops
 `pytest benchmarks/scale`, on dedicated hardware:
 
 * **Checks:** fits run with no n × n object; peak memory within bounds;
-  recovery of the true parameters; {term}`float32 <dtype>` on MPS/CUDA agrees with float64 on
-  the CPU; NSLX Wald coverage (2,000 replications).
+  recovery of the true parameters; {term}`float32 <dtype>` on MPS (and on CUDA where a check
+  sets it; most CUDA checks run float64) agrees with float64 on the CPU; NSLX Wald coverage (2,000 replications).
 * **When:** before each release, and when operators, {term}`log-determinant` methods
   or solvers change.
 * **Hardware:** MPS and CUDA cases skip without the device; record CPU, GPU
@@ -54,14 +55,16 @@ From [`_common.py`](https://github.com/jameshorine/torchspreg/blob/main/benchmar
   median; every sample is kept in the JSON.
 * Applies to `scaling.py`, `california.py`, `raster_scale.py` and
   `tutorial_raster.py --config full`. `panel_ncovr.py` times a cold fit and
-  `--repeat` fits (default 2); `spatial_ml_devices.py` times 100 epochs after
-  5 warm-up epochs.
+  `--repeat` fits (default 2); `spatial_ml_devices.py` times 1500 training
+  epochs in total and each epoch after the first 5.
 
 ## Threads and precision
 
 * Every math library is pinned to the same thread count before the fit
   processes start; a second run uses 1 thread on the CPU backends.
-* CPU, CUDA and spreg fits run in float64.
+* Timed CPU, CUDA and spreg fits run in float64, except
+  `spatial_ml_devices.py`, which also times CPU float32. The scale and Colab
+  checks also run float32 on CUDA, untimed.
 * MPS has no float64, so MPS fits run their n-length work (products with W,
   trace {term}`probes <probe>`) in float32.
 * The optimizer and information matrix use float64 on the CPU on every device.

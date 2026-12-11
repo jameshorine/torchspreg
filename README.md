@@ -6,6 +6,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24958459.svg)](https://doi.org/10.5281/zenodo.24958459)
 [![SPEC 0 — Minimum Supported Dependencies](https://img.shields.io/badge/SPEC-0-green?labelColor=%23004811&color=%235CA038)](https://scientific-python.org/specs/spec-0000/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+[![Open in Colab: CUDA validation](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jameshorine/torchspreg/blob/dev/notebooks/colab_cuda_validation.ipynb)
 
 **Matrix-free, differentiable spatial econometrics in PyTorch.**
 
@@ -30,7 +31,9 @@ walks through an analysis from OLS diagnostics to spatial Durbin impacts.
 pip install torchspreg
 ```
 
-`pip install "torchspreg[raster]"` adds `xarray` rasters.
+`pip install "torchspreg[raster]"` adds `xarray` rasters. spreg is not needed;
+`pip install "torchspreg[spreg]"` adds it, for spreg's own report
+(`torchspreg.set_summary_style("spreg")`).
 
 ## Quick start
 
@@ -77,9 +80,10 @@ loss.backward()
 
 ## Methods
 
-`method` sets how the log-determinant log|I − ρW| is computed. Every method
-runs with `device="cpu"`, `"mps"` or `"cuda"`; the exact ones compute the
-log-determinant itself on the CPU.
+`method` sets how the log-determinant log|I − ρW| is computed. `"cheb"` and
+`"mc"` run on `device="cpu"`, `"mps"` or `"cuda"`. The exact methods accept any
+device but compute the log-determinant on the CPU, so the benchmarks run them on
+the CPU only.
 
 | `method` | log-determinant | exact | n | log-determinant on |
 |---|---|---|---|---|
@@ -118,8 +122,8 @@ torchspreg give the same estimates.
 Every estimator is tested against spreg on libpysal example data (columbus,
 baltim, NCOVR): attributes, summaries and tests, at rtol 1e-6 to 1e-8. The
 matrix-free methods are checked against the exact ones within their error
-bounds, `RasterWeights` against libpysal, and each model at n = 10⁶ on CPU and
-MPS. Where spreg has a known defect, torchspreg corrects it by default and
+bounds, `RasterWeights` against libpysal, and each model at n = 10⁶ on CPU,
+MPS and CUDA (a T4, [#228](https://github.com/jameshorine/torchspreg/issues/228)). Where spreg has a known defect, torchspreg corrects it by default and
 reproduces spreg with `spreg_compat=True`.
 
 ## Scope

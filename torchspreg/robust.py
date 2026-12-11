@@ -460,7 +460,7 @@ def hac_multi(reg, gwk, constant=False, device=None, dtype=None) -> None:
         Device and dtype of the n-length work (see :func:`robust_psi0`).
     """
     if not constant:
-        from spreg.user_output import check_constant
+        from ._user import check_constant
 
         reg.hac_var = check_constant(reg.hac_var)[0]
     psi0 = robust_psi0(reg.hac_var, reg.u, gwk, device, dtype)

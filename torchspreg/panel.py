@@ -54,6 +54,7 @@ from scipy import stats
 
 from . import _spreg_compat as C  # noqa: N812
 from . import diagnostics as D  # noqa: N812
+from ._attrdoc import attributes
 from ._config import as_cpu64, to_cpu64, to_device
 from ._facade import SpregFacade
 from .models import spatial_lags
@@ -818,6 +819,13 @@ class _PanelFacade(SpregFacade):
         return head + ["wx"] * data.kwx
 
 
+@attributes(
+    (
+        "device dtype mean_y name_ds name_w name_x name_y other_mid other_top output "
+        "robust sig2ML sig2n sig2n_k slx_lags slx_vars std_y title utu warning x y"
+    ),
+    nonspat_diag="breusch_pagan jarque_bera koenker_bassett mulColli",
+)
 class PooledOLS(_PanelFacade):
     """Pooled OLS for panel data, with spreg's interface.
 
@@ -877,7 +885,7 @@ class PooledOLS(_PanelFacade):
     r2, ar2, f_stat, logll, aic, schwarz, std_err, t_stat
         Fit statistics, as spreg.
     bsk : pandas.DataFrame
-        The BSK tests (with ``spat_diag``).
+        The BSK tests. Only with ``spat_diag=True``.
     summary : str
     torch_fit : PanelFit
 
@@ -994,6 +1002,13 @@ class PooledOLS(_PanelFacade):
         return out
 
 
+@attributes(
+    (
+        "aic device dtype f_stat k logll mean_y n name_ds name_w name_x name_y "
+        "other_mid other_top output pr2 predy schwarz sig2ML sig2n sig2n_k slx_lags "
+        "slx_vars std_err std_y t title utu warning x y z_stat"
+    ),
+)
 class PanelFE(_PanelFacade):
     """Fixed effects (within) panel regression, with spreg's interface.
 
@@ -1114,6 +1129,13 @@ class PanelFE(_PanelFacade):
         self._summarize(vm=vm, other_end="", latex=latex)
 
 
+@attributes(
+    (
+        "aic device dtype f_stat k logll mean_y n name_ds name_w name_x name_y "
+        "other_mid other_top output pr2 schwarz sig2ML sig2n sig2n_k slx_lags slx_vars "
+        "std_err std_y t title utu warning x y z_stat"
+    ),
+)
 class PanelRE(_PanelFacade):
     """Random effects (GLS) panel regression, with spreg's interface.
 
@@ -1159,7 +1181,7 @@ class PanelRE(_PanelFacade):
     hausman_df : int
         Number of time-varying regressors compared.
     bsk : pandas.DataFrame
-        The ``LMC_spatial`` test (with ``spat_diag``).
+        The ``LMC_spatial`` test. Only with ``spat_diag=True``.
     summary : str
     torch_fit : PanelFit
 

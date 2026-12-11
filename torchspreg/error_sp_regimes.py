@@ -87,6 +87,7 @@ from numpy import linalg as la
 
 from . import _spreg_compat as C  # noqa: N812
 from . import regimes as R  # noqa: N812
+from ._attrdoc import attributes
 from ._config import as_cpu64
 from ._facade import RegimeResult, SpregFacade
 from .error_sp import (
@@ -941,15 +942,25 @@ _ATTRS = """
     kr, kf, kryd, nr : int
         spreg's regime counts.
     multi : dict
-        Separate fits: one model per regime (with its ``w``).
+        Separate fits: one model per regime (with its ``w``). Only when the
+        regimes are fitted separately.
     x : scipy.sparse.csr_array
-        The regime design (pooled fits).
+        The regime design. Not set when the regimes are fitted separately.
     summary, output
         spreg's summary and coefficient table.
     torch_fit : dict
         The torch result(s)."""
 
 
+@attributes(
+    (
+        "cols2regi constant_regi device dtype mean_y n name_ds name_regimes name_w "
+        "name_x name_x_r name_y regime_err_sep regimes regimes_set sig2n std_y utu y"
+    ),
+    sep="k pr2 sig2n_k std_err title z_stat",
+    warning="warning",
+    chow="output_chow",
+)
 class GM_Error_Regimes(_ErrorRegimes):  # noqa: N801 (spreg's name)
     __doc__ = (
         r"""KP98 GM spatial error model with regimes (``spreg.GM_Error_Regimes``).
@@ -979,7 +990,8 @@ class GM_Error_Regimes(_ErrorRegimes):  # noqa: N801 (spreg's name)
         + _ATTRS
         + r"""
     sig2 : float
-        Residual variance of the filtered regression.
+        Residual variance of the filtered regression. Not set when the
+        regimes are fitted separately.
 
     Examples
     --------
@@ -1026,6 +1038,15 @@ class GM_Error_Regimes(_ErrorRegimes):  # noqa: N801 (spreg's name)
         )  # fmt: skip
 
 
+@attributes(
+    (
+        "cols2regi constant_regi device dtype mean_y n name_ds name_regimes name_w "
+        "name_x name_x_r name_y regime_err_sep regimes regimes_set sig2n std_y utu y"
+    ),
+    sep="k other_top pr2 sig2n_k std_err title z_stat",
+    warning="warning",
+    chow="output_chow",
+)
 class GM_Error_Het_Regimes(_ErrorRegimes):  # noqa: N801 (spreg's name)
     __doc__ = (
         r"""Heteroskedastic GM error model with regimes.
@@ -1046,7 +1067,8 @@ class GM_Error_Het_Regimes(_ErrorRegimes):  # noqa: N801 (spreg's name)
         + _ATTRS
         + r"""
     iteration, iter_stop, step1c
-        Iterations, stop reason and the step-1c flag.
+        Iterations, stop reason and the step-1c flag. Not set (except
+        ``step1c``) when the regimes are fitted separately.
 
     Examples
     --------
@@ -1303,13 +1325,25 @@ _COMBO_TAIL = """
 
 _COMBO_ATTRS = """
     rho : numpy.ndarray, shape (1,)
-        Global :math:`\\rho` (pooled fits; per regime in ``multi``).
+        Global :math:`\\rho` (per regime in ``multi``). Not set when the
+        regimes are fitted separately.
     predy_e, e_pred : numpy.ndarray, shape (n, 1)
-        Reduced-form predictions and their errors.
+        Reduced-form predictions and their errors. Not set for some
+        combinations of options, as in spreg.
     pr2_e : float
-        Spatial pseudo R-squared (pooled fits)."""
+        Spatial pseudo R-squared. Not set when the regimes are fitted
+        separately or when :math:`|\\rho| \\ge 1`."""
 
 
+@attributes(
+    (
+        "cols2regi constant_regi device dtype mean_y n name_ds name_h name_q "
+        "name_regimes name_w name_x name_x_r name_y name_yend name_z regime_err_sep "
+        "regimes regimes_set sig2n std_y utu y"
+    ),
+    sep="k pr2 sig2 sig2n_k std_err title yend z z_stat",
+    chow="output_chow",
+)
 class GM_Endog_Error_Regimes(_EndogRegimes):  # noqa: N801 (spreg's name)
     __doc__ = (
         r"""KP98 GM spatial error model with endogenous variables and regimes.
@@ -1373,6 +1407,15 @@ class GM_Endog_Error_Regimes(_EndogRegimes):  # noqa: N801 (spreg's name)
         )  # fmt: skip
 
 
+@attributes(
+    (
+        "cols2regi constant_regi device dtype mean_y n name_ds name_h name_q "
+        "name_regimes name_w name_x name_x_r name_y name_yend name_z regime_err_sep "
+        "regimes regimes_set sig2n std_y utu y"
+    ),
+    sep="k other_top pr2 sig2n_k std_err title yend z z_stat",
+    chow="output_chow",
+)
 class GM_Endog_Error_Het_Regimes(_EndogRegimes):  # noqa: N801 (spreg's name)
     __doc__ = (
         r"""Heteroskedastic GS2SLS error model with endogenous variables and regimes.
@@ -1393,9 +1436,10 @@ class GM_Endog_Error_Het_Regimes(_EndogRegimes):  # noqa: N801 (spreg's name)
         + _ATTRS
         + r"""
     h : scipy.sparse.csr_array
-        Instruments (pooled fits).
+        Instruments. Not set when the regimes are fitted separately.
     iteration, iter_stop, step1c
-        Iterations, stop reason and the step-1c flag.
+        Iterations, stop reason and the step-1c flag. Not set (except
+        ``step1c``) when the regimes are fitted separately.
 
     Examples
     --------
@@ -1459,6 +1503,16 @@ class GM_Endog_Error_Het_Regimes(_EndogRegimes):  # noqa: N801 (spreg's name)
         )  # fmt: skip
 
 
+@attributes(
+    (
+        "cols2regi constant_regi device dtype mean_y n name_ds name_h name_q "
+        "name_regimes name_w name_x name_x_r name_y name_yend name_z regime_err_sep "
+        "regime_lag_sep regimes regimes_set sig2n std_y utu y"
+    ),
+    sep="k other_top pr2 sig2 sig2n_k std_err title yend z z_stat",
+    warning="warning",
+    chow="output_chow",
+)
 class GM_Combo_Regimes(_EndogRegimes):  # noqa: N801 (spreg's name)
     __doc__ = (
         r"""KP98 GM SARAR (combo) model with regimes (``spreg.GM_Combo_Regimes``).
@@ -1533,6 +1587,16 @@ class GM_Combo_Regimes(_EndogRegimes):  # noqa: N801 (spreg's name)
         )  # fmt: skip
 
 
+@attributes(
+    (
+        "cols2regi constant_regi device dtype mean_y n name_ds name_h name_q "
+        "name_regimes name_w name_x name_x_r name_y name_yend name_z regime_err_sep "
+        "regime_lag_sep regimes regimes_set sig2n std_y utu y"
+    ),
+    sep="h k other_top pr2 sig2n_k std_err title yend z z_stat",
+    warning="warning",
+    chow="output_chow",
+)
 class GM_Combo_Het_Regimes(_EndogRegimes):  # noqa: N801 (spreg's name)
     __doc__ = (
         r"""Heteroskedastic GS2SLS combo model with regimes.
@@ -1554,7 +1618,8 @@ class GM_Combo_Het_Regimes(_EndogRegimes):  # noqa: N801 (spreg's name)
         + _COMBO_ATTRS
         + r"""
     iteration, iter_stop, step1c
-        Iterations, stop reason and the step-1c flag.
+        Iterations, stop reason and the step-1c flag. Not set (except
+        ``step1c``) when the regimes are fitted separately.
 
     Examples
     --------
@@ -1635,14 +1700,25 @@ _HOM = """
 
 _HOM_ATTRS = """
     sig2 : float
-        Variance of the filtered residuals (pooled fits).
+        Variance of the filtered residuals. Not set when the regimes are
+        fitted separately.
     iteration, iter_stop, A1
-        Iterations, stop reason and the ``A1`` option."""
+        Iterations, stop reason and the ``A1`` option. Not set when the
+        regimes are fitted separately."""
 
 #: hom ``vm`` includes lambda
 _ATTRS_HOM = _ATTRS.replace(" (KP98: lambda excluded, as spreg)", ", lambda included")
 
 
+@attributes(
+    (
+        "cols2regi constant_regi device dtype mean_y n name_ds name_regimes name_w "
+        "name_x name_x_r name_y regime_err_sep regimes regimes_set sig2n std_y utu y"
+    ),
+    sep="k other_top pr2 sig2n_k std_err title z_stat",
+    warning="warning",
+    chow="output_chow",
+)
 class GM_Error_Hom_Regimes(_ErrorRegimes):  # noqa: N801 (spreg's name)
     __doc__ = (
         r"""Homoskedastic GM error model with regimes.
@@ -1718,6 +1794,15 @@ class GM_Error_Hom_Regimes(_ErrorRegimes):  # noqa: N801 (spreg's name)
         )  # fmt: skip
 
 
+@attributes(
+    (
+        "cols2regi constant_regi device dtype mean_y n name_ds name_h name_q "
+        "name_regimes name_w name_x name_x_r name_y name_yend name_z regime_err_sep "
+        "regimes regimes_set sig2n std_y utu y"
+    ),
+    sep="k other_top pr2 sig2n_k std_err title yend z z_stat",
+    chow="output_chow",
+)
 class GM_Endog_Error_Hom_Regimes(_EndogRegimes):  # noqa: N801 (spreg's name)
     __doc__ = (
         r"""Homoskedastic GS2SLS error model with endogenous variables and regimes.
@@ -1734,7 +1819,7 @@ class GM_Endog_Error_Hom_Regimes(_EndogRegimes):  # noqa: N801 (spreg's name)
         + _ATTRS_HOM
         + r"""
     h : scipy.sparse.csr_array
-        Instruments (pooled fits)."""
+        Instruments. Not set when the regimes are fitted separately."""
         + _HOM_ATTRS
         + r"""
 
@@ -1795,6 +1880,16 @@ class GM_Endog_Error_Hom_Regimes(_EndogRegimes):  # noqa: N801 (spreg's name)
         )  # fmt: skip
 
 
+@attributes(
+    (
+        "cols2regi constant_regi device dtype mean_y n name_ds name_h name_q "
+        "name_regimes name_w name_x name_x_r name_y name_yend name_z regime_err_sep "
+        "regime_lag_sep regimes regimes_set sig2n std_y utu y"
+    ),
+    sep="h k other_top pr2 sig2n_k std_err title yend z z_stat",
+    warning="warning",
+    chow="output_chow",
+)
 class GM_Combo_Hom_Regimes(_EndogRegimes):  # noqa: N801 (spreg's name)
     __doc__ = (
         r"""Homoskedastic GS2SLS combo model with regimes.
@@ -1890,6 +1985,22 @@ _ESTIMATORS = {
 }
 
 
+@attributes(
+    (
+        "betas chow cols2regi constant_regi device dtype e_filtered kf kr kryd mean_y "
+        "n name_ds name_regimes name_w name_x name_x_r name_y nr output predy "
+        "regime_err_sep regimes regimes_set sig2n std_y summary torch_fit u utu vm y"
+    ),
+    dispatch=(
+        "A1 h iter_stop iteration name_h name_q name_yend name_z other_top sig2 step1c "
+        "yend z"
+    ),
+    add_wy="e_pred pr2_e predy_e regime_lag_sep rho",
+    sep="k pr2 sig2n_k std_err title x z_stat",
+    multi="multi",
+    warning="warning",
+    chow="output_chow",
+)
 class GMM_Error_Regimes(  # noqa: N801 (spreg's name)
     GM_Error_Regimes,
     GM_Combo_Regimes,

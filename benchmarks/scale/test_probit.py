@@ -107,7 +107,8 @@ class TestProbitSp:
 
     @pytest.mark.parametrize("device", ACCEL)
     def test_scale_accelerator(self, device):
-        """n = 10^6 on an accelerator (float32) against the CPU float64 tests."""
+        """n = 10^6 on an accelerator (float32 on MPS, float64 on CUDA) against the
+        CPU float64 tests."""
         dtype = device_dtype(device)
         op_cpu, fit_cpu = _raster_fit((1000, 1000), lam=0.5)
         ref = PD.sp_tests(fit_cpu, w=op_cpu)

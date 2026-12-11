@@ -35,6 +35,7 @@ EXPECTED = {
     "user-guide/quickstart.html": 1,
     "user-guide/raster.html": 1,
     "user-guide/regimes.html": 1,
+    "user-guide/results.html": 1,
     "user-guide/simulation.html": 2,
     "user-guide/spsearch.html": 1,
     "user-guide/sur.html": 2,
@@ -43,7 +44,7 @@ EXPECTED = {
     "user-guide/tutorial-panels.html": 1,
     "user-guide/tutorial-raster.html": 2,
     "user-guide/tutorial-regimes.html": 2,
-    "user-guide/tutorial-spatial-ml.html": 7,
+    "user-guide/tutorial-spatial-ml.html": 12,
     "user-guide/tutorial.html": 1,
 }
 

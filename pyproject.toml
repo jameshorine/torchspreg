@@ -38,12 +38,14 @@ dependencies = [
     "numpy>=2.1",
     "pandas>=2.3",
     "scipy>=1.14.1",
-    "spreg>=1.9",
     "torch>=2.10",
 ]
 
 [project.optional-dependencies]
 raster = ["xarray>=2024.10"]
+# spreg's own summary report (set_summary_style("spreg")); the tests compare
+# against spreg
+spreg = ["spreg>=1.9"]
 tests = [
     "numba>=0.61; python_version < '3.14'",
     "numba>=0.63; python_version >= '3.14'",
@@ -52,6 +54,7 @@ tests = [
     "pytest-doctestplus",
     "pytest-xdist",
     "filelock",
+    "torchspreg[spreg]",
     "xarray>=2024.10",
 ]
 docs = [
@@ -65,6 +68,7 @@ docs = [
     "sphinx-immaterial",
     "sphinxcontrib-bibtex",
     "torchspreg[raster]",
+    "torchspreg[spreg]",
 ]
 dev = ["pre-commit", "ruff", "torchspreg[tests]"]
 
@@ -83,6 +87,7 @@ torchspreg = ["py.typed"]
 [tool.ruff]
 line-length = 88
 extend-include = ["*.ipynb"]
+extend-exclude = ["benchmarks/results"]  # recorded outputs, kept as run
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "N", "B", "A", "C4", "SIM", "ARG", "RUF022"]
@@ -99,6 +104,8 @@ ignore = [
 "benchmarks/scale/*" = ["ARG", "N812"]
 # sorted __all__ only in the package's shared list; module lists are grouped
 "!torchspreg/__init__.py" = ["RUF022"]
+# the summary report keeps spreg's printf formats and bare-except fallbacks (#82)
+"torchspreg/_output.py" = ["UP031", "SIM105"]
 
 [tool.coverage.run]
 source = ["./torchspreg"]

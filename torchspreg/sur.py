@@ -60,6 +60,7 @@ import torch
 
 from . import _spreg_compat as C  # noqa: N812
 from . import regimes as R  # noqa: N812
+from ._attrdoc import attributes
 from ._config import as_cpu64, resolve_device_dtype
 from .diagnostics_sur import (
     _lme,
@@ -730,6 +731,16 @@ def _chow_regimes(reg, betas, kx, ke, compat: bool) -> dict:
     return out
 
 
+@attributes(
+    (
+        "bOLS bigK bigXX bigXy bigy device dtype ldetS0 ldetS1 n n_eq name_bigX "
+        "name_bigy name_ds name_w olsE sig_ols"
+    ),
+    regimes=(
+        "cols2regi constant_regi kf kr kryd name_regimes name_x_r nr regime_err_sep "
+        "regimes regimes_set"
+    ),
+)
 class SUR(BaseSUR):
     r"""Seemingly unrelated regressions, two-step or iterated, with diagnostics.
 
@@ -794,8 +805,8 @@ class SUR(BaseSUR):
     surchow : list of tuple or None
         Chow test of each coefficient across equations (equal ``k`` only).
     chow_regimes : dict
-        With regimes: ``(joint, per-variable)`` Chow tests across regimes by
-        equation.
+        ``(joint, per-variable)`` Chow tests across regimes by equation. Only
+        with ``regimes``.
     bigX : dict
         With regimes, spreg's ``n x (k R)`` regime design as a CSR array (the
         fit never forms it).
@@ -942,6 +953,16 @@ class SUR(BaseSUR):
         return lme, lmlag
 
 
+@attributes(
+    (
+        "b2SLS bigK bigZ bigZHZH bigZHy bigy device dtype n n_eq name_bigX name_bigq "
+        "name_bigy name_bigyend name_ds tslsE"
+    ),
+    regimes=(
+        "cols2regi constant_regi kf kr kryd name_regimes name_x_r nr regime_err_sep "
+        "regimes regimes_set"
+    ),
+)
 class ThreeSLS(BaseThreeSLS):
     r"""Three-stage least squares with diagnostics (``spreg.ThreeSLS``).
 
@@ -982,7 +1003,7 @@ class ThreeSLS(BaseThreeSLS):
     surchow : list of tuple or None
         Chow test of each coefficient across equations (equal ``k`` only).
     chow_regimes : dict
-        With regimes: Chow tests across regimes by equation.
+        Chow tests across regimes by equation. Only with ``regimes``.
     title, summary : str
         spreg's title and legacy report.
 

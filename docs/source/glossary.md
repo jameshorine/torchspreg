@@ -19,7 +19,9 @@ BSK tests
 Chebyshev log-determinant
   `method="cheb"`: approximates the {term}`log-determinant` by a Chebyshev
   polynomial series in $W$, with the traces estimated by random
-  {term}`probes <probe>`. {term}`Matrix-free`.
+  {term}`probes <probe>`. Each probe needs one product $Wx$ per degree: by
+  default 120 degrees × 32 probes = 3,840 products, each a {term}`stencil`
+  step on a {term}`raster`. {term}`Matrix-free`.
 
 Chow test
   Tests whether coefficients differ across {term}`regimes`.
@@ -146,7 +148,7 @@ operator
 weights operator
   An object that computes $Wx$ (and $W^\top x$) without storing $W$ as a
   dense matrix, for example from a sparse matrix or a {term}`raster`
-  stencil.
+  {term}`stencil`.
 
 queen contiguity
   Neighbours share an edge or a corner. See {term}`rook contiguity`.
@@ -157,8 +159,8 @@ random effects
 
 raster
   A grid of cells, as in an image or satellite product. torchspreg builds its
-  {term}`contiguity <rook contiguity>` weights from a stencil, so no $W$ is
-  stored.
+  {term}`contiguity <rook contiguity>` weights from a {term}`stencil`, so no
+  $W$ is stored.
 
 regimes
   Groups of observations, each with its own coefficients.
@@ -171,6 +173,12 @@ row-standardized
 
 SLX
   Spatial lag of X: the model adds $WX$, the neighbours' covariates.
+
+stencil
+  Computes $Wx$ on a {term}`raster` without storing $W$: shift the grid one
+  cell in each neighbour direction, add the shifted copies, and divide each
+  cell by its number of neighbours. One stencil step is one pass over the
+  grid.
 
 spatial Durbin model
 Durbin

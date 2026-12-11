@@ -299,7 +299,12 @@ def backends(n, devices, config):
     if n <= spreg_max:
         run.append(("spreg LU", "spreg LU", "cpu"))
     else:
-        skipped.append(("spreg LU", f"n > {spreg_max:,} (dense n x n inverse)"))
+        why = (
+            "small configuration: run time"
+            if spreg_max == SPREG_SMALL_MAX
+            else "dense n x n inverse"
+        )
+        skipped.append(("spreg LU", f"n > {spreg_max:,} ({why})"))
     return run, skipped
 
 
@@ -333,7 +338,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0], allow_abbrev=False)
     ap.add_argument("--config", choices=sorted(CONFIGS), default="small")
     ap.add_argument("--devices", nargs="+", default=["cpu"])
-    ap.add_argument("--models", nargs="+", default=["lag", "error"])
+    ap.add_argument(
+        "--models", nargs="+", default=["lag", "error"], choices=["lag", "error"]
+    )
     ap.add_argument(
         "--sizes",
         nargs="+",

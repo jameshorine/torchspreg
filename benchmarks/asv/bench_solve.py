@@ -9,6 +9,7 @@ from ._fixtures import (
     SIDES,
     TIMEOUT,
     dense,
+    host_memory_only,
     logdet,
     operator,
     require_device,
@@ -17,14 +18,14 @@ from ._fixtures import (
 )
 
 
+@host_memory_only
 class Resolvent:
     """``resolvent(op, 0.7, b, method, transpose)`` for one right-hand side.
 
-    ``"cheb"`` and ``"neumann"`` are matrix-free series on the device;
-    ``"direct"`` is a sparse LU on the CPU (timed up to n ~ 10^5).
+    ``"cheb"`` and ``"neumann"`` are matrix-free series on the device.
     """
 
-    params = (KINDS, ["cheb", "neumann", "direct"], [False, True], DEVICES, SIDES)
+    params = (KINDS, ["cheb", "neumann"], [False, True], DEVICES, SIDES)
     param_names = ["operator", "method", "transpose", "device", "side"]
     timeout = TIMEOUT
 
@@ -50,6 +51,14 @@ class Resolvent:
         self._solve()
 
 
+class ResolventDirect(Resolvent):
+    """``resolvent(..., method="direct")``: a sparse LU on the CPU, timed up to
+    n ~ 10^5."""
+
+    params = (KINDS, ["direct"], [False, True], ["cpu"], SIDES)
+
+
+@host_memory_only
 class InfoTraces:
     """``info_traces(op, 0.7, logdet, how="stochastic")`` with a ``"cheb"``
     log-determinant: ``tr(M)`` and ``tr(M^2)`` from its derivatives,

@@ -103,6 +103,19 @@ dedicated hardware, not by CI.
 - Results are validated against `spreg`. New estimators should include a test
   that compares with spreg (or another reference implementation) on a
   `libpysal.examples` dataset.
+- The suite also runs without spreg (CI `314-min`). There a stub
+  (`torchspreg/tests/_nospreg.py`) stands in for spreg: the modules import,
+  and a test skips at its first use of a spreg name. Tests that do not touch
+  spreg still run, so do not import spreg inside fixtures shared by tests
+  that do not need it.
+- Every model built in a test is checked against its class docstring (#250,
+  #251): each public attribute must be in the numpydoc `Attributes` section,
+  and each listed attribute must be set unless its text says when it is not
+  ("Only with ...", "Not set when ..."). Write model-specific entries in the
+  docstring; for attributes that mean the same everywhere, add the name to
+  the class's `@attributes(...)` decorator, which takes the text from
+  `torchspreg/_attrglossary.py` (add new names there) and the condition from
+  `CONDITIONS` in `torchspreg/_attrdoc.py`.
 - Tests run with `-W error`. A warning from torchspreg is a failure; a known
   upstream warning goes in the `_FILTERS` list in `torchspreg/tests/conftest.py`
   with a comment.
@@ -169,13 +182,18 @@ that writes only its fit; `torchspreg/ml_lag.py` is the reference example.
    it compares every public attribute, the summary text and the `output`
    table with the spreg class on `libpysal.examples` data.
 
-A new spreg helper the facade calls goes in `REUSED` in
-`torchspreg/_spreg_compat.py` with the parameters torchspreg passes, so that
-`test_facade.py::test_spreg_helper_drift` catches a change in spreg. CI runs it
-against the latest spreg release and spreg `main`. A helper reimplemented
-instead (because spreg's version needs a libpysal `W` or densifies) goes in
-your module's own `_REIMPLEMENTED` dict with the reason;
-`_spreg_compat.REIMPLEMENTED` merges them and fails on a duplicate key.
+spreg is optional (#82): it is the `[spreg]` extra, and the `tests` extra
+includes it. torchspreg runs spreg only for `set_summary_style("spreg")`
+(`torchspreg/_style.py`, imported lazily); otherwise import spreg only in
+`torchspreg/tests` and `benchmarks/`. The facades use torchspreg's own
+counterparts of spreg's helpers: input checks and names in
+`torchspreg/_user.py`, the summary report (spreg's layout, character for
+character) in `torchspreg/_output.py`. Every test compares each summary with
+the text spreg's own `output` builds for the same model (the
+`_spreg_exact_report` fixture in `conftest.py`). A spreg helper your estimator
+replaces goes in your module's own `_REIMPLEMENTED` dict with how torchspreg
+does it; `_spreg_compat.REIMPLEMENTED` merges them and fails on a duplicate
+key.
 
 ### Files a new estimator adds
 

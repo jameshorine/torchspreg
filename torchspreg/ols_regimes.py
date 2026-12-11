@@ -33,6 +33,7 @@ from scipy.linalg import block_diag
 from . import _spreg_compat as C  # noqa: N812
 from . import diagnostics as D  # noqa: N812
 from . import regimes as R  # noqa: N812
+from ._attrdoc import attributes
 from ._config import as_cpu64, resolve_device_dtype, to_device
 from ._facade import SpregFacade
 from .ols import OLS, _spat_diag_text
@@ -80,6 +81,21 @@ class _RegimeOLS(SpregFacade):
     """
 
 
+@attributes(
+    (
+        "cols2regi constant_regi device dtype mean_y n name_ds name_gwk name_regimes "
+        "name_w name_x name_x_r name_y regime_err_sep regimes regimes_set sig2n "
+        "slx_lags std_y utu y"
+    ),
+    options=(
+        "aic ar2 breusch_pagan f_stat hac_var jarque_bera k koenker_bassett logll "
+        "mulColli other_mid other_top r2 robust schwarz sig2 sig2ML sig2n_k std_err "
+        "t_stat title xtx xtxi"
+    ),
+    warning="warning",
+    white="white",
+    chow="output_chow",
+)
 class OLS_Regimes(SpregFacade):  # noqa: N801 (spreg's name)
     """OLS with spatial regimes (``spreg.OLS_Regimes``).
 
@@ -152,12 +168,16 @@ class OLS_Regimes(SpregFacade):  # noqa: N801 (spreg's name)
         Regime and global variables, regime endogenous variables, regimes.
     multi : dict
         Separate regressions: ``{tag: result}`` with spreg's ``BaseOLS``
-        attributes and that regime's diagnostics.
+        attributes and that regime's diagnostics. Only when the regimes are
+        fitted separately.
     x : scipy.sparse.csr_array
         The ``n x K`` regime design (spreg's ``regimeX_setup``); for separate
-        regressions only with ``spat_diag``.
+        regressions only with ``spat_diag``. Only for some combinations of
+        options, as in spreg.
     lm_error, lm_lag, rlm_error, rlm_lag, lm_sarma, moran_res : tuple
-        Spatial diagnostics (with ``spat_diag``; ``moran_res`` with ``moran``).
+        Spatial diagnostics (``moran_res`` also needs ``moran``). Only with
+        ``spat_diag=True``, and only for some combinations of options, as in
+        spreg.
     output, summary
         spreg's coefficient table and report.
     torch_fit : regimes.RegimeOLSFit

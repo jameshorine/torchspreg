@@ -51,6 +51,7 @@ import torch
 from numpy import linalg as la
 
 from . import _spreg_compat as C  # noqa: N812
+from ._attrdoc import attributes
 from ._config import as_cpu64, to_cpu64
 from .error_sp import (
     GMFit,
@@ -402,6 +403,13 @@ _HET_PARAMS = """
         Seed of the Hutchinson probes."""
 
 
+@attributes(
+    (
+        "device dtype k mean_y n name_ds name_w name_x name_y other_top output pr2 "
+        "sig2n sig2n_k std_err std_y step1c summary title utu x y z_stat"
+    ),
+    warning="warning",
+)
 class GM_Error_Het(_HetFacade):
     __doc__ = (
         r"""GM spatial error model with heteroskedasticity, spreg's interface.
@@ -529,6 +537,13 @@ class GM_Error_Het(_HetFacade):
         self._summarize(vm=vm, latex=latex)
 
 
+@attributes(
+    (
+        "device dtype e_filtered k mean_y n name_ds name_h name_q name_w name_x name_y "
+        "name_yend name_z other_top output pr2 predy sig2n sig2n_k std_err std_y "
+        "summary title u utu x y yend z_stat"
+    ),
+)
 class GM_Endog_Error_Het(_HetFacade):
     __doc__ = (
         r"""GS2SLS spatial error model with heteroskedasticity, spreg's interface.
@@ -668,6 +683,14 @@ class GM_Endog_Error_Het(_HetFacade):
         self._summarize(vm=vm, latex=latex)
 
 
+@attributes(
+    (
+        "device dtype e_filtered h hth iter_stop iteration k mean_y n name_ds name_h "
+        "name_q name_w name_x name_y name_yend name_z other_top output predy q sig2n "
+        "sig2n_k std_err std_y step1c summary title u utu x y yend z z_stat"
+    ),
+    slx="name_x0",
+)
 class GM_Combo_Het(_HetFacade):
     __doc__ = (
         r"""GS2SLS SARAR (combo) model with heteroskedasticity, spreg's interface.

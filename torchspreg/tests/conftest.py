@@ -4,9 +4,14 @@ import geopandas as gpd
 import libpysal
 import numpy as np
 import pytest
+from _nospreg import install as _install_spreg_stub
 from libpysal.graph import Graph
 
 from torchspreg import PrecisionWarning
+
+# Without spreg, a stub stands in so the suite imports and the tests that use
+# spreg skip (#82).
+HAVE_SPREG = _install_spreg_stub()
 
 # Registered here rather than in pyproject.toml so they also apply to the
 # installed test suite (pytest --pyargs torchspreg).
@@ -80,3 +85,96 @@ def baltim():
     x = np.array(gdf[["NROOM", "AGE", "SQFT"]], dtype=float)
     g = Graph.build_knn(gdf, k=4).transform("r")
     return {"y": y, "x": x, "w": g.to_W(), "graph": g}
+
+
+@pytest.fixture(autouse=True)
+def _attributes_documented(monkeypatch):
+    """Check every model built in a test against its docstring (#250, #251)."""
+    from _attrcheck import model_classes, wrap_init
+
+    for cls in model_classes():
+        monkeypatch.setattr(cls, "__init__", wrap_init(cls))
+
+
+@pytest.fixture(autouse=True)
+def _default_summary_style():
+    """Each test starts, and ends, with the default summary style (#82)."""
+    from torchspreg import _style
+
+    _style._style = "torchspreg"
+    yield
+    _style._style = "torchspreg"
+
+
+# -- spreg-exact summary report (#82) -------------------------------------------
+_SECTIONS = (
+    "_nonspat_top",
+    "_spat_pseudo_r2",
+    "_summary_dwh",
+    "_summary_iteration",
+    "_probit_out",
+    "_nslx_out",
+)
+
+
+@pytest.fixture(autouse=True)
+def _spreg_exact_report(monkeypatch):
+    """Every summary torchspreg builds equals spreg's text exactly (#82).
+
+    With spreg installed, each report section and the full ``output`` are
+    also built by spreg's own function on a shallow copy of the model, and
+    the two must be identical strings (the parity tests compare numbers with
+    a tolerance; this compares the text). Without spreg nothing is checked.
+    One documented exception: the Chow block on numpy >= 2.5 (#255).
+    """
+    import contextlib
+    import copy
+    import importlib
+    import io
+
+    if not HAVE_SPREG:
+        return
+    # spreg's package namespace binds "output" to the function, so take the
+    # module from importlib
+    spreg_output = importlib.import_module("spreg.output")
+
+    import pandas as pd
+    from _parity import without_dropped_chow
+
+    from torchspreg import _output as O  # noqa: N812
+    from torchspreg import _spreg_compat as C  # noqa: N812
+
+    def shadow(name):
+        ours = getattr(C, name)
+        theirs = getattr(spreg_output, name)
+
+        def check(reg, *args, **kwargs):
+            ref = copy.copy(reg)
+            with contextlib.redirect_stdout(io.StringIO()):
+                expected = theirs(ref, *args, **kwargs)
+            got = ours(reg, *args, **kwargs)
+            assert got == expected, f"{name} differs from spreg"
+            return got
+
+        return check
+
+    from torchspreg import _style
+
+    built_by_spreg = C.quiet_output
+
+    def output(**kwargs):
+        if _style.get_summary_style() == "spreg":
+            built_by_spreg(**kwargs)
+            return
+        reg = kwargs.pop("reg")
+        ref = copy.copy(reg)
+        with contextlib.redirect_stdout(io.StringIO()):
+            spreg_output.output(reg=ref, **kwargs)
+        O.output(reg=reg, **kwargs)
+        got, expected = without_dropped_chow(reg.summary, ref.summary)
+        assert got == expected, "summary differs from spreg"
+        pd.testing.assert_frame_equal(reg.output, ref.output)
+
+    for name in _SECTIONS:
+        monkeypatch.setattr(C, name, shadow(name))
+    monkeypatch.setattr(C, "quiet_output", output)
