@@ -21,7 +21,7 @@
     
     
       
-        <title>Installation - torchspreg 0.1.5.dev31</title>
+        <title>Installation - torchspreg 0.1.5.dev38</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="index.html" title="torchspreg 0.1.5.dev31" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev31" data-md-component="logo">
+    <a href="index.html" title="torchspreg 0.1.5.dev38" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev38" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.5.dev31
+            torchspreg 0.1.5.dev38
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="index.html" title="torchspreg 0.1.5.dev31" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev31" data-md-component="logo">
+    <a href="index.html" title="torchspreg 0.1.5.dev38" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev38" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.5.dev31
+    torchspreg 0.1.5.dev38
   </label>
   
     <div class="md-nav__source">
@@ -850,6 +850,18 @@
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"torchspreg[raster]"</span>
 </code></pre></div>
 </div>
+<p>torchspreg does not need spreg. To print spreg’s own report instead of the
+torchspreg summary report, install the spreg extra and choose the style:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"torchspreg[spreg]"</span>
+</code></pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="n">torchspreg</span><span class="o">.</span><span class="n">set_summary_style</span><span class="p">(</span><span class="s2">"spreg"</span><span class="p">)</span>  <span class="c1"># for the session</span>
+<span class="k">with</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">set_summary_style</span><span class="p">(</span><span class="s2">"spreg"</span><span class="p">):</span>  <span class="c1"># or for the fits in the block</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">ML_Lag</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span>
+</code></pre></div>
+</div>
+<p>The two reports have the same layout; spreg’s also reproduces spreg’s defects
+on the installed numpy (<a class="reference internal" href="user-guide/tutorial-regimes.html#regimes-spreg"><span class="std std-ref">Agreement with spreg</span></a>).</p>
 <h2 id="devices-and-precision">Devices and precision<a class="headerlink" href="#devices-and-precision" title="Link to this heading">¶</a></h2>
 <table class="docutils data align-default">
 <thead>

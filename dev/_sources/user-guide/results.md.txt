@@ -135,8 +135,8 @@ figstyle.diverging_map(gdf, lag.u.ravel(), label="ML lag residual", crs=None,
 | Per-regime fits | `multi` | {doc}`regimes` |
 | Torch-native result (tensors, traces, error bounds) | `torch_fit` | {class}`~torchspreg.MLFit` |
 
-With numpy 2.5 or later, regimes summaries leave out the Chow block and
-`output_chow` is not set, as in spreg; the tests are always in `chow`.
+Unlike spreg's, `output_chow` does not depend on the numpy version
+({ref}`regimes-spreg`). The tests are always in `chow`.
 
 ## Where models differ
 

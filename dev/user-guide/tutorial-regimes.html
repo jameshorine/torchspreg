@@ -21,7 +21,7 @@
     
     
       
-        <title>Tutorial: spatial regimes, South vs rest of the US - torchspreg 0.1.5.dev31</title>
+        <title>Tutorial: spatial regimes, South vs rest of the US - torchspreg 0.1.5.dev38</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.5.dev31" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev31" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev38" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev38" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.5.dev31
+            torchspreg 0.1.5.dev38
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.5.dev31" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev31" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev38" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev38" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.5.dev31
+    torchspreg 0.1.5.dev38
   </label>
   
     <div class="md-nav__source">
@@ -2354,6 +2354,9 @@ also prints class names while building its summaries; the cell discards them:</p
 <tbody>
 <tr class="row-even"><td><p>models with z-statistics print their class name: a leftover <code class="docutils literal notranslate"><span class="pre">print</span></code> in <code class="docutils literal notranslate"><span class="pre">spreg.output.out_part_top</span></code> (<a class="reference external" href="https://github.com/jameshorine/torchspreg/issues/117">#117</a>)</p></td>
 <td><p>the torchspreg summary report has no such <code class="docutils literal notranslate"><span class="pre">print</span></code> (<a class="reference external" href="https://github.com/jameshorine/torchspreg/issues/82">#82</a>)</p></td>
+</tr>
+<tr class="row-odd"><td><p>on numpy 2.5 or later the summary leaves out the Chow block and <code class="docutils literal notranslate"><span class="pre">output_chow</span></code> is not set: <code class="docutils literal notranslate"><span class="pre">&quot;%f&quot;</span></code> on the (1, 1) array u’u raises, and the error is swallowed</p></td>
+<td><p>the torchspreg summary report prints the block and sets <code class="docutils literal notranslate"><span class="pre">output_chow</span></code> on every numpy (<a class="reference external" href="https://github.com/jameshorine/torchspreg/issues/255">#255</a>)</p></td>
 </tr>
 </tbody>
 </table>

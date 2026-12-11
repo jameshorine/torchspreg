@@ -1,0 +1,6 @@
+﻿torchspreg.get\_summary\_style
+==============================
+
+.. currentmodule:: torchspreg
+
+.. autofunction:: get_summary_style

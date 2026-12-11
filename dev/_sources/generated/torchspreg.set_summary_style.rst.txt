@@ -1,0 +1,6 @@
+﻿torchspreg.set\_summary\_style
+==============================
+
+.. currentmodule:: torchspreg
+
+.. autofunction:: set_summary_style
