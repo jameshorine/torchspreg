@@ -31,7 +31,9 @@ walks through an analysis from OLS diagnostics to spatial Durbin impacts.
 pip install torchspreg
 ```
 
-`pip install "torchspreg[raster]"` adds `xarray` rasters.
+`pip install "torchspreg[raster]"` adds `xarray` rasters. spreg is not needed;
+`pip install "torchspreg[spreg]"` adds it, for spreg's own report
+(`torchspreg.set_summary_style("spreg")`).
 
 ## Quick start
 

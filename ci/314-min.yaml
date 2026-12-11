@@ -3,13 +3,12 @@ channels:
   - conda-forge
 dependencies:
   - python=3.14
-  # required only
+  # required only: no spreg, no extras (#82)
   - libpysal
   - numpy
   - pandas
   - pytorch
   - scipy
-  - spreg
   # testing
   - codecov
   - pytest

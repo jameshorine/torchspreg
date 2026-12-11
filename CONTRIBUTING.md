@@ -103,6 +103,11 @@ dedicated hardware, not by CI.
 - Results are validated against `spreg`. New estimators should include a test
   that compares with spreg (or another reference implementation) on a
   `libpysal.examples` dataset.
+- The suite also runs without spreg (CI `314-min`). There a stub
+  (`torchspreg/tests/_nospreg.py`) stands in for spreg: the modules import,
+  and a test skips at its first use of a spreg name. Tests that do not touch
+  spreg still run, so do not import spreg inside fixtures shared by tests
+  that do not need it.
 - Every model built in a test is checked against its class docstring (#250,
   #251): each public attribute must be in the numpydoc `Attributes` section,
   and each listed attribute must be set unless its text says when it is not
@@ -177,7 +182,9 @@ that writes only its fit; `torchspreg/ml_lag.py` is the reference example.
    it compares every public attribute, the summary text and the `output`
    table with the spreg class on `libpysal.examples` data.
 
-No spreg code runs in torchspreg (#82): import spreg only in
+spreg is optional (#82): it is the `[spreg]` extra, and the `tests` extra
+includes it. torchspreg runs spreg only for `set_summary_style("spreg")`
+(`torchspreg/_style.py`, imported lazily); otherwise import spreg only in
 `torchspreg/tests` and `benchmarks/`. The facades use torchspreg's own
 counterparts of spreg's helpers: input checks and names in
 `torchspreg/_user.py`, the summary report (spreg's layout, character for
