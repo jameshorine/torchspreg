@@ -13,6 +13,10 @@ tutorial:
 
 # Tutorial: a raster from 10³ to 10⁷ cells
 
+:::{note}
+This page also runs spreg, which is optional: `pip install "torchspreg[spreg]"` ({doc}`../installation`).
+:::
+
 This tutorial fits {term}`spatial lag <spatial lag model>` and error models on a {term}`raster` with nodata
 cells, and asks what changes as the raster grows from 10³ to 10⁷ cells:
 

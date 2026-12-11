@@ -22,7 +22,8 @@ Everything is host side: the n-length results come back to NumPy float64 once
 
 spreg helpers
 -------------
-No spreg code runs (#82). The facades use torchspreg's own counterparts of
+No spreg code runs (#82), except spreg's report under
+``set_summary_style("spreg")`` (#261). The facades use torchspreg's own counterparts of
 spreg's helpers, with the same output:
 
 ==========================================  ================================

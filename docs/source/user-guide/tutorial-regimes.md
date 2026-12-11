@@ -13,6 +13,10 @@ tutorial:
 
 # Tutorial: spatial regimes, South vs rest of the US
 
+:::{note}
+This page also runs spreg, which is optional: `pip install "torchspreg[spreg]"` ({doc}`../installation`).
+:::
+
 Do resource deprivation, population structure, unemployment, divorce and age
 relate to homicide in the same way in the South as in the rest of the US?
 This tutorial answers that with spatial {term}`regimes` {cite:p}`anselin1990`:
@@ -31,7 +35,7 @@ documented difference.
 ## Data
 
 NCOVR's `NAT.shp` {cite:p}`baller2001` holds the 3,085 counties of the
-contiguous US. `libpysal.examples.get_path` downloads it on first use:
+contiguous US. `libpysal.examples.load_example` downloads it on first use:
 
 ```{code-cell} ipython3
 :tags: [remove-cell]
@@ -60,6 +64,7 @@ import torchspreg
 figstyle.use()
 
 yname, xnames = "HR90", ["RD90", "PS90", "UE90", "DV90", "MA90"]
+libpysal.examples.load_example("NCOVR")  # downloads once
 nat = gpd.read_file(libpysal.examples.get_path("NAT.shp"))
 steps = {"read NAT.shp": len(nat)}
 nat = nat.dropna(subset=[yname, *xnames, "SOUTH"]).reset_index(drop=True)

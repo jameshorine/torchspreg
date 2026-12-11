@@ -9,6 +9,7 @@ dependencies:
   - pandas>=2.3
   - pytorch>=2.10
   - scipy>=1.14.1
+  # optional: spreg's report (set_summary_style("spreg")) and the test reference
   - spreg>=1.9
   # raster
   - xarray

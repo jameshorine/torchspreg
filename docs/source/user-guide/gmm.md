@@ -14,6 +14,10 @@ guide:
 
 # GMM spatial models
 
+:::{note}
+This page also runs spreg, which is optional: `pip install "torchspreg[spreg]"` ({doc}`../installation`).
+:::
+
 The generalized moments estimators need no {term}`log-determinant`, so they are fast
 at any $n$. Each class has spreg's name and interface.
 

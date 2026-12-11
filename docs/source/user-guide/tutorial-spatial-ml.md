@@ -13,6 +13,10 @@ tutorial:
 
 # Tutorial: the spatial likelihood as a PyTorch loss
 
+:::{note}
+This page also runs spreg, which is optional: `pip install "torchspreg[spreg]"` ({doc}`../installation`).
+:::
+
 The {term}`spatial lag model`
 
 $$
@@ -556,6 +560,7 @@ Preprocessing, with the rows left at each step:
 ```{code-cell} ipython3
 yname, xnames = "HR90", ["RD90", "PS90", "UE90", "DV90", "MA90"]
 steps = {}
+libpysal.examples.load_example("NCOVR")  # downloads once
 nat = gpd.read_file(libpysal.examples.get_path("NAT.shp"))
 steps["read NAT.shp"] = len(nat)
 nat = nat.dropna(subset=[yname, *xnames])

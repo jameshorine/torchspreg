@@ -50,6 +50,7 @@ import torchspreg
 
 figstyle.use()
 
+libpysal.examples.load_example("NCOVR")  # downloads once
 nat = gpd.read_file(libpysal.examples.get_path("NAT.shp"))
 south = nat[nat["SOUTH"] == 1].reset_index(drop=True)
 print(f"{len(south):,} counties")

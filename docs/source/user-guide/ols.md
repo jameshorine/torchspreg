@@ -14,6 +14,10 @@ guide:
 
 # OLS with spatial diagnostics
 
+:::{note}
+This page also runs spreg, which is optional: `pip install "torchspreg[spreg]"` ({doc}`../installation`).
+:::
+
 `torchspreg.OLS` is `spreg.OLS`: same arguments, attributes and report. The
 spatial diagnostics are {term}`matrix-free`, so they also run on a {term}`raster` with
 millions of cells.

@@ -14,6 +14,10 @@ guide:
 
 # Simulating spatial data
 
+:::{note}
+This page also runs spreg, which is optional: `pip install "torchspreg[spreg]"` ({doc}`../installation`).
+:::
+
 {mod}`torchspreg.dgp` has the functions of `spreg.dgp`, with the same names,
 arguments and defaults. They return torch tensors, run on the device of the
 weights, simulate many replications at once, and never form an $n \times n$

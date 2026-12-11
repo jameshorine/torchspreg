@@ -14,6 +14,10 @@ guide:
 
 # Nonlinear SLX
 
+:::{note}
+This page also runs spreg, which is optional: `pip install "torchspreg[spreg]"` ({doc}`../installation`).
+:::
+
 The nonlinear {term}`SLX` model lags regressors with weights that decay with distance
 at an estimated rate $\alpha$ {cite:p}`halleckvega2015`:
 

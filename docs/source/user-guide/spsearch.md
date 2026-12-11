@@ -14,6 +14,10 @@ guide:
 
 # Specification search
 
+:::{note}
+This page also runs spreg, which is optional: `pip install "torchspreg[spreg]"` ({doc}`../installation`).
+:::
+
 Five strategies {cite:p}`anselin2024spsearch` choose a spatial model from
 tests, as `spreg.spsearch` does:
 
