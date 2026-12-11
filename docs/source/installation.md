@@ -12,6 +12,22 @@ For building weights from `xarray` {term}`rasters <raster>`, install the raster 
 pip install "torchspreg[raster]"
 ```
 
+torchspreg does not need spreg. To print spreg's own report instead of the
+torchspreg summary report, install the spreg extra and choose the style:
+
+```bash
+pip install "torchspreg[spreg]"
+```
+
+```python
+torchspreg.set_summary_style("spreg")  # for the session
+with torchspreg.set_summary_style("spreg"):  # or for the fits in the block
+    model = torchspreg.ML_Lag(y, x, w)
+```
+
+The two reports have the same layout; spreg's also reproduces spreg's defects
+on the installed numpy ({ref}`regimes-spreg`).
+
 ## Devices and precision
 
 | device | default {term}`dtype` | notes |
