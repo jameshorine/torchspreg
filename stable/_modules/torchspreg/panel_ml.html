@@ -17,7 +17,7 @@
     
     
       
-        <title>torchspreg.panel_ml - torchspreg 0.1.4</title>
+        <title>torchspreg.panel_ml - torchspreg 0.2.0</title>
       
     
     
@@ -77,7 +77,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../../index.html" title="torchspreg 0.1.4" class="md-header__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.2.0" class="md-header__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -90,7 +90,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4
+            torchspreg 0.2.0
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -290,12 +290,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../../index.html" title="torchspreg 0.1.4" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.2.0" class="md-nav__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4
+    torchspreg 0.2.0
   </label>
   
     <div class="md-nav__source">
@@ -415,6 +415,30 @@
   
   <span class="md-ellipsis">
     <span>Quick start:<wbr> a drop-<wbr>in for spreg</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Working with results</span>
     
   </span>
   
@@ -795,6 +819,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize_scalar</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">_spreg_compat</span> <span class="k">as</span> <span class="n">C</span>  <span class="c1"># noqa: N812</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._attrdoc</span><span class="w"> </span><span class="kn">import</span> <span class="n">attributes</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._config</span><span class="w"> </span><span class="kn">import</span> <span class="n">as_cpu64</span><span class="p">,</span> <span class="n">to_device</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.logdet</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogDet</span><span class="p">,</span> <span class="n">make_logdet</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">MLFit</span><span class="p">,</span> <span class="n">SpatialError</span><span class="p">,</span> <span class="n">SpatialLag</span>
@@ -1184,6 +1209,13 @@
 
 <div class="viewcode-block" id="ML_LagFE">
 <a class="viewcode-back" href="../../generated/torchspreg.ML_LagFE.html#torchspreg.ML_LagFE">[docs]</a>
+<span class="nd">@attributes</span><span class="p">(</span>
+    <span class="p">(</span>
+        <span class="s2">"device dtype epsilon k mean_mu_i mean_y method n name_ds name_w name_x name_y "</span>
+        <span class="s2">"other_mid other_top output sig2n sig2n_k slx_lags slx_vars std_y t title utu "</span>
+        <span class="s2">"warning"</span>
+    <span class="p">),</span>
+<span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ML_LagFE</span><span class="p">(</span><span class="n">_PanelMLFacade</span><span class="p">):</span>
     <span class="vm">__doc__</span> <span class="o">=</span> <span class="p">(</span>
 <span class="w">        </span><span class="sd">"""Fixed-effects spatial lag panel model by ML, with spreg's interface.</span>
@@ -1226,7 +1258,8 @@
 <span class="s2">    logll, aic, schwarz, pr2, std_err, z_stat</span>
 <span class="s2">        Fit statistics, as spreg.</span>
 <span class="s2">    sp_multipliers, impacts : dict</span>
-<span class="s2">        Spatial multipliers and :class:`~torchspreg.impacts.Impacts` by method.</span>
+<span class="s2">        Spatial multipliers and :class:`~torchspreg.impacts.Impacts` by</span>
+<span class="s2">        method. Only when ``spat_impacts`` is not None.</span>
 <span class="s2">    summary : str</span>
 <span class="s2">    torch_fit : MLFit</span>
 
@@ -1312,6 +1345,13 @@
 
 <div class="viewcode-block" id="ML_ErrorFE">
 <a class="viewcode-back" href="../../generated/torchspreg.ML_ErrorFE.html#torchspreg.ML_ErrorFE">[docs]</a>
+<span class="nd">@attributes</span><span class="p">(</span>
+    <span class="p">(</span>
+        <span class="s2">"device dtype epsilon k mean_mu_i mean_y method n name_ds name_w name_x name_y "</span>
+        <span class="s2">"other_top output sig2n sig2n_k slx_lags slx_vars std_y t title utu varb "</span>
+        <span class="s2">"warning"</span>
+    <span class="p">),</span>
+<span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ML_ErrorFE</span><span class="p">(</span><span class="n">_PanelMLFacade</span><span class="p">):</span>
     <span class="vm">__doc__</span> <span class="o">=</span> <span class="p">(</span>
 <span class="w">        </span><span class="sd">"""Fixed-effects spatial error panel model by ML, with spreg's interface.</span>
@@ -1422,6 +1462,12 @@
 
 <div class="viewcode-block" id="ML_ErrorPooled">
 <a class="viewcode-back" href="../../generated/torchspreg.ML_ErrorPooled.html#torchspreg.ML_ErrorPooled">[docs]</a>
+<span class="nd">@attributes</span><span class="p">(</span>
+    <span class="p">(</span>
+        <span class="s2">"device dtype epsilon k mean_y n name_ds name_w name_x name_y other_top output "</span>
+        <span class="s2">"sig2n sig2n_k slx_lags slx_vars std_y t title utu warning x y"</span>
+    <span class="p">),</span>
+<span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ML_ErrorPooled</span><span class="p">(</span><span class="n">_PanelMLFacade</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Pooled spatial error panel model by ML, with spreg's interface.</span>
 
@@ -1461,7 +1507,8 @@
 <span class="sd">    logll, aic, schwarz, pr2, std_err, z_stat</span>
 <span class="sd">        Fit statistics, as spreg.</span>
 <span class="sd">    bsk : pandas.DataFrame</span>
-<span class="sd">        The ``LMC_RE`` test (with ``nonspat_diag``).</span>
+<span class="sd">        The ``LMC_RE`` test. Only for some combinations of options, as in</span>
+<span class="sd">        spreg.</span>
 <span class="sd">    summary : str</span>
 <span class="sd">    torch_fit : MLFit</span>
 
@@ -1615,6 +1662,14 @@
 
 <div class="viewcode-block" id="Panel_FE_Lag">
 <a class="viewcode-back" href="../../generated/torchspreg.Panel_FE_Lag.html#torchspreg.Panel_FE_Lag">[docs]</a>
+<span class="nd">@attributes</span><span class="p">(</span>
+    <span class="p">(</span>
+        <span class="s2">"aic betas device dtype e_pred epsilon k logll mean_y method n name_ds name_w "</span>
+        <span class="s2">"name_x name_y pr2 pr2_e predy predy_e rho schwarz sig2 sig2n sig2n_k slx_lags "</span>
+        <span class="s2">"slx_vars std_err std_y summary t title torch_fit u utu varb vm vm1 warning x "</span>
+        <span class="s2">"y z_stat"</span>
+    <span class="p">),</span>
+<span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Panel_FE_Lag</span><span class="p">(</span><span class="n">_LegacyFE</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Deprecated alias of :class:`ML_LagFE` (``spreg.panel_fe.Panel_FE_Lag``).</span>
 
@@ -1650,6 +1705,13 @@
 
 <div class="viewcode-block" id="Panel_FE_Error">
 <a class="viewcode-back" href="../../generated/torchspreg.Panel_FE_Error.html#torchspreg.Panel_FE_Error">[docs]</a>
+<span class="nd">@attributes</span><span class="p">(</span>
+    <span class="p">(</span>
+        <span class="s2">"aic betas device dtype e_filtered epsilon k lam logll mean_y method n name_ds "</span>
+        <span class="s2">"name_w name_x name_y pr2 predy schwarz sig2 sig2n sig2n_k slx_lags slx_vars "</span>
+        <span class="s2">"std_err std_y summary t title torch_fit u utu varb vm vm1 warning x y z_stat"</span>
+    <span class="p">),</span>
+<span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Panel_FE_Error</span><span class="p">(</span><span class="n">_LegacyFE</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Deprecated alias of :class:`ML_ErrorFE` (``spreg.panel_fe``).</span>
 

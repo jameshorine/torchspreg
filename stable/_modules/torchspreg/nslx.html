@@ -17,7 +17,7 @@
     
     
       
-        <title>torchspreg.nslx - torchspreg 0.1.4</title>
+        <title>torchspreg.nslx - torchspreg 0.2.0</title>
       
     
     
@@ -77,7 +77,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../../index.html" title="torchspreg 0.1.4" class="md-header__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.2.0" class="md-header__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -90,7 +90,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4
+            torchspreg 0.2.0
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -290,12 +290,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../../index.html" title="torchspreg 0.1.4" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.2.0" class="md-nav__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4
+    torchspreg 0.2.0
   </label>
   
     <div class="md-nav__source">
@@ -415,6 +415,30 @@
   
   <span class="md-ellipsis">
     <span>Quick start:<wbr> a drop-<wbr>in for spreg</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Working with results</span>
     
   </span>
   
@@ -831,6 +855,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">_spreg_compat</span> <span class="k">as</span> <span class="n">C</span>  <span class="c1"># noqa: N812</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">diagnostics</span> <span class="k">as</span> <span class="n">D</span>  <span class="c1"># noqa: N812</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._attrdoc</span><span class="w"> </span><span class="kn">import</span> <span class="n">attributes</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._config</span><span class="w"> </span><span class="kn">import</span> <span class="n">as_cpu64</span><span class="p">,</span> <span class="n">resolve_device_dtype</span><span class="p">,</span> <span class="n">to_device</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._facade</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpregFacade</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.ols</span><span class="w"> </span><span class="kn">import</span> <span class="n">_cross</span>
@@ -1556,6 +1581,9 @@
 
 <div class="viewcode-block" id="BaseNSLX">
 <a class="viewcode-back" href="../../generated/torchspreg.BaseNSLX.html#torchspreg.BaseNSLX">[docs]</a>
+<span class="nd">@attributes</span><span class="p">(</span>
+    <span class="s2">"mean_y sig2n sig2n_k std_y"</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">BaseNSLX</span><span class="p">(</span><span class="n">SpregFacade</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Nonlinear SLX model without checks or summary (``spreg.nslx.BaseNSLX``).</span>
 
@@ -1599,7 +1627,8 @@
 <span class="sd">    vm : ndarray, shape (k + h, k + h)</span>
 <span class="sd">        Covariance of ``betas``.</span>
 <span class="sd">    ihess : ndarray</span>
-<span class="sd">        Inverse Hessian of the sum of squares (``var_flag=0`` only).</span>
+<span class="sd">        Inverse Hessian of the sum of squares. Only with ``var_flag=0`` and</span>
+<span class="sd">        when the optimizer returns it.</span>
 <span class="sd">    predy, u : ndarray, shape (n, 1)</span>
 <span class="sd">        Fitted values and residuals.</span>
 <span class="sd">    success, status, message, nit</span>
@@ -1701,6 +1730,13 @@
 
 <div class="viewcode-block" id="NSLX">
 <a class="viewcode-back" href="../../generated/torchspreg.NSLX.html#torchspreg.NSLX">[docs]</a>
+<span class="nd">@attributes</span><span class="p">(</span>
+    <span class="p">(</span>
+        <span class="s2">"device dtype k mean_y n name_ds name_x name_y options other_mid other_top "</span>
+        <span class="s2">"sig2n sig2n_k std_y title verbose x xw y"</span>
+    <span class="p">),</span>
+    <span class="n">ihess</span><span class="o">=</span><span class="s2">"ihess"</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">NSLX</span><span class="p">(</span><span class="n">BaseNSLX</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Nonlinear SLX model with spreg's interface (``spreg.NSLX``).</span>
 

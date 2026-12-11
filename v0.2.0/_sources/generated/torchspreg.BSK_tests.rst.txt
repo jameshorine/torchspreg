@@ -1,0 +1,6 @@
+﻿torchspreg.BSK\_tests
+=====================
+
+.. currentmodule:: torchspreg
+
+.. autofunction:: BSK_tests

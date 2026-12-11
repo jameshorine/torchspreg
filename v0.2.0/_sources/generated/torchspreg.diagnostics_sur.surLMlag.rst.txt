@@ -1,0 +1,6 @@
+﻿torchspreg.diagnostics\_sur.surLMlag
+====================================
+
+.. currentmodule:: torchspreg.diagnostics_sur
+
+.. autofunction:: surLMlag

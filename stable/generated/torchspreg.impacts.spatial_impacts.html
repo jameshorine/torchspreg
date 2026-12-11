@@ -21,7 +21,7 @@
     
     
       
-        <title>torchspreg.impacts.spatial_impacts - torchspreg 0.1.4</title>
+        <title>torchspreg.impacts.spatial_impacts - torchspreg 0.2.0</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.4" class="md-header__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.2.0" class="md-header__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4
+            torchspreg 0.2.0
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.4" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.2.0" class="md-nav__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4
+    torchspreg 0.2.0
   </label>
   
     <div class="md-nav__source">
@@ -426,6 +426,30 @@
   
   <span class="md-ellipsis">
     <span>Quick start:<wbr> a drop-<wbr>in for spreg</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Working with results</span>
     
   </span>
   
@@ -1568,6 +1592,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../api/summary-report.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Summary report</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../api/warnings.html" class="md-nav__link">
         
   
@@ -1879,9 +1927,9 @@
 </dd>
 <dt id="torchspreg.impacts.spatial_impacts.rho"><span class="sig-name descname">rho</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></span></span><a class="headerlink" href="#torchspreg.impacts.spatial_impacts.rho" title="Permalink to this definition">¶</a></dt><dd><p>Spatial autoregressive coefficient.</p>
 </dd>
-<dt id="torchspreg.impacts.spatial_impacts.beta"><span class="sig-name descname">beta</span><span class="p"> : </span><span class="desctype"><span class="desctype">array-like, shape (k,)</span></span><a class="headerlink" href="#torchspreg.impacts.spatial_impacts.beta" title="Permalink to this definition">¶</a></dt><dd><p>Coefficients of the regressors <code class="docutils literal notranslate"><span class="pre">X</span></code> (without the constant).</p>
+<dt id="torchspreg.impacts.spatial_impacts.beta"><span class="sig-name descname">beta</span><span class="p"> : </span><span class="desctype"><span class="desctype">array-like, shape (<a class="reference internal" href="torchspreg.BaseGM_Lag.html#torchspreg.BaseGM_Lag.k" title="torchspreg.BaseGM_Lag.k (Python attribute) — Number of variables for which coefficients are estimated, including the constant.">k</a>,)</span></span><a class="headerlink" href="#torchspreg.impacts.spatial_impacts.beta" title="Permalink to this definition">¶</a></dt><dd><p>Coefficients of the regressors <code class="docutils literal notranslate"><span class="pre">X</span></code> (without the constant).</p>
 </dd>
-<dt id="torchspreg.impacts.spatial_impacts.theta"><span class="sig-name descname">theta</span><span class="p"> : </span><span class="desctype"><span class="desctype">array-like, shape (<a class="reference internal" href="torchspreg.panel.PanelData.html#torchspreg.panel.PanelData.slx_lags" title="torchspreg.panel.PanelData.slx_lags (Python attribute) — int">slx_lags</a>, k), optional</span></span><a class="headerlink" href="#torchspreg.impacts.spatial_impacts.theta" title="Permalink to this definition">¶</a></dt><dd><p>Coefficients of <span class="math notranslate nohighlight">\(W^j X\)</span> for <code class="docutils literal notranslate"><span class="pre">j</span> <span class="pre">=</span> <span class="pre">1,</span> <span class="pre">...,</span> <span class="pre">slx_lags</span></code>, with zeros
+<dt id="torchspreg.impacts.spatial_impacts.theta"><span class="sig-name descname">theta</span><span class="p"> : </span><span class="desctype"><span class="desctype">array-like, shape (<a class="reference internal" href="torchspreg.GM_ErrorPooled.html#torchspreg.GM_ErrorPooled.slx_lags" title="torchspreg.GM_ErrorPooled.slx_lags (Python attribute) — Number of spatial lags of x included as SLX terms.">slx_lags</a>, <a class="reference internal" href="torchspreg.BaseGM_Lag.html#torchspreg.BaseGM_Lag.k" title="torchspreg.BaseGM_Lag.k (Python attribute) — Number of variables for which coefficients are estimated, including the constant.">k</a>), optional</span></span><a class="headerlink" href="#torchspreg.impacts.spatial_impacts.theta" title="Permalink to this definition">¶</a></dt><dd><p>Coefficients of <span class="math notranslate nohighlight">\(W^j X\)</span> for <code class="docutils literal notranslate"><span class="pre">j</span> <span class="pre">=</span> <span class="pre">1,</span> <span class="pre">...,</span> <span class="pre">slx_lags</span></code>, with zeros
 for regressors that are not lagged.</p>
 </dd>
 <dt id="torchspreg.impacts.spatial_impacts.method"><span class="sig-name descname">method</span><span class="p"> : </span><span class="desctype"><span class="desctype">{&quot;simple&quot;, &quot;full&quot;, &quot;power&quot;}</span></span><a class="headerlink" href="#torchspreg.impacts.spatial_impacts.method" title="Permalink to this definition">¶</a></dt><dd><p>Multiplier method (see <a class="reference internal" href="torchspreg.impacts.spmultiplier.html#torchspreg.impacts.spmultiplier" title="torchspreg.impacts.spmultiplier (Python function) — Average spatial multipliers without the dense inverse or powers of W."><code class="xref py py-func docutils literal notranslate"><span class="pre">spmultiplier()</span></code></a>).</p>

@@ -1,0 +1,1629 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+      
+      
+      <link rel="icon" href="">
+    
+    
+      
+        <title>torchspreg.twosls_sp_regimes - torchspreg 0.2.0</title>
+      
+    
+    
+      
+        
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+        <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.6efbe22605a23fcd6.min.css?v=b2ceb110" />
+        <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+        <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+        <link rel="stylesheet" type="text/css" href="../../_static/outputs.css?v=e86095d7" />
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../index.html" title="torchspreg 0.2.0" class="md-header__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            torchspreg 0.2.0
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              torchspreg.twosls_sp_regimes
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/jameshorine/torchspreg" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    torchspreg
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../installation.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Get started</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../user-guide/index.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>User guide</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../benchmarks/index.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Benchmarks</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../api.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Reference</span>
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../index.html" title="torchspreg 0.2.0" class="md-nav__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+    </a>
+    torchspreg 0.2.0
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/jameshorine/torchspreg" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    torchspreg
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Get started</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Get started</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Installation</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Tutorials</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/quickstart.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Quick start:<wbr> a drop-<wbr>in for spreg</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Working with results</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>User guide</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            <span>User guide</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>User guide</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Benchmarks</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Benchmarks</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmarks/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Benchmarks</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Reference</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Reference</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>API reference</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Glossary</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../references.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>References</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary">
+  
+  
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset" role="main">
+                
+                
+                  
+
+
+  
+  
+
+<h1>Source code for torchspreg.twosls_sp_regimes</h1><div class="highlight"><pre>
+<span></span><code><span class="sa">r</span><span class="sd">"""Spatial two-stage least squares with regimes (``spreg.twosls_sp_regimes``).</span>
+
+<span class="sd">:class:`GM_Lag_Regimes` mirrors ``spreg.GM_Lag_Regimes``: the spatial lag (or</span>
+<span class="sd">spatial Durbin) model with coefficients by regime, estimated by S2SLS on</span>
+<span class="sd">:class:`~torchspreg.TSLS_Regimes` (Anselin 1988, 1990).</span>
+
+<span class="sd">======================  ==================================================</span>
+<span class="sd">Option                  Fit</span>
+<span class="sd">======================  ==================================================</span>
+<span class="sd">default                 one pooled regression, a global :math:`\rho`</span>
+<span class="sd">``regime_lag_sep``      a :math:`\rho` per regime with ``W`` restricted to</span>
+<span class="sd">                        the regime and re-standardized: one fit per regime</span>
+<span class="sd">                        when every coefficient varies, else one pooled fit</span>
+<span class="sd">                        on the union of the regime ``W``'s</span>
+<span class="sd">======================  ==================================================</span>
+
+<span class="sd">Every ``W`` product is one operator product: the regime-restricted ``W`` is</span>
+<span class="sd">the block-diagonal operator of :func:`~torchspreg.regimes.w_regimes_union`, so</span>
+<span class="sd">:math:`W_r y_r` and :math:`W_r X_r` of all regimes come from one product, and</span>
+<span class="sd">the separate fits share one pass of segment Grams. ``predy_e`` is one</span>
+<span class="sd">resolvent solve per regime on its restricted operator. Nothing ``n x n`` is</span>
+<span class="sd">formed.</span>
+
+<span class="sd">Differences from spreg (``spreg_compat=False``, the default):</span>
+
+<span class="sd">- those of :class:`~torchspreg.TSLS_Regimes` (Chow test with a global</span>
+<span class="sd">  exogenous variable, ``utu`` after pooled OGMM);</span>
+<span class="sd">- with ``regime_lag_sep`` and ``slx_lags &gt; 0``, :math:`W y` and its</span>
+<span class="sd">  instruments use the regime-restricted ``W`` (spreg's use the full ``W``);</span>
+<span class="sd">  in all fits the instruments with ``slx_lags = s`` are</span>
+<span class="sd">  :math:`W_\rho^j [W^s X, q]`, ``j = 1..w_lags``, as</span>
+<span class="sd">  :func:`~torchspreg.twosls_sp.set_endog`;</span>
+<span class="sd">- pooled ``regime_lag_sep``: ``rho`` holds every regime's coefficient, the</span>
+<span class="sd">  impacts use each regime's ``rho`` and ``W`` (global variables average the</span>
+<span class="sd">  regimes, weighted by size) and ``hard_bound`` applies (spreg keeps the last</span>
+<span class="sd">  regime's ``rho`` and ignores ``hard_bound``);</span>
+<span class="sd">- with SLX, the ``wx`` rows of ``output`` and the impacts are located by name</span>
+<span class="sd">  (spreg miscounts them with ``constant_regi="one"`` or ``slx_vars``);</span>
+<span class="sd">- with ``slx_vars="all"`` every instrument is named (spreg names three).</span>
+
+<span class="sd">``spreg_compat=True`` reproduces all of these. In both modes: spreg's</span>
+<span class="sd">separate fits with ``w_lags &gt;= 3`` duplicate instruments (singular</span>
+<span class="sd">:math:`H'H`); here they are :math:`W, \dots, W^{w}`. The common factor test is</span>
+<span class="sd">skipped when it is undefined (``slx_vars`` a list or unequal counts), where</span>
+<span class="sd">spreg raises.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">chi2</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">_spreg_compat</span> <span class="k">as</span> <span class="n">C</span>  <span class="c1"># noqa: N812</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">impacts</span> <span class="k">as</span> <span class="n">I</span>  <span class="c1"># noqa: N812</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">regimes</span> <span class="k">as</span> <span class="n">R</span>  <span class="c1"># noqa: N812</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._attrdoc</span><span class="w"> </span><span class="kn">import</span> <span class="n">attributes</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._config</span><span class="w"> </span><span class="kn">import</span> <span class="n">as_cpu64</span><span class="p">,</span> <span class="n">to_device</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.error_sp</span><span class="w"> </span><span class="kn">import</span> <span class="n">_check_slx</span><span class="p">,</span> <span class="n">_dev</span><span class="p">,</span> <span class="n">_lags</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">comfac_test</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.operators</span><span class="w"> </span><span class="kn">import</span> <span class="n">as_operator</span><span class="p">,</span> <span class="n">spreg_matmat</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.robust</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_robust</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.twosls_regimes</span><span class="w"> </span><span class="kn">import</span> <span class="n">_OGMM_WARN</span><span class="p">,</span> <span class="n">TSLS_Regimes</span><span class="p">,</span> <span class="n">_make_design</span><span class="p">,</span> <span class="n">regime_tsls</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.twosls_sp</span><span class="w"> </span><span class="kn">import</span> <span class="n">set_endog</span><span class="p">,</span> <span class="n">sp_att</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"GM_Lag_Regimes"</span><span class="p">]</span>
+
+<span class="c1">#: spreg helpers this module reimplements: spreg name -&gt; how torchspreg does</span>
+<span class="c1">#: it. Collected into :data:`torchspreg._spreg_compat.REIMPLEMENTED`.</span>
+<span class="n">_REIMPLEMENTED</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"spreg.twosls_sp_regimes.GM_Lag_Regimes"</span><span class="p">:</span> <span class="p">(</span>
+        <span class="s2">"torchspreg.twosls_sp_regimes.GM_Lag_Regimes: W y and the instruments by "</span>
+        <span class="s2">"products with the block-diagonal regime operator; separate fits batched "</span>
+        <span class="s2">"by regime_tsls (no w_subset per regime, no multiprocessing)"</span>
+    <span class="p">),</span>
+    <span class="s2">"spreg.twosls_sp_regimes.GM_Lag_Regimes.sp_att_reg"</span><span class="p">:</span> <span class="p">(</span>
+        <span class="s2">"GM_Lag_Regimes._rho_by_regime: one resolvent solve per regime on its "</span>
+        <span class="s2">"restricted operator"</span>
+    <span class="p">),</span>
+    <span class="s2">"spreg.output._summary_impacts (GM_Lag_Regimes)"</span><span class="p">:</span> <span class="p">(</span>
+        <span class="s2">"GM_Lag_Regimes._pooled_impacts: torchspreg.impacts.spmultiplier on the "</span>
+        <span class="s2">"operator; spreg's _sp_effects with spreg_compat, else by name and by "</span>
+        <span class="s2">"regime with regime_lag_sep"</span>
+    <span class="p">),</span>
+    <span class="s2">"spreg.output._spat_diag_out (GM_Lag_Regimes)"</span><span class="p">:</span> <span class="p">(</span>
+        <span class="s2">"twosls_sp_regimes._diag_out: AK from W [u, Z] on the (regime) "</span>
+        <span class="s2">"operator and the common factor test on vm"</span>
+    <span class="p">),</span>
+<span class="p">}</span>
+
+<span class="n">_SEP_WARN</span> <span class="o">=</span> <span class="s2">"regime_err_sep set to True when regime_lag_sep=True."</span>
+<span class="n">_GROUPWISE_WARN</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"Groupwise heteroskedasticity is not currently available for this method,</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="s2">" so regime_err_sep has been set to False."</span>
+<span class="p">)</span>
+<span class="n">_HAC_WARN</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"Error by regimes is not available for HAC estimation. The error by regimes "</span>
+    <span class="s2">"has been disabled for this model."</span>
+<span class="p">)</span>
+<span class="n">_SLX_WARN</span> <span class="o">=</span> <span class="s2">"WX is computed using the complete W, i.e. not trimmed by regimes."</span>
+<span class="n">_PR2_OMIT</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"Spatial Pseudo R-squared: omitted due to rho outside the boundary (-1, 1).</span><span class="se">\n</span><span class="s2">"</span>
+<span class="p">)</span>
+<span class="n">_OMIT</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"Omitted since spatial autoregressive parameter is outside the boundary (-1, 1).</span><span class="se">\n</span><span class="s2">"</span>
+<span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_ak</span><span class="p">(</span><span class="n">op</span><span class="p">,</span> <span class="n">u</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="n">varb</span><span class="p">,</span> <span class="n">sig2n</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Anselin-Kelejian test (general case) from ``W u`` and ``W Z``."""</span>
+    <span class="n">dev</span><span class="p">,</span> <span class="n">dt</span> <span class="o">=</span> <span class="n">op</span><span class="o">.</span><span class="n">device</span><span class="p">,</span> <span class="n">op</span><span class="o">.</span><span class="n">dtype</span>
+    <span class="n">uz</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">([</span><span class="n">u</span><span class="p">,</span> <span class="n">z</span><span class="p">])</span>
+    <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+        <span class="n">wuz</span> <span class="o">=</span> <span class="n">as_cpu64</span><span class="p">(</span><span class="n">spreg_matmat</span><span class="p">(</span><span class="n">op</span><span class="p">,</span> <span class="n">to_device</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">from_numpy</span><span class="p">(</span><span class="n">uz</span><span class="p">),</span> <span class="n">dev</span><span class="p">,</span> <span class="n">dt</span><span class="p">)))</span>
+    <span class="n">uwu</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">u</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span> <span class="o">@</span> <span class="n">wuz</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span>
+    <span class="n">g</span> <span class="o">=</span> <span class="n">u</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span> <span class="o">@</span> <span class="n">wuz</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">:]</span>
+    <span class="n">stat</span> <span class="o">=</span> <span class="p">(</span><span class="n">uwu</span> <span class="o">/</span> <span class="n">sig2n</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">/</span> <span class="p">(</span><span class="n">op</span><span class="o">.</span><span class="n">s1</span> <span class="o">+</span> <span class="mf">4.0</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">g</span> <span class="o">@</span> <span class="n">varb</span> <span class="o">@</span> <span class="n">g</span><span class="p">)</span> <span class="o">/</span> <span class="n">sig2n</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">(</span><span class="n">stat</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">(</span><span class="n">chi2</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="n">stat</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_diag_out</span><span class="p">(</span><span class="n">reg</span><span class="p">,</span> <span class="n">ak</span><span class="p">,</span> <span class="n">slx_vars</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""spreg's ``_spat_diag_out(reg, w, 'yend')``: AK and common factor tests."""</span>
+    <span class="n">reg</span><span class="o">.</span><span class="n">ak_test</span> <span class="o">=</span> <span class="n">ak</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">DIAGNOSTICS FOR SPATIAL DEPENDENCE</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="n">out</span> <span class="o">+=</span> <span class="s2">"TEST                              DF         VALUE           PROB</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="n">out</span> <span class="o">+=</span> <span class="s2">"</span><span class="si">%-27s</span><span class="s2">      </span><span class="si">%2d</span><span class="s2">   </span><span class="si">%12.3f</span><span class="s2">        </span><span class="si">%9.4f</span><span class="se">\n</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span>  <span class="c1"># noqa: UP031 (spreg's)</span>
+        <span class="s2">"Anselin-Kelejian Test"</span><span class="p">,</span>
+        <span class="mi">1</span><span class="p">,</span>
+        <span class="o">*</span><span class="n">ak</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">o</span> <span class="o">=</span> <span class="n">reg</span><span class="o">.</span><span class="n">output</span>
+    <span class="n">vt</span> <span class="o">=</span> <span class="n">o</span><span class="p">[</span><span class="s2">"var_type"</span><span class="p">]</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="p">(</span><span class="n">vt</span> <span class="o">==</span> <span class="s2">"rho"</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">()</span>
+        <span class="ow">and</span> <span class="n">reg</span><span class="o">.</span><span class="n">slx_lags</span> <span class="o">==</span> <span class="mi">1</span>
+        <span class="ow">and</span> <span class="ow">not</span> <span class="p">(</span><span class="n">vt</span> <span class="o">==</span> <span class="s2">"yend"</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">()</span>
+        <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">slx_vars</span><span class="p">,</span> <span class="nb">list</span><span class="p">)</span>
+    <span class="p">):</span>
+        <span class="n">iw</span> <span class="o">=</span> <span class="n">o</span><span class="o">.</span><span class="n">index</span><span class="p">[(</span><span class="n">vt</span> <span class="o">==</span> <span class="s2">"wx"</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">o</span><span class="p">[</span><span class="s2">"regime"</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">"_Global"</span><span class="p">)]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+        <span class="n">ix</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">o</span><span class="p">[</span><span class="s2">"regime"</span><span class="p">]</span><span class="o">.</span><span class="n">unique</span><span class="p">():</span>
+            <span class="n">ix</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">index</span><span class="p">[(</span><span class="n">o</span><span class="p">[</span><span class="s2">"regime"</span><span class="p">]</span> <span class="o">==</span> <span class="n">m</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">vt</span> <span class="o">==</span> <span class="s2">"x"</span><span class="p">)])</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">ix</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">iw</span><span class="p">):</span>  <span class="c1"># spreg raises otherwise</span>
+            <span class="n">idx</span> <span class="o">=</span> <span class="n">ix</span> <span class="o">+</span> <span class="n">iw</span> <span class="o">+</span> <span class="n">o</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">vt</span> <span class="o">==</span> <span class="s2">"rho"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+            <span class="n">reg</span><span class="o">.</span><span class="n">cfh_test</span> <span class="o">=</span> <span class="n">comfac_test</span><span class="p">(</span>
+                <span class="n">reg</span><span class="o">.</span><span class="n">rho</span><span class="p">,</span> <span class="n">reg</span><span class="o">.</span><span class="n">betas</span><span class="p">[</span><span class="n">ix</span><span class="p">],</span> <span class="n">reg</span><span class="o">.</span><span class="n">betas</span><span class="p">[</span><span class="n">iw</span><span class="p">],</span> <span class="n">reg</span><span class="o">.</span><span class="n">vm</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ix_</span><span class="p">(</span><span class="n">idx</span><span class="p">,</span> <span class="n">idx</span><span class="p">)]</span>
+            <span class="p">)</span>
+            <span class="n">out</span> <span class="o">+=</span> <span class="s2">"</span><span class="si">%-27s</span><span class="s2">    </span><span class="si">%2d</span><span class="s2">   </span><span class="si">%12.3f</span><span class="s2">        </span><span class="si">%9.4f</span><span class="se">\n</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span>  <span class="c1"># noqa: UP031</span>
+                <span class="s2">"Common Factor Hypothesis Test"</span><span class="p">,</span>
+                <span class="nb">len</span><span class="p">(</span><span class="n">iw</span><span class="p">),</span>
+                <span class="o">*</span><span class="n">reg</span><span class="o">.</span><span class="n">cfh_test</span><span class="p">,</span>
+            <span class="p">)</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_impact_table</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">method</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="n">bdir</span><span class="p">,</span> <span class="n">bind</span><span class="p">,</span> <span class="n">btot</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="n">text</span> <span class="o">+=</span> <span class="s2">"Impacts computed using the '"</span> <span class="o">+</span> <span class="n">method</span> <span class="o">+</span> <span class="s2">"' method.</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="n">text</span> <span class="o">+=</span> <span class="s2">"            Variable         Direct        Indirect          Total</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">nm</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">names</span><span class="p">):</span>
+        <span class="n">text</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">nm</span><span class="si">:</span><span class="s2">&gt;20</span><span class="si">}</span><span class="s2">   </span><span class="si">{</span><span class="n">bdir</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="si">:</span><span class="s2">12.4f</span><span class="si">}</span><span class="s2">    </span><span class="si">{</span><span class="n">bind</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="si">:</span><span class="s2">12.4f</span><span class="si">}</span><span class="s2">    </span><span class="si">{</span><span class="n">btot</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="si">:</span><span class="s2">12.4f</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="k">return</span> <span class="n">text</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_methods</span><span class="p">(</span><span class="n">spat_impacts</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="p">[</span><span class="n">spat_impacts</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">spat_impacts</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="nb">list</span><span class="p">(</span><span class="n">spat_impacts</span><span class="p">)</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">m</span><span class="p">]</span>
+    <span class="k">return</span> <span class="p">[</span><span class="s2">"simple"</span><span class="p">,</span> <span class="s2">"full"</span><span class="p">,</span> <span class="s2">"power"</span><span class="p">]</span> <span class="k">if</span> <span class="s2">"all"</span> <span class="ow">in</span> <span class="n">m</span> <span class="k">else</span> <span class="n">m</span>
+
+
+<div class="viewcode-block" id="GM_Lag_Regimes">
+<a class="viewcode-back" href="../../generated/torchspreg.GM_Lag_Regimes.html#torchspreg.GM_Lag_Regimes">[docs]</a>
+<span class="nd">@attributes</span><span class="p">(</span>
+    <span class="p">(</span>
+        <span class="s2">"cols2regi constant_regi device dtype k mean_y n name_ds name_gwk name_h "</span>
+        <span class="s2">"name_q name_regimes name_w name_x name_x_r name_y name_yend name_z regimes "</span>
+        <span class="s2">"sig2n sig2n_k std_y utu y"</span>
+    <span class="p">),</span>
+    <span class="n">options</span><span class="o">=</span><span class="p">(</span>
+        <span class="s2">"h hac_var hth hthi htz kstar other_top pfora1a2 q robust sig2 slx_lags "</span>
+        <span class="s2">"std_err varb x yend z z_stat zthhthi"</span>
+    <span class="p">),</span>
+    <span class="n">warning</span><span class="o">=</span><span class="s2">"warning"</span><span class="p">,</span>
+    <span class="n">chow</span><span class="o">=</span><span class="s2">"output_chow"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">GM_Lag_Regimes</span><span class="p">(</span><span class="n">TSLS_Regimes</span><span class="p">):</span>  <span class="c1"># noqa: N801 (spreg's name)</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""Spatial two-stage least squares with regimes (``spreg.GM_Lag_Regimes``).</span>
+
+<span class="sd">    A drop-in counterpart of :class:`spreg.GM_Lag_Regimes`: same arguments,</span>
+<span class="sd">    attributes and summary (see the module notes for the differences).</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    y : array or pandas object, shape (n, 1)</span>
+<span class="sd">        Dependent variable.</span>
+<span class="sd">    x : array or pandas object, shape (n, k)</span>
+<span class="sd">        Exogenous variables, excluding the constant.</span>
+<span class="sd">    regimes : list, array or pandas.Series, shape (n,)</span>
+<span class="sd">        Regime of each observation.</span>
+<span class="sd">    yend, q : array or pandas object, optional</span>
+<span class="sd">        Other endogenous variables and their external instruments.</span>
+<span class="sd">    w : libpysal.graph.Graph, libpysal.weights.W, sparse matrix or WeightsOperator</span>
+<span class="sd">        Spatial weights.</span>
+<span class="sd">    w_lags : int</span>
+<span class="sd">        Orders of ``W`` in the instruments of :math:`W y`.</span>
+<span class="sd">    slx_lags : int</span>
+<span class="sd">        Spatial lags of ``x`` (spatial Durbin), from the full ``W``.</span>
+<span class="sd">    slx_vars : "all" or list of bool</span>
+<span class="sd">        Columns of ``x`` to lag.</span>
+<span class="sd">    lag_q : bool</span>
+<span class="sd">        Also lag ``q`` as instruments.</span>
+<span class="sd">    robust : {"white", None, "hac", "ogmm"}</span>
+<span class="sd">        ``"white"`` by default, as spreg's code (its docstring says None).</span>
+<span class="sd">        ``"hac"`` switches ``regime_err_sep`` off.</span>
+<span class="sd">    gwk : kernel weights, optional</span>
+<span class="sd">        For HAC.</span>
+<span class="sd">    sig2n_k : bool</span>
+<span class="sd">        ``n - k`` degrees of freedom for ``sig2``.</span>
+<span class="sd">    spat_diag : bool</span>
+<span class="sd">        Anselin-Kelejian test: per regime with the regime ``W`` for separate</span>
+<span class="sd">        fits; on the stacked design with the full ``W`` (the union of the</span>
+<span class="sd">        regime ``W``'s with ``regime_lag_sep``) for pooled fits.</span>
+<span class="sd">    spat_impacts : str, list of str or None</span>
+<span class="sd">        ``"simple"``, ``"full"``, ``"power"`` or ``"all"``.</span>
+<span class="sd">    constant_regi : {"many", "one"}</span>
+<span class="sd">        A constant per regime or one global constant.</span>
+<span class="sd">    cols2regi : "all" or list of bool</span>
+<span class="sd">        Whether each column of ``x`` then ``yend`` varies by regime.</span>
+<span class="sd">    regime_lag_sep : bool</span>
+<span class="sd">        A ``rho`` per regime on the regime-restricted, re-standardized ``W``</span>
+<span class="sd">        (forces ``regime_err_sep``).</span>
+<span class="sd">    regime_err_sep : bool</span>
+<span class="sd">        Reset to False unless ``regime_lag_sep`` (no group-wise</span>
+<span class="sd">        heteroskedasticity here).</span>
+<span class="sd">    cores : bool</span>
+<span class="sd">        Ignored: the regimes are batched.</span>
+<span class="sd">    vm : bool</span>
+<span class="sd">        Include the covariance matrix in the summary.</span>
+<span class="sd">    name_y, name_x, name_yend, name_q : str or list</span>
+<span class="sd">        Variable names.</span>
+<span class="sd">    name_regimes, name_w, name_gwk, name_ds : str</span>
+<span class="sd">        Names of the regimes variable, weights, kernel and data set.</span>
+<span class="sd">    latex : bool</span>
+<span class="sd">        LaTeX coefficient tables.</span>
+<span class="sd">    hard_bound : bool</span>
+<span class="sd">        Raise if a ``rho`` is outside (-1, 1).</span>
+<span class="sd">    spreg_compat : bool</span>
+<span class="sd">        Reproduce spreg (module notes).</span>
+<span class="sd">    device : str or torch.device, optional</span>
+<span class="sd">        Device of the n-length work.</span>
+<span class="sd">    dtype : torch.dtype, optional</span>
+<span class="sd">        Its floating dtype (float64 by default; float32 on MPS).</span>
+<span class="sd">    impacts_kw : dict, optional</span>
+<span class="sd">        Options of :func:`~torchspreg.impacts.spmultiplier` (``how``,</span>
+<span class="sd">        ``series``, ``probes``, ...); ``draws`` only for separate fits.</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    betas, vm, u, predy</span>
+<span class="sd">        Coefficients, covariance, residuals and structural predictions.</span>
+<span class="sd">    rho : numpy.ndarray</span>
+<span class="sd">        Global ``rho``, shape (1,); with pooled ``regime_lag_sep``, one per</span>
+<span class="sd">        regime. Not set when the regimes are fitted separately.</span>
+<span class="sd">    predy_e, e_pred : numpy.ndarray, shape (n, 1)</span>
+<span class="sd">        Reduced-form predictions and their errors.</span>
+<span class="sd">    pr2, pr2_e : float</span>
+<span class="sd">        Pseudo and spatial pseudo R-squared. Not set when the regimes are</span>
+<span class="sd">        fitted separately; ``pr2_e`` also not when :math:`|\rho| \ge 1`.</span>
+<span class="sd">    chow : Chow</span>
+<span class="sd">        Chow test.</span>
+<span class="sd">    ak_test, cfh_test : tuple of float</span>
+<span class="sd">        Anselin-Kelejian and common factor tests; per regime in ``multi``.</span>
+<span class="sd">        Only for some combinations of options, as in spreg.</span>
+<span class="sd">    sp_multipliers : dict</span>
+<span class="sd">        Multipliers by impacts method. Only for some combinations of options,</span>
+<span class="sd">        as in spreg.</span>
+<span class="sd">    multi : dict</span>
+<span class="sd">        Per-regime fits, each with ``rho``, ``w``, ``ak_test``, ``predy_e``,</span>
+<span class="sd">        ``sp_multipliers``, ... Only when the regimes are fitted separately.</span>
+<span class="sd">    regime_lag_sep, regime_err_sep, regimes_set, kr, kf, kryd, nr</span>
+<span class="sd">        As in spreg.</span>
+<span class="sd">    summary, output</span>
+<span class="sd">        spreg-formatted summary and coefficient table.</span>
+<span class="sd">    title : str</span>
+<span class="sd">        Model title. Not set when the regimes are fitted separately.</span>
+<span class="sd">    torch_fit : RegimeTSLSFit</span>
+<span class="sd">        The torch result.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import geopandas as gpd, libpysal</span>
+<span class="sd">    &gt;&gt;&gt; from libpysal.graph import Graph</span>
+<span class="sd">    &gt;&gt;&gt; gdf = gpd.read_file(libpysal.examples.get_path("columbus.shp"))</span>
+<span class="sd">    &gt;&gt;&gt; w = Graph.build_contiguity(gdf, rook=False).transform("r")</span>
+<span class="sd">    &gt;&gt;&gt; reg = GM_Lag_Regimes(gdf[["HOVAL"]], gdf[["INC", "CRIME"]],</span>
+<span class="sd">    ...                      gdf["NSA"].tolist(), w=w)</span>
+<span class="sd">    &gt;&gt;&gt; reg.name_z[-1], round(float(reg.rho[0]), 4)</span>
+<span class="sd">    ('_Global_W_HOVAL', 0.0262)</span>
+
+<span class="sd">    A ``rho`` per regime (one fit per regime):</span>
+
+<span class="sd">    &gt;&gt;&gt; sep = GM_Lag_Regimes(gdf[["HOVAL"]], gdf[["INC", "CRIME"]],</span>
+<span class="sd">    ...                      gdf["NSA"].tolist(), w=w, regime_lag_sep=True)</span>
+<span class="sd">    &gt;&gt;&gt; [round(float(sep.multi[r].rho[0]), 4) for r in sep.regimes_set]</span>
+<span class="sd">    [-0.067, 0.3941]</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">y</span><span class="p">,</span>
+        <span class="n">x</span><span class="p">,</span>
+        <span class="n">regimes</span><span class="p">,</span>
+        <span class="n">yend</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">q</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">w</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">w_lags</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+        <span class="n">slx_lags</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+        <span class="n">slx_vars</span><span class="o">=</span><span class="s2">"all"</span><span class="p">,</span>
+        <span class="n">lag_q</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">robust</span><span class="o">=</span><span class="s2">"white"</span><span class="p">,</span>
+        <span class="n">gwk</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">sig2n_k</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">spat_diag</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">spat_impacts</span><span class="o">=</span><span class="s2">"simple"</span><span class="p">,</span>
+        <span class="n">constant_regi</span><span class="o">=</span><span class="s2">"many"</span><span class="p">,</span>
+        <span class="n">cols2regi</span><span class="o">=</span><span class="s2">"all"</span><span class="p">,</span>
+        <span class="n">regime_lag_sep</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">regime_err_sep</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">cores</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>  <span class="c1"># noqa: ARG002</span>
+        <span class="n">vm</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">name_y</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">name_x</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">name_yend</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">name_q</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">name_regimes</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">name_w</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">name_gwk</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">name_ds</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">latex</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">hard_bound</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">spreg_compat</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">dtype</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">impacts_kw</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="n">U</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">USER</span>  <span class="c1"># noqa: N806</span>
+        <span class="n">compat</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compat</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">spreg_compat</span><span class="p">)</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="n">U</span><span class="o">.</span><span class="n">check_arrays</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
+        <span class="n">y</span><span class="p">,</span> <span class="n">name_y</span> <span class="o">=</span> <span class="n">U</span><span class="o">.</span><span class="n">check_y</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">name_y</span><span class="p">)</span>
+        <span class="n">yend</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">name_yend</span><span class="p">,</span> <span class="n">name_q</span> <span class="o">=</span> <span class="n">U</span><span class="o">.</span><span class="n">check_endog</span><span class="p">([</span><span class="n">yend</span><span class="p">,</span> <span class="n">q</span><span class="p">],</span> <span class="p">[</span><span class="n">name_yend</span><span class="p">,</span> <span class="n">name_q</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">w</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"A weights matrix w must be provided for this model."</span><span class="p">)</span>
+        <span class="n">op</span> <span class="o">=</span> <span class="n">as_operator</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="n">n</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">)</span>
+        <span class="n">device</span><span class="p">,</span> <span class="n">dtype</span> <span class="o">=</span> <span class="n">op</span><span class="o">.</span><span class="n">device</span><span class="p">,</span> <span class="n">op</span><span class="o">.</span><span class="n">dtype</span>
+        <span class="n">check_robust</span><span class="p">(</span><span class="n">robust</span><span class="p">,</span> <span class="n">gwk</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">device</span><span class="p">,</span> <span class="n">dtype</span><span class="p">)</span>
+        <span class="n">robust</span> <span class="o">=</span> <span class="n">robust</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="k">if</span> <span class="n">robust</span> <span class="k">else</span> <span class="n">robust</span>
+        <span class="k">if</span> <span class="n">regime_lag_sep</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">regime_err_sep</span><span class="p">:</span>
+            <span class="n">C</span><span class="o">.</span><span class="n">set_warn</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">_SEP_WARN</span><span class="p">)</span>
+            <span class="n">regime_err_sep</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="k">if</span> <span class="n">regime_err_sep</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">regime_lag_sep</span><span class="p">:</span>
+            <span class="n">C</span><span class="o">.</span><span class="n">set_warn</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">_GROUPWISE_WARN</span><span class="p">)</span>
+            <span class="n">regime_err_sep</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="k">if</span> <span class="n">robust</span> <span class="o">==</span> <span class="s2">"hac"</span> <span class="ow">and</span> <span class="n">regime_err_sep</span><span class="p">:</span>
+            <span class="n">C</span><span class="o">.</span><span class="n">set_warn</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">_HAC_WARN</span><span class="p">)</span>
+            <span class="n">regime_err_sep</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="n">spat_diag</span><span class="p">,</span> <span class="n">warn</span> <span class="o">=</span> <span class="n">U</span><span class="o">.</span><span class="n">check_spat_diag</span><span class="p">(</span>
+            <span class="n">spat_diag</span><span class="o">=</span><span class="n">spat_diag</span><span class="p">,</span> <span class="n">w</span><span class="o">=</span><span class="n">w</span><span class="p">,</span> <span class="n">robust</span><span class="o">=</span><span class="n">robust</span><span class="p">,</span> <span class="n">slx_lags</span><span class="o">=</span><span class="n">slx_lags</span>
+        <span class="p">)</span>
+        <span class="n">C</span><span class="o">.</span><span class="n">set_warn</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">warn</span><span class="p">)</span>
+        <span class="n">x_constant</span><span class="p">,</span> <span class="n">name_x</span><span class="p">,</span> <span class="n">warn</span> <span class="o">=</span> <span class="n">U</span><span class="o">.</span><span class="n">check_constant</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">name_x</span><span class="p">,</span> <span class="n">just_rem</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">C</span><span class="o">.</span><span class="n">set_warn</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">warn</span><span class="p">)</span>
+        <span class="n">name_x</span> <span class="o">=</span> <span class="n">U</span><span class="o">.</span><span class="n">set_name_x</span><span class="p">(</span><span class="n">name_x</span><span class="p">,</span> <span class="n">x_constant</span><span class="p">,</span> <span class="n">constant</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">name_y</span> <span class="o">=</span> <span class="n">U</span><span class="o">.</span><span class="n">set_name_y</span><span class="p">(</span><span class="n">name_y</span><span class="p">)</span>
+        <span class="n">name_yend</span> <span class="o">=</span> <span class="n">U</span><span class="o">.</span><span class="n">set_name_yend</span><span class="p">(</span><span class="n">name_yend</span><span class="p">,</span> <span class="n">yend</span><span class="p">)</span>
+        <span class="n">name_q</span> <span class="o">=</span> <span class="n">U</span><span class="o">.</span><span class="n">set_name_q</span><span class="p">(</span><span class="n">name_q</span><span class="p">,</span> <span class="n">q</span><span class="p">)</span>
+        <span class="n">regimes</span><span class="p">,</span> <span class="n">name_regimes</span> <span class="o">=</span> <span class="n">R</span><span class="o">.</span><span class="n">check_reg_list</span><span class="p">(</span><span class="n">regimes</span><span class="p">,</span> <span class="n">name_regimes</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">name_regimes</span> <span class="o">=</span> <span class="n">U</span><span class="o">.</span><span class="n">set_name_ds</span><span class="p">(</span><span class="n">name_regimes</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">constant_regi</span> <span class="o">=</span> <span class="n">constant_regi</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">slx_vars</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+            <span class="n">slx_vars</span> <span class="o">=</span> <span class="n">slx_vars</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+        <span class="n">mask</span> <span class="o">=</span> <span class="n">_check_slx</span><span class="p">(</span><span class="n">slx_lags</span><span class="p">,</span> <span class="n">slx_vars</span><span class="p">,</span> <span class="n">x_constant</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+
+        <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+            <span class="n">t</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
+                <span class="n">y</span><span class="o">=</span><span class="n">_dev</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">op</span><span class="p">),</span>
+                <span class="n">x</span><span class="o">=</span><span class="n">_dev</span><span class="p">(</span><span class="n">x_constant</span><span class="p">,</span> <span class="n">op</span><span class="p">),</span>
+                <span class="n">yend</span><span class="o">=</span><span class="kc">None</span> <span class="k">if</span> <span class="n">yend</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_dev</span><span class="p">(</span><span class="n">yend</span><span class="p">,</span> <span class="n">op</span><span class="p">),</span>
+                <span class="n">q</span><span class="o">=</span><span class="kc">None</span> <span class="k">if</span> <span class="n">q</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_dev</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">op</span><span class="p">),</span>
+            <span class="p">)</span>
+        <span class="n">endog</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># spreg's [yend, W y] and [q, instruments] from the full W</span>
+        <span class="n">name_slx</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">base</span> <span class="o">=</span> <span class="n">t</span><span class="p">[</span><span class="s2">"x"</span><span class="p">]</span>  <span class="c1"># what the instruments lag</span>
+        <span class="n">kstar</span> <span class="o">=</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">yend</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">yend</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">slx_lags</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+                <span class="k">if</span> <span class="n">compat</span><span class="p">:</span>
+                    <span class="o">*</span><span class="n">endog</span><span class="p">,</span> <span class="n">wx</span> <span class="o">=</span> <span class="n">set_endog</span><span class="p">(</span>
+                        <span class="n">op</span><span class="p">,</span> <span class="n">t</span><span class="p">[</span><span class="s2">"y"</span><span class="p">],</span> <span class="n">t</span><span class="p">[</span><span class="s2">"x"</span><span class="p">],</span> <span class="n">t</span><span class="p">[</span><span class="s2">"yend"</span><span class="p">],</span> <span class="n">t</span><span class="p">[</span><span class="s2">"q"</span><span class="p">],</span> <span class="n">w_lags</span><span class="p">,</span> <span class="n">lag_q</span><span class="p">,</span>
+                        <span class="n">slx_lags</span><span class="p">,</span> <span class="n">slx_vars</span><span class="p">,</span> <span class="n">spreg_compat</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                    <span class="p">)</span>  <span class="c1"># fmt: skip</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">lags</span> <span class="o">=</span> <span class="n">_lags</span><span class="p">(</span><span class="n">op</span><span class="p">,</span> <span class="n">t</span><span class="p">[</span><span class="s2">"x"</span><span class="p">],</span> <span class="n">slx_lags</span><span class="p">)</span>
+                    <span class="n">base</span><span class="p">,</span> <span class="n">wx</span> <span class="o">=</span> <span class="n">lags</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">(</span><span class="n">lags</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="n">mask</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                        <span class="n">keep</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">mask</span><span class="p">,</span> <span class="nb">bool</span><span class="p">),</span> <span class="n">slx_lags</span><span class="p">)</span>
+                        <span class="n">wx</span> <span class="o">=</span> <span class="n">wx</span><span class="p">[:,</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">keep</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">wx</span><span class="o">.</span><span class="n">device</span><span class="p">)]</span>
+            <span class="n">C</span><span class="o">.</span><span class="n">set_warn</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">_SLX_WARN</span><span class="p">)</span>
+            <span class="n">x_constant</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">([</span><span class="n">x_constant</span><span class="p">,</span> <span class="n">as_cpu64</span><span class="p">(</span><span class="n">wx</span><span class="p">)])</span>
+            <span class="n">name_slx</span> <span class="o">=</span> <span class="n">U</span><span class="o">.</span><span class="n">set_name_spatial_lags</span><span class="p">(</span><span class="n">name_x</span><span class="p">,</span> <span class="n">slx_lags</span><span class="p">,</span> <span class="n">slx_vars</span><span class="o">=</span><span class="n">slx_vars</span><span class="p">)</span>
+            <span class="n">it</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">(</span><span class="n">name_slx</span><span class="p">)</span>
+            <span class="n">flags</span> <span class="o">=</span> <span class="n">mask</span> <span class="k">if</span> <span class="n">mask</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">(</span><span class="s2">"all"</span> <span class="k">if</span> <span class="n">compat</span> <span class="k">else</span> <span class="n">name_x</span><span class="p">)</span>
+            <span class="c1"># spreg zips with the string "all": three names at most</span>
+            <span class="n">pairs</span> <span class="o">=</span> <span class="nb">zip</span><span class="p">(</span><span class="n">name_x</span><span class="p">,</span> <span class="n">flags</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+            <span class="n">name_q_temp</span> <span class="o">=</span> <span class="p">[</span><span class="nb">next</span><span class="p">(</span><span class="n">it</span><span class="p">)</span> <span class="k">if</span> <span class="n">k</span> <span class="k">else</span> <span class="n">nm</span> <span class="k">for</span> <span class="n">nm</span><span class="p">,</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">pairs</span><span class="p">]</span>
+            <span class="n">name_q</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span>
+                <span class="n">U</span><span class="o">.</span><span class="n">set_name_q_sp</span><span class="p">(</span><span class="n">name_q_temp</span><span class="p">,</span> <span class="n">w_lags</span><span class="p">,</span> <span class="n">name_q</span><span class="p">,</span> <span class="n">lag_q</span><span class="p">,</span> <span class="n">force_all</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+            <span class="p">)</span>
+            <span class="n">name_x</span> <span class="o">=</span> <span class="n">name_x</span> <span class="o">+</span> <span class="n">name_slx</span>
+            <span class="c1"># spreg checks the list against [yend, W y]; 'all' drops W y</span>
+            <span class="n">ye</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="n">kstar</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span> <span class="k">if</span> <span class="n">compat</span> <span class="k">else</span> <span class="n">yend</span>
+            <span class="n">c2r</span> <span class="o">=</span> <span class="n">R</span><span class="o">.</span><span class="n">check_cols2regi</span><span class="p">(</span><span class="n">constant_regi</span><span class="p">,</span> <span class="n">cols2regi</span><span class="p">,</span> <span class="n">x_constant</span><span class="p">,</span> <span class="n">ye</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">compat</span> <span class="ow">and</span> <span class="n">cols2regi</span> <span class="o">==</span> <span class="s2">"all"</span><span class="p">:</span>
+                <span class="n">c2r</span> <span class="o">=</span> <span class="n">c2r</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">name_q</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span>
+                <span class="n">U</span><span class="o">.</span><span class="n">set_name_q_sp</span><span class="p">(</span><span class="n">name_x</span><span class="p">,</span> <span class="n">w_lags</span><span class="p">,</span> <span class="n">name_q</span><span class="p">,</span> <span class="n">lag_q</span><span class="p">,</span> <span class="n">force_all</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+            <span class="p">)</span>
+            <span class="n">c2r</span> <span class="o">=</span> <span class="n">R</span><span class="o">.</span><span class="n">check_cols2regi</span><span class="p">(</span><span class="n">constant_regi</span><span class="p">,</span> <span class="n">cols2regi</span><span class="p">,</span> <span class="n">x_constant</span><span class="p">,</span> <span class="n">yend</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">n</span> <span class="o">=</span> <span class="n">n</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">cols2regi</span> <span class="o">=</span> <span class="n">c2r</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">regimes_set</span><span class="p">,</span> <span class="n">index</span> <span class="o">=</span> <span class="n">R</span><span class="o">.</span><span class="n">regime_index</span><span class="p">(</span><span class="n">regimes</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">regimes</span> <span class="o">=</span> <span class="n">regimes</span>
+        <span class="n">R</span><span class="o">.</span><span class="n">check_regimes</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">regimes_set</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">x_constant</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">regime_err_sep</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">regime_lag_sep</span> <span class="o">=</span> <span class="n">regime_err_sep</span><span class="p">,</span> <span class="n">regime_lag_sep</span>
+        <span class="n">w_i</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">regime_lag_sep</span><span class="p">:</span>
+            <span class="n">c2r</span> <span class="o">+=</span> <span class="p">[</span><span class="kc">True</span><span class="p">]</span>
+            <span class="n">w_i</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">warn</span> <span class="o">=</span> <span class="n">R</span><span class="o">.</span><span class="n">w_regimes</span><span class="p">(</span>
+                <span class="n">op</span><span class="p">,</span> <span class="n">regimes</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">regimes_set</span><span class="p">,</span>
+                <span class="n">transform</span><span class="o">=</span><span class="n">R</span><span class="o">.</span><span class="n">_spreg_transform</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">op</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span> <span class="n">min_n</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">c2r</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span>
+            <span class="p">)</span>  <span class="c1"># fmt: skip</span>
+            <span class="n">C</span><span class="o">.</span><span class="n">set_warn</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">warn</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">c2r</span> <span class="o">+=</span> <span class="p">[</span><span class="kc">False</span><span class="p">]</span>
+        <span class="n">args</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
+            <span class="n">y</span><span class="o">=</span><span class="n">y</span><span class="p">,</span> <span class="n">x_constant</span><span class="o">=</span><span class="n">x_constant</span><span class="p">,</span> <span class="n">t</span><span class="o">=</span><span class="n">t</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="n">base</span><span class="p">,</span> <span class="n">endog</span><span class="o">=</span><span class="n">endog</span><span class="p">,</span> <span class="n">op</span><span class="o">=</span><span class="n">op</span><span class="p">,</span>
+            <span class="n">w_i</span><span class="o">=</span><span class="n">w_i</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">index</span><span class="p">,</span> <span class="n">w_lags</span><span class="o">=</span><span class="n">w_lags</span><span class="p">,</span> <span class="n">lag_q</span><span class="o">=</span><span class="n">lag_q</span><span class="p">,</span> <span class="n">slx_lags</span><span class="o">=</span><span class="n">slx_lags</span><span class="p">,</span>
+            <span class="n">slx_vars</span><span class="o">=</span><span class="n">slx_vars</span><span class="p">,</span> <span class="n">robust</span><span class="o">=</span><span class="n">robust</span><span class="p">,</span> <span class="n">sig2n_k</span><span class="o">=</span><span class="n">sig2n_k</span><span class="p">,</span> <span class="n">spat_diag</span><span class="o">=</span><span class="n">spat_diag</span><span class="p">,</span>
+            <span class="n">spat_impacts</span><span class="o">=</span><span class="n">spat_impacts</span><span class="p">,</span> <span class="n">vm</span><span class="o">=</span><span class="n">vm</span><span class="p">,</span> <span class="n">latex</span><span class="o">=</span><span class="n">latex</span><span class="p">,</span> <span class="n">hard_bound</span><span class="o">=</span><span class="n">hard_bound</span><span class="p">,</span>
+            <span class="n">impacts_kw</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">impacts_kw</span> <span class="ow">or</span> <span class="p">{}),</span> <span class="n">name_y</span><span class="o">=</span><span class="n">name_y</span><span class="p">,</span> <span class="n">name_x</span><span class="o">=</span><span class="n">name_x</span><span class="p">,</span>
+            <span class="n">name_yend</span><span class="o">=</span><span class="n">name_yend</span><span class="p">,</span> <span class="n">name_q</span><span class="o">=</span><span class="n">name_q</span><span class="p">,</span> <span class="n">name_w</span><span class="o">=</span><span class="n">name_w</span><span class="p">,</span> <span class="n">name_gwk</span><span class="o">=</span><span class="n">name_gwk</span><span class="p">,</span>
+            <span class="n">name_ds</span><span class="o">=</span><span class="n">name_ds</span><span class="p">,</span> <span class="n">gwk</span><span class="o">=</span><span class="n">gwk</span><span class="p">,</span> <span class="n">name_slx</span><span class="o">=</span><span class="n">name_slx</span><span class="p">,</span> <span class="n">w</span><span class="o">=</span><span class="n">w</span><span class="p">,</span>
+        <span class="p">)</span>  <span class="c1"># fmt: skip</span>
+        <span class="k">if</span> <span class="n">regime_err_sep</span> <span class="ow">and</span> <span class="nb">set</span><span class="p">(</span><span class="n">c2r</span><span class="p">)</span> <span class="o">==</span> <span class="p">{</span><span class="kc">True</span><span class="p">}</span> <span class="ow">and</span> <span class="n">constant_regi</span> <span class="o">==</span> <span class="s2">"many"</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_fit_multi</span><span class="p">(</span><span class="o">**</span><span class="n">args</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_fit_pooled</span><span class="p">(</span><span class="n">c2r</span><span class="p">,</span> <span class="n">regime_err_sep</span><span class="p">,</span> <span class="n">name_regimes</span><span class="p">,</span> <span class="o">**</span><span class="n">args</span><span class="p">)</span>
+
+    <span class="c1"># -- instruments -------------------------------------------------------------</span>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_endog</span><span class="p">(</span><span class="n">op_lag</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">endog</span><span class="p">,</span> <span class="n">w_lags</span><span class="p">,</span> <span class="n">lag_q</span><span class="p">,</span> <span class="n">slx_lags</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""``[yend, W y]`` and the instruments; spreg's from the full W if given."""</span>
+        <span class="k">if</span> <span class="n">endog</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">slx_lags</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">endog</span>
+        <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+            <span class="n">yend2</span><span class="p">,</span> <span class="n">q2</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">set_endog</span><span class="p">(</span>
+                <span class="n">op_lag</span><span class="p">,</span> <span class="n">t</span><span class="p">[</span><span class="s2">"y"</span><span class="p">],</span> <span class="n">x</span><span class="p">,</span> <span class="n">t</span><span class="p">[</span><span class="s2">"yend"</span><span class="p">],</span> <span class="n">t</span><span class="p">[</span><span class="s2">"q"</span><span class="p">],</span> <span class="n">w_lags</span><span class="p">,</span> <span class="n">lag_q</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="n">yend2</span><span class="p">,</span> <span class="n">q2</span>
+
+    <span class="c1"># -- one pooled regression ---------------------------------------------------</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_fit_pooled</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">c2r</span><span class="p">,</span> <span class="n">regime_err_sep</span><span class="p">,</span> <span class="n">name_regimes</span><span class="p">,</span> <span class="o">**</span><span class="n">a</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">op</span><span class="p">,</span> <span class="n">w_i</span><span class="p">,</span> <span class="n">compat</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="s2">"op"</span><span class="p">],</span> <span class="n">a</span><span class="p">[</span><span class="s2">"w_i"</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compat</span>
+        <span class="n">lag_sep</span> <span class="o">=</span> <span class="n">w_i</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="n">op_lag</span> <span class="o">=</span> <span class="n">_union</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="s2">"w"</span><span class="p">],</span> <span class="n">op</span><span class="p">,</span> <span class="n">w_i</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">regimes_set</span><span class="p">)</span> <span class="k">if</span> <span class="n">lag_sep</span> <span class="k">else</span> <span class="n">op</span>
+        <span class="n">yend2</span><span class="p">,</span> <span class="n">q2</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_endog</span><span class="p">(</span>
+            <span class="n">op_lag</span><span class="p">,</span> <span class="n">a</span><span class="p">[</span><span class="s2">"t"</span><span class="p">],</span> <span class="n">a</span><span class="p">[</span><span class="s2">"base"</span><span class="p">],</span> <span class="n">a</span><span class="p">[</span><span class="s2">"endog"</span><span class="p">],</span> <span class="n">a</span><span class="p">[</span><span class="s2">"w_lags"</span><span class="p">],</span> <span class="n">a</span><span class="p">[</span><span class="s2">"lag_q"</span><span class="p">],</span>
+            <span class="n">a</span><span class="p">[</span><span class="s2">"slx_lags"</span><span class="p">],</span>
+        <span class="p">)</span>  <span class="c1"># fmt: skip</span>
+        <span class="n">name_yend</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="s2">"name_yend"</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="n">C</span><span class="o">.</span><span class="n">USER</span><span class="o">.</span><span class="n">set_name_yend_sp</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="s2">"name_y"</span><span class="p">])]</span>
+        <span class="n">TSLS_Regimes</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="bp">self</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="n">a</span><span class="p">[</span><span class="s2">"y"</span><span class="p">],</span> <span class="n">x</span><span class="o">=</span><span class="n">a</span><span class="p">[</span><span class="s2">"x_constant"</span><span class="p">],</span> <span class="n">yend</span><span class="o">=</span><span class="n">as_cpu64</span><span class="p">(</span><span class="n">yend2</span><span class="p">),</span> <span class="n">q</span><span class="o">=</span><span class="n">as_cpu64</span><span class="p">(</span><span class="n">q2</span><span class="p">),</span>
+            <span class="n">regimes</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">regimes</span><span class="p">,</span> <span class="n">w</span><span class="o">=</span><span class="n">op_lag</span><span class="p">,</span> <span class="n">robust</span><span class="o">=</span><span class="n">a</span><span class="p">[</span><span class="s2">"robust"</span><span class="p">],</span> <span class="n">gwk</span><span class="o">=</span><span class="n">a</span><span class="p">[</span><span class="s2">"gwk"</span><span class="p">],</span>
+            <span class="n">sig2n_k</span><span class="o">=</span><span class="n">a</span><span class="p">[</span><span class="s2">"sig2n_k"</span><span class="p">],</span> <span class="n">spat_diag</span><span class="o">=</span><span class="n">a</span><span class="p">[</span><span class="s2">"spat_diag"</span><span class="p">],</span> <span class="n">vm</span><span class="o">=</span><span class="n">a</span><span class="p">[</span><span class="s2">"vm"</span><span class="p">],</span>
+            <span class="n">constant_regi</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">constant_regi</span><span class="p">,</span> <span class="n">cols2regi</span><span class="o">=</span><span class="n">c2r</span><span class="p">,</span>
+            <span class="n">regime_err_sep</span><span class="o">=</span><span class="n">regime_err_sep</span><span class="p">,</span> <span class="n">name_y</span><span class="o">=</span><span class="n">a</span><span class="p">[</span><span class="s2">"name_y"</span><span class="p">],</span> <span class="n">name_x</span><span class="o">=</span><span class="n">a</span><span class="p">[</span><span class="s2">"name_x"</span><span class="p">],</span>
+            <span class="n">name_yend</span><span class="o">=</span><span class="n">name_yend</span><span class="p">,</span> <span class="n">name_q</span><span class="o">=</span><span class="n">a</span><span class="p">[</span><span class="s2">"name_q"</span><span class="p">],</span> <span class="n">name_regimes</span><span class="o">=</span><span class="n">name_regimes</span><span class="p">,</span>
+            <span class="n">name_w</span><span class="o">=</span><span class="n">a</span><span class="p">[</span><span class="s2">"name_w"</span><span class="p">],</span> <span class="n">name_gwk</span><span class="o">=</span><span class="n">a</span><span class="p">[</span><span class="s2">"name_gwk"</span><span class="p">],</span> <span class="n">name_ds</span><span class="o">=</span><span class="n">a</span><span class="p">[</span><span class="s2">"name_ds"</span><span class="p">],</span>
+            <span class="n">summ</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">spreg_compat</span><span class="o">=</span><span class="n">compat</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">op</span><span class="o">.</span><span class="n">device</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">op</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span>
+        <span class="p">)</span>  <span class="c1"># fmt: skip</span>
+        <span class="n">wy</span> <span class="o">=</span> <span class="n">yend2</span><span class="p">[:,</span> <span class="o">-</span><span class="mi">1</span><span class="p">:]</span>
+        <span class="n">design</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">torch_fit</span><span class="o">.</span><span class="n">design</span>
+        <span class="n">jy</span> <span class="o">=</span> <span class="n">design</span><span class="o">.</span><span class="n">p</span> <span class="o">-</span> <span class="mi">1</span>  <span class="c1"># base column of W y</span>
+        <span class="n">cols</span> <span class="o">=</span> <span class="n">design</span><span class="o">.</span><span class="n">cols</span>
+        <span class="k">if</span> <span class="n">lag_sep</span><span class="p">:</span>
+            <span class="n">pos</span> <span class="o">=</span> <span class="p">[</span>
+                <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">((</span><span class="n">cols</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">jy</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">cols</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="n">k</span><span class="p">))[</span><span class="mi">0</span><span class="p">])</span>
+                <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">design</span><span class="o">.</span><span class="n">nr</span><span class="p">)</span>
+            <span class="p">]</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_rho_by_regime</span><span class="p">(</span><span class="n">pos</span><span class="p">,</span> <span class="n">w_i</span><span class="p">,</span> <span class="n">wy</span><span class="p">,</span> <span class="n">a</span><span class="p">[</span><span class="s2">"hard_bound"</span><span class="p">])</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">rho</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">betas</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">output</span><span class="o">.</span><span class="n">iat</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">output</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">get_loc</span><span class="p">(</span><span class="s2">"var_type"</span><span class="p">)]</span> <span class="o">=</span> <span class="s2">"rho"</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">predy_e</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">e_pred</span><span class="p">,</span> <span class="n">warn</span> <span class="o">=</span> <span class="n">sp_att</span><span class="p">(</span>
+                <span class="n">op</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">y</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">predy</span><span class="p">,</span> <span class="n">wy</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">rho</span><span class="p">,</span> <span class="n">hard_bound</span><span class="o">=</span><span class="n">a</span><span class="p">[</span><span class="s2">"hard_bound"</span><span class="p">]</span>
+            <span class="p">)</span>
+            <span class="n">C</span><span class="o">.</span><span class="n">set_warn</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">warn</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">regime_lag_sep</span> <span class="o">=</span> <span class="n">lag_sep</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">title</span> <span class="o">=</span> <span class="s2">"SPATIAL "</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">title</span>
+        <span class="n">slx_lags</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="s2">"slx_lags"</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">slx_lags</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_label_wx</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="s2">"name_slx"</span><span class="p">],</span> <span class="n">slx_lags</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">title</span> <span class="o">=</span> <span class="s2">" SPATIAL 2SLS WITH SLX (SPATIAL DURBIN MODEL) - REGIMES"</span>
+        <span class="n">top</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pr2_e</span><span class="p">(</span><span class="n">lag_sep</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">compat</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">other_top</span> <span class="o">=</span> <span class="n">top</span> <span class="o">+</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"other_top"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">slx_lags</span> <span class="o">=</span> <span class="n">slx_lags</span>
+        <span class="n">diag_out</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">a</span><span class="p">[</span><span class="s2">"spat_diag"</span><span class="p">]:</span>
+            <span class="n">ak</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">torch_fit</span><span class="o">.</span><span class="n">ak_test</span><span class="p">(</span><span class="n">op_lag</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">utu</span><span class="p">)</span>
+            <span class="n">diag_out</span> <span class="o">=</span> <span class="n">_diag_out</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ak</span><span class="p">,</span> <span class="n">a</span><span class="p">[</span><span class="s2">"slx_vars"</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">a</span><span class="p">[</span><span class="s2">"spat_impacts"</span><span class="p">]:</span>
+            <span class="k">if</span> <span class="n">lag_sep</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">compat</span><span class="p">:</span>
+                <span class="n">ops</span> <span class="o">=</span> <span class="p">[</span><span class="n">w_i</span><span class="p">[</span><span class="n">r</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">regimes_set</span><span class="p">]</span>
+                <span class="n">rhos</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">rho</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">ops</span><span class="p">,</span> <span class="n">rhos</span> <span class="o">=</span> <span class="p">[</span><span class="n">op_lag</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">rho</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()[:</span><span class="mi">1</span><span class="p">]</span>
+            <span class="n">text</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pooled_impacts</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="s2">"spat_impacts"</span><span class="p">],</span> <span class="n">ops</span><span class="p">,</span> <span class="n">rhos</span><span class="p">,</span> <span class="n">a</span><span class="p">[</span><span class="s2">"impacts_kw"</span><span class="p">])</span>
+            <span class="n">diag_out</span> <span class="o">=</span> <span class="n">text</span> <span class="k">if</span> <span class="n">diag_out</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">diag_out</span> <span class="o">+</span> <span class="n">text</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_summarize</span><span class="p">(</span>
+            <span class="n">vm</span><span class="o">=</span><span class="n">a</span><span class="p">[</span><span class="s2">"vm"</span><span class="p">],</span> <span class="n">robust</span><span class="o">=</span><span class="n">a</span><span class="p">[</span><span class="s2">"robust"</span><span class="p">],</span> <span class="n">other_end</span><span class="o">=</span><span class="n">diag_out</span><span class="p">,</span> <span class="n">latex</span><span class="o">=</span><span class="n">a</span><span class="p">[</span><span class="s2">"latex"</span><span class="p">]</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_rho_by_regime</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pos</span><span class="p">,</span> <span class="n">w_i</span><span class="p">,</span> <span class="n">wy</span><span class="p">,</span> <span class="n">hard_bound</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Per-regime ``rho`` and ``predy_e`` (spreg's ``sp_att_reg``)."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">predy_e</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">n</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">e_pred</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">n</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+        <span class="n">ids_all</span> <span class="o">=</span> <span class="n">R</span><span class="o">.</span><span class="n">_regime_ids</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">torch_fit</span><span class="o">.</span><span class="n">design</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">regimes_set</span><span class="p">))</span>
+        <span class="n">warns</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">regimes_set</span><span class="p">):</span>
+            <span class="n">ids</span> <span class="o">=</span> <span class="n">ids_all</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+            <span class="n">rho</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">betas</span><span class="p">[</span><span class="n">pos</span><span class="p">[</span><span class="n">k</span><span class="p">]]</span>
+            <span class="n">sel</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">wy</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
+            <span class="n">pe</span><span class="p">,</span> <span class="n">ep</span><span class="p">,</span> <span class="n">warn</span> <span class="o">=</span> <span class="n">sp_att</span><span class="p">(</span>
+                <span class="n">w_i</span><span class="p">[</span><span class="n">r</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">y</span><span class="p">[</span><span class="n">ids</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">predy</span><span class="p">[</span><span class="n">ids</span><span class="p">],</span> <span class="n">wy</span><span class="p">[</span><span class="n">sel</span><span class="p">],</span> <span class="n">rho</span><span class="p">,</span>
+                <span class="n">hard_bound</span><span class="o">=</span><span class="n">hard_bound</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compat</span><span class="p">,</span>
+            <span class="p">)</span>  <span class="c1"># fmt: skip</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">predy_e</span><span class="p">[</span><span class="n">ids</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">e_pred</span><span class="p">[</span><span class="n">ids</span><span class="p">]</span> <span class="o">=</span> <span class="n">pe</span><span class="p">,</span> <span class="n">ep</span>
+            <span class="n">warns</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">warn</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compat</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">rho</span> <span class="o">=</span> <span class="n">rho</span>  <span class="c1"># spreg keeps the last regime's</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">rho</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">betas</span><span class="p">[</span><span class="n">pos</span><span class="p">]</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+            <span class="k">for</span> <span class="n">warn</span> <span class="ow">in</span> <span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">wn</span> <span class="k">for</span> <span class="n">wn</span> <span class="ow">in</span> <span class="n">warns</span> <span class="k">if</span> <span class="n">wn</span><span class="p">):</span>
+                <span class="n">C</span><span class="o">.</span><span class="n">set_warn</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">warn</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_label_wx</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name_slx</span><span class="p">,</span> <span class="n">slx_lags</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Mark the SLX rows of ``output`` as ``wx``."""</span>
+        <span class="n">o</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">output</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compat</span><span class="p">:</span>  <span class="c1"># spreg's count per regime</span>
+            <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">regimes_set</span><span class="p">:</span>
+                <span class="n">r_out</span> <span class="o">=</span> <span class="n">o</span><span class="p">[(</span><span class="n">o</span><span class="p">[</span><span class="s2">"regime"</span><span class="p">]</span> <span class="o">==</span> <span class="nb">str</span><span class="p">(</span><span class="n">m</span><span class="p">))</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">o</span><span class="p">[</span><span class="s2">"var_type"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"o"</span><span class="p">]))]</span>
+                <span class="n">wx_index</span> <span class="o">=</span> <span class="n">r_out</span><span class="o">.</span><span class="n">index</span><span class="p">[</span>
+                    <span class="o">-</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">r_out</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">//</span> <span class="p">(</span><span class="n">slx_lags</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span> <span class="o">*</span> <span class="n">slx_lags</span> <span class="p">:</span>
+                <span class="p">]</span>
+                <span class="n">o</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">wx_index</span><span class="p">,</span> <span class="s2">"var_type"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"wx"</span>
+            <span class="k">return</span>
+        <span class="n">lagged</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">name_slx</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">nm</span><span class="p">,</span> <span class="n">rg</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">o</span><span class="p">[</span><span class="s2">"var_names"</span><span class="p">],</span> <span class="n">o</span><span class="p">[</span><span class="s2">"regime"</span><span class="p">],</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)):</span>
+            <span class="k">if</span> <span class="n">o</span><span class="o">.</span><span class="n">at</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="s2">"var_type"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"x"</span> <span class="ow">and</span> <span class="n">nm</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">rg</span><span class="p">))</span> <span class="o">+</span> <span class="mi">1</span> <span class="p">:]</span> <span class="ow">in</span> <span class="n">lagged</span><span class="p">:</span>
+                <span class="n">o</span><span class="o">.</span><span class="n">at</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="s2">"var_type"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"wx"</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_pr2_e</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">by_regime</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Spatial pseudo R-squared line (spreg's ``_spat_pseudo_r2``)."""</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">by_regime</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">C</span><span class="o">.</span><span class="n">_spat_pseudo_r2</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">rho</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">):</span>
+            <span class="kn">from</span><span class="w"> </span><span class="nn">._output</span><span class="w"> </span><span class="kn">import</span> <span class="n">pr2_spatial</span>
+
+            <span class="bp">self</span><span class="o">.</span><span class="n">pr2_e</span> <span class="o">=</span> <span class="n">pr2_spatial</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+            <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'Spatial Pseudo R-squared'</span><span class="si">:</span><span class="s2">&lt;20s</span><span class="si">}</span><span class="s2">:  </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">pr2_e</span><span class="si">:</span><span class="s2">5.4f</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="k">return</span> <span class="n">_PR2_OMIT</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_pooled_impacts</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">spat_impacts</span><span class="p">,</span> <span class="n">ops</span><span class="p">,</span> <span class="n">rhos</span><span class="p">,</span> <span class="n">kw</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""spreg's ``_summary_impacts(..., regimes=True)``; sets ``sp_multipliers``."""</span>
+        <span class="k">if</span> <span class="n">kw</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"draws"</span><span class="p">,</span> <span class="mi">0</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"impacts draws are not available for pooled regimes"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">kw</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"durbin"</span><span class="p">,</span> <span class="s2">"spreg"</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">"spreg"</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"pooled regimes impacts use durbin='spreg'"</span><span class="p">)</span>
+        <span class="n">kw</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"_backend_cache"</span><span class="p">,</span> <span class="p">{})</span>
+        <span class="n">o</span><span class="p">,</span> <span class="n">slx_lags</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">output</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">slx_lags</span>
+        <span class="n">text</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">SPATIAL </span><span class="si">{</span><span class="s1">'DURBIN'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">slx_lags</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'LAG'</span><span class="si">}</span><span class="s2"> MODEL IMPACTS</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">rhos</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">1</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">sp_multipliers</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="k">return</span> <span class="n">text</span> <span class="o">+</span> <span class="n">_OMIT</span>
+        <span class="n">variables</span> <span class="o">=</span> <span class="n">o</span><span class="p">[</span><span class="n">o</span><span class="p">[</span><span class="s2">"var_type"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"x"</span><span class="p">]</span>
+        <span class="n">variables</span> <span class="o">=</span> <span class="n">variables</span><span class="p">[</span><span class="o">~</span><span class="n">variables</span><span class="p">[</span><span class="s2">"var_names"</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"_CONSTANT"</span><span class="p">)]</span>
+        <span class="n">names</span> <span class="o">=</span> <span class="n">variables</span><span class="p">[</span><span class="s2">"var_names"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+        <span class="n">by_regime</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">ops</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span>
+        <span class="k">if</span> <span class="n">by_regime</span><span class="p">:</span>
+            <span class="n">caches</span> <span class="o">=</span> <span class="p">[{}</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">ops</span><span class="p">]</span>
+            <span class="n">kw</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"_backend_cache"</span><span class="p">)</span>
+            <span class="n">beta</span><span class="p">,</span> <span class="n">theta</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_effects_by_name</span><span class="p">(</span><span class="n">variables</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">slx_lags</span><span class="p">)</span>
+            <span class="n">regi</span> <span class="o">=</span> <span class="n">variables</span><span class="p">[</span><span class="s2">"regime"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+            <span class="n">tags</span> <span class="o">=</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">regimes_set</span><span class="p">]</span>
+            <span class="n">counts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">op</span><span class="o">.</span><span class="n">n</span> <span class="k">for</span> <span class="n">op</span> <span class="ow">in</span> <span class="n">ops</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sp_multipliers</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">_methods</span><span class="p">(</span><span class="n">spat_impacts</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">m</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">I</span><span class="o">.</span><span class="n">METHODS</span><span class="p">:</span>
+                <span class="n">text</span> <span class="o">+=</span> <span class="s2">"Method '"</span> <span class="o">+</span> <span class="n">m</span> <span class="o">+</span> <span class="s2">"' not supported for spatial impacts.</span><span class="se">\n</span><span class="s2">"</span>
+                <span class="n">m</span> <span class="o">=</span> <span class="s2">"simple"</span>  <span class="c1"># noqa: PLW2901</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">by_regime</span><span class="p">:</span>
+                <span class="n">mult</span> <span class="o">=</span> <span class="n">I</span><span class="o">.</span><span class="n">spmultiplier</span><span class="p">(</span><span class="n">ops</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="nb">float</span><span class="p">(</span><span class="n">rhos</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">m</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">)</span>
+                <span class="n">text</span> <span class="o">+=</span> <span class="n">mult</span><span class="o">.</span><span class="n">warn</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">sp_multipliers</span><span class="p">[</span><span class="n">m</span><span class="p">]</span> <span class="o">=</span> <span class="n">_types</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">mult</span><span class="o">.</span><span class="n">adi</span><span class="p">,</span> <span class="n">mult</span><span class="o">.</span><span class="n">aii</span><span class="p">,</span> <span class="n">mult</span><span class="o">.</span><span class="n">ati</span><span class="p">)</span>
+                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compat</span><span class="p">:</span>
+                    <span class="n">spmult</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">adi</span><span class="o">=</span><span class="n">mult</span><span class="o">.</span><span class="n">adi</span><span class="p">,</span> <span class="n">aii</span><span class="o">=</span><span class="n">mult</span><span class="o">.</span><span class="n">aii</span><span class="p">,</span> <span class="n">ati</span><span class="o">=</span><span class="n">mult</span><span class="o">.</span><span class="n">ati</span><span class="p">)</span>
+                    <span class="n">eff</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">_sp_effects</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">variables</span><span class="p">,</span> <span class="n">spmult</span><span class="p">,</span> <span class="n">slx_lags</span><span class="p">,</span> <span class="s2">"All"</span><span class="p">)</span>
+                    <span class="n">btot</span><span class="p">,</span> <span class="n">bdir</span><span class="p">,</span> <span class="n">bind</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">eff</span><span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">beta</span><span class="p">,</span> <span class="n">theta</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_effects_by_name</span><span class="p">(</span><span class="n">variables</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">slx_lags</span><span class="p">)</span>
+                    <span class="n">bdir</span><span class="p">,</span> <span class="n">bind</span><span class="p">,</span> <span class="n">btot</span> <span class="o">=</span> <span class="n">_effects</span><span class="p">(</span><span class="n">mult</span><span class="p">,</span> <span class="n">beta</span><span class="p">,</span> <span class="n">theta</span><span class="p">)</span>
+                <span class="n">text</span> <span class="o">=</span> <span class="n">_impact_table</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="n">bdir</span><span class="p">,</span> <span class="n">bind</span><span class="p">,</span> <span class="n">btot</span><span class="p">)</span>
+                <span class="k">continue</span>
+            <span class="n">bdir</span><span class="p">,</span> <span class="n">bind</span><span class="p">,</span> <span class="n">btot</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">))</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+            <span class="n">mults</span><span class="p">,</span> <span class="n">warns</span> <span class="o">=</span> <span class="p">{},</span> <span class="p">[]</span>
+            <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">op</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">ops</span><span class="p">):</span>
+                <span class="n">mult</span> <span class="o">=</span> <span class="n">I</span><span class="o">.</span><span class="n">spmultiplier</span><span class="p">(</span>
+                    <span class="n">op</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">rhos</span><span class="p">[</span><span class="n">k</span><span class="p">]),</span> <span class="n">m</span><span class="p">,</span> <span class="n">_backend_cache</span><span class="o">=</span><span class="n">caches</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="o">**</span><span class="n">kw</span>
+                <span class="p">)</span>
+                <span class="n">warns</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">mult</span><span class="o">.</span><span class="n">warn</span><span class="p">)</span>
+                <span class="n">mults</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">regimes_set</span><span class="p">[</span><span class="n">k</span><span class="p">]]</span> <span class="o">=</span> <span class="n">_types</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">mult</span><span class="o">.</span><span class="n">adi</span><span class="p">,</span> <span class="n">mult</span><span class="o">.</span><span class="n">aii</span><span class="p">,</span> <span class="n">mult</span><span class="o">.</span><span class="n">ati</span><span class="p">)</span>
+                <span class="n">d</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">tt</span> <span class="o">=</span> <span class="n">_effects</span><span class="p">(</span><span class="n">mult</span><span class="p">,</span> <span class="n">beta</span><span class="p">,</span> <span class="n">theta</span><span class="p">)</span>
+                <span class="n">own</span> <span class="o">=</span> <span class="n">regi</span> <span class="o">==</span> <span class="n">tags</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+                <span class="n">glob</span> <span class="o">=</span> <span class="n">regi</span> <span class="o">==</span> <span class="s2">"_Global"</span>
+                <span class="n">share</span> <span class="o">=</span> <span class="n">counts</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">/</span> <span class="n">counts</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+                <span class="k">for</span> <span class="n">arr</span><span class="p">,</span> <span class="n">e</span> <span class="ow">in</span> <span class="p">((</span><span class="n">bdir</span><span class="p">,</span> <span class="n">d</span><span class="p">),</span> <span class="p">(</span><span class="n">bind</span><span class="p">,</span> <span class="n">i</span><span class="p">),</span> <span class="p">(</span><span class="n">btot</span><span class="p">,</span> <span class="n">tt</span><span class="p">)):</span>
+                    <span class="n">arr</span><span class="p">[</span><span class="n">own</span><span class="p">]</span> <span class="o">=</span> <span class="n">e</span><span class="p">[</span><span class="n">own</span><span class="p">]</span>
+                    <span class="n">arr</span><span class="p">[</span><span class="n">glob</span><span class="p">]</span> <span class="o">+=</span> <span class="n">share</span> <span class="o">*</span> <span class="n">e</span><span class="p">[</span><span class="n">glob</span><span class="p">]</span>
+            <span class="n">text</span> <span class="o">+=</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">warns</span><span class="p">))</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">sp_multipliers</span><span class="p">[</span><span class="n">m</span><span class="p">]</span> <span class="o">=</span> <span class="n">mults</span>
+            <span class="n">text</span> <span class="o">=</span> <span class="n">_impact_table</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="n">bdir</span><span class="p">,</span> <span class="n">bind</span><span class="p">,</span> <span class="n">btot</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">text</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_effects_by_name</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">,</span> <span class="n">slx_lags</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""``beta`` of the impact variables and ``theta`` of their lags, by name."""</span>
+        <span class="n">o</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">output</span>
+        <span class="n">names</span> <span class="o">=</span> <span class="n">o</span><span class="p">[</span><span class="s2">"var_names"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+        <span class="n">pos</span> <span class="o">=</span> <span class="p">{</span><span class="n">nm</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">nm</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">names</span><span class="p">)}</span>
+        <span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">betas</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+        <span class="n">beta</span> <span class="o">=</span> <span class="n">b</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">index</span><span class="p">)]</span>
+        <span class="n">theta</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">slx_lags</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">index</span><span class="p">)))</span>
+        <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">index</span><span class="p">):</span>
+            <span class="n">prefix</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">at</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="s2">"regime"</span><span class="p">])</span> <span class="o">+</span> <span class="s2">"_"</span>
+            <span class="n">nm</span> <span class="o">=</span> <span class="n">names</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+            <span class="n">base</span> <span class="o">=</span> <span class="n">nm</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">prefix</span><span class="p">)</span> <span class="p">:]</span> <span class="k">if</span> <span class="n">nm</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">prefix</span><span class="p">)</span> <span class="k">else</span> <span class="n">nm</span>
+            <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">slx_lags</span><span class="p">):</span>
+                <span class="n">lag</span> <span class="o">=</span> <span class="n">prefix</span> <span class="o">+</span> <span class="p">(</span><span class="s2">"W_"</span> <span class="k">if</span> <span class="n">j</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"W</span><span class="si">{</span><span class="n">j</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">_"</span><span class="p">)</span> <span class="o">+</span> <span class="n">base</span>
+                <span class="k">if</span> <span class="n">lag</span> <span class="ow">in</span> <span class="n">pos</span><span class="p">:</span>
+                    <span class="n">theta</span><span class="p">[</span><span class="n">j</span><span class="p">,</span> <span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="n">b</span><span class="p">[</span><span class="n">pos</span><span class="p">[</span><span class="n">lag</span><span class="p">]]</span>
+        <span class="k">return</span> <span class="n">beta</span><span class="p">,</span> <span class="n">theta</span>
+
+    <span class="c1"># -- one regression per regime ---------------------------------------------</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_fit_multi</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">a</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">op</span><span class="p">,</span> <span class="n">w_i</span><span class="p">,</span> <span class="n">compat</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="s2">"op"</span><span class="p">],</span> <span class="n">a</span><span class="p">[</span><span class="s2">"w_i"</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compat</span>
+        <span class="n">U</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">USER</span>  <span class="c1"># noqa: N806</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">y</span> <span class="o">=</span> <span class="n">y</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="s2">"y"</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">name_ds</span> <span class="o">=</span> <span class="n">U</span><span class="o">.</span><span class="n">set_name_ds</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="s2">"name_ds"</span><span class="p">])</span>
+        <span class="n">name_yend</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="s2">"name_yend"</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="n">U</span><span class="o">.</span><span class="n">set_name_yend_sp</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="s2">"name_y"</span><span class="p">])]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">name_w</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">name_w</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="s2">"name_w"</span><span class="p">],</span> <span class="n">w_i</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">name_gwk</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">name_w</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="s2">"name_gwk"</span><span class="p">],</span> <span class="n">a</span><span class="p">[</span><span class="s2">"gwk"</span><span class="p">])</span>
+        <span class="n">index</span><span class="p">,</span> <span class="n">tags</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="s2">"index"</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">regimes_set</span>
+        <span class="n">Xc</span><span class="p">,</span> <span class="n">name_x</span><span class="p">,</span> <span class="n">warn</span> <span class="o">=</span> <span class="n">R</span><span class="o">.</span><span class="n">check_const_regi</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="s2">"x_constant"</span><span class="p">],</span> <span class="n">a</span><span class="p">[</span><span class="s2">"name_x"</span><span class="p">],</span> <span class="n">index</span><span class="p">,</span> <span class="n">tags</span><span class="p">)</span>
+        <span class="n">C</span><span class="o">.</span><span class="n">set_warn</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">warn</span><span class="p">)</span>
+        <span class="n">op_u</span> <span class="o">=</span> <span class="n">_union</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="s2">"w"</span><span class="p">],</span> <span class="n">op</span><span class="p">,</span> <span class="n">w_i</span><span class="p">,</span> <span class="n">tags</span><span class="p">)</span>
+        <span class="n">slx_lags</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="s2">"slx_lags"</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">slx_lags</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+                <span class="n">base</span> <span class="o">=</span> <span class="n">_dev</span><span class="p">(</span><span class="n">Xc</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">:],</span> <span class="n">op</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">base</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="s2">"base"</span><span class="p">]</span>
+        <span class="n">yend2</span><span class="p">,</span> <span class="n">q2</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_endog</span><span class="p">(</span>
+            <span class="n">op_u</span><span class="p">,</span> <span class="n">a</span><span class="p">[</span><span class="s2">"t"</span><span class="p">],</span> <span class="n">base</span><span class="p">,</span> <span class="n">a</span><span class="p">[</span><span class="s2">"endog"</span><span class="p">]</span> <span class="k">if</span> <span class="n">compat</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span> <span class="n">a</span><span class="p">[</span><span class="s2">"w_lags"</span><span class="p">],</span>
+            <span class="n">a</span><span class="p">[</span><span class="s2">"lag_q"</span><span class="p">],</span> <span class="n">slx_lags</span><span class="p">,</span>
+        <span class="p">)</span>  <span class="c1"># fmt: skip</span>
+        <span class="n">Y2</span><span class="p">,</span> <span class="n">Q2</span> <span class="o">=</span> <span class="n">as_cpu64</span><span class="p">(</span><span class="n">yend2</span><span class="p">),</span> <span class="n">as_cpu64</span><span class="p">(</span><span class="n">q2</span><span class="p">)</span>
+        <span class="n">design</span> <span class="o">=</span> <span class="n">_make_design</span><span class="p">(</span>
+            <span class="n">index</span><span class="p">,</span> <span class="n">tags</span><span class="p">,</span> <span class="n">Xc</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"many"</span><span class="p">,</span> <span class="s2">"all"</span><span class="p">,</span> <span class="n">name_x</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">Y2</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="kc">None</span>
+        <span class="p">)</span>
+        <span class="n">robust</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="s2">"robust"</span><span class="p">]</span>
+        <span class="n">fit</span> <span class="o">=</span> <span class="n">regime_tsls</span><span class="p">(</span>
+            <span class="n">y</span><span class="p">,</span> <span class="n">Xc</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">:],</span> <span class="n">Y2</span><span class="p">,</span> <span class="n">Q2</span><span class="p">,</span> <span class="n">design</span><span class="p">,</span> <span class="n">regime_err_sep</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">robust</span><span class="o">=</span><span class="n">robust</span><span class="p">,</span>
+            <span class="n">sig2n_k</span><span class="o">=</span><span class="n">a</span><span class="p">[</span><span class="s2">"sig2n_k"</span><span class="p">],</span> <span class="n">device</span><span class="o">=</span><span class="n">op</span><span class="o">.</span><span class="n">device</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">op</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span>
+        <span class="p">)</span>  <span class="c1"># fmt: skip</span>
+        <span class="n">nr</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">tags</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">kryd</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">kr</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">kf</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">nr</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">Xc</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">Y2</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="mi">0</span><span class="p">,</span> <span class="n">nr</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">k</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">kr</span> <span class="o">*</span> <span class="n">nr</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">name_x_r</span> <span class="o">=</span> <span class="n">name_x</span> <span class="o">+</span> <span class="n">name_yend</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">vm</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">betas</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">u</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">predy</span> <span class="o">=</span> <span class="n">fit</span><span class="o">.</span><span class="n">vm</span><span class="p">,</span> <span class="n">fit</span><span class="o">.</span><span class="n">betas</span><span class="p">,</span> <span class="n">fit</span><span class="o">.</span><span class="n">u</span><span class="p">,</span> <span class="n">fit</span><span class="o">.</span><span class="n">predy</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">predy_e</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">e_pred</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">n</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">n</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">name_y</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">name_x</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">name_yend</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[],</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">name_q</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">name_z</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">name_h</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[],</span> <span class="p">[]</span>
+        <span class="n">frames</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">multi</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">{}</span>
+        <span class="n">kw</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="s2">"impacts_kw"</span><span class="p">]</span>
+        <span class="n">title</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="s2">"SPATIAL 2SLS WITH SLX (SPATIAL DURBIN MODEL) - REGIME </span><span class="si">%s</span><span class="s2">"</span>
+            <span class="k">if</span> <span class="n">slx_lags</span>
+            <span class="k">else</span> <span class="s2">"SPATIAL TWO STAGE LEAST SQUARES ESTIMATION - REGIME </span><span class="si">%s</span><span class="s2">"</span>
+        <span class="p">)</span>
+        <span class="k">for</span> <span class="n">tag</span> <span class="ow">in</span> <span class="n">tags</span><span class="p">:</span>
+            <span class="n">r</span> <span class="o">=</span> <span class="n">fit</span><span class="o">.</span><span class="n">multi</span><span class="p">[</span><span class="n">tag</span><span class="p">]</span>
+            <span class="n">m</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_regime_model</span><span class="p">(</span>
+                <span class="n">r</span><span class="p">,</span> <span class="n">tag</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">robust</span><span class="p">,</span> <span class="n">slx_lags</span><span class="p">,</span> <span class="n">a</span><span class="p">[</span><span class="s2">"sig2n_k"</span><span class="p">],</span> <span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">Xc</span><span class="p">,</span> <span class="n">Y2</span><span class="p">,</span> <span class="n">Q2</span><span class="p">),</span>
+                <span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="s2">"name_y"</span><span class="p">],</span> <span class="n">name_x</span><span class="p">,</span> <span class="n">name_yend</span><span class="p">,</span> <span class="n">a</span><span class="p">[</span><span class="s2">"name_q"</span><span class="p">]),</span>
+            <span class="p">)</span>  <span class="c1"># fmt: skip</span>
+            <span class="n">m</span><span class="o">.</span><span class="n">title</span> <span class="o">=</span> <span class="n">title</span> <span class="o">%</span> <span class="n">tag</span>
+            <span class="n">m</span><span class="o">.</span><span class="n">rho</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">betas</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+            <span class="n">m</span><span class="o">.</span><span class="n">slx_lags</span> <span class="o">=</span> <span class="n">slx_lags</span>
+            <span class="n">ids</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">ids</span>
+            <span class="n">m</span><span class="o">.</span><span class="n">predy_e</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">e_pred</span><span class="p">,</span> <span class="n">warn</span> <span class="o">=</span> <span class="n">sp_att</span><span class="p">(</span>
+                <span class="n">w_i</span><span class="p">[</span><span class="n">tag</span><span class="p">],</span> <span class="n">m</span><span class="o">.</span><span class="n">y</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">predy</span><span class="p">,</span> <span class="n">Y2</span><span class="p">[</span><span class="n">ids</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">:],</span> <span class="n">m</span><span class="o">.</span><span class="n">rho</span><span class="p">,</span> <span class="n">hard_bound</span><span class="o">=</span><span class="n">a</span><span class="p">[</span><span class="s2">"hard_bound"</span><span class="p">]</span>
+            <span class="p">)</span>
+            <span class="n">C</span><span class="o">.</span><span class="n">set_warn</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">warn</span><span class="p">)</span>
+            <span class="n">m</span><span class="o">.</span><span class="n">w</span> <span class="o">=</span> <span class="n">w_i</span><span class="p">[</span><span class="n">tag</span><span class="p">]</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">predy_e</span><span class="p">[</span><span class="n">ids</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">e_pred</span><span class="p">[</span><span class="n">ids</span><span class="p">]</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">predy_e</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">e_pred</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">name_y</span> <span class="o">+=</span> <span class="n">m</span><span class="o">.</span><span class="n">name_y</span>  <span class="c1"># spreg's += on a string</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">name_x</span> <span class="o">+=</span> <span class="n">m</span><span class="o">.</span><span class="n">name_x</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">name_yend</span> <span class="o">+=</span> <span class="n">m</span><span class="o">.</span><span class="n">name_yend</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">name_q</span> <span class="o">+=</span> <span class="n">m</span><span class="o">.</span><span class="n">name_q</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">name_z</span> <span class="o">+=</span> <span class="n">m</span><span class="o">.</span><span class="n">name_z</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">name_h</span> <span class="o">+=</span> <span class="n">m</span><span class="o">.</span><span class="n">name_h</span>
+            <span class="k">if</span> <span class="n">tag</span> <span class="o">==</span> <span class="n">tags</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">hac_var</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">n</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">h</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">hac_var</span><span class="p">[</span><span class="n">ids</span><span class="p">]</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">h</span>
+            <span class="n">m</span><span class="o">.</span><span class="n">other_top</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"other_top"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span> <span class="o">+</span> <span class="n">C</span><span class="o">.</span><span class="n">_spat_pseudo_r2</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
+            <span class="n">m</span><span class="o">.</span><span class="n">other_mid</span> <span class="o">=</span> <span class="s2">""</span>
+            <span class="n">lagged</span> <span class="o">=</span> <span class="p">{</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">tag</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">nm</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">nm</span> <span class="ow">in</span> <span class="n">a</span><span class="p">[</span><span class="s2">"name_slx"</span><span class="p">]}</span>
+            <span class="n">types</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="p">[</span><span class="s2">"o"</span><span class="p">]</span>
+                <span class="o">+</span> <span class="p">[</span><span class="s2">"wx"</span> <span class="k">if</span> <span class="n">nm</span> <span class="ow">in</span> <span class="n">lagged</span> <span class="k">else</span> <span class="s2">"x"</span> <span class="k">for</span> <span class="n">nm</span> <span class="ow">in</span> <span class="n">m</span><span class="o">.</span><span class="n">name_x</span><span class="p">[</span><span class="mi">1</span><span class="p">:]]</span>
+                <span class="o">+</span> <span class="p">[</span><span class="s2">"yend"</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">name_yend</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+                <span class="o">+</span> <span class="p">[</span><span class="s2">"rho"</span><span class="p">]</span>
+            <span class="p">)</span>
+            <span class="n">m</span><span class="o">.</span><span class="n">output</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+                <span class="p">{</span>
+                    <span class="s2">"var_names"</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">name_x</span> <span class="o">+</span> <span class="n">m</span><span class="o">.</span><span class="n">name_yend</span><span class="p">,</span>
+                    <span class="s2">"var_type"</span><span class="p">:</span> <span class="n">types</span><span class="p">,</span>
+                    <span class="s2">"regime"</span><span class="p">:</span> <span class="n">tag</span><span class="p">,</span>
+                    <span class="s2">"equation"</span><span class="p">:</span> <span class="n">tag</span><span class="p">,</span>
+                <span class="p">}</span>
+            <span class="p">)</span>
+            <span class="n">frames</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">output</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">a</span><span class="p">[</span><span class="s2">"spat_diag"</span><span class="p">]:</span>
+                <span class="n">ak</span> <span class="o">=</span> <span class="n">_ak</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">w</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">u</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">z</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">varb</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">sig2n</span><span class="p">)</span>
+                <span class="n">m</span><span class="o">.</span><span class="n">other_mid</span> <span class="o">+=</span> <span class="n">_diag_out</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">ak</span><span class="p">,</span> <span class="n">a</span><span class="p">[</span><span class="s2">"slx_vars"</span><span class="p">])</span>
+            <span class="k">if</span> <span class="n">a</span><span class="p">[</span><span class="s2">"spat_impacts"</span><span class="p">]:</span>
+                <span class="n">sel</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="s2">"slx_vars"</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="s2">"slx_vars"</span><span class="p">],</span> <span class="nb">list</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"All"</span>
+                <span class="n">mult</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">impacts</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">summary_impacts</span><span class="p">(</span>
+                    <span class="n">m</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">w</span><span class="p">,</span> <span class="n">a</span><span class="p">[</span><span class="s2">"spat_impacts"</span><span class="p">],</span> <span class="n">slx_lags</span><span class="p">,</span> <span class="n">sel</span><span class="p">,</span> <span class="o">**</span><span class="nb">dict</span><span class="p">(</span><span class="n">kw</span><span class="p">)</span>
+                <span class="p">)</span>
+                <span class="n">m</span><span class="o">.</span><span class="n">sp_multipliers</span> <span class="o">=</span> <span class="n">mult</span> <span class="ow">and</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">_types</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="o">*</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">mult</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+                <span class="n">m</span><span class="o">.</span><span class="n">other_mid</span> <span class="o">+=</span> <span class="n">text</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">multi</span><span class="p">[</span><span class="n">tag</span><span class="p">]</span> <span class="o">=</span> <span class="n">m</span>
+        <span class="n">empty</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"var_names"</span><span class="p">,</span> <span class="s2">"var_type"</span><span class="p">,</span> <span class="s2">"regime"</span><span class="p">,</span> <span class="s2">"equation"</span><span class="p">])</span>
+        <span class="k">with</span> <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">():</span>  <span class="c1"># spreg concatenates onto an empty frame</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="ne">FutureWarning</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">output</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">empty</span><span class="p">,</span> <span class="o">*</span><span class="n">frames</span><span class="p">],</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">robust</span> <span class="o">==</span> <span class="s2">"ogmm"</span><span class="p">:</span>
+            <span class="n">C</span><span class="o">.</span><span class="n">set_warn</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">_OGMM_WARN</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">chow</span> <span class="o">=</span> <span class="n">R</span><span class="o">.</span><span class="n">Chow</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">torch_fit</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">dtype</span> <span class="o">=</span> <span class="n">fit</span><span class="p">,</span> <span class="n">fit</span><span class="o">.</span><span class="n">device</span><span class="p">,</span> <span class="n">fit</span><span class="o">.</span><span class="n">dtype</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_summarize</span><span class="p">(</span><span class="n">vm</span><span class="o">=</span><span class="n">a</span><span class="p">[</span><span class="s2">"vm"</span><span class="p">],</span> <span class="n">robust</span><span class="o">=</span><span class="n">robust</span><span class="p">,</span> <span class="n">other_end</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">latex</span><span class="o">=</span><span class="n">a</span><span class="p">[</span><span class="s2">"latex"</span><span class="p">])</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_types</span><span class="p">(</span><span class="n">method</span><span class="p">,</span> <span class="n">adi</span><span class="p">,</span> <span class="n">aii</span><span class="p">,</span> <span class="n">ati</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""spreg's multiplier types (``adi`` of 'full' is a NumPy scalar)."""</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">(</span><span class="n">adi</span><span class="p">)</span> <span class="k">if</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"full"</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="n">adi</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">aii</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">ati</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_union</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">op</span><span class="p">,</span> <span class="n">w_i</span><span class="p">,</span> <span class="n">tags</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The union of the regime W's with the transform of the input ``w``."""</span>
+    <span class="k">return</span> <span class="n">R</span><span class="o">.</span><span class="n">w_regimes_union</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">w_i</span><span class="p">,</span> <span class="n">tags</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">op</span><span class="o">.</span><span class="n">device</span><span class="p">,</span> <span class="n">op</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_effects</span><span class="p">(</span><span class="n">mult</span><span class="p">,</span> <span class="n">beta</span><span class="p">,</span> <span class="n">theta</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Direct, indirect and total effects (spreg's convention)."""</span>
+    <span class="n">bdir</span> <span class="o">=</span> <span class="n">mult</span><span class="o">.</span><span class="n">adi</span> <span class="o">*</span> <span class="n">beta</span>
+    <span class="k">if</span> <span class="n">theta</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+        <span class="n">btot</span> <span class="o">=</span> <span class="n">mult</span><span class="o">.</span><span class="n">ati</span> <span class="o">*</span> <span class="p">(</span><span class="n">beta</span> <span class="o">+</span> <span class="n">theta</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">bdir</span><span class="p">,</span> <span class="n">btot</span> <span class="o">-</span> <span class="n">bdir</span><span class="p">,</span> <span class="n">btot</span>
+    <span class="k">return</span> <span class="n">bdir</span><span class="p">,</span> <span class="n">mult</span><span class="o">.</span><span class="n">aii</span> <span class="o">*</span> <span class="n">beta</span><span class="p">,</span> <span class="n">mult</span><span class="o">.</span><span class="n">ati</span> <span class="o">*</span> <span class="n">beta</span>
+</code></pre></div>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+  
+  
+  
+  <div class="md-footer-meta md-typeset">
+    
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-footer-copyright__highlight">
+        &#169; Copyright 2026, James Horine.
+        
+    </div>
+  
+    Created using
+    <a href="https://www.sphinx-doc.org/" target="_blank" rel="noopener">Sphinx</a>
+    9.2.0.
+     and
+    <a href="https://github.com/jbms/sphinx-immaterial/" target="_blank" rel="noopener">Sphinx-Immaterial</a>
+  
+</div>
+      
+    </div>
+    
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.footer", "toc.follow", "toc.sticky", "search.highlight"], "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+      
+        <script src="../../_static/sphinx_immaterial_theme.ce3f826234c1e494c.min.js?v=6917d573"></script>
+        <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../_static/copybutton.js?v=f281be69"></script>
+    
+  </body>
+</html>

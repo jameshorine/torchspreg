@@ -1,0 +1,6 @@
+﻿torchspreg.panel\_gm.kkp\_moments
+=================================
+
+.. currentmodule:: torchspreg.panel_gm
+
+.. autofunction:: kkp_moments

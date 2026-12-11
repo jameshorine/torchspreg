@@ -1,0 +1,6 @@
+﻿torchspreg.gets\_sdm
+====================
+
+.. currentmodule:: torchspreg
+
+.. autofunction:: gets_sdm

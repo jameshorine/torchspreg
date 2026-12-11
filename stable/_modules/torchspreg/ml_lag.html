@@ -17,7 +17,7 @@
     
     
       
-        <title>torchspreg.ml_lag - torchspreg 0.1.4</title>
+        <title>torchspreg.ml_lag - torchspreg 0.2.0</title>
       
     
     
@@ -77,7 +77,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../../index.html" title="torchspreg 0.1.4" class="md-header__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.2.0" class="md-header__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -90,7 +90,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4
+            torchspreg 0.2.0
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -290,12 +290,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../../index.html" title="torchspreg 0.1.4" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.2.0" class="md-nav__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4
+    torchspreg 0.2.0
   </label>
   
     <div class="md-nav__source">
@@ -415,6 +415,30 @@
   
   <span class="md-ellipsis">
     <span>Quick start:<wbr> a drop-<wbr>in for spreg</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Working with results</span>
     
   </span>
   
@@ -744,6 +768,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">_spreg_compat</span> <span class="k">as</span> <span class="n">C</span>  <span class="c1"># noqa: N812</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">regimes</span> <span class="k">as</span> <span class="n">R</span>  <span class="c1"># noqa: N812</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._attrdoc</span><span class="w"> </span><span class="kn">import</span> <span class="n">attributes</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._facade</span><span class="w"> </span><span class="kn">import</span> <span class="n">RegimeResult</span><span class="p">,</span> <span class="n">SpregFacade</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpatialLag</span>
 
@@ -752,6 +777,13 @@
 
 <div class="viewcode-block" id="ML_Lag">
 <a class="viewcode-back" href="../../generated/torchspreg.ML_Lag.html#torchspreg.ML_Lag">[docs]</a>
+<span class="nd">@attributes</span><span class="p">(</span>
+    <span class="p">(</span>
+        <span class="s2">"device dtype epsilon k mean_y method n name_ds name_w name_x name_y other_top "</span>
+        <span class="s2">"output sig2n sig2n_k slx_lags slx_vars std_y title utu x y"</span>
+    <span class="p">),</span>
+    <span class="n">warning</span><span class="o">=</span><span class="s2">"warning"</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ML_Lag</span><span class="p">(</span><span class="n">SpregFacade</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""ML spatial lag and spatial Durbin models, with spreg's interface.</span>
 
@@ -832,14 +864,15 @@
 <span class="sd">    z_stat : list of tuple</span>
 <span class="sd">        z statistics and p-values.</span>
 <span class="sd">    sp_multipliers : dict</span>
-<span class="sd">        Spatial multipliers ``(adi, aii, ati)`` by method (when</span>
-<span class="sd">        ``spat_impacts`` is set).</span>
+<span class="sd">        Spatial multipliers ``(adi, aii, ati)`` by method. Only when</span>
+<span class="sd">        ``spat_impacts`` is not None.</span>
 <span class="sd">    impacts : dict</span>
 <span class="sd">        :class:`torchspreg.impacts.Impacts` by method, with simulated standard</span>
-<span class="sd">        errors when ``impacts_kw["draws"]`` is set (when ``spat_impacts`` is</span>
-<span class="sd">        set).</span>
+<span class="sd">        errors when ``impacts_kw["draws"]`` is set. Only when</span>
+<span class="sd">        ``spat_impacts`` is not None.</span>
 <span class="sd">    cfh_test : tuple</span>
-<span class="sd">        Common factor hypothesis test (Wald statistic, p-value), when reported.</span>
+<span class="sd">        Common factor hypothesis test (Wald statistic, p-value). Only with</span>
+<span class="sd">        ``slx_lags=1`` and ``slx_vars='All'``.</span>
 <span class="sd">    summary : str</span>
 <span class="sd">        spreg-formatted summary.</span>
 <span class="sd">    torch_fit : MLFit</span>
@@ -983,6 +1016,18 @@
 
 <div class="viewcode-block" id="ML_Lag_Regimes">
 <a class="viewcode-back" href="../../generated/torchspreg.ML_Lag_Regimes.html#torchspreg.ML_Lag_Regimes">[docs]</a>
+<span class="nd">@attributes</span><span class="p">(</span>
+    <span class="p">(</span>
+        <span class="s2">"cols2regi constant_regi device dtype epsilon mean_y method n name_ds "</span>
+        <span class="s2">"name_regimes name_w name_x name_x_r name_y output regime_lag_sep regimes "</span>
+        <span class="s2">"regimes_set sig2n std_y utu y"</span>
+    <span class="p">),</span>
+    <span class="n">cfh</span><span class="o">=</span><span class="s2">"cfh_test"</span><span class="p">,</span>
+    <span class="n">options</span><span class="o">=</span><span class="s2">"impacts sp_multipliers"</span><span class="p">,</span>
+    <span class="n">sep</span><span class="o">=</span><span class="s2">"k other_top sig2n_k slx_lags std_err title z_stat"</span><span class="p">,</span>
+    <span class="n">warning</span><span class="o">=</span><span class="s2">"warning"</span><span class="p">,</span>
+    <span class="n">chow</span><span class="o">=</span><span class="s2">"output_chow"</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ML_Lag_Regimes</span><span class="p">(</span><span class="n">SpregFacade</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""ML spatial lag and Durbin models with regimes, with spreg's interface.</span>
 
@@ -1041,10 +1086,12 @@
 <span class="sd">        Coefficients by regime (spreg's order), then rho; for separate fits,</span>
 <span class="sd">        each regime's coefficients and rho.</span>
 <span class="sd">    rho : float</span>
-<span class="sd">        Global rho (pooled fits).</span>
-<span class="sd">    vm, vm1, u, predy, predy_e, e_pred, logll, sig2, aic, schwarz, pr2, pr2_e</span>
-<span class="sd">        As :class:`torchspreg.ML_Lag` (separate fits: ``vm`` block diagonal,</span>
-<span class="sd">        per-regime statistics in ``multi``).</span>
+<span class="sd">        Global rho. Not set when the regimes are fitted separately.</span>
+<span class="sd">    vm, u, predy, predy_e, e_pred</span>
+<span class="sd">        As :class:`torchspreg.ML_Lag` (separate fits: ``vm`` block diagonal).</span>
+<span class="sd">    vm1, logll, sig2, aic, schwarz, pr2, pr2_e</span>
+<span class="sd">        As :class:`torchspreg.ML_Lag`. Not set when the regimes are fitted</span>
+<span class="sd">        separately; see ``multi``.</span>
 <span class="sd">    chow : torchspreg.regimes.Chow</span>
 <span class="sd">        Chow tests that each coefficient (and all jointly) is equal across</span>
 <span class="sd">        regimes.</span>
@@ -1054,8 +1101,10 @@
 <span class="sd">    multi : dict</span>
 <span class="sd">        Separate fits: ``{regime: RegimeResult}`` with spreg's per-regime</span>
 <span class="sd">        attributes (``betas``, ``rho``, ``vm``, ``summary`` parts, ``w``, ...).</span>
+<span class="sd">        Only when the regimes are fitted separately.</span>
 <span class="sd">    x : scipy.sparse.csr_array, shape (n, K)</span>
-<span class="sd">        The regime design (pooled fits; built for output only).</span>
+<span class="sd">        The regime design (built for output only). Not set when the regimes</span>
+<span class="sd">        are fitted separately.</span>
 <span class="sd">    summary : str</span>
 <span class="sd">        spreg-formatted summary.</span>
 <span class="sd">    torch_fit : MLFit or dict of MLFit</span>

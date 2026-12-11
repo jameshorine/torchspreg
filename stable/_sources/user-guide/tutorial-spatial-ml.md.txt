@@ -13,6 +13,10 @@ tutorial:
 
 # Tutorial: the spatial likelihood as a PyTorch loss
 
+:::{note}
+This page also runs spreg, which is optional: `pip install "torchspreg[spreg]"` ({doc}`../installation`).
+:::
+
 The {term}`spatial lag model`
 
 $$
@@ -51,9 +55,18 @@ $$
 Every computation below runs on the CPU in {term}`float64 <dtype>` with fixed seeds:
 
 ```{code-cell} ipython3
+:tags: [remove-cell]
+# Hidden setup: dependencies raise FutureWarnings unrelated to this page.
+import warnings
+
+warnings.filterwarnings("ignore", category=FutureWarning)
+```
+
+```{code-cell} ipython3
 import contextlib
 import io
 import json
+import platform
 import time
 import warnings
 from pathlib import Path
@@ -73,7 +86,6 @@ import torchspreg
 from torchspreg import RasterWeights, dgp, resolvent
 from torchspreg.nn import SpatialErrorNLL, SpatialLagNLL
 
-warnings.filterwarnings("ignore", category=FutureWarning)
 figstyle.use()
 DEVICE, DTYPE = "cpu", torch.float64
 timings = {}
@@ -127,13 +139,13 @@ n = op.n
 def describe_weights(S):
     """Units, nonzero weights, neighbour counts, islands, components."""
     card = np.diff(S.indptr)
-    print(f"{S.shape[0]} units, {S.nnz} nonzero weights, "
+    print(f"{S.shape[0]:,} units, {S.nnz:,} nonzero weights, "
           f"{(card == 0).sum()} islands, "
           f"{connected_components(S, directed=False)[0]} connected component(s), "
           f"max |row sum - 1| = {np.abs(S.sum(1) - 1).max():.1e}, "
           f"diagonal all zero: {not S.diagonal().any()}")
     counts = pd.Series(card).value_counts().sort_index()
-    return counts.rename_axis("neighbours").to_frame("units").T
+    return figstyle.counts(counts.rename_axis("neighbours").to_frame("units"))
 
 
 describe_weights(op.to_scipy())
@@ -163,6 +175,22 @@ X1 = torch.column_stack([torch.ones(n, dtype=DTYPE), x1])
 print(tuple(X1.shape), tuple(y1.shape))
 ```
 
+```{code-cell} ipython3
+fig, ax = plt.subplots(1, 2, figsize=(8, 3.4), layout="constrained")
+xb1 = (X1 @ torch.tensor(BETA, dtype=DTYPE)).numpy()
+vmax = np.abs(y1.numpy()).max()
+for a, (v, title) in zip(ax, [(xb1, "$X\\beta$"), (y1.numpy().ravel(), "$y$")], strict=True):
+    im = figstyle.raster(a, op.unflatten(v), label="", title=title, signed=True,
+                         colorbar=False, vmin=-vmax, vmax=vmax)
+figstyle.colorbar_for(im, list(ax), label="value")
+plt.show()
+```
+
+- $X\beta$ has no spatial pattern: $x_1$ and $x_2$ are independent draws per
+  cell.
+- $y$ adds the spatial multiplier $(I - \rho W)^{-1}$: neighbouring cells
+  share values, and the map shows patches.
+
 ### Gradient descent against `ML_Lag`
 
 `ML_Lag` maximizes the same likelihood with $f(X) = X\beta$, and also
@@ -181,7 +209,7 @@ specification as the reference. Every model on this page uses
 
 | defect in spreg 1.9.2 | here |
 |---|---|
-| `ML_Lag`, `ML_Error` (and every model with z-statistics) print the class name while building the summary: a leftover `print` in `spreg.output.out_part_top` ([#117](https://github.com/jameshorine/torchspreg/issues/117)) | the output is discarded |
+| `ML_Lag`, `ML_Error` (and every model with z-statistics) print the class name while building the summary: a leftover `print` in `spreg.output.out_part_top` ([#117](https://github.com/jameshorine/torchspreg/issues/117)) | the torchspreg summary report has no such `print` ([#82](https://github.com/jameshorine/torchspreg/issues/82)) |
 | `ML_Error(method="ord")` passes `tol` to SciPy's bounded `minimize_scalar`, which warns that it treats it as an absolute tolerance ([#117](https://github.com/jameshorine/torchspreg/issues/117)) | the `RuntimeWarning` is silenced |
 
 ```{code-cell} ipython3
@@ -199,7 +227,8 @@ cmp1 = pd.DataFrame({"true": [*BETA, RHO], "spreg ML_Lag": sp1.betas.ravel(),
                      "ML_Lag": ml1.betas.ravel(), "gradient descent": gd1,
                      "SE (ML_Lag)": np.sqrt(np.diag(ml1.vm))}, index=ml1.name_x)
 print(f"log-likelihood: ML_Lag {ml1.logll:.4f}, gradient descent {-hist1['loss'][-1]:.4f}")
-cmp1.round(6)
+figstyle.fixed(cmp1, "spreg ML_Lag", "ML_Lag", "gradient descent", "SE (ML_Lag)",
+               decimals=6).pipe(figstyle.fixed, "true", decimals=1)
 ```
 
 ```{code-cell} ipython3
@@ -266,7 +295,7 @@ $$
 
 | Quantity | Training map | Held-out map |
 |---|---|---|
-| Weights | 40 × 40 queen raster, $n = 1600$ | same |
+| Weights | 40 × 40 queen raster, $n = 1{,}600$ | same |
 | Seeds (`make_x`, `make_error`) | 10, 11 | 20, 21 |
 | $\rho$, $\sigma^2$ | 0.5, 0.25 | same |
 
@@ -322,7 +351,7 @@ plt.show()
 | `ML_Lag` | $X\beta$ | $\rho$ by {term}`ML <maximum likelihood>` |
 | MLP, no $\rho$ | same MLP | none ($\rho = 0$) |
 
-Both networks start from the same weights (seed 0) and take 1500 Adam steps
+Both networks start from the same weights (seed 0) and take 1,500 Adam steps
 at learning rate 0.01. Training stops after this fixed budget. The loss is
 still falling (change over the last 100 steps printed), so each network's
 log-likelihood is a lower bound on its maximum. A fourth fit, `ML_Lag` on the
@@ -383,7 +412,7 @@ res2 = pd.DataFrame({
         "RMSE of y (held out)": rmse(resolvent(op2, rho_hat[m], fh[:, None]), y2h)}
     for m, fh in {**f_hat, **ref_f}.items()}).T
 print(f"true rho = {RHO2}; s.d. of true f (held out) = {f_h.std():.3f}")
-res2.round(3)
+figstyle.fixed(res2, decimals=3)
 ```
 
 The last two rows are yardsticks: the true model shows the error in $y$ left
@@ -439,12 +468,74 @@ ax[0].set_ylabel("learned f")
 plt.show()
 fit = {m: np.polyfit(f_h.numpy(), fh.numpy(), 1) for m, fh in f_hat.items()}
 pd.DataFrame({m: {"slope": s, "intercept": c, "mean(learned f - true f)":
-                  (f_hat[m] - f_h).mean().item()} for m, (s, c) in fit.items()}).T.round(2)
+                  (f_hat[m] - f_h).mean().item()} for m, (s, c) in fit.items()}).T.pipe(
+    figstyle.fixed, decimals=2)
 ```
 
 The network without $\rho$ lies above the diagonal, shifted up by about the
 printed mean difference: it has absorbed the neighbours' share of the mean,
 $\rho W (I - \rho W)^{-1} f$, into its own $f$.
+
+The learned $f$ along each covariate, with the other held at 0, against the
+true curves $0.5 + \sin(2x_1)$ and $0.5 + 0.5x_2^2$:
+
+```{code-cell} ipython3
+grid = torch.linspace(-2.5, 2.5, 201, dtype=DTYPE)
+zero = torch.zeros_like(grid)
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.6), sharey=True, layout="constrained")
+for j, a in enumerate(ax):
+    xg = torch.column_stack([grid, zero] if j == 0 else [zero, grid])
+    a.plot(grid, f_true(xg), color=figstyle.INK, ls="--", lw=1.5, label="true f")
+    with torch.no_grad():
+        a.plot(grid, net_sp(xg).ravel(), label="MLP + ρ")
+        a.plot(grid, torch.column_stack([torch.ones_like(grid), xg])
+               @ torch.from_numpy(ml2.betas[:3].ravel()), label="ML_Lag (linear)")
+        a.plot(grid, net_ns(xg).ravel(), label="MLP, no ρ")
+    a.set(xlabel=f"$x_{j + 1}$ (other covariate at 0)",
+          title=f"Learned f along $x_{j + 1}$")
+ax[0].set_ylabel("f")
+ax[1].legend()
+plt.show()
+```
+
+- MLP + $\rho$ follows both true curves over the bulk of the data; it departs
+  at the tails, where there are few cells.
+- `ML_Lag` can only fit straight lines; it misses the curvature in $x_2$.
+- MLP, no $\rho$ has the right shapes, shifted up by the neighbours' share
+  of the mean.
+
+### Held-out predictions
+
+Each model's prediction of $y$ on the held-out map, $(I - \hat\rho W)^{-1}
+\hat f(x)$, and its error:
+
+```{code-cell} ipython3
+pred2 = {m: resolvent(op2, rho_hat[m], fh[:, None]).ravel() for m, fh in f_hat.items()}
+fig, ax = plt.subplots(1, 2, figsize=(8, 3.4), layout="constrained")
+vmax = max(y2h.max().item(), pred2["MLP + rho"].max().item())
+for a, (v, title) in zip(ax, [(y2h.ravel(), "held-out $y$"),
+                              (pred2["MLP + rho"], "predicted $y$, MLP + ρ")], strict=True):
+    im = figstyle.raster(a, op2.unflatten(v.numpy()), label="", title=title,
+                         colorbar=False, vmin=0, vmax=vmax)
+figstyle.colorbar_for(im, list(ax), label="y")
+plt.show()
+
+err2 = {m: (p - y2h.ravel()).numpy() for m, p in pred2.items()}
+emax = max(np.abs(e).max() for e in err2.values())
+fig, ax = plt.subplots(1, 3, figsize=(11, 3.4), layout="constrained")
+for a, (m, e) in zip(ax, err2.items(), strict=True):
+    im = figstyle.raster(a, op2.unflatten(e), label="", title=m.replace("rho", "ρ"),
+                         signed=True,
+                         colorbar=False, vmin=-emax, vmax=emax)
+figstyle.colorbar_for(im, list(ax), label="predicted − held-out y")
+plt.show()
+```
+
+- The errors of MLP + $\rho$ look like noise: no patches.
+- `ML_Lag` misses in patches, where the covariates take values its straight
+  lines cannot follow.
+- MLP, no $\rho$ shows no patches either; its errors are a little larger
+  than those of MLP + $\rho$ (RMSE of $y$ in the table above).
 
 ## 3. Real data: NCOVR counties, 1990
 
@@ -469,19 +560,21 @@ Preprocessing, with the rows left at each step:
 ```{code-cell} ipython3
 yname, xnames = "HR90", ["RD90", "PS90", "UE90", "DV90", "MA90"]
 steps = {}
+libpysal.examples.load_example("NCOVR")  # downloads once
 nat = gpd.read_file(libpysal.examples.get_path("NAT.shp"))
 steps["read NAT.shp"] = len(nat)
 nat = nat.dropna(subset=[yname, *xnames])
 steps["drop rows with a missing value"] = len(nat)
 nat = nat.sort_values("FIPSNO").reset_index(drop=True)
 steps["sort by FIPS code (fixed row order)"] = len(nat)
-pd.Series(steps, name="counties").to_frame()
+figstyle.counts(pd.Series(steps, name="counties").to_frame())
 ```
 
 No county is removed. The outcome is not transformed:
 
 ```{code-cell} ipython3
-nat[[yname, *xnames]].describe().T[["mean", "std", "min", "max"]].round(2)
+summary = nat[[yname, *xnames]].describe().T[["mean", "std", "min", "max"]]
+figstyle.fixed(summary.round(2) + 0.0, decimals=2, max_decimals=2)  # + 0.0: no "-0.00"
 ```
 
 ```{code-cell} ipython3
@@ -538,7 +631,7 @@ gd3 = np.r_[unstandardize(lin3.weight.detach().numpy().ravel()), rho3]
 
 cmp3 = pd.DataFrame({"gradient descent": gd3, "torchspreg ML_Lag": ml3.betas.ravel(),
                      "spreg ML_Lag": sp3.betas.ravel()}, index=ml3.name_x)
-cmp3.round(6)
+figstyle.fixed(cmp3, decimals=6)
 ```
 
 ```{code-cell} ipython3
@@ -598,8 +691,33 @@ res3 = pd.DataFrame({
                   "AIC": 2 * k_net - 2 * ll_net}}).T
 print(f"MLP + rho: loss change over the last 100 steps "
       f"{hist3n['loss'][-1] - hist3n['loss'][-101]:.1f}")
-res3.astype({"parameters": int}).round(3)
+figstyle.fixed(res3.astype({"parameters": int}), "rho", "log L", "AIC", decimals=3)
 ```
+
+Training on the NCOVR data:
+
+```{code-cell} ipython3
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.6), layout="constrained")
+ax[0].plot(np.array(hist3["loss"]) / n3, label="linear, gradient descent")
+ax[0].plot(np.array(hist3n["loss"]) / n3, label="MLP + ρ")
+ax[0].axhline(-ml3.logll / n3, color=figstyle.INK, ls="--", lw=1, label="ML_Lag")
+ax[0].set(xlabel="epoch", ylabel="loss / n", title="Training loss")
+ax[0].legend()
+ax[1].plot(hist3["rho"], label="linear, gradient descent")
+ax[1].plot(hist3n["rho"], label="MLP + ρ")
+ax[1].axhline(ml3.rho, color=figstyle.INK, ls="--", lw=1, label="ML_Lag ρ̂")
+ax[1].set(xlabel="epoch", ylabel="ρ", title="ρ over epochs")
+ax[1].legend()
+plt.show()
+```
+
+- Gradient descent on the linear model reaches the `ML_Lag` loss by about
+  epoch 200 and stays there.
+- MLP + $\rho$ passes below the `ML_Lag` line after about 200 epochs: its
+  in-sample log L is higher (table above), and it is still falling at epoch
+  800.
+- Both overshoot $\rho$ early. The linear fit settles on $\hat\rho$ of
+  `ML_Lag`; MLP + $\rho$ settles a little above it.
 
 Where the network's $f$ departs from the linear $X\hat\beta$ of `ML_Lag`
 (both before the spatial multiplier):
@@ -628,41 +746,58 @@ print(f"network f − linear Xβ: s.d. {d3.std():.2f}, range {d3.min():.1f} to {
 
 ## Training time and devices
 
-The training runs on this page, on the CPU in float64:
+The training runs on this page, on the CPU in float64. They are timed when
+the page is built, so on the build machine (for the published site, a GitHub
+Actions runner), not on the machine of the device results below:
 
 ```{code-cell} ipython3
+print(f"built on {platform.system()} {platform.machine()}, "
+      f"{torch.get_num_threads()} threads")
 tt = pd.DataFrame(timings).T
 tt["ms / epoch"] = 1e3 * tt["seconds"] / tt["epochs"]
-tt.astype({"n": int, "epochs": int}).round(3)
+figstyle.counts(tt.astype({"n": int, "epochs": int})).pipe(
+    figstyle.fixed, "seconds", "ms / epoch", decimals=2)
 ```
 
-`benchmarks/spatial_ml_devices.py` times the part 2 model (with the
-matrix-free `method="cheb"`) on larger rasters, on the CPU and on the Apple
-GPU ({term}`MPS`, float32 only), each configuration in a fresh process. Recorded
-results:
+`benchmarks/spatial_ml_devices.py` trains the part 2 model (with the
+matrix-free `method="cheb"`) for the same 1,500 epochs on larger rasters, on
+the CPU and on the Apple GPU ({term}`MPS`, float32 only), each configuration
+in a fresh process. Total time is setup plus every epoch. Recorded results:
 
 ```{code-cell} ipython3
 rec = json.loads((Path(torchspreg.__file__).parents[1] / "benchmarks" / "results"
                   / "spatial-ml-devices-apple-m2.json").read_text())
-print(f"{rec['environment']['cpu']}, torch {rec['environment']['packages']['torch']}, "
-      f"{rec['design']['timed_epochs']} timed epochs after {rec['design']['warmup_epochs']}")
+env = rec["environment"]
+print(f"{env['cpu']}, torch {env['packages']['torch']}, recorded {rec['created_utc'][:10]}; "
+      f"{rec['design']['epochs']:,} epochs, median per epoch over the last "
+      f"{rec['design']['timed_epochs']:,}")
 dev = pd.DataFrame(rec["results"])
 dev["ms / epoch"] = 1e3 * dev["epoch_median_s"]
-fig, ax = plt.subplots(figsize=(6.5, 3.8), layout="constrained")
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.8), layout="constrained")
 for (device, dtype), g in dev.groupby(["device", "dtype"], sort=False):
-    ax.loglog(g["n"], g["ms / epoch"], "o-", label=f"{device.upper()}, {dtype}")
-ax.set(xlabel="cells n", ylabel="ms per epoch (median)", title="Time per epoch")
-ax.legend()
+    label = f"{device.upper()}, {dtype}"
+    ax[0].loglog(g["n"], g["ms / epoch"], "o-", label=label)
+    ax[1].loglog(g["n"], g["total_s"], "o-", label=label)
+ax[0].set(xlabel="cells n", ylabel="ms per epoch (median)", title="Time per epoch")
+ax[1].set(xlabel="cells n", ylabel="seconds",
+          title=f"Total training time, {rec['design']['epochs']:,} epochs")
+ax[0].legend()
 plt.show()
-dev = dev.rename(columns={"setup_s": "setup (s)", "peak_memory_gib": "peak memory (GiB)"})
+dev = dev.rename(columns={"setup_s": "setup (s)", "total_s": "total (s)",
+                          "peak_memory_gib": "peak memory (GiB)"})
 dev["n"] = dev["n"].map("{:,}".format)
-dev.set_index(["n", "device", "dtype"])[["setup (s)", "ms / epoch", "peak memory (GiB)"]].round(2)
+cols = ["setup (s)", "ms / epoch", "total (s)", "peak memory (GiB)"]
+figstyle.fixed(dev.set_index(["n", "device", "dtype"])[cols], *cols, decimals=2)
 ```
 
 - At 1,600 cells the CPU is faster than MPS in both dtypes.
 - At 40,000 cells MPS beats the CPU in float64, but not in float32.
 - At a million cells, MPS and the CPU in float32 take about the same time
-  per epoch; the CPU in float64 takes more than twice as long.
+  per epoch; the CPU in float64 takes about twice as long.
+- In total, 1,500 epochs on a million cells take about 3 minutes on MPS or
+  the CPU in float32, and about 6 minutes on the CPU in float64. Setup
+  (building the operator and the Chebyshev moments) is under 20 seconds of
+  that.
 
 ## Where next
 

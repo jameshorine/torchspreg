@@ -17,7 +17,7 @@
     
     
       
-        <title>torchspreg.models - torchspreg 0.1.4</title>
+        <title>torchspreg.models - torchspreg 0.2.0</title>
       
     
     
@@ -77,7 +77,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../../index.html" title="torchspreg 0.1.4" class="md-header__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.2.0" class="md-header__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -90,7 +90,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4
+            torchspreg 0.2.0
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -290,12 +290,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../../index.html" title="torchspreg 0.1.4" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.2.0" class="md-nav__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4
+    torchspreg 0.2.0
   </label>
   
     <div class="md-nav__source">
@@ -415,6 +415,30 @@
   
   <span class="md-ellipsis">
     <span>Quick start:<wbr> a drop-<wbr>in for spreg</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Working with results</span>
     
   </span>
   
@@ -765,6 +789,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize_scalar</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">chi2</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">._attrdoc</span><span class="w"> </span><span class="kn">import</span> <span class="n">attributes</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._config</span><span class="w"> </span><span class="kn">import</span> <span class="n">CPU64</span><span class="p">,</span> <span class="n">as_cpu64</span><span class="p">,</span> <span class="n">to_cpu64</span><span class="p">,</span> <span class="n">to_device</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.logdet</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogDet</span><span class="p">,</span> <span class="n">make_logdet</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.operators</span><span class="w"> </span><span class="kn">import</span> <span class="n">SparseWeights</span><span class="p">,</span> <span class="n">WeightsOperator</span><span class="p">,</span> <span class="n">as_operator</span>
@@ -1184,6 +1209,9 @@
 
 <div class="viewcode-block" id="SpatialLag">
 <a class="viewcode-back" href="../../generated/torchspreg.SpatialLag.html#torchspreg.SpatialLag">[docs]</a>
+<span class="nd">@attributes</span><span class="p">(</span>
+    <span class="s2">"device dtype epsilon method model op tr3 trace_probes vm_traces"</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">SpatialLag</span><span class="p">(</span><span class="n">_SpatialML</span><span class="p">):</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""Maximum-likelihood spatial lag model.</span>
 
@@ -1355,6 +1383,9 @@
 
 <div class="viewcode-block" id="SpatialError">
 <a class="viewcode-back" href="../../generated/torchspreg.SpatialError.html#torchspreg.SpatialError">[docs]</a>
+<span class="nd">@attributes</span><span class="p">(</span>
+    <span class="s2">"device dtype epsilon method model op tr3 trace_probes vm_traces"</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">SpatialError</span><span class="p">(</span><span class="n">_SpatialML</span><span class="p">):</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""Maximum-likelihood spatial error model</span>
 <span class="sd">    :math:`y = X\beta + u,\; u = \lambda W u + \varepsilon`.</span>

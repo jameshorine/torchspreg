@@ -17,7 +17,7 @@
     
     
       
-        <title>torchspreg.panel_gm - torchspreg 0.1.4</title>
+        <title>torchspreg.panel_gm - torchspreg 0.2.0</title>
       
     
     
@@ -77,7 +77,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../../index.html" title="torchspreg 0.1.4" class="md-header__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.2.0" class="md-header__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -90,7 +90,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4
+            torchspreg 0.2.0
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -290,12 +290,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../../index.html" title="torchspreg 0.1.4" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.2.0" class="md-nav__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4
+    torchspreg 0.2.0
   </label>
   
     <div class="md-nav__source">
@@ -415,6 +415,30 @@
   
   <span class="md-ellipsis">
     <span>Quick start:<wbr> a drop-<wbr>in for spreg</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Working with results</span>
     
   </span>
   
@@ -789,6 +813,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">_spreg_compat</span> <span class="k">as</span> <span class="n">C</span>  <span class="c1"># noqa: N812</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">diagnostics</span> <span class="k">as</span> <span class="n">D</span>  <span class="c1"># noqa: N812</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._attrdoc</span><span class="w"> </span><span class="kn">import</span> <span class="n">attributes</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._config</span><span class="w"> </span><span class="kn">import</span> <span class="n">as_cpu64</span><span class="p">,</span> <span class="n">to_device</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.error_sp</span><span class="w"> </span><span class="kn">import</span> <span class="n">GMFit</span><span class="p">,</span> <span class="n">_host64</span><span class="p">,</span> <span class="n">_ols</span><span class="p">,</span> <span class="n">_times</span><span class="p">,</span> <span class="n">optim_moments</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.error_sp_het</span><span class="w"> </span><span class="kn">import</span> <span class="n">_fit_gm_error_het</span>
@@ -1166,6 +1191,12 @@
 
 <div class="viewcode-block" id="GM_ErrorPooled">
 <a class="viewcode-back" href="../../generated/torchspreg.GM_ErrorPooled.html#torchspreg.GM_ErrorPooled">[docs]</a>
+<span class="nd">@attributes</span><span class="p">(</span>
+    <span class="p">(</span>
+        <span class="s2">"device dtype k mean_y n name_ds name_w name_x name_y other_top sig2n sig2n_k "</span>
+        <span class="s2">"slx_lags slx_vars std_y title utu warning x y"</span>
+    <span class="p">),</span>
+<span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">GM_ErrorPooled</span><span class="p">(</span><span class="n">_GMPanelFacade</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Pooled spatial error panel model by GM, with spreg's interface.</span>
 
@@ -1322,6 +1353,12 @@
 
 <div class="viewcode-block" id="GM_ErrorRE">
 <a class="viewcode-back" href="../../generated/torchspreg.GM_ErrorRE.html#torchspreg.GM_ErrorRE">[docs]</a>
+<span class="nd">@attributes</span><span class="p">(</span>
+    <span class="p">(</span>
+        <span class="s2">"device dtype k mean_y n name_ds name_w name_x name_y sig2n sig2n_k slx_lags "</span>
+        <span class="s2">"slx_vars std_y title utu warning x y"</span>
+    <span class="p">),</span>
+<span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">GM_ErrorRE</span><span class="p">(</span><span class="n">_GMPanelFacade</span><span class="p">):</span>
     <span class="vm">__doc__</span> <span class="o">=</span> <span class="p">(</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""Random-effects spatial error panel model by GM (KKP 2007), spreg's</span>
@@ -1476,6 +1513,16 @@
 
 <div class="viewcode-block" id="GM_KKP">
 <a class="viewcode-back" href="../../generated/torchspreg.GM_KKP.html#torchspreg.GM_KKP">[docs]</a>
+<span class="nd">@attributes</span><span class="p">(</span>
+    <span class="p">(</span>
+        <span class="s2">"device dtype k mean_y name_ds name_w name_x name_y pr2 sig2n sig2n_k std_err "</span>
+        <span class="s2">"std_y title utu warning y z_stat"</span>
+    <span class="p">),</span>
+    <span class="n">regimes</span><span class="o">=</span><span class="p">(</span>
+        <span class="s2">"cols2regi constant_regi kf kr kryd name_regimes name_x_r nr regime_err_sep "</span>
+        <span class="s2">"regimes regimes_set"</span>
+    <span class="p">),</span>
+<span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">GM_KKP</span><span class="p">(</span><span class="n">_GMPanelFacade</span><span class="p">):</span>
     <span class="vm">__doc__</span> <span class="o">=</span> <span class="p">(</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""Deprecated alias of :class:`GM_ErrorRE` (``spreg.sp_panels.GM_KKP``).</span>
@@ -1511,8 +1558,8 @@
 <span class="s2">    x : ndarray or scipy.sparse.csr_array</span>
 <span class="s2">        The regimes design is sparse, as spreg.</span>
 <span class="s2">    chow : Chow</span>
-<span class="s2">        With ``regimes``; also ``kr``, ``kf``, ``kryd``, ``nr``,</span>
-<span class="s2">        ``regimes_set`` and ``name_x_r``.</span>
+<span class="s2">        Chow tests across regimes. Only with ``regimes``, which also sets</span>
+<span class="s2">        ``kr``, ``kf``, ``kryd``, ``nr``, ``regimes_set`` and ``name_x_r``.</span>
 <span class="s2">    summary : str</span>
 <span class="s2">    torch_fit : KKPFit</span>
 <span class="s2">    """</span>

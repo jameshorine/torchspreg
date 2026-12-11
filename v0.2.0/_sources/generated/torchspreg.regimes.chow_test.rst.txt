@@ -1,0 +1,6 @@
+﻿torchspreg.regimes.chow\_test
+=============================
+
+.. currentmodule:: torchspreg.regimes
+
+.. autofunction:: chow_test

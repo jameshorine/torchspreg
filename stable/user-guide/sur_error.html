@@ -21,7 +21,7 @@
     
     
       
-        <title>Spatial error SUR - torchspreg 0.1.4</title>
+        <title>Spatial error SUR - torchspreg 0.2.0</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.4" class="md-header__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.2.0" class="md-header__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4
+            torchspreg 0.2.0
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.4" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.2.0" class="md-nav__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4
+    torchspreg 0.2.0
   </label>
   
     <div class="md-nav__source">
@@ -426,6 +426,30 @@
   
   <span class="md-ellipsis">
     <span>Quick start:<wbr> a drop-<wbr>in for spreg</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Working with results</span>
     
   </span>
   
@@ -1261,9 +1285,7 @@ and <code class="docutils literal notranslate"><span class="pre">&quot;mc&quot;<
 log-determinant derivatives and <a class="reference internal" href="../glossary.html#term-Hutchinson-estimator" title="Hutchinson estimator (glossary term)"><span class="xref std std-term">Hutchinson</span></a> <a class="reference internal" href="../glossary.html#term-probe" title="probe (glossary term)"><span class="xref std std-term">probes</span></a> shared by the equations.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
-
-<span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">libpysal</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -1273,7 +1295,6 @@ log-determinant derivatives and <a class="reference internal" href="../glossary.
 <span class="kn">import</span><span class="w"> </span><span class="nn">figstyle</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torchspreg</span>
 
-<span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">)</span>  <span class="c1"># islands in the contiguity graph</span>
 <span class="n">figstyle</span><span class="o">.</span><span class="n">use</span><span class="p">()</span>
 
 <span class="n">libpysal</span><span class="o">.</span><span class="n">examples</span><span class="o">.</span><span class="n">load_example</span><span class="p">(</span><span class="s2">"NCOVR"</span><span class="p">)</span>
@@ -1384,10 +1405,10 @@ filter <span class="math notranslate nohighlight">\(\varepsilon = u - \lambda W 
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">gm</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">SURerrorGM</span><span class="p">(</span><span class="n">ys</span><span class="p">,</span> <span class="n">xs</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">df</span><span class="o">=</span><span class="n">gdf</span><span class="p">)</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
     <span class="p">{</span><span class="s2">"GM"</span><span class="p">:</span> <span class="n">gm</span><span class="o">.</span><span class="n">lamsur</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="s2">"ML"</span><span class="p">:</span> <span class="n">ml</span><span class="o">.</span><span class="n">lamsur</span><span class="o">.</span><span class="n">ravel</span><span class="p">()},</span>
     <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"lambda_1"</span><span class="p">,</span> <span class="s2">"lambda_2"</span><span class="p">],</span>
-<span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="p">),</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1417,7 +1438,7 @@ filter <span class="math notranslate nohighlight">\(\varepsilon = u - \lambda W 
   <tbody>
     <tr>
       <th>lambda_1</th>
-      <td>0.551</td>
+      <td>0.5510</td>
       <td>0.5436</td>
     </tr>
     <tr>
@@ -1439,7 +1460,8 @@ use the exact gradient.</p></li>
 <span class="math notranslate nohighlight">\(-\infty\)</span>). torchspreg fits each equation; <code class="docutils literal notranslate"><span class="pre">spreg_compat=True</span></code> reproduces
 spreg.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">method=&quot;cheb&quot;</span></code> with three equations on a <span class="math notranslate nohighlight">\(10^6\)</span>-cell <a class="reference internal" href="../glossary.html#term-raster" title="raster (glossary term)"><span class="xref std std-term">raster</span></a> runs in the
-scale benchmarks (<code class="docutils literal notranslate"><span class="pre">benchmarks/scale/test_sur.py</span></code>), on the CPU and on <a class="reference internal" href="../glossary.html#term-MPS" title="MPS (glossary term)"><span class="xref std std-term">MPS</span></a>.</p></li>
+scale benchmarks (<code class="docutils literal notranslate"><span class="pre">benchmarks/scale/test_sur.py</span></code>), on the CPU, on <a class="reference internal" href="../glossary.html#term-MPS" title="MPS (glossary term)"><span class="xref std std-term">MPS</span></a>
+and on <a class="reference internal" href="../glossary.html#term-CUDA" title="CUDA (glossary term)"><span class="xref std std-term">CUDA</span></a> (a T4, <a class="reference external" href="https://github.com/jameshorine/torchspreg/issues/228">#228</a>).</p></li>
 </ul>
 
 

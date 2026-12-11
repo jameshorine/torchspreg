@@ -1,0 +1,6 @@
+﻿torchspreg.diagnostics.white
+============================
+
+.. currentmodule:: torchspreg.diagnostics
+
+.. autofunction:: white

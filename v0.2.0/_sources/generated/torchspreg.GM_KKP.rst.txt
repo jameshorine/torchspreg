@@ -1,0 +1,8 @@
+﻿torchspreg.GM\_KKP
+==================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: GM_KKP
+   :members:
+   :show-inheritance:

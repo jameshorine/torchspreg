@@ -21,7 +21,7 @@
     
     
       
-        <title>Tutorial: spatial panels, county homicide 1960-90 - torchspreg 0.1.4</title>
+        <title>Tutorial: spatial panels, county homicide 1960-90 - torchspreg 0.2.0</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.4" class="md-header__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.2.0" class="md-header__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4
+            torchspreg 0.2.0
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.4" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.2.0" class="md-nav__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4
+    torchspreg 0.2.0
   </label>
   
     <div class="md-nav__source">
@@ -725,6 +725,30 @@
 
               
             
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Working with results</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1133,6 +1157,10 @@
   
 
 <h1 id="tutorial-spatial-panels-county-homicide-1960-90">Tutorial: spatial panels, county homicide 1960-90<a class="headerlink" href="#tutorial-spatial-panels-county-homicide-1960-90" title="Link to this heading">¶</a></h1>
+<div class="note admonition">
+<p class="admonition-title">Note</p>
+<p>This page also runs spreg, which is optional: <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;torchspreg[spreg]&quot;</span></code> (<a class="reference internal" href="../installation.html"><span class="doc">Installation</span></a>).</p>
+</div>
 <p>Do county conditions explain homicide within a county over time, or only the
 differences between counties? And which spatial panel model fits? This
 tutorial answers both with four decades of county homicide rates:</p>
@@ -1168,7 +1196,7 @@ spatial lag model.</p>
 <h2 id="data">Data<a class="headerlink" href="#data" title="Link to this heading">¶</a></h2>
 <p>NCOVR’s <code class="docutils literal notranslate"><span class="pre">NAT.shp</span></code> <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../references.html#id11" title="Robert D. Baller, Luc Anselin, Steven F. Messner, Glenn Deane, and Darnell F. Hawkins. Structural covariates of U.S. county homicide rates: incorporating spatial effects. Criminology, 39(3):561–588, 2001. doi:10.1111/j.1745-9125.2001.tb00933.x.">Baller <em>et al.</em>, 2001</a>]</span> holds the 3,085 counties of the
 contiguous US, with each variable measured in four decades (suffixes <code class="docutils literal notranslate"><span class="pre">60</span></code>,
-<code class="docutils literal notranslate"><span class="pre">70</span></code>, <code class="docutils literal notranslate"><span class="pre">80</span></code>, <code class="docutils literal notranslate"><span class="pre">90</span></code>). <code class="docutils literal notranslate"><span class="pre">libpysal.examples.get_path</span></code> downloads it on first use:</p>
+<code class="docutils literal notranslate"><span class="pre">70</span></code>, <code class="docutils literal notranslate"><span class="pre">80</span></code>, <code class="docutils literal notranslate"><span class="pre">90</span></code>). <code class="docutils literal notranslate"><span class="pre">libpysal.examples.load_example</span></code> downloads it on first use:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">contextlib</span>
@@ -1189,7 +1217,6 @@ contiguous US, with each variable measured in four decades (suffixes <code class
 <span class="kn">import</span><span class="w"> </span><span class="nn">torchspreg</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">torchspreg</span><span class="w"> </span><span class="kn">import</span> <span class="n">PanelOperator</span>
 
-<span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="ne">FutureWarning</span><span class="p">)</span>
 <span class="n">figstyle</span><span class="o">.</span><span class="n">use</span><span class="p">()</span>
 
 <span class="n">decades</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"60"</span><span class="p">,</span> <span class="s2">"70"</span><span class="p">,</span> <span class="s2">"80"</span><span class="p">,</span> <span class="s2">"90"</span><span class="p">]</span>
@@ -1200,7 +1227,7 @@ contiguous US, with each variable measured in four decades (suffixes <code class
 <span class="n">nat</span> <span class="o">=</span> <span class="n">nat</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">v</span><span class="si">}{</span><span class="n">d</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">names</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">decades</span><span class="p">])</span>
 <span class="n">nat</span> <span class="o">=</span> <span class="n">nat</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">steps</span><span class="p">[</span><span class="s2">"drop missing values"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">nat</span><span class="p">)</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">steps</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"counties"</span><span class="p">)</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">counts</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">steps</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"counties"</span><span class="p">)</span><span class="o">.</span><span class="n">to_frame</span><span class="p">())</span>
 </code></pre></div>
 </div>
 </div>
@@ -1229,11 +1256,11 @@ contiguous US, with each variable measured in four decades (suffixes <code class
   <tbody>
     <tr>
       <th>read NAT.shp</th>
-      <td>3085</td>
+      <td>3,085</td>
     </tr>
     <tr>
       <th>drop missing values</th>
-      <td>3085</td>
+      <td>3,085</td>
     </tr>
   </tbody>
 </table>
@@ -1302,8 +1329,10 @@ x columns: RD60, RD70, RD80, RD90, PS60, PS70 ...
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">long</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">v</span><span class="p">:</span> <span class="n">nat</span><span class="p">[[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">v</span><span class="si">}{</span><span class="n">d</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">decades</span><span class="p">]]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
                      <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">names</span><span class="p">})</span>                    <span class="c1"># time-major</span>
 <span class="n">long</span><span class="p">[</span><span class="s2">"decade"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">([</span><span class="mi">1960</span><span class="p">,</span> <span class="mi">1970</span><span class="p">,</span> <span class="mi">1980</span><span class="p">,</span> <span class="mi">1990</span><span class="p">],</span> <span class="n">N</span><span class="p">)</span>
-<span class="n">long</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"decade"</span><span class="p">)[</span><span class="n">names</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
-    <span class="o">**</span><span class="p">{</span><span class="s2">"HR = 0"</span><span class="p">:</span> <span class="n">long</span><span class="o">.</span><span class="n">HR</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">long</span><span class="o">.</span><span class="n">decade</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()})</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">means</span> <span class="o">=</span> <span class="n">long</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"decade"</span><span class="p">)[</span><span class="n">names</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">means</span> <span class="o">=</span> <span class="n">means</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">means</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span> <span class="o">&gt;=</span> <span class="mf">0.005</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>  <span class="c1"># RD, PS: 1e-17 noise shows as 0.00</span>
+<span class="n">means</span><span class="p">[</span><span class="s2">"HR = 0"</span><span class="p">]</span> <span class="o">=</span> <span class="n">long</span><span class="o">.</span><span class="n">HR</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">long</span><span class="o">.</span><span class="n">decade</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">counts</span><span class="p">(</span><span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">means</span><span class="p">,</span> <span class="o">*</span><span class="n">names</span><span class="p">,</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
 </code></pre></div>
 </div>
 </div>
@@ -1348,29 +1377,29 @@ x columns: RD60, RD70, RD80, RD90, PS60, PS70 ...
   <tbody>
     <tr>
       <th>1960</th>
-      <td>4.5</td>
-      <td>-0</td>
-      <td>-0</td>
+      <td>4.50</td>
+      <td>0.00</td>
+      <td>0.00</td>
       <td>5.16</td>
-      <td>1.9</td>
+      <td>1.90</td>
       <td>29.13</td>
       <td>882</td>
     </tr>
     <tr>
       <th>1970</th>
       <td>6.38</td>
-      <td>0</td>
-      <td>0</td>
+      <td>0.00</td>
+      <td>0.00</td>
       <td>4.51</td>
       <td>2.41</td>
-      <td>29.9</td>
+      <td>29.90</td>
       <td>729</td>
     </tr>
     <tr>
       <th>1980</th>
       <td>6.93</td>
-      <td>0</td>
-      <td>0</td>
+      <td>0.00</td>
+      <td>0.00</td>
       <td>6.78</td>
       <td>4.61</td>
       <td>31.06</td>
@@ -1379,8 +1408,8 @@ x columns: RD60, RD70, RD80, RD90, PS60, PS70 ...
     <tr>
       <th>1990</th>
       <td>6.18</td>
-      <td>0</td>
-      <td>-0</td>
+      <td>0.00</td>
+      <td>0.00</td>
       <td>6.65</td>
       <td>7.16</td>
       <td>34.41</td>
@@ -1406,7 +1435,8 @@ each variable’s variance, after removing the decade means:</p>
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">county</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">N</span><span class="p">),</span> <span class="n">T</span><span class="p">)</span>
 <span class="n">dev</span> <span class="o">=</span> <span class="n">long</span><span class="p">[</span><span class="n">names</span><span class="p">]</span> <span class="o">-</span> <span class="n">long</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"decade"</span><span class="p">)[</span><span class="n">names</span><span class="p">]</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="s2">"mean"</span><span class="p">)</span>
 <span class="n">within</span> <span class="o">=</span> <span class="n">dev</span> <span class="o">-</span> <span class="n">dev</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">county</span><span class="p">)</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="s2">"mean"</span><span class="p">)</span>
-<span class="p">(</span><span class="n">within</span><span class="o">.</span><span class="n">var</span><span class="p">()</span> <span class="o">/</span> <span class="n">dev</span><span class="o">.</span><span class="n">var</span><span class="p">())</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"within-county share"</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span><span class="o">.</span><span class="n">T</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">((</span><span class="n">within</span><span class="o">.</span><span class="n">var</span><span class="p">()</span> <span class="o">/</span> <span class="n">dev</span><span class="o">.</span><span class="n">var</span><span class="p">())</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"within-county share"</span><span class="p">)</span><span class="o">.</span><span class="n">to_frame</span><span class="p">(),</span>
+               <span class="n">decimals</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1429,23 +1459,33 @@ each variable’s variance, after removing the decade means:</p>
   <thead>
     <tr style="text-align: right;">
       <th></th>
-      <th>HR</th>
-      <th>RD</th>
-      <th>PS</th>
-      <th>UE</th>
-      <th>DV</th>
-      <th>MA</th>
+      <th>within-county share</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <th>within-county share</th>
-      <td>0.38</td>
-      <td>0.1</td>
-      <td>0.01</td>
-      <td>0.27</td>
-      <td>0.2</td>
-      <td>0.15</td>
+      <th>HR</th>
+      <td>0.384</td>
+    </tr>
+    <tr>
+      <th>RD</th>
+      <td>0.097</td>
+    </tr>
+    <tr>
+      <th>PS</th>
+      <td>0.013</td>
+    </tr>
+    <tr>
+      <th>UE</th>
+      <td>0.275</td>
+    </tr>
+    <tr>
+      <th>DV</th>
+      <td>0.201</td>
+    </tr>
+    <tr>
+      <th>MA</th>
+      <td>0.154</td>
     </tr>
   </tbody>
 </table>
@@ -1459,8 +1499,8 @@ fixed effects estimate its coefficient from little information.</p>
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">w</span> <span class="o">=</span> <span class="n">Graph</span><span class="o">.</span><span class="n">build_contiguity</span><span class="p">(</span><span class="n">nat</span><span class="p">,</span> <span class="n">rook</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="s2">"r"</span><span class="p">)</span>
 <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">({</span>
-    <span class="s2">"counties"</span><span class="p">:</span> <span class="n">w</span><span class="o">.</span><span class="n">n</span><span class="p">,</span>
-    <span class="s2">"nonzero weights"</span><span class="p">:</span> <span class="n">w</span><span class="o">.</span><span class="n">nonzero</span><span class="p">,</span>
+    <span class="s2">"counties"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">w</span><span class="o">.</span><span class="n">n</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+    <span class="s2">"nonzero weights"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">w</span><span class="o">.</span><span class="n">nonzero</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
     <span class="s2">"neighbours, mean"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">w</span><span class="o">.</span><span class="n">cardinalities</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
     <span class="s2">"islands"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">isolates</span><span class="p">),</span>
     <span class="s2">"connected components"</span><span class="p">:</span> <span class="n">w</span><span class="o">.</span><span class="n">n_components</span><span class="p">,</span>
@@ -1493,11 +1533,11 @@ fixed effects estimate its coefficient from little information.</p>
   <tbody>
     <tr>
       <th>counties</th>
-      <td>3085</td>
+      <td>3,085</td>
     </tr>
     <tr>
       <th>nonzero weights</th>
-      <td>18168</td>
+      <td>18,168</td>
     </tr>
     <tr>
       <th>neighbours, mean</th>
@@ -1518,7 +1558,8 @@ fixed effects estimate its coefficient from little information.</p>
 <p>No county is an <a class="reference internal" href="../glossary.html#term-isolate" title="isolate (glossary term)"><span class="xref std std-term">island</span></a>, so no island policy is needed. The neighbour counts:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">w</span><span class="o">.</span><span class="n">cardinalities</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">sort_index</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"counties"</span><span class="p">)</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span><span class="o">.</span><span class="n">T</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">figstyle</span><span class="o">.</span><span class="n">counts</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">cardinalities</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">sort_index</span><span class="p">()</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span>
+    <span class="s2">"neighbours"</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"counties"</span><span class="p">)</span><span class="o">.</span><span class="n">to_frame</span><span class="p">())</span>
 </code></pre></div>
 </div>
 </div>
@@ -1540,37 +1581,65 @@ fixed effects estimate its coefficient from little information.</p>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
-      <th>cardinalities</th>
-      <th>1</th>
-      <th>2</th>
-      <th>3</th>
-      <th>4</th>
-      <th>5</th>
-      <th>6</th>
-      <th>7</th>
-      <th>8</th>
-      <th>9</th>
-      <th>10</th>
-      <th>11</th>
-      <th>13</th>
-      <th>14</th>
+      <th></th>
+      <th>counties</th>
+    </tr>
+    <tr>
+      <th>neighbours</th>
+      <th></th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <th>counties</th>
+      <th>1</th>
       <td>24</td>
+    </tr>
+    <tr>
+      <th>2</th>
       <td>36</td>
+    </tr>
+    <tr>
+      <th>3</th>
       <td>91</td>
+    </tr>
+    <tr>
+      <th>4</th>
       <td>281</td>
+    </tr>
+    <tr>
+      <th>5</th>
       <td>620</td>
-      <td>1037</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>1,037</td>
+    </tr>
+    <tr>
+      <th>7</th>
       <td>704</td>
+    </tr>
+    <tr>
+      <th>8</th>
       <td>227</td>
+    </tr>
+    <tr>
+      <th>9</th>
       <td>50</td>
+    </tr>
+    <tr>
+      <th>10</th>
       <td>11</td>
+    </tr>
+    <tr>
+      <th>11</th>
       <td>2</td>
+    </tr>
+    <tr>
+      <th>13</th>
       <td>1</td>
+    </tr>
+    <tr>
+      <th>14</th>
       <td>1</td>
     </tr>
   </tbody>
@@ -1671,7 +1740,8 @@ both. The conditional tests allow for the other effect:</p>
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
 <span class="n">bsk</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">BSK_tests</span><span class="p">(</span><span class="n">pooled</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span>  <span class="c1"># refits RE and the pooled SEM as needed</span>
 <span class="n">seconds</span><span class="p">[</span><span class="s2">"BSK_tests"</span><span class="p">]</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">t0</span>
-<span class="n">figstyle</span><span class="o">.</span><span class="n">with_p</span><span class="p">(</span><span class="n">bsk</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Test"</span><span class="p">)</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span> <span class="s2">"p-value"</span><span class="p">)</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">figstyle</span><span class="o">.</span><span class="n">with_p</span><span class="p">(</span><span class="n">bsk</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Test"</span><span class="p">)</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span> <span class="s2">"p-value"</span><span class="p">),</span>
+               <span class="s2">"Statistic"</span><span class="p">,</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1714,7 +1784,7 @@ both. The conditional tests allow for the other effect:</p>
     </tr>
     <tr>
       <th>LM Joint (LMJ)</th>
-      <td>1,734</td>
+      <td>1,734.06</td>
       <td>2</td>
       <td>&lt; 1e-16</td>
     </tr>
@@ -1814,7 +1884,7 @@ parameter; decade effects are left out:</p>
     <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"rho"</span><span class="p">,</span> <span class="s2">"W_HR"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"lambda"</span><span class="p">,</span> <span class="s2">"lambda"</span><span class="p">)]:</span>
         <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">b</span><span class="p">:</span>
             <span class="n">rows</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">b</span><span class="p">[</span><span class="n">key</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span> <span class="o">+</span> <span class="p">(</span><span class="sa">f</span><span class="s2">" (</span><span class="si">{</span><span class="n">se</span><span class="p">[</span><span class="n">key</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">)"</span> <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">se</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span>
-    <span class="n">rows</span><span class="p">[</span><span class="s2">"log L"</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ravel</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">logll</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="s2">"logll"</span><span class="p">)</span> <span class="k">else</span> <span class="s2">""</span>
+    <span class="n">rows</span><span class="p">[</span><span class="s2">"log L"</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ravel</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">logll</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span><span class="si">:</span><span class="s2">,.1f</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="s2">"logll"</span><span class="p">)</span> <span class="k">else</span> <span class="s2">""</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
 
 
@@ -1862,7 +1932,7 @@ parameter; decade effects are left out:</p>
       <td>-0.209 (0.012)</td>
       <td></td>
       <td></td>
-      <td>-38267.2</td>
+      <td>-38,267.2</td>
     </tr>
     <tr>
       <th>pooled error</th>
@@ -1873,7 +1943,7 @@ parameter; decade effects are left out:</p>
       <td>-0.169 (0.013)</td>
       <td></td>
       <td>0.380 (0.012)</td>
-      <td>-37826.7</td>
+      <td>-37,826.7</td>
     </tr>
     <tr>
       <th>pooled error GM</th>
@@ -1895,7 +1965,7 @@ parameter; decade effects are left out:</p>
       <td>-0.080 (0.022)</td>
       <td>0.152 (0.014)</td>
       <td></td>
-      <td>-34820.8</td>
+      <td>-34,820.8</td>
     </tr>
     <tr>
       <th>FE error</th>
@@ -1906,7 +1976,7 @@ parameter; decade effects are left out:</p>
       <td>-0.095 (0.023)</td>
       <td></td>
       <td>0.165 (0.014)</td>
-      <td>-34811.6</td>
+      <td>-34,811.6</td>
     </tr>
     <tr>
       <th>RE lag</th>
@@ -1917,7 +1987,7 @@ parameter; decade effects are left out:</p>
       <td>-0.146 (0.013)</td>
       <td>0.308 (0.012)</td>
       <td></td>
-      <td>-37641.4</td>
+      <td>-37,641.4</td>
     </tr>
     <tr>
       <th>RE error</th>
@@ -1928,7 +1998,7 @@ parameter; decade effects are left out:</p>
       <td>-0.177 (0.014)</td>
       <td></td>
       <td>0.364 (0.013)</td>
-      <td>-37718.8</td>
+      <td>-37,718.8</td>
     </tr>
     <tr>
       <th>RE error GM</th>
@@ -1958,8 +2028,10 @@ estimates relative to the random-effects ones:</p>
 
 
 <span class="n">fe</span><span class="p">,</span> <span class="n">re</span> <span class="o">=</span> <span class="n">models</span><span class="p">[</span><span class="s2">"FE error"</span><span class="p">],</span> <span class="n">models</span><span class="p">[</span><span class="s2">"RE error"</span><span class="p">]</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">, FE / RE"</span><span class="p">:</span> <span class="n">est</span><span class="p">(</span><span class="n">fe</span><span class="p">,</span> <span class="n">what</span><span class="p">)</span> <span class="o">/</span> <span class="n">est</span><span class="p">(</span><span class="n">re</span><span class="p">,</span> <span class="n">what</span><span class="p">)</span>
-              <span class="k">for</span> <span class="n">what</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"betas"</span><span class="p">,</span> <span class="s2">"coefficients"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"std_err"</span><span class="p">,</span> <span class="s2">"std. errors"</span><span class="p">))})</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">, FE / RE"</span><span class="p">:</span> <span class="n">est</span><span class="p">(</span><span class="n">fe</span><span class="p">,</span> <span class="n">what</span><span class="p">)</span> <span class="o">/</span> <span class="n">est</span><span class="p">(</span><span class="n">re</span><span class="p">,</span> <span class="n">what</span><span class="p">)</span>
+                             <span class="k">for</span> <span class="n">what</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"betas"</span><span class="p">,</span> <span class="s2">"coefficients"</span><span class="p">),</span>
+                                                 <span class="p">(</span><span class="s2">"std_err"</span><span class="p">,</span> <span class="s2">"std. errors"</span><span class="p">))})</span><span class="o">.</span><span class="n">T</span><span class="p">,</span>
+               <span class="n">decimals</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -2000,7 +2072,7 @@ estimates relative to the random-effects ones:</p>
     </tr>
     <tr>
       <th>std. errors, FE / RE</th>
-      <td>1.9</td>
+      <td>1.90</td>
       <td>5.47</td>
       <td>1.19</td>
       <td>1.43</td>
@@ -2064,56 +2136,70 @@ county effects are uncorrelated with the regressors, as RE assumes:</p>
     <span class="n">H5</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">d5</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">V5</span><span class="p">,</span> <span class="n">d5</span><span class="p">))</span>
     <span class="n">rows</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2">, 5 regressors"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">H5</span><span class="p">,</span> <span class="n">stats</span><span class="o">.</span><span class="n">chi2</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="n">H5</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="mi">5</span><span class="p">,</span>
                                      <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigvalsh</span><span class="p">(</span><span class="n">V5</span><span class="p">)</span><span class="o">.</span><span class="n">min</span><span class="p">())</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"H"</span><span class="p">,</span> <span class="s2">"p-value"</span><span class="p">,</span> <span class="s2">"df"</span><span class="p">,</span> <span class="s2">"min. eigenvalue of V_FE - V_RE"</span><span class="p">]</span>
-             <span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="s2">"</span><span class="si">{:.3g}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">hausman</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"H"</span><span class="p">,</span> <span class="s2">"p-value"</span><span class="p">,</span> <span class="s2">"df"</span><span class="p">,</span>
+                                    <span class="s2">"min. eigenvalue of V_FE - V_RE"</span><span class="p">])</span><span class="o">.</span><span class="n">T</span>
+<span class="n">hausman</span> <span class="o">=</span> <span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">hausman</span><span class="o">.</span><span class="n">astype</span><span class="p">({</span><span class="s2">"df"</span><span class="p">:</span> <span class="nb">int</span><span class="p">}),</span> <span class="s2">"H"</span><span class="p">,</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">figstyle</span><span class="o">.</span><span class="n">with_p</span><span class="p">(</span><span class="n">hausman</span><span class="p">,</span> <span class="s2">"p-value"</span><span class="p">),</span> <span class="s2">"min. eigenvalue of V_FE - V_RE"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_html"><style type="text/css">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
 </style>
-<table id="T_4f77b">
+<table border="1" class="dataframe">
   <thead>
-    <tr>
-      <th class="blank level0" >&nbsp;</th>
-      <th id="T_4f77b_level0_col0" class="col_heading level0 col0" >H</th>
-      <th id="T_4f77b_level0_col1" class="col_heading level0 col1" >p-value</th>
-      <th id="T_4f77b_level0_col2" class="col_heading level0 col2" >df</th>
-      <th id="T_4f77b_level0_col3" class="col_heading level0 col3" >min. eigenvalue of V_FE - V_RE</th>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>H</th>
+      <th>p-value</th>
+      <th>df</th>
+      <th>min. eigenvalue of V_FE - V_RE</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <th id="T_4f77b_level0_row0" class="row_heading level0 row0" >lag, all</th>
-      <td id="T_4f77b_row0_col0" class="data row0 col0" >635</td>
-      <td id="T_4f77b_row0_col1" class="data row0 col1" >5.29e-131</td>
-      <td id="T_4f77b_row0_col2" class="data row0 col2" >9</td>
-      <td id="T_4f77b_row0_col3" class="data row0 col3" >-0.0036</td>
+      <th>lag, all</th>
+      <td>635.4</td>
+      <td>&lt; 1e-16</td>
+      <td>9</td>
+      <td>-0.00360</td>
     </tr>
     <tr>
-      <th id="T_4f77b_level0_row1" class="row_heading level0 row1" >lag, 5 regressors</th>
-      <td id="T_4f77b_row1_col0" class="data row1 col0" >483</td>
-      <td id="T_4f77b_row1_col1" class="data row1 col1" >3.19e-102</td>
-      <td id="T_4f77b_row1_col2" class="data row1 col2" >5</td>
-      <td id="T_4f77b_row1_col3" class="data row1 col3" >0.00024</td>
+      <th>lag, 5 regressors</th>
+      <td>483.3</td>
+      <td>&lt; 1e-16</td>
+      <td>5</td>
+      <td>0.00024</td>
     </tr>
     <tr>
-      <th id="T_4f77b_level0_row2" class="row_heading level0 row2" >error, all</th>
-      <td id="T_4f77b_row2_col0" class="data row2 col0" >709</td>
-      <td id="T_4f77b_row2_col1" class="data row2 col1" >6.63e-148</td>
-      <td id="T_4f77b_row2_col2" class="data row2 col2" >8</td>
-      <td id="T_4f77b_row2_col3" class="data row2 col3" >-0.0249</td>
+      <th>error, all</th>
+      <td>709.4</td>
+      <td>&lt; 1e-16</td>
+      <td>8</td>
+      <td>-0.02489</td>
     </tr>
     <tr>
-      <th id="T_4f77b_level0_row3" class="row_heading level0 row3" >error, 5 regressors</th>
-      <td id="T_4f77b_row3_col0" class="data row3 col0" >709</td>
-      <td id="T_4f77b_row3_col1" class="data row3 col1" >4.42e-151</td>
-      <td id="T_4f77b_row3_col2" class="data row3 col2" >5</td>
-      <td id="T_4f77b_row3_col3" class="data row3 col3" >0.000193</td>
+      <th>error, 5 regressors</th>
+      <td>709.5</td>
+      <td>&lt; 1e-16</td>
+      <td>5</td>
+      <td>0.00019</td>
     </tr>
   </tbody>
 </table>
-</div></div>
+</div></div></div>
 </div>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">all</span></code>: what <code class="docutils literal notranslate"><span class="pre">panel_Hausman</span></code> compares, as spreg: the regressors, decade
@@ -2126,8 +2212,9 @@ definite, and <span class="math notranslate nohighlight">\(H\)</span> still reje
 have the same number of parameters:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="p">{</span><span class="s2">"log L"</span><span class="p">:</span> <span class="n">models</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">logll</span><span class="p">,</span> <span class="s2">"AIC"</span><span class="p">:</span> <span class="n">models</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">aic</span><span class="p">}</span>
-              <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"FE lag"</span><span class="p">,</span> <span class="s2">"FE error"</span><span class="p">)})</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="p">{</span><span class="s2">"log L"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ravel</span><span class="p">(</span><span class="n">models</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">logll</span><span class="p">)[</span><span class="mi">0</span><span class="p">]),</span>
+                                  <span class="s2">"AIC"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ravel</span><span class="p">(</span><span class="n">models</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">aic</span><span class="p">)[</span><span class="mi">0</span><span class="p">])}</span>
+                              <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"FE lag"</span><span class="p">,</span> <span class="s2">"FE error"</span><span class="p">)})</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -2157,13 +2244,13 @@ have the same number of parameters:</p>
   <tbody>
     <tr>
       <th>FE lag</th>
-      <td>-34,821</td>
-      <td>69,660</td>
+      <td>-34,820.8</td>
+      <td>69,659.5</td>
     </tr>
     <tr>
       <th>FE error</th>
-      <td>-34,812</td>
-      <td>69,639</td>
+      <td>-34,811.6</td>
+      <td>69,639.2</td>
     </tr>
   </tbody>
 </table>
@@ -2175,12 +2262,13 @@ have the same number of parameters:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"torchspreg, all models and the BSK tests: </span><span class="si">{</span><span class="nb">sum</span><span class="p">(</span><span class="n">seconds</span><span class="o">.</span><span class="n">values</span><span class="p">())</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> s"</span><span class="p">)</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">seconds</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"seconds"</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span><span class="o">.</span><span class="n">T</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">seconds</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"seconds"</span><span class="p">)</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"fit"</span><span class="p">)</span><span class="o">.</span><span class="n">to_frame</span><span class="p">(),</span>
+               <span class="n">decimals</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>torchspreg, all models and the BSK tests: 12.8 s
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>torchspreg, all models and the BSK tests: 13.1 s
 </code></pre></div>
 </div>
 <div class="output text_html"><div>
@@ -2201,29 +2289,49 @@ have the same number of parameters:</p>
   <thead>
     <tr style="text-align: right;">
       <th></th>
-      <th>PooledOLS</th>
-      <th>BSK_tests</th>
-      <th>ML_ErrorPooled</th>
-      <th>GM_ErrorPooled</th>
-      <th>ML_LagFE</th>
-      <th>ML_ErrorFE</th>
-      <th>ML_LagRE</th>
-      <th>ML_ErrorRE</th>
-      <th>GM_ErrorRE</th>
+      <th>seconds</th>
+    </tr>
+    <tr>
+      <th>fit</th>
+      <th></th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <th>seconds</th>
-      <td>0.01</td>
-      <td>1.17</td>
-      <td>1.17</td>
-      <td>1.08</td>
-      <td>1.14</td>
-      <td>1.14</td>
-      <td>1.65</td>
-      <td>5.4</td>
-      <td>0.02</td>
+      <th>PooledOLS</th>
+      <td>0.013</td>
+    </tr>
+    <tr>
+      <th>BSK_tests</th>
+      <td>1.202</td>
+    </tr>
+    <tr>
+      <th>ML_ErrorPooled</th>
+      <td>1.197</td>
+    </tr>
+    <tr>
+      <th>GM_ErrorPooled</th>
+      <td>1.118</td>
+    </tr>
+    <tr>
+      <th>ML_LagFE</th>
+      <td>1.168</td>
+    </tr>
+    <tr>
+      <th>ML_ErrorFE</th>
+      <td>1.172</td>
+    </tr>
+    <tr>
+      <th>ML_LagRE</th>
+      <td>1.705</td>
+    </tr>
+    <tr>
+      <th>ML_ErrorRE</th>
+      <td>5.477</td>
+    </tr>
+    <tr>
+      <th>GM_ErrorRE</th>
+      <td>0.016</td>
     </tr>
   </tbody>
 </table>
@@ -2242,7 +2350,8 @@ spreg’s estimates; the median of its timed fits:</p>
                                     <span class="s2">"spreg (s)"</span><span class="p">:</span> <span class="n">r</span><span class="p">[</span><span class="s2">"spreg"</span><span class="p">][</span><span class="s2">"stats"</span><span class="p">][</span><span class="s2">"median"</span><span class="p">]}</span>
                        <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rec</span><span class="p">[</span><span class="s2">"results"</span><span class="p">]})</span><span class="o">.</span><span class="n">T</span>
 <span class="n">timing</span><span class="p">[</span><span class="s2">"spreg / torchspreg"</span><span class="p">]</span> <span class="o">=</span> <span class="n">timing</span><span class="p">[</span><span class="s2">"spreg (s)"</span><span class="p">]</span> <span class="o">/</span> <span class="n">timing</span><span class="p">[</span><span class="s2">"torchspreg (s)"</span><span class="p">]</span>
-<span class="n">timing</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">timing</span><span class="p">,</span> <span class="s2">"torchspreg (s)"</span><span class="p">,</span> <span class="s2">"spreg (s)"</span><span class="p">,</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span>
+               <span class="s2">"spreg / torchspreg"</span><span class="p">,</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -2276,56 +2385,56 @@ spreg’s estimates; the median of its timed fits:</p>
   <tbody>
     <tr>
       <th>PooledOLS</th>
-      <td>0.01</td>
-      <td>0</td>
+      <td>0.0070</td>
+      <td>0.0042</td>
       <td>0.59</td>
     </tr>
     <tr>
       <th>ML_LagFE</th>
-      <td>0.75</td>
-      <td>1.78</td>
+      <td>0.7525</td>
+      <td>1.7754</td>
       <td>2.36</td>
     </tr>
     <tr>
       <th>ML_ErrorFE</th>
-      <td>0.76</td>
-      <td>1.07</td>
+      <td>0.7594</td>
+      <td>1.0709</td>
       <td>1.41</td>
     </tr>
     <tr>
       <th>ML_ErrorPooled</th>
-      <td>0.77</td>
-      <td>27.88</td>
+      <td>0.7688</td>
+      <td>27.8754</td>
       <td>36.26</td>
     </tr>
     <tr>
       <th>ML_LagRE</th>
-      <td>1.11</td>
-      <td>2.43</td>
+      <td>1.1128</td>
+      <td>2.4267</td>
       <td>2.18</td>
     </tr>
     <tr>
       <th>ML_ErrorRE</th>
-      <td>3.03</td>
-      <td>24.06</td>
+      <td>3.0335</td>
+      <td>24.0633</td>
       <td>7.93</td>
     </tr>
     <tr>
       <th>GM_ErrorPooled</th>
-      <td>0.71</td>
-      <td>2.25</td>
+      <td>0.7121</td>
+      <td>2.2529</td>
       <td>3.16</td>
     </tr>
     <tr>
       <th>GM_ErrorRE</th>
-      <td>0.01</td>
-      <td>0.01</td>
+      <td>0.0104</td>
+      <td>0.0112</td>
       <td>1.07</td>
     </tr>
     <tr>
       <th>BSK_tests</th>
-      <td>0.78</td>
-      <td>27.93</td>
+      <td>0.7817</td>
+      <td>27.9337</td>
       <td>35.73</td>
     </tr>
   </tbody>
@@ -2369,7 +2478,7 @@ estimates recorded by <code class="docutils literal notranslate"><span class="pr
 </thead>
 <tbody>
 <tr class="row-even"><td><p>models with z-statistics print their class name: a leftover <code class="docutils literal notranslate"><span class="pre">print</span></code> in <code class="docutils literal notranslate"><span class="pre">spreg.output.out_part_top</span></code> (<a class="reference external" href="https://github.com/jameshorine/torchspreg/issues/117">#117</a>)</p></td>
-<td><p>the output is discarded</p></td>
+<td><p>the torchspreg summary report has no such <code class="docutils literal notranslate"><span class="pre">print</span></code> (<a class="reference external" href="https://github.com/jameshorine/torchspreg/issues/82">#82</a>)</p></td>
 </tr>
 </tbody>
 </table>
@@ -2389,7 +2498,7 @@ estimates recorded by <code class="docutils literal notranslate"><span class="pr
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>spreg, 6 models: 14.5 s
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>spreg, 6 models: 14.8 s
 </code></pre></div>
 </div>
 </div>
@@ -2400,9 +2509,10 @@ parameter) moves materially:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">compat</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">ML_LagRE</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">spreg_compat</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">)</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"torchspreg"</span><span class="p">:</span> <span class="n">models</span><span class="p">[</span><span class="s2">"RE lag"</span><span class="p">]</span><span class="o">.</span><span class="n">std_err</span><span class="p">,</span>
-              <span class="s2">"spreg_compat=True"</span><span class="p">:</span> <span class="n">compat</span><span class="o">.</span><span class="n">std_err</span><span class="p">,</span>
-              <span class="s2">"spreg"</span><span class="p">:</span> <span class="n">ref</span><span class="p">[</span><span class="s2">"ML_LagRE"</span><span class="p">]</span><span class="o">.</span><span class="n">std_err</span><span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="n">compat</span><span class="o">.</span><span class="n">name_x</span><span class="p">)</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"torchspreg"</span><span class="p">:</span> <span class="n">models</span><span class="p">[</span><span class="s2">"RE lag"</span><span class="p">]</span><span class="o">.</span><span class="n">std_err</span><span class="p">,</span>
+                             <span class="s2">"spreg_compat=True"</span><span class="p">:</span> <span class="n">compat</span><span class="o">.</span><span class="n">std_err</span><span class="p">,</span>
+                             <span class="s2">"spreg"</span><span class="p">:</span> <span class="n">ref</span><span class="p">[</span><span class="s2">"ML_LagRE"</span><span class="p">]</span><span class="o">.</span><span class="n">std_err</span><span class="p">},</span>
+                            <span class="n">index</span><span class="o">=</span><span class="n">compat</span><span class="o">.</span><span class="n">name_x</span><span class="p">)</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -2503,8 +2613,10 @@ parameter) moves materially:</p>
 <span class="p">]</span>
 <span class="n">checks</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"all </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">checks</span><span class="p">)</span><span class="si">}</span><span class="s2"> checks pass: </span><span class="si">{</span><span class="n">checks</span><span class="o">.</span><span class="n">ok</span><span class="o">.</span><span class="n">all</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="n">checks</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">format</span><span class="p">({</span><span class="s2">"max abs. diff."</span><span class="p">:</span> <span class="s2">"</span><span class="si">{:.1e}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"max rel. diff."</span><span class="p">:</span> <span class="s2">"</span><span class="si">{:.1e}</span><span class="s2">"</span><span class="p">,</span>
-                     <span class="s2">"rtol"</span><span class="p">:</span> <span class="s2">"</span><span class="si">{:.0e}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"atol"</span><span class="p">:</span> <span class="s2">"</span><span class="si">{:.0e}</span><span class="s2">"</span><span class="p">})</span>
+<span class="n">fmt</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"max abs. diff."</span><span class="p">:</span> <span class="s2">"</span><span class="si">{:.1e}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"max rel. diff."</span><span class="p">:</span> <span class="s2">"</span><span class="si">{:.1e}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"rtol"</span><span class="p">:</span> <span class="s2">"</span><span class="si">{:.1e}</span><span class="s2">"</span><span class="p">,</span>
+       <span class="s2">"atol"</span><span class="p">:</span> <span class="s2">"</span><span class="si">{:.1e}</span><span class="s2">"</span><span class="p">}</span>
+<span class="n">checks</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="o">**</span><span class="p">{</span><span class="n">c</span><span class="p">:</span> <span class="n">checks</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">format</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fmt</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span>
+    <span class="p">[</span><span class="s2">"model"</span><span class="p">,</span> <span class="s2">"quantity"</span><span class="p">])</span>
 </code></pre></div>
 </div>
 </div>
@@ -2512,339 +2624,319 @@ parameter) moves materially:</p>
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>all 26 checks pass: True
 </code></pre></div>
 </div>
-<div class="output text_html"><style type="text/css">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
 </style>
-<table id="T_00877">
+<table border="1" class="dataframe">
   <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th></th>
+      <th>spreg</th>
+      <th>max abs. diff.</th>
+      <th>max rel. diff.</th>
+      <th>at</th>
+      <th>rtol</th>
+      <th>atol</th>
+      <th>ok</th>
+    </tr>
     <tr>
-      <th class="blank level0" >&nbsp;</th>
-      <th id="T_00877_level0_col0" class="col_heading level0 col0" >model</th>
-      <th id="T_00877_level0_col1" class="col_heading level0 col1" >quantity</th>
-      <th id="T_00877_level0_col2" class="col_heading level0 col2" >spreg</th>
-      <th id="T_00877_level0_col3" class="col_heading level0 col3" >max abs. diff.</th>
-      <th id="T_00877_level0_col4" class="col_heading level0 col4" >max rel. diff.</th>
-      <th id="T_00877_level0_col5" class="col_heading level0 col5" >at</th>
-      <th id="T_00877_level0_col6" class="col_heading level0 col6" >rtol</th>
-      <th id="T_00877_level0_col7" class="col_heading level0 col7" >atol</th>
-      <th id="T_00877_level0_col8" class="col_heading level0 col8" >ok</th>
+      <th>model</th>
+      <th>quantity</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <th id="T_00877_level0_row0" class="row_heading level0 row0" >0</th>
-      <td id="T_00877_row0_col0" class="data row0 col0" >PooledOLS</td>
-      <td id="T_00877_row0_col1" class="data row0 col1" >betas</td>
-      <td id="T_00877_row0_col2" class="data row0 col2" >refit here</td>
-      <td id="T_00877_row0_col3" class="data row0 col3" >5.9e-13</td>
-      <td id="T_00877_row0_col4" class="data row0 col4" >6.9e-14</td>
-      <td id="T_00877_row0_col5" class="data row0 col5" >UE</td>
-      <td id="T_00877_row0_col6" class="data row0 col6" >1e-08</td>
-      <td id="T_00877_row0_col7" class="data row0 col7" >0e+00</td>
-      <td id="T_00877_row0_col8" class="data row0 col8" >True</td>
+      <th rowspan="3" valign="top">PooledOLS</th>
+      <th>betas</th>
+      <td>refit here</td>
+      <td>5.9e-13</td>
+      <td>6.9e-14</td>
+      <td>UE</td>
+      <td>1.0e-08</td>
+      <td>0.0e+00</td>
+      <td>True</td>
     </tr>
     <tr>
-      <th id="T_00877_level0_row1" class="row_heading level0 row1" >1</th>
-      <td id="T_00877_row1_col0" class="data row1 col0" >PooledOLS</td>
-      <td id="T_00877_row1_col1" class="data row1 col1" >std. errors</td>
-      <td id="T_00877_row1_col2" class="data row1 col2" >refit here</td>
-      <td id="T_00877_row1_col3" class="data row1 col3" >1.6e-14</td>
-      <td id="T_00877_row1_col4" class="data row1 col4" >4.2e-14</td>
-      <td id="T_00877_row1_col5" class="data row1 col5" >CONSTANT</td>
-      <td id="T_00877_row1_col6" class="data row1 col6" >1e-08</td>
-      <td id="T_00877_row1_col7" class="data row1 col7" >0e+00</td>
-      <td id="T_00877_row1_col8" class="data row1 col8" >True</td>
+      <th>std. errors</th>
+      <td>refit here</td>
+      <td>1.6e-14</td>
+      <td>4.2e-14</td>
+      <td>CONSTANT</td>
+      <td>1.0e-08</td>
+      <td>0.0e+00</td>
+      <td>True</td>
     </tr>
     <tr>
-      <th id="T_00877_level0_row2" class="row_heading level0 row2" >2</th>
-      <td id="T_00877_row2_col0" class="data row2 col0" >PooledOLS</td>
-      <td id="T_00877_row2_col1" class="data row2 col1" >log L</td>
-      <td id="T_00877_row2_col2" class="data row2 col2" >refit here</td>
-      <td id="T_00877_row2_col3" class="data row2 col3" >0.0e+00</td>
-      <td id="T_00877_row2_col4" class="data row2 col4" >0.0e+00</td>
-      <td id="T_00877_row2_col5" class="data row2 col5" ></td>
-      <td id="T_00877_row2_col6" class="data row2 col6" >1e-08</td>
-      <td id="T_00877_row2_col7" class="data row2 col7" >0e+00</td>
-      <td id="T_00877_row2_col8" class="data row2 col8" >True</td>
+      <th>log L</th>
+      <td>refit here</td>
+      <td>0.0e+00</td>
+      <td>0.0e+00</td>
+      <td></td>
+      <td>1.0e-08</td>
+      <td>0.0e+00</td>
+      <td>True</td>
     </tr>
     <tr>
-      <th id="T_00877_level0_row3" class="row_heading level0 row3" >3</th>
-      <td id="T_00877_row3_col0" class="data row3 col0" >ML_ErrorPooled</td>
-      <td id="T_00877_row3_col1" class="data row3 col1" >betas</td>
-      <td id="T_00877_row3_col2" class="data row3 col2" >recorded</td>
-      <td id="T_00877_row3_col3" class="data row3 col3" >5.2e-11</td>
-      <td id="T_00877_row3_col4" class="data row3 col4" >8.6e-12</td>
-      <td id="T_00877_row3_col5" class="data row3 col5" >UE</td>
-      <td id="T_00877_row3_col6" class="data row3 col6" >1e-06</td>
-      <td id="T_00877_row3_col7" class="data row3 col7" >0e+00</td>
-      <td id="T_00877_row3_col8" class="data row3 col8" >True</td>
+      <th rowspan="3" valign="top">ML_ErrorPooled</th>
+      <th>betas</th>
+      <td>recorded</td>
+      <td>5.2e-11</td>
+      <td>8.6e-12</td>
+      <td>UE</td>
+      <td>1.0e-06</td>
+      <td>0.0e+00</td>
+      <td>True</td>
     </tr>
     <tr>
-      <th id="T_00877_level0_row4" class="row_heading level0 row4" >4</th>
-      <td id="T_00877_row4_col0" class="data row4 col0" >ML_ErrorPooled</td>
-      <td id="T_00877_row4_col1" class="data row4 col1" >std. errors</td>
-      <td id="T_00877_row4_col2" class="data row4 col2" >recorded</td>
-      <td id="T_00877_row4_col3" class="data row4 col3" >1.4e-12</td>
-      <td id="T_00877_row4_col4" class="data row4 col4" >3.3e-12</td>
-      <td id="T_00877_row4_col5" class="data row4 col5" >CONSTANT</td>
-      <td id="T_00877_row4_col6" class="data row4 col6" >2e-06</td>
-      <td id="T_00877_row4_col7" class="data row4 col7" >0e+00</td>
-      <td id="T_00877_row4_col8" class="data row4 col8" >True</td>
+      <th>std. errors</th>
+      <td>recorded</td>
+      <td>1.4e-12</td>
+      <td>3.3e-12</td>
+      <td>CONSTANT</td>
+      <td>2.0e-06</td>
+      <td>0.0e+00</td>
+      <td>True</td>
     </tr>
     <tr>
-      <th id="T_00877_level0_row5" class="row_heading level0 row5" >5</th>
-      <td id="T_00877_row5_col0" class="data row5 col0" >ML_ErrorPooled</td>
-      <td id="T_00877_row5_col1" class="data row5 col1" >log L</td>
-      <td id="T_00877_row5_col2" class="data row5 col2" >recorded</td>
-      <td id="T_00877_row5_col3" class="data row5 col3" >2.6e-10</td>
-      <td id="T_00877_row5_col4" class="data row5 col4" >6.9e-15</td>
-      <td id="T_00877_row5_col5" class="data row5 col5" ></td>
-      <td id="T_00877_row5_col6" class="data row5 col6" >1e-09</td>
-      <td id="T_00877_row5_col7" class="data row5 col7" >0e+00</td>
-      <td id="T_00877_row5_col8" class="data row5 col8" >True</td>
+      <th>log L</th>
+      <td>recorded</td>
+      <td>2.6e-10</td>
+      <td>6.9e-15</td>
+      <td></td>
+      <td>1.0e-09</td>
+      <td>0.0e+00</td>
+      <td>True</td>
     </tr>
     <tr>
-      <th id="T_00877_level0_row6" class="row_heading level0 row6" >6</th>
-      <td id="T_00877_row6_col0" class="data row6 col0" >GM_ErrorPooled</td>
-      <td id="T_00877_row6_col1" class="data row6 col1" >betas</td>
-      <td id="T_00877_row6_col2" class="data row6 col2" >refit here</td>
-      <td id="T_00877_row6_col3" class="data row6 col3" >3.0e-10</td>
-      <td id="T_00877_row6_col4" class="data row6 col4" >2.2e-10</td>
-      <td id="T_00877_row6_col5" class="data row6 col5" >UE</td>
-      <td id="T_00877_row6_col6" class="data row6 col6" >1e-06</td>
-      <td id="T_00877_row6_col7" class="data row6 col7" >0e+00</td>
-      <td id="T_00877_row6_col8" class="data row6 col8" >True</td>
+      <th rowspan="2" valign="top">GM_ErrorPooled</th>
+      <th>betas</th>
+      <td>refit here</td>
+      <td>3.0e-10</td>
+      <td>2.2e-10</td>
+      <td>UE</td>
+      <td>1.0e-06</td>
+      <td>0.0e+00</td>
+      <td>True</td>
     </tr>
     <tr>
-      <th id="T_00877_level0_row7" class="row_heading level0 row7" >7</th>
-      <td id="T_00877_row7_col0" class="data row7 col0" >GM_ErrorPooled</td>
-      <td id="T_00877_row7_col1" class="data row7 col1" >std. errors</td>
-      <td id="T_00877_row7_col2" class="data row7 col2" >refit here</td>
-      <td id="T_00877_row7_col3" class="data row7 col3" >3.3e-11</td>
-      <td id="T_00877_row7_col4" class="data row7 col4" >1.4e-10</td>
-      <td id="T_00877_row7_col5" class="data row7 col5" >time_2</td>
-      <td id="T_00877_row7_col6" class="data row7 col6" >1e-05</td>
-      <td id="T_00877_row7_col7" class="data row7 col7" >1e-10</td>
-      <td id="T_00877_row7_col8" class="data row7 col8" >True</td>
+      <th>std. errors</th>
+      <td>refit here</td>
+      <td>3.3e-11</td>
+      <td>1.4e-10</td>
+      <td>time_2</td>
+      <td>1.0e-05</td>
+      <td>1.0e-10</td>
+      <td>True</td>
     </tr>
     <tr>
-      <th id="T_00877_level0_row8" class="row_heading level0 row8" >8</th>
-      <td id="T_00877_row8_col0" class="data row8 col0" >ML_LagFE</td>
-      <td id="T_00877_row8_col1" class="data row8 col1" >betas</td>
-      <td id="T_00877_row8_col2" class="data row8 col2" >refit here</td>
-      <td id="T_00877_row8_col3" class="data row8 col3" >2.8e-11</td>
-      <td id="T_00877_row8_col4" class="data row8 col4" >7.7e-11</td>
-      <td id="T_00877_row8_col5" class="data row8 col5" >W_HR</td>
-      <td id="T_00877_row8_col6" class="data row8 col6" >1e-06</td>
-      <td id="T_00877_row8_col7" class="data row8 col7" >0e+00</td>
-      <td id="T_00877_row8_col8" class="data row8 col8" >True</td>
+      <th rowspan="3" valign="top">ML_LagFE</th>
+      <th>betas</th>
+      <td>refit here</td>
+      <td>2.8e-11</td>
+      <td>7.7e-11</td>
+      <td>W_HR</td>
+      <td>1.0e-06</td>
+      <td>0.0e+00</td>
+      <td>True</td>
     </tr>
     <tr>
-      <th id="T_00877_level0_row9" class="row_heading level0 row9" >9</th>
-      <td id="T_00877_row9_col0" class="data row9 col0" >ML_LagFE</td>
-      <td id="T_00877_row9_col1" class="data row9 col1" >std. errors</td>
-      <td id="T_00877_row9_col2" class="data row9 col2" >refit here</td>
-      <td id="T_00877_row9_col3" class="data row9 col3" >1.2e-13</td>
-      <td id="T_00877_row9_col4" class="data row9 col4" >5.6e-12</td>
-      <td id="T_00877_row9_col5" class="data row9 col5" >W_HR</td>
-      <td id="T_00877_row9_col6" class="data row9 col6" >2e-06</td>
-      <td id="T_00877_row9_col7" class="data row9 col7" >0e+00</td>
-      <td id="T_00877_row9_col8" class="data row9 col8" >True</td>
+      <th>std. errors</th>
+      <td>refit here</td>
+      <td>1.2e-13</td>
+      <td>5.6e-12</td>
+      <td>W_HR</td>
+      <td>2.0e-06</td>
+      <td>0.0e+00</td>
+      <td>True</td>
     </tr>
     <tr>
-      <th id="T_00877_level0_row10" class="row_heading level0 row10" >10</th>
-      <td id="T_00877_row10_col0" class="data row10 col0" >ML_LagFE</td>
-      <td id="T_00877_row10_col1" class="data row10 col1" >log L</td>
-      <td id="T_00877_row10_col2" class="data row10 col2" >refit here</td>
-      <td id="T_00877_row10_col3" class="data row10 col3" >0.0e+00</td>
-      <td id="T_00877_row10_col4" class="data row10 col4" >0.0e+00</td>
-      <td id="T_00877_row10_col5" class="data row10 col5" ></td>
-      <td id="T_00877_row10_col6" class="data row10 col6" >1e-09</td>
-      <td id="T_00877_row10_col7" class="data row10 col7" >0e+00</td>
-      <td id="T_00877_row10_col8" class="data row10 col8" >True</td>
+      <th>log L</th>
+      <td>refit here</td>
+      <td>0.0e+00</td>
+      <td>0.0e+00</td>
+      <td></td>
+      <td>1.0e-09</td>
+      <td>0.0e+00</td>
+      <td>True</td>
     </tr>
     <tr>
-      <th id="T_00877_level0_row11" class="row_heading level0 row11" >11</th>
-      <td id="T_00877_row11_col0" class="data row11 col0" >ML_ErrorFE</td>
-      <td id="T_00877_row11_col1" class="data row11 col1" >betas</td>
-      <td id="T_00877_row11_col2" class="data row11 col2" >refit here</td>
-      <td id="T_00877_row11_col3" class="data row11 col3" >8.3e-08</td>
-      <td id="T_00877_row11_col4" class="data row11 col4" >2.2e-07</td>
-      <td id="T_00877_row11_col5" class="data row11 col5" >lambda</td>
-      <td id="T_00877_row11_col6" class="data row11 col6" >1e-06</td>
-      <td id="T_00877_row11_col7" class="data row11 col7" >0e+00</td>
-      <td id="T_00877_row11_col8" class="data row11 col8" >True</td>
+      <th rowspan="3" valign="top">ML_ErrorFE</th>
+      <th>betas</th>
+      <td>refit here</td>
+      <td>8.3e-08</td>
+      <td>2.2e-07</td>
+      <td>lambda</td>
+      <td>1.0e-06</td>
+      <td>0.0e+00</td>
+      <td>True</td>
     </tr>
     <tr>
-      <th id="T_00877_level0_row12" class="row_heading level0 row12" >12</th>
-      <td id="T_00877_row12_col0" class="data row12 col0" >ML_ErrorFE</td>
-      <td id="T_00877_row12_col1" class="data row12 col1" >std. errors</td>
-      <td id="T_00877_row12_col2" class="data row12 col2" >refit here</td>
-      <td id="T_00877_row12_col3" class="data row12 col3" >6.1e-09</td>
-      <td id="T_00877_row12_col4" class="data row12 col4" >3.9e-08</td>
-      <td id="T_00877_row12_col5" class="data row12 col5" >time_2</td>
-      <td id="T_00877_row12_col6" class="data row12 col6" >2e-06</td>
-      <td id="T_00877_row12_col7" class="data row12 col7" >0e+00</td>
-      <td id="T_00877_row12_col8" class="data row12 col8" >True</td>
+      <th>std. errors</th>
+      <td>refit here</td>
+      <td>6.1e-09</td>
+      <td>3.9e-08</td>
+      <td>time_2</td>
+      <td>2.0e-06</td>
+      <td>0.0e+00</td>
+      <td>True</td>
     </tr>
     <tr>
-      <th id="T_00877_level0_row13" class="row_heading level0 row13" >13</th>
-      <td id="T_00877_row13_col0" class="data row13 col0" >ML_ErrorFE</td>
-      <td id="T_00877_row13_col1" class="data row13 col1" >log L</td>
-      <td id="T_00877_row13_col2" class="data row13 col2" >refit here</td>
-      <td id="T_00877_row13_col3" class="data row13 col3" >7.3e-11</td>
-      <td id="T_00877_row13_col4" class="data row13 col4" >2.1e-15</td>
-      <td id="T_00877_row13_col5" class="data row13 col5" ></td>
-      <td id="T_00877_row13_col6" class="data row13 col6" >1e-09</td>
-      <td id="T_00877_row13_col7" class="data row13 col7" >0e+00</td>
-      <td id="T_00877_row13_col8" class="data row13 col8" >True</td>
+      <th>log L</th>
+      <td>refit here</td>
+      <td>7.3e-11</td>
+      <td>2.1e-15</td>
+      <td></td>
+      <td>1.0e-09</td>
+      <td>0.0e+00</td>
+      <td>True</td>
     </tr>
     <tr>
-      <th id="T_00877_level0_row14" class="row_heading level0 row14" >14</th>
-      <td id="T_00877_row14_col0" class="data row14 col0" >ML_LagRE</td>
-      <td id="T_00877_row14_col1" class="data row14 col1" >betas</td>
-      <td id="T_00877_row14_col2" class="data row14 col2" >refit here</td>
-      <td id="T_00877_row14_col3" class="data row14 col3" >1.2e-07</td>
-      <td id="T_00877_row14_col4" class="data row14 col4" >1.1e-06</td>
-      <td id="T_00877_row14_col5" class="data row14 col5" >time_3</td>
-      <td id="T_00877_row14_col6" class="data row14 col6" >1e-06</td>
-      <td id="T_00877_row14_col7" class="data row14 col7" >1e-08</td>
-      <td id="T_00877_row14_col8" class="data row14 col8" >True</td>
+      <th rowspan="3" valign="top">ML_LagRE</th>
+      <th>betas</th>
+      <td>refit here</td>
+      <td>1.2e-07</td>
+      <td>1.1e-06</td>
+      <td>time_3</td>
+      <td>1.0e-06</td>
+      <td>1.0e-08</td>
+      <td>True</td>
     </tr>
     <tr>
-      <th id="T_00877_level0_row15" class="row_heading level0 row15" >15</th>
-      <td id="T_00877_row15_col0" class="data row15 col0" >ML_LagRE</td>
-      <td id="T_00877_row15_col1" class="data row15 col1" >std. errors (compat)</td>
-      <td id="T_00877_row15_col2" class="data row15 col2" >refit here</td>
-      <td id="T_00877_row15_col3" class="data row15 col3" >1.1e-08</td>
-      <td id="T_00877_row15_col4" class="data row15 col4" >4.4e-08</td>
-      <td id="T_00877_row15_col5" class="data row15 col5" >PS</td>
-      <td id="T_00877_row15_col6" class="data row15 col6" >1e-05</td>
-      <td id="T_00877_row15_col7" class="data row15 col7" >1e-10</td>
-      <td id="T_00877_row15_col8" class="data row15 col8" >True</td>
+      <th>std. errors (compat)</th>
+      <td>refit here</td>
+      <td>1.1e-08</td>
+      <td>4.4e-08</td>
+      <td>PS</td>
+      <td>1.0e-05</td>
+      <td>1.0e-10</td>
+      <td>True</td>
     </tr>
     <tr>
-      <th id="T_00877_level0_row16" class="row_heading level0 row16" >16</th>
-      <td id="T_00877_row16_col0" class="data row16 col0" >ML_LagRE</td>
-      <td id="T_00877_row16_col1" class="data row16 col1" >log L</td>
-      <td id="T_00877_row16_col2" class="data row16 col2" >refit here</td>
-      <td id="T_00877_row16_col3" class="data row16 col3" >1.2e-10</td>
-      <td id="T_00877_row16_col4" class="data row16 col4" >3.3e-15</td>
-      <td id="T_00877_row16_col5" class="data row16 col5" ></td>
-      <td id="T_00877_row16_col6" class="data row16 col6" >1e-08</td>
-      <td id="T_00877_row16_col7" class="data row16 col7" >0e+00</td>
-      <td id="T_00877_row16_col8" class="data row16 col8" >True</td>
+      <th>log L</th>
+      <td>refit here</td>
+      <td>1.2e-10</td>
+      <td>3.3e-15</td>
+      <td></td>
+      <td>1.0e-08</td>
+      <td>0.0e+00</td>
+      <td>True</td>
     </tr>
     <tr>
-      <th id="T_00877_level0_row17" class="row_heading level0 row17" >17</th>
-      <td id="T_00877_row17_col0" class="data row17 col0" >ML_ErrorRE</td>
-      <td id="T_00877_row17_col1" class="data row17 col1" >betas</td>
-      <td id="T_00877_row17_col2" class="data row17 col2" >recorded</td>
-      <td id="T_00877_row17_col3" class="data row17 col3" >3.9e-09</td>
-      <td id="T_00877_row17_col4" class="data row17 col4" >1.3e-09</td>
-      <td id="T_00877_row17_col5" class="data row17 col5" >sigma2_u</td>
-      <td id="T_00877_row17_col6" class="data row17 col6" >1e-06</td>
-      <td id="T_00877_row17_col7" class="data row17 col7" >1e-08</td>
-      <td id="T_00877_row17_col8" class="data row17 col8" >True</td>
+      <th rowspan="3" valign="top">ML_ErrorRE</th>
+      <th>betas</th>
+      <td>recorded</td>
+      <td>3.9e-09</td>
+      <td>1.3e-09</td>
+      <td>sigma2_u</td>
+      <td>1.0e-06</td>
+      <td>1.0e-08</td>
+      <td>True</td>
     </tr>
     <tr>
-      <th id="T_00877_level0_row18" class="row_heading level0 row18" >18</th>
-      <td id="T_00877_row18_col0" class="data row18 col0" >ML_ErrorRE</td>
-      <td id="T_00877_row18_col1" class="data row18 col1" >std. errors</td>
-      <td id="T_00877_row18_col2" class="data row18 col2" >recorded</td>
-      <td id="T_00877_row18_col3" class="data row18 col3" >1.0e-10</td>
-      <td id="T_00877_row18_col4" class="data row18 col4" >3.9e-10</td>
-      <td id="T_00877_row18_col5" class="data row18 col5" >time_2</td>
-      <td id="T_00877_row18_col6" class="data row18 col6" >1e-05</td>
-      <td id="T_00877_row18_col7" class="data row18 col7" >1e-10</td>
-      <td id="T_00877_row18_col8" class="data row18 col8" >True</td>
+      <th>std. errors</th>
+      <td>recorded</td>
+      <td>1.0e-10</td>
+      <td>3.9e-10</td>
+      <td>time_2</td>
+      <td>1.0e-05</td>
+      <td>1.0e-10</td>
+      <td>True</td>
     </tr>
     <tr>
-      <th id="T_00877_level0_row19" class="row_heading level0 row19" >19</th>
-      <td id="T_00877_row19_col0" class="data row19 col0" >ML_ErrorRE</td>
-      <td id="T_00877_row19_col1" class="data row19 col1" >log L</td>
-      <td id="T_00877_row19_col2" class="data row19 col2" >recorded</td>
-      <td id="T_00877_row19_col3" class="data row19 col3" >2.2e-11</td>
-      <td id="T_00877_row19_col4" class="data row19 col4" >5.8e-16</td>
-      <td id="T_00877_row19_col5" class="data row19 col5" ></td>
-      <td id="T_00877_row19_col6" class="data row19 col6" >1e-08</td>
-      <td id="T_00877_row19_col7" class="data row19 col7" >0e+00</td>
-      <td id="T_00877_row19_col8" class="data row19 col8" >True</td>
+      <th>log L</th>
+      <td>recorded</td>
+      <td>2.2e-11</td>
+      <td>5.8e-16</td>
+      <td></td>
+      <td>1.0e-08</td>
+      <td>0.0e+00</td>
+      <td>True</td>
     </tr>
     <tr>
-      <th id="T_00877_level0_row20" class="row_heading level0 row20" >20</th>
-      <td id="T_00877_row20_col0" class="data row20 col0" >GM_ErrorRE</td>
-      <td id="T_00877_row20_col1" class="data row20 col1" >betas</td>
-      <td id="T_00877_row20_col2" class="data row20 col2" >refit here</td>
-      <td id="T_00877_row20_col3" class="data row20 col3" >3.9e-14</td>
-      <td id="T_00877_row20_col4" class="data row20 col4" >2.6e-14</td>
-      <td id="T_00877_row20_col5" class="data row20 col5" >UE</td>
-      <td id="T_00877_row20_col6" class="data row20 col6" >1e-06</td>
-      <td id="T_00877_row20_col7" class="data row20 col7" >0e+00</td>
-      <td id="T_00877_row20_col8" class="data row20 col8" >True</td>
+      <th rowspan="2" valign="top">GM_ErrorRE</th>
+      <th>betas</th>
+      <td>refit here</td>
+      <td>3.9e-14</td>
+      <td>2.6e-14</td>
+      <td>UE</td>
+      <td>1.0e-06</td>
+      <td>0.0e+00</td>
+      <td>True</td>
     </tr>
     <tr>
-      <th id="T_00877_level0_row21" class="row_heading level0 row21" >21</th>
-      <td id="T_00877_row21_col0" class="data row21 col0" >GM_ErrorRE</td>
-      <td id="T_00877_row21_col1" class="data row21 col1" >std. errors</td>
-      <td id="T_00877_row21_col2" class="data row21 col2" >refit here</td>
-      <td id="T_00877_row21_col3" class="data row21 col3" >5.6e-16</td>
-      <td id="T_00877_row21_col4" class="data row21 col4" >1.1e-15</td>
-      <td id="T_00877_row21_col5" class="data row21 col5" >CONSTANT</td>
-      <td id="T_00877_row21_col6" class="data row21 col6" >1e-05</td>
-      <td id="T_00877_row21_col7" class="data row21 col7" >1e-10</td>
-      <td id="T_00877_row21_col8" class="data row21 col8" >True</td>
+      <th>std. errors</th>
+      <td>refit here</td>
+      <td>5.6e-16</td>
+      <td>1.1e-15</td>
+      <td>CONSTANT</td>
+      <td>1.0e-05</td>
+      <td>1.0e-10</td>
+      <td>True</td>
     </tr>
     <tr>
-      <th id="T_00877_level0_row22" class="row_heading level0 row22" >22</th>
-      <td id="T_00877_row22_col0" class="data row22 col0" >BSK_tests</td>
-      <td id="T_00877_row22_col1" class="data row22 col1" >LM1, LM2, LMJ, LMC spatial</td>
-      <td id="T_00877_row22_col2" class="data row22 col2" >recorded</td>
-      <td id="T_00877_row22_col3" class="data row22 col3" >1.4e-10</td>
-      <td id="T_00877_row22_col4" class="data row22 col4" >9.7e-14</td>
-      <td id="T_00877_row22_col5" class="data row22 col5" ></td>
-      <td id="T_00877_row22_col6" class="data row22 col6" >1e-08</td>
-      <td id="T_00877_row22_col7" class="data row22 col7" >0e+00</td>
-      <td id="T_00877_row22_col8" class="data row22 col8" >True</td>
+      <th rowspan="2" valign="top">BSK_tests</th>
+      <th>LM1, LM2, LMJ, LMC spatial</th>
+      <td>recorded</td>
+      <td>1.4e-10</td>
+      <td>9.7e-14</td>
+      <td></td>
+      <td>1.0e-08</td>
+      <td>0.0e+00</td>
+      <td>True</td>
     </tr>
     <tr>
-      <th id="T_00877_level0_row23" class="row_heading level0 row23" >23</th>
-      <td id="T_00877_row23_col0" class="data row23 col0" >BSK_tests</td>
-      <td id="T_00877_row23_col1" class="data row23 col1" >LMC RE</td>
-      <td id="T_00877_row23_col2" class="data row23 col2" >recorded</td>
-      <td id="T_00877_row23_col3" class="data row23 col3" >8.0e-12</td>
-      <td id="T_00877_row23_col4" class="data row23 col4" >5.3e-13</td>
-      <td id="T_00877_row23_col5" class="data row23 col5" ></td>
-      <td id="T_00877_row23_col6" class="data row23 col6" >1e-05</td>
-      <td id="T_00877_row23_col7" class="data row23 col7" >0e+00</td>
-      <td id="T_00877_row23_col8" class="data row23 col8" >True</td>
+      <th>LMC RE</th>
+      <td>recorded</td>
+      <td>8.0e-12</td>
+      <td>5.3e-13</td>
+      <td></td>
+      <td>1.0e-05</td>
+      <td>0.0e+00</td>
+      <td>True</td>
     </tr>
     <tr>
-      <th id="T_00877_level0_row24" class="row_heading level0 row24" >24</th>
-      <td id="T_00877_row24_col0" class="data row24 col0" >panel_Hausman</td>
-      <td id="T_00877_row24_col1" class="data row24 col1" >lag H</td>
-      <td id="T_00877_row24_col2" class="data row24 col2" >refit here</td>
-      <td id="T_00877_row24_col3" class="data row24 col3" >1.7e-05</td>
-      <td id="T_00877_row24_col4" class="data row24 col4" >2.7e-08</td>
-      <td id="T_00877_row24_col5" class="data row24 col5" ></td>
-      <td id="T_00877_row24_col6" class="data row24 col6" >1e-06</td>
-      <td id="T_00877_row24_col7" class="data row24 col7" >0e+00</td>
-      <td id="T_00877_row24_col8" class="data row24 col8" >True</td>
+      <th rowspan="2" valign="top">panel_Hausman</th>
+      <th>lag H</th>
+      <td>refit here</td>
+      <td>1.7e-05</td>
+      <td>2.7e-08</td>
+      <td></td>
+      <td>1.0e-06</td>
+      <td>0.0e+00</td>
+      <td>True</td>
     </tr>
     <tr>
-      <th id="T_00877_level0_row25" class="row_heading level0 row25" >25</th>
-      <td id="T_00877_row25_col0" class="data row25 col0" >panel_Hausman</td>
-      <td id="T_00877_row25_col1" class="data row25 col1" >error H</td>
-      <td id="T_00877_row25_col2" class="data row25 col2" >recorded</td>
-      <td id="T_00877_row25_col3" class="data row25 col3" >3.9e-08</td>
-      <td id="T_00877_row25_col4" class="data row25 col4" >5.5e-11</td>
-      <td id="T_00877_row25_col5" class="data row25 col5" ></td>
-      <td id="T_00877_row25_col6" class="data row25 col6" >1e-06</td>
-      <td id="T_00877_row25_col7" class="data row25 col7" >0e+00</td>
-      <td id="T_00877_row25_col8" class="data row25 col8" >True</td>
+      <th>error H</th>
+      <td>recorded</td>
+      <td>3.9e-08</td>
+      <td>5.5e-11</td>
+      <td></td>
+      <td>1.0e-06</td>
+      <td>0.0e+00</td>
+      <td>True</td>
     </tr>
   </tbody>
 </table>
-</div></div>
+</div></div></div>
 </div>
 <p>A check passes when every element meets <span class="math notranslate nohighlight">\(|a - b| \le \mathrm{atol} +
 \mathrm{rtol}\,|b|\)</span>, as in <code class="docutils literal notranslate"><span class="pre">numpy.testing.assert_allclose</span></code>. <code class="docutils literal notranslate"><span class="pre">ML_LagRE</span></code>’s

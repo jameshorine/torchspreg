@@ -10,10 +10,11 @@ What they found: {doc}`results`.
 | [`scaling.py`](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/scaling.py) | simulated {term}`rook <rook contiguity>` {term}`raster`, n = 10³ … 10⁷, k = 2 … 128 | time and memory against n and k, per backend | {ref}`Scaling <results-scaling>` |
 | [`california.py`](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/california.py) | California housing {cite:p}`pace1999data`, n = 20,640 | spreg against torchspreg on real data; reproduces {cite:t}`pace1997` | {ref}`California housing <results-california>` |
 | [`raster_scale.py`](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/raster_scale.py) | simulated rook raster, n = 10⁴ and 10⁶ | lag and error fits, CPU against {term}`MPS`; recovery of ρ | {ref}`Raster scale <results-raster>` |
-| [`tutorial_raster.py`](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/tutorial_raster.py) | the {doc}`raster tutorial's <../user-guide/tutorial-raster>` masked raster (nodata, islets), n ≈ 10³ … 10⁷ | every {term}`log-determinant` method and device | {ref}`Raster tutorial <results-tutorial-raster>` |
+| [`tutorial_raster.py`](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/tutorial_raster.py) | the {doc}`raster tutorial's <../user-guide/tutorial-raster>` masked raster (nodata, islets), n ≈ 10³ … 10⁷ | every {term}`log-determinant` method on the CPU, `"cheb"` on each device, spreg `"LU"` on the CPU | {ref}`Raster tutorial <results-tutorial-raster>` |
 | [`panel_ncovr.py`](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/panel_ncovr.py) | NCOVR, 3,085 counties, T = 4 | spreg against torchspreg panel fits | {ref}`Panels <results-panels>` |
-| [`spatial_ml_devices.py`](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/spatial_ml_devices.py) | simulated {term}`queen <queen contiguity>` raster, n = 1,600 … 10⁶ | training time per epoch, CPU against MPS | {ref}`Spatial ML <results-spatial-ml>` |
-| [`scale/`](https://github.com/jameshorine/torchspreg/tree/main/benchmarks/scale) | every estimator at n = 10⁶ ({term}`OLS` and diagnostics at 10⁷) | pass or fail at scale ({ref}`checks <setup-scale-checks>`) | {ref}`Scale checks <results-scale>` |
+| [`spatial_ml_devices.py`](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/spatial_ml_devices.py) | simulated {term}`queen <queen contiguity>` raster, n = 1,600 … 10⁶ | training time per epoch and in total, CPU against MPS | {ref}`Spatial ML <results-spatial-ml>` |
+| [`scale/`](https://github.com/jameshorine/torchspreg/tree/main/benchmarks/scale) | estimators at n = 10⁶ with the `"cheb"` log-determinant ({term}`OLS` and diagnostics at 10⁷) | pass or fail at scale ({ref}`checks <setup-scale-checks>`) | {ref}`Scale checks <results-scale>` |
+| [`asv/`](https://github.com/jameshorine/torchspreg/tree/main/benchmarks/asv) | full rook raster, n ≈ 10⁴ … 10⁶ | kernels: products with W, log-determinant setup and evaluation, solves, traces | — |
 | NYC block-level earnings ([#97](https://github.com/jameshorine/torchspreg/issues/97)) | planned | — | pending |
 
 ## Scaling design
@@ -43,8 +44,9 @@ For each model it is a three-factor design, n × k × backend:
 * spreg runs while n ≤ 2·10⁴: its {term}`standard errors <standard error>` invert I − ρW densely
   (8n² bytes, 74 GiB at n = 10⁵).
 * The exact `"lu"` reference runs while n ≤ 10⁵.
-* Cells above these limits are recorded as skipped, with the reason. That
-  leaves 32 of the 40 cells run per model.
+* spreg cells above its limit are recorded as skipped, with the reason;
+  `"lu"` cells above its limit are not run and leave no record. That leaves
+  32 of the 40 cells run per model.
 
 ## Data-generating process
 
@@ -101,13 +103,16 @@ Every method evaluates log|I − ρW| at each trial ρ:
 | `"full"` | dense LU of I − ρW (`torch.linalg.slogdet`) | yes | CPU |
 | `"ord"` | Σᵢ log(1 − ρωᵢ), eigenvalues ωᵢ of W computed once {cite:p}`ord1975` | yes | CPU |
 | `"lu"` | sparse LU of I − ρW (SciPy SuperLU), Σᵢ log\|Uᵢᵢ\| {cite:p}`pace1997` | yes | CPU |
-| `"cheb"` | −n log(1 + a²) − 2 Σⱼ₌₁¹²⁰ (aʲ/j) tr Tⱼ(W), a = ρ / (1 + √(1 − ρ²)) {cite:p}`pace2004` | no | the fit's device |
-| `"mc"` | −Σⱼ₌₁¹⁰⁰ (ρʲ/j) tr(Wʲ) {cite:p}`barry1999` | no | the fit's device |
+| `"cheb"` | −n log(1 + a²) − 2 Σⱼ₌₁¹²⁰ (aʲ/j) tr Tⱼ(W), a = ρ / (1 + √(1 − ρ²)) {cite:p}`pace2004` | no | moments on the fit's device; each evaluation on the CPU |
+| `"mc"` | −Σⱼ₌₁¹⁰⁰ (ρʲ/j) tr(Wʲ) {cite:p}`barry1999` | no | moments on the fit's device; each evaluation on the CPU |
 | spreg `"LU"` | as `"lu"`, but inverts I − ρW in full for the standard errors (n² memory) | yes | CPU |
 
-* Every torchspreg method runs on CPU, MPS or CUDA; only the exact
-  log-determinant stays on the CPU. Products with W and the trace estimates
-  run on the fit's device.
+* `"full"`, `"ord"` and `"lu"` compute the log-determinant on the CPU whatever
+  the device, so the benchmarks run them on the CPU only. `"cheb"` and `"mc"`
+  run on CPU, MPS or CUDA: products with W and the trace probes run on the
+  fit's device; each evaluation at a trial ρ is a short series on the CPU.
+* `raster_scale.py` passes `--order` (default 120) to `"mc"` as well, so its
+  `"mc"` sums 120 terms.
 * `"cheb"` and `"mc"` compute their traces once, before the search: tr T₁(W)
   and tr T₂(W) (for `"mc"`, tr W and tr W²) exactly, the rest from 32 random
   ±1 vectors {cite:p}`hutchinson1990`.
@@ -121,15 +126,18 @@ Every method evaluates log|I − ρW| at each trial ρ:
   row-standardized from a symmetric binary relation. `"mc"` and `"lu"` take
   any row-standardized W.
 * Standard errors need tr(M), tr(M²) and tr(MᵀM), M = W(I − ρW)⁻¹: exact up to
-  n = 5,000, estimated with random vectors above. For `"cheb"` and `"mc"`,
+  n = 5,000 (a dense solve on the CPU, on any device), estimated with random
+  vectors above. For `"cheb"` and `"mc"`,
   tr(M) and tr(M²) are derivatives of the approximate log-determinant and
   carry its random error; `"lu"`, which is not differentiable, estimates all
   three.
 
 ## Accuracy
 
-Each fit is checked against torchspreg's exact `"lu"` fit before its time is
-recorded; a failed check fails the run.
+Where the exact `"lu"` reference runs (n ≤ 10⁵ in `scaling.py` and
+`raster_scale.py`, n ≤ 2·10⁵ in `tutorial_raster.py`), each fit is checked
+against it before its time is recorded; a failed check fails the run. Larger
+fits have no reference and are recorded unchecked.
 
 | Compared with `"lu"` | Rule |
 |---|---|
@@ -144,4 +152,5 @@ and β, and the log-likelihood difference.
 Rules from [#2](https://github.com/jameshorine/torchspreg/issues/2):
 
 * Every backend gets the same data, weights, thread count and precision.
-* {term}`float32 <dtype>` only where the device forces it (MPS has no float64).
+* {term}`float32 <dtype>` where the device forces it (MPS has no float64);
+  `spatial_ml_devices.py` also times CPU float32 on purpose.

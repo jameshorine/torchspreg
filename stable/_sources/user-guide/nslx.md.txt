@@ -14,6 +14,10 @@ guide:
 
 # Nonlinear SLX
 
+:::{note}
+This page also runs spreg, which is optional: `pip install "torchspreg[spreg]"` ({doc}`../installation`).
+:::
+
 The nonlinear {term}`SLX` model lags regressors with weights that decay with distance
 at an estimated rate $\alpha$ {cite:p}`halleckvega2015`:
 
@@ -28,16 +32,25 @@ recomputes the $nk$ weights on the device at each step; nothing $n \times n$
 is formed.
 
 ```{code-cell} ipython3
+:tags: [remove-cell]
+# Hidden setup: dependencies raise FutureWarnings unrelated to this page.
+import warnings
+
+warnings.filterwarnings("ignore", category=FutureWarning)
+```
+
+```{code-cell} ipython3
 import time
 import warnings
 
 import numpy as np
+import pandas as pd
 import spreg
 
+import figstyle
 import torchspreg
 from torchspreg.nslx import fit_nslx, nslx_weights
 
-warnings.filterwarnings("ignore", category=FutureWarning)
 
 
 def simulate(n, alpha=3.0, k=8, seed=0):
@@ -74,8 +87,11 @@ with warnings.catch_warnings():
     warnings.simplefilter("ignore")
     ref = spreg.NSLX(y, x, coords, **kw)
 compat = torchspreg.NSLX(y, x, coords, spreg_compat=True, **kw)
-print("betas    ", np.abs(reg.betas / ref.betas - 1).max())
-print("SE alpha ", reg.std_err[-1], "spreg", ref.std_err[-1], "compat", compat.std_err[-1])
+print(f"betas: largest relative difference from spreg {np.abs(reg.betas / ref.betas - 1).max():.1e}")
+figstyle.fixed(pd.DataFrame(
+    {"SE of alpha": [reg.std_err[-1], ref.std_err[-1], compat.std_err[-1]]},
+    index=["torchspreg", "spreg", "torchspreg, spreg_compat=True"],
+))
 ```
 
 ## At scale

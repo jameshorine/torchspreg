@@ -61,9 +61,10 @@ Markdown(
 )
 ```
 
-**Status: preliminary.** Every result so far is from one Apple M2 laptop,
-below [#2](https://github.com/jameshorine/torchspreg/issues/2)'s protocol. The
-full run on dedicated hardware and {term}`CUDA`
+**Status: preliminary.** Every result so far is from one Apple M2 laptop
+and, for {term}`CUDA`, one Colab T4 ([#228](https://github.com/jameshorine/torchspreg/issues/228)), below
+[#2](https://github.com/jameshorine/torchspreg/issues/2)'s protocol. The full run on
+dedicated hardware and CUDA timing
 ([#48](https://github.com/jameshorine/torchspreg/issues/48)) are pending.
 
 | Page | Answers |

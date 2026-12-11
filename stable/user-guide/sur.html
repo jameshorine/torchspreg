@@ -21,7 +21,7 @@
     
     
       
-        <title>SUR - torchspreg 0.1.4</title>
+        <title>SUR - torchspreg 0.2.0</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.4" class="md-header__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.2.0" class="md-header__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4
+            torchspreg 0.2.0
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.4" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.2.0" class="md-nav__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4
+    torchspreg 0.2.0
   </label>
   
     <div class="md-nav__source">
@@ -426,6 +426,30 @@
   
   <span class="md-ellipsis">
     <span>Quick start:<wbr> a drop-<wbr>in for spreg</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Working with results</span>
     
   </span>
   
@@ -1278,7 +1302,6 @@ so iterating costs no further passes over the data.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">libpysal</span>
@@ -1291,7 +1314,6 @@ so iterating costs no further passes over the data.</p>
 <span class="kn">import</span><span class="w"> </span><span class="nn">figstyle</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torchspreg</span>
 
-<span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">)</span>  <span class="c1"># islands in the contiguity graph</span>
 <span class="n">figstyle</span><span class="o">.</span><span class="n">use</span><span class="p">()</span>
 
 <span class="n">libpysal</span><span class="o">.</span><span class="n">examples</span><span class="o">.</span><span class="n">load_example</span><span class="p">(</span><span class="s2">"NCOVR"</span><span class="p">)</span>
@@ -1434,8 +1456,8 @@ product where an elementwise one belongs. torchspreg uses the elementwise one
     <span class="p">[</span><span class="s2">"HR80"</span><span class="p">,</span> <span class="s2">"HR90"</span><span class="p">],</span> <span class="p">[[</span><span class="s2">"PS80"</span><span class="p">,</span> <span class="s2">"UE80"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"PS90"</span><span class="p">,</span> <span class="s2">"UE90"</span><span class="p">]],</span>
     <span class="p">[[</span><span class="s2">"RD80"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"RD90"</span><span class="p">]],</span> <span class="p">[[</span><span class="s2">"FP79"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"FP89"</span><span class="p">]],</span> <span class="n">df</span><span class="o">=</span><span class="n">gdf</span><span class="p">,</span> <span class="n">name_ds</span><span class="o">=</span><span class="s2">"NCOVR"</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">tsls</span><span class="o">.</span><span class="n">name_bigy</span><span class="p">[</span><span class="n">r</span><span class="p">]:</span> <span class="n">tsls</span><span class="o">.</span><span class="n">b3SLS</span><span class="p">[</span><span class="n">r</span><span class="p">]</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">tsls</span><span class="o">.</span><span class="n">b3SLS</span><span class="p">},</span>
-             <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"CONSTANT"</span><span class="p">,</span> <span class="s2">"PS"</span><span class="p">,</span> <span class="s2">"UE"</span><span class="p">,</span> <span class="s2">"RD"</span><span class="p">])</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">tsls</span><span class="o">.</span><span class="n">name_bigy</span><span class="p">[</span><span class="n">r</span><span class="p">]:</span> <span class="n">tsls</span><span class="o">.</span><span class="n">b3SLS</span><span class="p">[</span><span class="n">r</span><span class="p">]</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">tsls</span><span class="o">.</span><span class="n">b3SLS</span><span class="p">},</span>
+                            <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"CONSTANT"</span><span class="p">,</span> <span class="s2">"PS"</span><span class="p">,</span> <span class="s2">"UE"</span><span class="p">,</span> <span class="s2">"RD"</span><span class="p">]))</span>
 </code></pre></div>
 </div>
 </div>
@@ -1465,23 +1487,23 @@ product where an elementwise one belongs. torchspreg uses the elementwise one
   <tbody>
     <tr>
       <th>CONSTANT</th>
-      <td>6.924</td>
-      <td>7.624</td>
+      <td>6.92426</td>
+      <td>7.6239</td>
     </tr>
     <tr>
       <th>PS</th>
-      <td>1.429</td>
-      <td>1.65</td>
+      <td>1.42922</td>
+      <td>1.6503</td>
     </tr>
     <tr>
       <th>UE</th>
-      <td>5.0e-04</td>
+      <td>0.00049</td>
       <td>-0.2168</td>
     </tr>
     <tr>
       <th>RD</th>
-      <td>3.583</td>
-      <td>3.913</td>
+      <td>3.58293</td>
+      <td>3.9125</td>
     </tr>
   </tbody>
 </table>
@@ -1499,7 +1521,8 @@ variables come after the exogenous ones of every regime); torchspreg fixes them 
     <span class="n">df</span><span class="o">=</span><span class="n">gdf</span><span class="p">,</span> <span class="n">regimes</span><span class="o">=</span><span class="n">gdf</span><span class="p">[</span><span class="s2">"SOUTH"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">name_regimes</span><span class="o">=</span><span class="s2">"SOUTH"</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="n">joint</span><span class="p">,</span> <span class="n">regi</span> <span class="o">=</span> <span class="n">south</span><span class="o">.</span><span class="n">chow_regimes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<span class="n">figstyle</span><span class="o">.</span><span class="n">with_p</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">regi</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">south</span><span class="o">.</span><span class="n">name_x_r</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"chi2"</span><span class="p">,</span> <span class="s2">"p"</span><span class="p">]))</span>
+<span class="n">chow</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">regi</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">south</span><span class="o">.</span><span class="n">name_x_r</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"chi2"</span><span class="p">,</span> <span class="s2">"p"</span><span class="p">])</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">figstyle</span><span class="o">.</span><span class="n">with_p</span><span class="p">(</span><span class="n">chow</span><span class="p">),</span> <span class="s2">"chi2"</span><span class="p">,</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1529,17 +1552,17 @@ variables come after the exogenous ones of every regime); torchspreg fixes them 
   <tbody>
     <tr>
       <th>Constant_1</th>
-      <td>164.2</td>
+      <td>164.210</td>
       <td>&lt; 1e-16</td>
     </tr>
     <tr>
       <th>PS80</th>
-      <td>19.15</td>
+      <td>19.153</td>
       <td>1.2e-05</td>
     </tr>
     <tr>
       <th>UE80</th>
-      <td>0.4923</td>
+      <td>0.492</td>
       <td>0.4829</td>
     </tr>
   </tbody>
@@ -1561,20 +1584,84 @@ to convergence:</p>
 <span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
 <span class="n">big</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">BaseSUR</span><span class="p">(</span><span class="n">bigy</span><span class="p">,</span> <span class="n">bigX</span><span class="p">,</span> <span class="nb">iter</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">device</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">t0</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> s, niter = </span><span class="si">{</span><span class="n">big</span><span class="o">.</span><span class="n">niter</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">big</span><span class="o">.</span><span class="n">corr</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+<span class="n">eqs</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"equation </span><span class="si">{</span><span class="n">g</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">G</span><span class="p">)]</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">big</span><span class="o">.</span><span class="n">corr</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">eqs</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">eqs</span><span class="p">),</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>cpu: 0.3 s, niter = 1
-[[1.    0.5   0.5   0.5   0.499]
- [0.5   1.    0.5   0.5   0.5  ]
- [0.5   0.5   1.    0.5   0.499]
- [0.5   0.5   0.5   1.    0.5  ]
- [0.499 0.5   0.499 0.5   1.   ]]
 </code></pre></div>
 </div>
-</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>equation 1</th>
+      <th>equation 2</th>
+      <th>equation 3</th>
+      <th>equation 4</th>
+      <th>equation 5</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>equation 1</th>
+      <td>1.000</td>
+      <td>0.500</td>
+      <td>0.500</td>
+      <td>0.500</td>
+      <td>0.499</td>
+    </tr>
+    <tr>
+      <th>equation 2</th>
+      <td>0.500</td>
+      <td>1.000</td>
+      <td>0.500</td>
+      <td>0.500</td>
+      <td>0.500</td>
+    </tr>
+    <tr>
+      <th>equation 3</th>
+      <td>0.500</td>
+      <td>0.500</td>
+      <td>1.000</td>
+      <td>0.500</td>
+      <td>0.499</td>
+    </tr>
+    <tr>
+      <th>equation 4</th>
+      <td>0.500</td>
+      <td>0.500</td>
+      <td>0.500</td>
+      <td>1.000</td>
+      <td>0.500</td>
+    </tr>
+    <tr>
+      <th>equation 5</th>
+      <td>0.499</td>
+      <td>0.500</td>
+      <td>0.499</td>
+      <td>0.500</td>
+      <td>1.000</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
 </div>
 
 

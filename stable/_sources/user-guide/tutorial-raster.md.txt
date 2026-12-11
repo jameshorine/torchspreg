@@ -13,6 +13,10 @@ tutorial:
 
 # Tutorial: a raster from 10³ to 10⁷ cells
 
+:::{note}
+This page also runs spreg, which is optional: `pip install "torchspreg[spreg]"` ({doc}`../installation`).
+:::
+
 This tutorial fits {term}`spatial lag <spatial lag model>` and error models on a {term}`raster` with nodata
 cells, and asks what changes as the raster grows from 10³ to 10⁷ cells:
 
@@ -41,6 +45,14 @@ same geography. The benchmark script
 uses the same code.
 
 ```{code-cell} ipython3
+:tags: [remove-cell]
+# Hidden setup: dependencies raise FutureWarnings unrelated to this page.
+import warnings
+
+warnings.filterwarnings("ignore", category=FutureWarning)
+```
+
+```{code-cell} ipython3
 import io
 import json
 import warnings
@@ -60,7 +72,6 @@ import figstyle
 import torchspreg
 from torchspreg import RasterWeights, SpatialError, SpatialLag, dgp, i_multipliers
 
-warnings.filterwarnings("ignore", category=FutureWarning)
 figstyle.use()
 
 
@@ -107,7 +118,7 @@ for side in (SMALL, STUDY):
     masks[side], steps[f"{side} x {side}"] = study_mask(side)
 steps = pd.DataFrame(steps)
 removed = (-steps.diff()).fillna(0).astype(int)
-steps.join(removed.rename(columns=lambda c: f"removed ({c})"))
+figstyle.counts(steps.join(removed.rename(columns=lambda c: f"removed ({c})")))
 ```
 
 * Observations are the valid cells in row-major (C) order, the order of
@@ -180,7 +191,7 @@ show(axes[2], y[:, 0], "y, window", label="y", signed=True)
 ## Weights
 
 `RasterWeights` stores no matrix: $Wy$ is the mean of shifted copies of the
-grid. Rook counts the 4 edge neighbours, queen also the 4 corners:
+grid (a {term}`stencil`). Rook counts the 4 edge neighbours, queen also the 4 corners:
 
 ```{code-cell} ipython3
 def describe(op):
@@ -197,7 +208,8 @@ size = np.sort(np.bincount(component))[::-1]
 print(f"rook components: the island ({size[0]:,} cells) and {len(size) - 1} "
       f"islets ({size[1:].min()} to {size[1:].max()} cells)")
 pd.DataFrame({c: describe(RasterWeights(masks[STUDY], c))
-              for c in ("rook", "queen")}, dtype=object)
+              for c in ("rook", "queen")}, dtype=object).map(
+    lambda v: v if isinstance(v, str) else f"{v:,}")
 ```
 
 * Most cells have the full 4 or 8 neighbours; cells on the coast, the lake
@@ -293,7 +305,7 @@ print("full, ord, lu: every difference below 1e-6:",
       bool((check.loc[exact].iloc[:, 3:7] < 1e-6).all().all()))
 print("cheb, mc: estimates within 0.25 s.e. of spreg LU:",
       bool((check.loc[~exact, "max |diff| / s.e."] < 0.25).all()))
-check.style.format("{:.1e}", subset=check.columns[3:])
+check.set_index(["model", "torchspreg", "spreg"]).map("{:.1e}".format)
 ```
 
 * The exact methods reproduce spreg, {term}`standard errors <standard error>` included.
@@ -366,7 +378,9 @@ est = pd.DataFrame(rows).T
 print("cheb within 0.05 s.e. of lu:", bool((est["(cheb - lu) / s.e."].abs() < 0.05).all()))
 print("truth within 3 s.e., lu and cheb:",
       bool(est[["(lu - truth) / s.e.", "(cheb - truth) / s.e."]].abs().lt(3).all().all()))
-est.round(4)
+agree = {"(cheb - lu) / s.e.": est["(cheb - lu) / s.e."].map("{:.1e}".format)}
+figstyle.fixed(est, "truth", "lu", "cheb", "s.e.").pipe(
+    figstyle.fixed, "(lu - truth) / s.e.", "(cheb - truth) / s.e.", decimals=2).assign(**agree)
 ```
 
 * `cheb` and `lu` agree to within a hundredth of a standard error.
@@ -398,11 +412,13 @@ for model, cls in [("lag", SpatialLag), ("error", SpatialError)]:
                    np.max(np.abs(f32.betas - f64.betas).ravel() / f64.std_err),
                    "s.e. max rel. diff": np.max(np.abs(f32.std_err / f64.std_err - 1))}
 print(f"float32 on {device} against float64 on cpu, both cheb")
-pd.DataFrame(rows).T.style.format("{:.1e}")
+pd.DataFrame(rows).T.map("{:.1e}".format)
 ```
 
 The recorded benchmark run ([`tutorial-raster-small-apple-m2.json`](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/results/tutorial-raster-small-apple-m2.json); see {ref}`Timings <tutorial-raster-timings>`)
-holds `cheb` fits on MPS in float32 and on the CPU in float64 at each size:
+holds `cheb` fits on MPS in float32 and on the CPU in float64 at each size. At
+n ≈ 10³ every fit's standard errors are a dense solve on the CPU, inside the
+timed fit, on MPS too:
 
 ```{code-cell} ipython3
 :tags: [remove-input]
@@ -425,7 +441,7 @@ for (n_, model, label), r in by.items():
         rows[f"{n_:,}", model] = {"MPS float32 - CPU float64, max / s.e.":
                                   np.max(np.abs(b32 - b64) / se)}
 print(f"recorded on {env['cpu']}, MPS float32 against CPU float64, both cheb")
-pd.DataFrame(rows).T.rename_axis(["cells", "model"]).style.format("{:.1e}")
+pd.DataFrame(rows).T.rename_axis(["cells", "model"]).map("{:.1e}".format)
 ```
 
 float32 moves the estimates far less than `cheb` differs from `lu` (the
@@ -471,9 +487,6 @@ show(axes[1], direct, "direct impact of x1, window", label="impact",
 
 card = np.diff(op.to_scipy().indptr)
 on_island = component == np.argmax(np.bincount(component))
-print(pd.Series(direct[on_island]).groupby(card[on_island]).mean()
-      .rename("mean direct impact, main island").rename_axis("rook neighbours")
-      .round(4).to_string())
 print(f"beta_1 = {b1:.4f}; direct impact: min {direct.min():.4f}, "
       f"mean {direct.mean():.4f}, max {direct.max():.4f}")
 top = np.argmax(direct)
@@ -481,6 +494,9 @@ print(f"max: a cell with {card[top]} neighbours, each with "
       f"{set(card[op.to_scipy().tocsr()[[top]].indices].tolist())} neighbour(s), in a "
       f"{np.bincount(component)[component[top]]}-cell islet; "
       f"beta_1 / (1 - rho^2) = {b1 / (1 - rho_hat**2):.4f}")
+by_card = (pd.Series(direct[on_island]).groupby(card[on_island]).mean()
+           .rename_axis("rook neighbours").to_frame("mean direct impact, main island"))
+figstyle.fixed(by_card)
 ```
 
 * The fitted lag repeats the pattern of $y$.
@@ -540,7 +556,8 @@ for r in rec["design"]["rasters"]:
         "isolated cells (rook, queen)": (r["rook"]["isolates"], r["queen"]["isolates"]),
         "components (rook, queen)": (r["rook"]["components"], r["queen"]["components"]),
     }
-pd.DataFrame(sizes, dtype=object).T
+pd.DataFrame(sizes, dtype=object).map(
+    lambda v: f"{v:,}" if isinstance(v, (int, np.integer)) else v)
 ```
 
 * No size has an isolated cell after the island policy. At 43 × 43 no islet
@@ -568,7 +585,7 @@ sizes = sorted(r["n"] for r in rec["design"]["rasters"])
 
 def by_size(value):
     t = lag.pivot(index="method", columns="n", values=value).reindex(order, columns=sizes)
-    t = t.map(lambda v: "—" if pd.isna(v) else f"{v:#.3g}")
+    t = figstyle.fixed(t, *t.columns, decimals=3).replace("NaN", "—")
     return t.rename(columns="{:,}".format).rename_axis(index=None, columns="valid cells")
 ```
 
@@ -599,7 +616,7 @@ med = {(m, k): by[n5, m, k]["stats"]["median"] for m in ("lag", "error")
 pd.DataFrame({m: {"lu cpu ÷ cheb cpu": med[m, "lu cpu"] / med[m, "cheb cpu"],
                   "mc cpu ÷ cheb cpu": med[m, "mc cpu"] / med[m, "cheb cpu"],
                   "cheb cpu ÷ cheb mps": med[m, "cheb cpu"] / med[m, "cheb mps"]}
-              for m in ("lag", "error")}).T.map("{:#.3g}".format).rename_axis(
+              for m in ("lag", "error")}).T.pipe(figstyle.fixed, decimals=2).rename_axis(
     index=None, columns=f"{n5:,} cells")
 ```
 
@@ -614,7 +631,7 @@ dist = pd.DataFrame({(f"{n_:,}", model): {
     lab: max(r["equivalence"]["d_spatial_in_se"], r["equivalence"]["max_d_beta_in_se"])
     for lab in ("cheb cpu", "cheb mps", "mc cpu") if (r := by[n_, model, lab])}
     for (n_, model, lab) in by if lab == "lu cpu"}).T
-dist.map("{:#.3g}".format).rename_axis(["valid cells", "model"])
+dist.map("{:.1e}".format).rename_axis(["valid cells", "model"])
 ```
 
 * At 10³ cells every method takes a fraction of a second, and the exact
@@ -628,7 +645,7 @@ dist.map("{:#.3g}".format).rename_axis(["valid cells", "model"])
   is the interpreter and libraries, as the 10³ and 10⁴ columns show.
 * The 10⁶ and 10⁷ columns and {term}`CUDA` wait for the benchmark machine
   ([#2](https://github.com/jameshorine/torchspreg/issues/2)) and CUDA
-  validation ([#48](https://github.com/jameshorine/torchspreg/issues/48)),
+  timing ([#48](https://github.com/jameshorine/torchspreg/issues/48)),
   whose run replaces these laptop times. The load average at the end
   includes the benchmark's own threads.
 

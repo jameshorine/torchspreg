@@ -1,0 +1,5021 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="torchspreg.GM_Lag_Endog_Regimes.html">
+      
+      
+        <link rel="next" href="torchspreg.NSLX.html">
+      
+      
+      <link rel="icon" href="">
+    
+    
+      
+        <title>torchspreg.Probit - torchspreg 0.2.0</title>
+      
+    
+    
+      
+        
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+        <link rel="stylesheet" type="text/css" href="../_static/sphinx_immaterial_theme.6efbe22605a23fcd6.min.css?v=b2ceb110" />
+        <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+        <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+        <link rel="stylesheet" type="text/css" href="../_static/outputs.css?v=e86095d7" />
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#torchspreg.Probit" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../index.html" title="torchspreg 0.2.0" class="md-header__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            torchspreg 0.2.0
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              torchspreg.Probit
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/jameshorine/torchspreg" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    torchspreg
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../installation.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Get started</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../user-guide/index.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>User guide</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../benchmarks/index.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Benchmarks</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+    
+  
+  
+    <li class="md-tabs__item md-tabs__item--active">
+      <a href="../api.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Reference</span>
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="torchspreg 0.2.0" class="md-nav__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+    </a>
+    torchspreg 0.2.0
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/jameshorine/torchspreg" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    torchspreg
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Get started</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Get started</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Installation</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Tutorials</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/quickstart.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Quick start:<wbr> a drop-<wbr>in for spreg</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Working with results</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>User guide</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            <span>User guide</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>User guide</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Benchmarks</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Benchmarks</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../benchmarks/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Benchmarks</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Reference</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Reference</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../api.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    <span>API reference</span>
+    
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_1">
+            <span class="md-nav__icon md-icon"></span>
+            <span>API reference</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1_1" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../api/spreg-compatible-models.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    <span>spreg-<wbr>compatible models</span>
+    
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_1_1" id="__nav_4_1_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_1_1_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_1_1">
+            <span class="md-nav__icon md-icon"></span>
+            <span>spreg-<wbr>compatible models</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.OLS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>OLS</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.OLS_Regimes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>OLS_<wbr>Regimes</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.TSLS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>TSLS</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.TSLS_Regimes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>TSLS_<wbr>Regimes</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.ML_Lag.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>ML_<wbr>Lag</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.ML_Error.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>ML_<wbr>Error</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.ML_Lag_Regimes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>ML_<wbr>Lag_<wbr>Regimes</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.ML_Error_Regimes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>ML_<wbr>Error_<wbr>Regimes</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.GM_Lag.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>GM_<wbr>Lag</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.GM_Lag_Regimes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>GM_<wbr>Lag_<wbr>Regimes</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.GM_Error.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>GM_<wbr>Error</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.GM_Endog_Error.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>GM_<wbr>Endog_<wbr>Error</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.GM_Combo.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>GM_<wbr>Combo</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.GM_Error_Het.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>GM_<wbr>Error_<wbr>Het</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.GM_Endog_Error_Het.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>GM_<wbr>Endog_<wbr>Error_<wbr>Het</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.GM_Combo_Het.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>GM_<wbr>Combo_<wbr>Het</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.GM_Error_Hom.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>GM_<wbr>Error_<wbr>Hom</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.GM_Endog_Error_Hom.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>GM_<wbr>Endog_<wbr>Error_<wbr>Hom</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.GM_Combo_Hom.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>GM_<wbr>Combo_<wbr>Hom</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.GMM_Error.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>GMM_<wbr>Error</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.GM_Error_Regimes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>GM_<wbr>Error_<wbr>Regimes</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.GM_Endog_Error_Regimes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>GM_<wbr>Endog_<wbr>Error_<wbr>Regimes</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.GM_Combo_Regimes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>GM_<wbr>Combo_<wbr>Regimes</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.GM_Error_Het_Regimes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>GM_<wbr>Error_<wbr>Het_<wbr>Regimes</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.GM_Endog_Error_Het_Regimes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>GM_<wbr>Endog_<wbr>Error_<wbr>Het_<wbr>Regimes</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.GM_Combo_Het_Regimes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>GM_<wbr>Combo_<wbr>Het_<wbr>Regimes</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.GM_Error_Hom_Regimes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>GM_<wbr>Error_<wbr>Hom_<wbr>Regimes</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.GM_Endog_Error_Hom_Regimes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>GM_<wbr>Endog_<wbr>Error_<wbr>Hom_<wbr>Regimes</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.GM_Combo_Hom_Regimes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>GM_<wbr>Combo_<wbr>Hom_<wbr>Regimes</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.GMM_Error_Regimes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>GMM_<wbr>Error_<wbr>Regimes</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.OLS_Endog_Regimes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>OLS_<wbr>Endog_<wbr>Regimes</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.TSLS_Endog_Regimes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>TSLS_<wbr>Endog_<wbr>Regimes</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.GM_Lag_Endog_Regimes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>GM_<wbr>Lag_<wbr>Endog_<wbr>Regimes</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>Probit</span>
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="#" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>Probit</span>
+    
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary">
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#torchspreg.Probit" class="md-nav__link">
+    
+      <span aria-label="Python class" class="objinfo-icon objinfo-icon__data" title="Python class">C</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit (Python class) — Bases: BaseProbit"><span>torchspreg.<wbr>Probit</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="torchspreg.Probit">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit-parameters" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Parameters</span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Parameters">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.y" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.y (Python parameter) — Binary dependent variable."><span>y</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.x" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.x (Python parameter) — Independent variables, excluding the constant."><span>x</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.w" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.w (Python parameter) — Spatial weights; needed for slx_lags &gt; 0 and spat_diag."><span>w</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.slx_lags" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.slx_lags (Python parameter) — Number of spatial lags of x to include (SLX probit); the lags are built on the device (torchspreg.spatial_lags())."><span>slx_<wbr>lags</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.slx_vars" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.slx_vars (Python parameter) — Which columns of x are lagged."><span>slx_<wbr>vars</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.optim" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.optim (Python parameter) — Optimizer: spreg&#39;s Newton-Raphson, or SciPy&#39;s BFGS or Newton-CG."><span>optim</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.bstart" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.bstart (Python parameter) — Starting values (the OLS coefficients when False)."><span>bstart</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.scalem" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.scalem (Python parameter) — Scale of the marginal effects: the mean density (average partial effects) or the density at the means of x."><span>scalem</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.predflag" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.predflag (Python parameter) — Stored as spreg does."><span>predflag</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.maxiter" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.maxiter (Python parameter) — Maximum number of Newton iterations."><span>maxiter</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.vm" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.vm (Python parameter) — Include the variance-covariance matrix in the summary."><span>vm</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.name_y" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.name_y (Python parameter) — Names for the summary."><span>name_<wbr>y</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.name_x" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.name_x (Python parameter) — Names for the summary."><span>name_<wbr>x</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.name_w" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.name_w (Python parameter) — Names for the summary."><span>name_<wbr>w</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.name_ds" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.name_ds (Python parameter) — Names for the summary."><span>name_<wbr>ds</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.spat_diag" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.spat_diag (Python parameter) — Spatial tests on the residuals: Pinkse, Kelejian-Prucha and Pinkse-Slade (sp_tests())."><span>spat_<wbr>diag</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.latex" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.latex (Python parameter) — LaTeX summary tables."><span>latex</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.lr_df" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.lr_df (Python parameter) — Degrees of freedom of the LR test."><span>lr_<wbr>df</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.device" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.device (Python parameter) — Device of the n-length work (&#34;cpu&#34;, &#34;cuda&#34;, &#34;mps&#34;)."><span>device</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.dtype" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.dtype (Python parameter) — Floating dtype (float64 by default; float32 on MPS)."><span>dtype</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.logl" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.logl (Python attribute) — Log likelihood."><span>logl</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="logl">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.logl-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.predtable" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.predtable (Python attribute) — Prediction table (pred_table())."><span>predtable</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="predtable">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.predtable-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.fit" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.fit (Python attribute) — TPR, TNR, BA and PREDPC (percentages)."><span>fit</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="fit">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.fit-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.predpc" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.predpc (Python attribute) — fit[&#34;PREDPC&#34;]."><span>predpc</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="predpc">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.predpc-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.LRtest" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.LRtest (Python attribute) — L0, likr, df and p-value of the LR test that all slopes are zero."><span>LRtest</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="LRtest">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.LRtest-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.L0" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.L0 (Python attribute) — Log likelihood of the constant-only model."><span>L0</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="L0">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.L0-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.LR" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.LR (Python attribute) — (likr, p-value)."><span>LR</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="LR">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.LR-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.mcfadrho" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.mcfadrho (Python attribute) — McFadden&#39;s rho, 1 - logl / L0."><span>mcfadrho</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="mcfadrho">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.mcfadrho-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.scale" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.scale (Python attribute) — Scale of the marginal effects (shape (1,) for &#34;phimean&#34;, (1, 1) for &#34;xmean&#34;, as spreg)."><span>scale</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="scale">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.scale-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.slopes_vm" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.slopes_vm (Python attribute) — Their variance-covariance matrix."><span>slopes_<wbr>vm</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="slopes_vm">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.slopes_vm-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.slopes_z_stat" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.slopes_z_stat (Python attribute) — (z, p-value) of the marginal effects."><span>slopes_<wbr>z_<wbr>stat</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="slopes_z_stat">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.slopes_z_stat-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.w" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.w (Python attribute) — The weights as given."><span>w</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.slx_vars" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.slx_vars (Python attribute) — The slx_vars option. Only with slx_lags &gt; 0."><span>slx_<wbr>vars</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="slx_vars">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.slx_vars-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.torch_fit" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.torch_fit (Python attribute) — The underlying torchspreg result."><span>torch_<wbr>fit</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="torch_fit">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.torch_fit-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.device" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.device (Python attribute) — Device the fit ran on."><span>device</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="device">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.device-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.dtype" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.dtype (Python attribute) — Floating-point dtype the fit ran in."><span>dtype</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="dtype">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.dtype-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.k" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.k (Python attribute) — Number of variables for which coefficients are estimated, including the constant."><span>k</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="k">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.k-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.mean_y" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.mean_y (Python attribute) — Mean of the dependent variable."><span>mean_<wbr>y</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="mean_y">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.mean_y-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.n" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.n (Python attribute) — Number of observations."><span>n</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="n">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.n-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.name_ds" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.name_ds (Python attribute) — Name of the dataset for use in output."><span>name_<wbr>ds</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="name_ds">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.name_ds-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.name_w" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.name_w (Python attribute) — Name of the weights matrix for use in output."><span>name_<wbr>w</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="name_w">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.name_w-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.name_x" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.name_x (Python attribute) — Names of the independent variables for use in output."><span>name_<wbr>x</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="name_x">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.name_x-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.name_y" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.name_y (Python attribute) — Name of the dependent variable for use in output."><span>name_<wbr>y</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="name_y">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.name_y-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.sig2n" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.sig2n (Python attribute) — Sigma squared computed with n in the denominator."><span>sig2n</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="sig2n">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.sig2n-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.sig2n_k" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.sig2n_k (Python attribute) — Sigma squared computed with n - k in the denominator."><span>sig2n_<wbr>k</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="sig2n_k">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.sig2n_k-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.std_y" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.std_y (Python attribute) — Standard deviation of the dependent variable."><span>std_<wbr>y</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="std_y">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.std_y-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.utu" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.utu (Python attribute) — Sum of squared residuals."><span>utu</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="utu">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.utu-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.x" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.x (Python attribute) — Independent (exogenous) variables, including the constant."><span>x</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="x">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.x-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.y" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.y (Python attribute) — Dependent variable."><span>y</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="y">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.y-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.NSLX.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>NSLX</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/panels.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Panels</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/sur-and-3sls.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>SUR and 3SLS</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/spatial-lag-sur.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial lag SUR</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/spatial-error-sur.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial error SUR</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/base-estimators.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Base estimators</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/torch-native-models.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Torch-<wbr>native models</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/spatial-weights.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial weights</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/log-determinants.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Log-<wbr>determinants</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/solves-and-traces.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Solves and traces</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/slx-and-spatial-durbin-terms.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>SLX and spatial Durbin terms</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/diagnostics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Diagnostics</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/spatial-diagnostics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial diagnostics</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/probit-diagnostics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Probit diagnostics</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/specification-search.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Specification search</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/robust-covariance.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Robust covariance</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/impacts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Impacts</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/spatial-regimes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial regimes</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/differentiable-losses.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Differentiable losses</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/example-data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Example data</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/simulation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Simulation</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/summary-report.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Summary report</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/warnings.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Warnings</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Glossary</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../references.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>References</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary">
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#torchspreg.Probit" class="md-nav__link">
+    
+      <span aria-label="Python class" class="objinfo-icon objinfo-icon__data" title="Python class">C</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit (Python class) — Bases: BaseProbit"><span>torchspreg.<wbr>Probit</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="torchspreg.Probit">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit-parameters" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Parameters</span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Parameters">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.y" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.y (Python parameter) — Binary dependent variable."><span>y</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.x" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.x (Python parameter) — Independent variables, excluding the constant."><span>x</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.w" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.w (Python parameter) — Spatial weights; needed for slx_lags &gt; 0 and spat_diag."><span>w</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.slx_lags" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.slx_lags (Python parameter) — Number of spatial lags of x to include (SLX probit); the lags are built on the device (torchspreg.spatial_lags())."><span>slx_<wbr>lags</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.slx_vars" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.slx_vars (Python parameter) — Which columns of x are lagged."><span>slx_<wbr>vars</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.optim" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.optim (Python parameter) — Optimizer: spreg&#39;s Newton-Raphson, or SciPy&#39;s BFGS or Newton-CG."><span>optim</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.bstart" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.bstart (Python parameter) — Starting values (the OLS coefficients when False)."><span>bstart</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.scalem" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.scalem (Python parameter) — Scale of the marginal effects: the mean density (average partial effects) or the density at the means of x."><span>scalem</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.predflag" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.predflag (Python parameter) — Stored as spreg does."><span>predflag</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.maxiter" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.maxiter (Python parameter) — Maximum number of Newton iterations."><span>maxiter</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.vm" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.vm (Python parameter) — Include the variance-covariance matrix in the summary."><span>vm</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.name_y" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.name_y (Python parameter) — Names for the summary."><span>name_<wbr>y</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.name_x" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.name_x (Python parameter) — Names for the summary."><span>name_<wbr>x</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.name_w" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.name_w (Python parameter) — Names for the summary."><span>name_<wbr>w</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.name_ds" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.name_ds (Python parameter) — Names for the summary."><span>name_<wbr>ds</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.spat_diag" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.spat_diag (Python parameter) — Spatial tests on the residuals: Pinkse, Kelejian-Prucha and Pinkse-Slade (sp_tests())."><span>spat_<wbr>diag</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.latex" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.latex (Python parameter) — LaTeX summary tables."><span>latex</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.lr_df" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.lr_df (Python parameter) — Degrees of freedom of the LR test."><span>lr_<wbr>df</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.device" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.device (Python parameter) — Device of the n-length work (&#34;cpu&#34;, &#34;cuda&#34;, &#34;mps&#34;)."><span>device</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.__init__.dtype" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.__init__.dtype (Python parameter) — Floating dtype (float64 by default; float32 on MPS)."><span>dtype</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.logl" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.logl (Python attribute) — Log likelihood."><span>logl</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="logl">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.logl-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.predtable" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.predtable (Python attribute) — Prediction table (pred_table())."><span>predtable</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="predtable">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.predtable-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.fit" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.fit (Python attribute) — TPR, TNR, BA and PREDPC (percentages)."><span>fit</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="fit">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.fit-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.predpc" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.predpc (Python attribute) — fit[&#34;PREDPC&#34;]."><span>predpc</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="predpc">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.predpc-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.LRtest" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.LRtest (Python attribute) — L0, likr, df and p-value of the LR test that all slopes are zero."><span>LRtest</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="LRtest">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.LRtest-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.L0" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.L0 (Python attribute) — Log likelihood of the constant-only model."><span>L0</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="L0">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.L0-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.LR" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.LR (Python attribute) — (likr, p-value)."><span>LR</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="LR">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.LR-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.mcfadrho" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.mcfadrho (Python attribute) — McFadden&#39;s rho, 1 - logl / L0."><span>mcfadrho</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="mcfadrho">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.mcfadrho-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.scale" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.scale (Python attribute) — Scale of the marginal effects (shape (1,) for &#34;phimean&#34;, (1, 1) for &#34;xmean&#34;, as spreg)."><span>scale</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="scale">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.scale-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.slopes_vm" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.slopes_vm (Python attribute) — Their variance-covariance matrix."><span>slopes_<wbr>vm</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="slopes_vm">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.slopes_vm-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.slopes_z_stat" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.slopes_z_stat (Python attribute) — (z, p-value) of the marginal effects."><span>slopes_<wbr>z_<wbr>stat</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="slopes_z_stat">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.slopes_z_stat-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.w" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.w (Python attribute) — The weights as given."><span>w</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.slx_vars" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.slx_vars (Python attribute) — The slx_vars option. Only with slx_lags &gt; 0."><span>slx_<wbr>vars</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="slx_vars">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.slx_vars-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.torch_fit" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.torch_fit (Python attribute) — The underlying torchspreg result."><span>torch_<wbr>fit</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="torch_fit">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.torch_fit-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.device" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.device (Python attribute) — Device the fit ran on."><span>device</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="device">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.device-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.dtype" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.dtype (Python attribute) — Floating-point dtype the fit ran in."><span>dtype</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="dtype">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.dtype-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.k" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.k (Python attribute) — Number of variables for which coefficients are estimated, including the constant."><span>k</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="k">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.k-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.mean_y" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.mean_y (Python attribute) — Mean of the dependent variable."><span>mean_<wbr>y</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="mean_y">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.mean_y-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.n" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.n (Python attribute) — Number of observations."><span>n</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="n">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.n-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.name_ds" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.name_ds (Python attribute) — Name of the dataset for use in output."><span>name_<wbr>ds</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="name_ds">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.name_ds-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.name_w" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.name_w (Python attribute) — Name of the weights matrix for use in output."><span>name_<wbr>w</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="name_w">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.name_w-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.name_x" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.name_x (Python attribute) — Names of the independent variables for use in output."><span>name_<wbr>x</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="name_x">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.name_x-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.name_y" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.name_y (Python attribute) — Name of the dependent variable for use in output."><span>name_<wbr>y</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="name_y">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.name_y-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.sig2n" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.sig2n (Python attribute) — Sigma squared computed with n in the denominator."><span>sig2n</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="sig2n">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.sig2n-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.sig2n_k" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.sig2n_k (Python attribute) — Sigma squared computed with n - k in the denominator."><span>sig2n_<wbr>k</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="sig2n_k">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.sig2n_k-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.std_y" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.std_y (Python attribute) — Standard deviation of the dependent variable."><span>std_<wbr>y</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="std_y">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.std_y-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.utu" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.utu (Python attribute) — Sum of squared residuals."><span>utu</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="utu">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.utu-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.x" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.x (Python attribute) — Independent (exogenous) variables, including the constant."><span>x</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="x">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.x-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.y" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.Probit.y (Python attribute) — Dependent variable."><span>y</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="y">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.Probit.y-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset" role="main">
+                
+                
+                  
+
+
+  
+  
+
+<h1 id="torchspreg-probit">torchspreg.Probit<a class="headerlink" href="#torchspreg-probit" title="Link to this heading">¶</a></h1>
+<dl class="py class objdesc">
+<dt class="sig sig-object highlight sig-wrap py" id="torchspreg.Probit">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">torchspreg.</span></span><span class="sig-name descname"><span class="pre">Probit</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.Probit.__init__.y" title="torchspreg.Probit.__init__.y (Python parameter) — Binary dependent variable."><span class="n"><span class="pre">y</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.Probit.__init__.x" title="torchspreg.Probit.__init__.x (Python parameter) — Independent variables, excluding the constant."><span class="n"><span class="pre">x</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.Probit.__init__.w" title="torchspreg.Probit.__init__.w (Python parameter) — Spatial weights; needed for slx_lags &gt; 0 and spat_diag."><span class="n"><span class="pre">w</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.Probit.__init__.slx_lags" title="torchspreg.Probit.__init__.slx_lags (Python parameter) — Number of spatial lags of x to include (SLX probit); the lags are built on the device (torchspreg.spatial_lags())."><span class="n"><span class="pre">slx_lags</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mi">0</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.Probit.__init__.slx_vars" title="torchspreg.Probit.__init__.slx_vars (Python parameter) — Which columns of x are lagged."><span class="n"><span class="pre">slx_vars</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">'All'</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.Probit.__init__.optim" title="torchspreg.Probit.__init__.optim (Python parameter) — Optimizer: spreg's Newton-Raphson, or SciPy's BFGS or Newton-CG."><span class="n"><span class="pre">optim</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">'newton'</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.Probit.__init__.bstart" title="torchspreg.Probit.__init__.bstart (Python parameter) — Starting values (the OLS coefficients when False)."><span class="n"><span class="pre">bstart</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">False</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.Probit.__init__.scalem" title="torchspreg.Probit.__init__.scalem (Python parameter) — Scale of the marginal effects: the mean density (average partial effects) or the density at the means of x."><span class="n"><span class="pre">scalem</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">'phimean'</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.Probit.__init__.predflag" title="torchspreg.Probit.__init__.predflag (Python parameter) — Stored as spreg does."><span class="n"><span class="pre">predflag</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">False</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.Probit.__init__.maxiter" title="torchspreg.Probit.__init__.maxiter (Python parameter) — Maximum number of Newton iterations."><span class="n"><span class="pre">maxiter</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mi">100</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.Probit.__init__.vm" title="torchspreg.Probit.__init__.vm (Python parameter) — Include the variance-covariance matrix in the summary."><span class="n"><span class="pre">vm</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">False</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.Probit.__init__.name_y" title="torchspreg.Probit.__init__.name_y (Python parameter) — Names for the summary."><span class="n"><span class="pre">name_y</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.Probit.__init__.name_x" title="torchspreg.Probit.__init__.name_x (Python parameter) — Names for the summary."><span class="n"><span class="pre">name_x</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.Probit.__init__.name_w" title="torchspreg.Probit.__init__.name_w (Python parameter) — Names for the summary."><span class="n"><span class="pre">name_w</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.Probit.__init__.name_ds" title="torchspreg.Probit.__init__.name_ds (Python parameter) — Names for the summary."><span class="n"><span class="pre">name_ds</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.Probit.__init__.spat_diag" title="torchspreg.Probit.__init__.spat_diag (Python parameter) — Spatial tests on the residuals: Pinkse, Kelejian-Prucha and Pinkse-Slade (sp_tests())."><span class="n"><span class="pre">spat_diag</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">False</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.Probit.__init__.latex" title="torchspreg.Probit.__init__.latex (Python parameter) — LaTeX summary tables."><span class="n"><span class="pre">latex</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">False</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.Probit.__init__.lr_df" title="torchspreg.Probit.__init__.lr_df (Python parameter) — Degrees of freedom of the LR test."><span class="n"><span class="pre">lr_df</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.Probit.__init__.device" title="torchspreg.Probit.__init__.device (Python parameter) — Device of the n-length work (&quot;cpu&quot;, &quot;cuda&quot;, &quot;mps&quot;)."><span class="n"><span class="pre">device</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.Probit.__init__.dtype" title="torchspreg.Probit.__init__.dtype (Python parameter) — Floating dtype (float64 by default; float32 on MPS)."><span class="n"><span class="pre">dtype</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em></span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/torchspreg/probit.html#Probit"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torchspreg.Probit" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="torchspreg.BaseProbit.html#torchspreg.BaseProbit" title="torchspreg.probit.BaseProbit (Python class)"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseProbit</span></code></a></p>
+<p>Classic probit with fit measures and marginal effects (<code class="docutils literal notranslate"><span class="pre">spreg.Probit</span></code>).</p>
+<p>A drop-in counterpart of <a class="reference external" href="https://pysal.org/spreg/generated/spreg.Probit.html#spreg.Probit" title="(in spreg v1.9.3.dev4+g6bcc75a56)"><code class="xref py py-class docutils literal notranslate"><span class="pre">spreg.Probit</span></code></a>: same arguments, attribute
+names, types and summary. The likelihood passes run on any torch device
+(see <a class="reference internal" href="torchspreg.fit_probit.html#torchspreg.fit_probit" title="torchspreg.fit_probit (Python function) — Maximum likelihood probit of a binary y on X."><code class="xref py py-func docutils literal notranslate"><span class="pre">fit_probit()</span></code></a>); the diagnostics come from
+<code class="xref py py-mod docutils literal notranslate"><span class="pre">torchspreg.diagnostics_probit</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.Probit-parameters">Parameters<span class="colon">:</span><a class="headerlink" href="#torchspreg.Probit-parameters" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><dl class="simple api-field highlight">
+<dt id="torchspreg.Probit.__init__.y"><span class="sig-name descname">y</span><span class="p"> : </span><span class="desctype"><span class="desctype">array or pandas object, shape (<a class="reference internal" href="#torchspreg.Probit.n" title="torchspreg.Probit.n (Python attribute) — Number of observations.">n</a>, 1) or (<a class="reference internal" href="#torchspreg.Probit.n" title="torchspreg.Probit.n (Python attribute) — Number of observations.">n</a>,)</span></span><a class="headerlink" href="#torchspreg.Probit.__init__.y" title="Permalink to this definition">¶</a></dt><dd><p>Binary dependent variable.</p>
+</dd>
+<dt id="torchspreg.Probit.__init__.x"><span class="sig-name descname">x</span><span class="p"> : </span><span class="desctype"><span class="desctype">array or pandas object, shape (<a class="reference internal" href="#torchspreg.Probit.n" title="torchspreg.Probit.n (Python attribute) — Number of observations.">n</a>, <a class="reference internal" href="#torchspreg.Probit.k" title="torchspreg.Probit.k (Python attribute) — Number of variables for which coefficients are estimated, including the constant.">k</a>)</span></span><a class="headerlink" href="#torchspreg.Probit.__init__.x" title="Permalink to this definition">¶</a></dt><dd><p>Independent variables, excluding the constant.</p>
+</dd>
+<dt id="torchspreg.Probit.__init__.w"><span class="sig-name descname">w</span><span class="p"> : </span><span class="desctype"><span class="desctype">Graph, W, sparse matrix or <a class="reference internal" href="torchspreg.WeightsOperator.html#torchspreg.WeightsOperator" title="torchspreg.WeightsOperator (Python class) — Bases: object">WeightsOperator</a>, optional</span></span><a class="headerlink" href="#torchspreg.Probit.__init__.w" title="Permalink to this definition">¶</a></dt><dd><p>Spatial weights; needed for <code class="docutils literal notranslate"><span class="pre">slx_lags</span> <span class="pre">&gt;</span> <span class="pre">0</span></code> and <code class="docutils literal notranslate"><span class="pre">spat_diag</span></code>. Stored
+as given in <code class="docutils literal notranslate"><span class="pre">w</span></code>. In those cases a WeightsOperator sets the device of
+the fit (moved to <code class="docutils literal notranslate"><span class="pre">device</span></code>/<code class="docutils literal notranslate"><span class="pre">dtype</span></code> when they are given).</p>
+</dd>
+<dt id="torchspreg.Probit.__init__.slx_lags"><span class="sig-name descname">slx_lags</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></span></span><a class="headerlink" href="#torchspreg.Probit.__init__.slx_lags" title="Permalink to this definition">¶</a></dt><dd><p>Number of spatial lags of <code class="docutils literal notranslate"><span class="pre">x</span></code> to include (SLX probit); the lags are
+built on the device (<a class="reference internal" href="torchspreg.spatial_lags.html#torchspreg.spatial_lags" title="torchspreg.spatial_lags (Python function) — Spatial lags [WX, W^2X, \dots, W^{\text{lags}}X] on the device."><code class="xref py py-func docutils literal notranslate"><span class="pre">torchspreg.spatial_lags()</span></code></a>).</p>
+</dd>
+<dt id="torchspreg.Probit.__init__.slx_vars"><span class="sig-name descname">slx_vars</span><span class="p"> : </span><span class="desctype"><span class="desctype">&quot;All&quot; or <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a> of <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></span></span><a class="headerlink" href="#torchspreg.Probit.__init__.slx_vars" title="Permalink to this definition">¶</a></dt><dd><p>Which columns of <code class="docutils literal notranslate"><span class="pre">x</span></code> are lagged.</p>
+</dd>
+<dt id="torchspreg.Probit.__init__.optim"><span class="sig-name descname">optim</span><span class="p"> : </span><span class="desctype"><span class="desctype">{&quot;newton&quot;, &quot;bfgs&quot;, &quot;ncg&quot;}</span></span><a class="headerlink" href="#torchspreg.Probit.__init__.optim" title="Permalink to this definition">¶</a></dt><dd><p>Optimizer: spreg’s Newton-Raphson, or SciPy’s BFGS or Newton-CG.</p>
+</dd>
+<dt id="torchspreg.Probit.__init__.bstart"><span class="sig-name descname">bstart</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a> or False</span></span><a class="headerlink" href="#torchspreg.Probit.__init__.bstart" title="Permalink to this definition">¶</a></dt><dd><p>Starting values (the OLS coefficients when False).</p>
+</dd>
+<dt id="torchspreg.Probit.__init__.scalem"><span class="sig-name descname">scalem</span><span class="p"> : </span><span class="desctype"><span class="desctype">{&quot;phimean&quot;, &quot;xmean&quot;}</span></span><a class="headerlink" href="#torchspreg.Probit.__init__.scalem" title="Permalink to this definition">¶</a></dt><dd><p>Scale of the marginal effects: the mean density (average partial
+effects) or the density at the means of <code class="docutils literal notranslate"><span class="pre">x</span></code>.</p>
+</dd>
+<dt id="torchspreg.Probit.__init__.predflag"><span class="sig-name descname">predflag</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></span></span><a class="headerlink" href="#torchspreg.Probit.__init__.predflag" title="Permalink to this definition">¶</a></dt><dd><p>Stored as spreg does. spreg does not pass it on to its report, so the
+confusion matrix is not printed either; it is in <code class="docutils literal notranslate"><span class="pre">predtable</span></code>.</p>
+</dd>
+<dt id="torchspreg.Probit.__init__.maxiter"><span class="sig-name descname">maxiter</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></span></span><a class="headerlink" href="#torchspreg.Probit.__init__.maxiter" title="Permalink to this definition">¶</a></dt><dd><p>Maximum number of Newton iterations.</p>
+</dd>
+<dt id="torchspreg.Probit.__init__.vm"><span class="sig-name descname">vm</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></span></span><a class="headerlink" href="#torchspreg.Probit.__init__.vm" title="Permalink to this definition">¶</a></dt><dd><p>Include the variance-covariance matrix in the summary.</p>
+</dd>
+<dt id="torchspreg.Probit.__init__.name_y"><span class="sig-name descname">name_y</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a> or <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>, optional</span></span><a class="headerlink" href="#torchspreg.Probit.__init__.name_y" title="Permalink to this definition">¶</a></dt><dd><p>Names for the summary.</p>
+</dd>
+<dt id="torchspreg.Probit.__init__.name_x"><span class="sig-name descname">name_x</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a> or <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>, optional</span></span><a class="headerlink" href="#torchspreg.Probit.__init__.name_x" title="Permalink to this definition">¶</a></dt><dd><p>Names for the summary.</p>
+</dd>
+<dt id="torchspreg.Probit.__init__.name_w"><span class="sig-name descname">name_w</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a> or <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>, optional</span></span><a class="headerlink" href="#torchspreg.Probit.__init__.name_w" title="Permalink to this definition">¶</a></dt><dd><p>Names for the summary.</p>
+</dd>
+<dt id="torchspreg.Probit.__init__.name_ds"><span class="sig-name descname">name_ds</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a> or <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>, optional</span></span><a class="headerlink" href="#torchspreg.Probit.__init__.name_ds" title="Permalink to this definition">¶</a></dt><dd><p>Names for the summary.</p>
+</dd>
+<dt id="torchspreg.Probit.__init__.spat_diag"><span class="sig-name descname">spat_diag</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></span></span><a class="headerlink" href="#torchspreg.Probit.__init__.spat_diag" title="Permalink to this definition">¶</a></dt><dd><p>Spatial tests on the residuals: Pinkse, Kelejian-Prucha and
+Pinkse-Slade (<a class="reference internal" href="torchspreg.diagnostics_probit.sp_tests.html#torchspreg.diagnostics_probit.sp_tests" title="torchspreg.diagnostics_probit.sp_tests (Python function) — Tests for spatial error dependence in a probit."><code class="xref py py-func docutils literal notranslate"><span class="pre">sp_tests()</span></code></a>).</p>
+</dd>
+<dt id="torchspreg.Probit.__init__.latex"><span class="sig-name descname">latex</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></span></span><a class="headerlink" href="#torchspreg.Probit.__init__.latex" title="Permalink to this definition">¶</a></dt><dd><p>LaTeX summary tables.</p>
+</dd>
+<dt id="torchspreg.Probit.__init__.lr_df"><span class="sig-name descname">lr_df</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a>, optional</span></span><a class="headerlink" href="#torchspreg.Probit.__init__.lr_df" title="Permalink to this definition">¶</a></dt><dd><p>Degrees of freedom of the LR test. spreg uses <code class="docutils literal notranslate"><span class="pre">k</span></code>, counting the
+constant, although the null model imposes <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">-</span> <span class="pre">1</span></code> restrictions;
+None keeps spreg’s <code class="docutils literal notranslate"><span class="pre">k</span></code>, pass <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">-</span> <span class="pre">1</span></code> for the textbook test (see
+<a class="reference internal" href="torchspreg.diagnostics_probit.probit_lrtest.html#torchspreg.diagnostics_probit.probit_lrtest" title="torchspreg.diagnostics_probit.probit_lrtest (Python function) — Likelihood-ratio test that all slopes are zero."><code class="xref py py-func docutils literal notranslate"><span class="pre">torchspreg.diagnostics_probit.probit_lrtest()</span></code></a>).</p>
+</dd>
+<dt id="torchspreg.Probit.__init__.device"><span class="sig-name descname">device</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a> or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device" title="(in PyTorch v2.15)">torch.device</a>, optional</span></span><a class="headerlink" href="#torchspreg.Probit.__init__.device" title="Permalink to this definition">¶</a></dt><dd><p>Device of the <code class="docutils literal notranslate"><span class="pre">n</span></code>-length work (<code class="docutils literal notranslate"><span class="pre">&quot;cpu&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;cuda&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;mps&quot;</span></code>).</p>
+</dd>
+<dt id="torchspreg.Probit.__init__.dtype"><span class="sig-name descname">dtype</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.dtype" title="(in PyTorch v2.15)">torch.dtype</a>, optional</span></span><a class="headerlink" href="#torchspreg.Probit.__init__.dtype" title="Permalink to this definition">¶</a></dt><dd><p>Floating dtype (float64 by default; float32 on MPS).</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py">
+<span class="sig-name descname"><span class="pre">betas,</span> <span class="pre">vm,</span> <span class="pre">std_err,</span> <span class="pre">z_stat</span></span></dt>
+<dd><p>Coefficients, their variance matrix, standard errors and
+<code class="docutils literal notranslate"><span class="pre">(z,</span> <span class="pre">p-value)</span></code> pairs.</p>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.Probit.logl">
+<span class="sig-name descname"><span class="pre">logl</span></span><a class="headerlink" href="#torchspreg.Probit.logl" title="Link to this definition">¶</a></dt>
+<dd><p>Log likelihood.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.Probit.logl-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.Probit.logl-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.Probit.predtable">
+<span class="sig-name descname"><span class="pre">predtable</span></span><a class="headerlink" href="#torchspreg.Probit.predtable" title="Link to this definition">¶</a></dt>
+<dd><p>Prediction table (<a class="reference internal" href="torchspreg.diagnostics_probit.pred_table.html#torchspreg.diagnostics_probit.pred_table" title="torchspreg.diagnostics_probit.pred_table (Python function) — Prediction table of a discrete choice model."><code class="xref py py-func docutils literal notranslate"><span class="pre">pred_table()</span></code></a>).</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.Probit.predtable-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.Probit.predtable-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.Probit.fit">
+<span class="sig-name descname"><span class="pre">fit</span></span><a class="headerlink" href="#torchspreg.Probit.fit" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">TPR</span></code>, <code class="docutils literal notranslate"><span class="pre">TNR</span></code>, <code class="docutils literal notranslate"><span class="pre">BA</span></code> and <code class="docutils literal notranslate"><span class="pre">PREDPC</span></code> (percentages).</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.Probit.fit-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.Probit.fit-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.Probit.predpc">
+<span class="sig-name descname"><span class="pre">predpc</span></span><a class="headerlink" href="#torchspreg.Probit.predpc" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">fit[&quot;PREDPC&quot;]</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.Probit.predpc-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.Probit.predpc-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.Probit.LRtest">
+<span class="sig-name descname"><span class="pre">LRtest</span></span><a class="headerlink" href="#torchspreg.Probit.LRtest" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">L0</span></code>, <code class="docutils literal notranslate"><span class="pre">likr</span></code>, <code class="docutils literal notranslate"><span class="pre">df</span></code> and <code class="docutils literal notranslate"><span class="pre">p-value</span></code> of the LR test that all slopes
+are zero.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.Probit.LRtest-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.Probit.LRtest-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.Probit.L0">
+<span class="sig-name descname"><span class="pre">L0</span></span><a class="headerlink" href="#torchspreg.Probit.L0" title="Link to this definition">¶</a></dt>
+<dd><p>Log likelihood of the constant-only model.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.Probit.L0-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.Probit.L0-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.Probit.LR">
+<span class="sig-name descname"><span class="pre">LR</span></span><a class="headerlink" href="#torchspreg.Probit.LR" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(likr,</span> <span class="pre">p-value)</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.Probit.LR-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.Probit.LR-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.Probit.mcfadrho">
+<span class="sig-name descname"><span class="pre">mcfadrho</span></span><a class="headerlink" href="#torchspreg.Probit.mcfadrho" title="Link to this definition">¶</a></dt>
+<dd><p>McFadden’s rho, <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">-</span> <span class="pre">logl</span> <span class="pre">/</span> <span class="pre">L0</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.Probit.mcfadrho-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.Probit.mcfadrho-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.Probit.scale">
+<span class="sig-name descname"><span class="pre">scale</span></span><a class="headerlink" href="#torchspreg.Probit.scale" title="Link to this definition">¶</a></dt>
+<dd><p>Scale of the marginal effects (shape <code class="docutils literal notranslate"><span class="pre">(1,)</span></code> for <code class="docutils literal notranslate"><span class="pre">&quot;phimean&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">(1,</span> <span class="pre">1)</span></code> for <code class="docutils literal notranslate"><span class="pre">&quot;xmean&quot;</span></code>, as spreg).</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.Probit.scale-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.Probit.scale-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py">
+<span class="sig-name descname"><span class="pre">slopes,</span> <span class="pre">slopes_std_err</span></span></dt>
+<dd><p>Marginal effects and their delta-method standard errors.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="type">Type<span class="colon">:</span><a class="headerlink" href="#type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p>ndarray, shape (k - 1, 1)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.Probit.slopes_vm">
+<span class="sig-name descname"><span class="pre">slopes_vm</span></span><a class="headerlink" href="#torchspreg.Probit.slopes_vm" title="Link to this definition">¶</a></dt>
+<dd><p>Their variance-covariance matrix.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.Probit.slopes_vm-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.Probit.slopes_vm-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p>ndarray, shape (k - 1, k - 1)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.Probit.slopes_z_stat">
+<span class="sig-name descname"><span class="pre">slopes_z_stat</span></span><a class="headerlink" href="#torchspreg.Probit.slopes_z_stat" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(z,</span> <span class="pre">p-value)</span></code> of the marginal effects.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.Probit.slopes_z_stat-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.Probit.slopes_z_stat-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a> of <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py">
+<span class="sig-name descname"><span class="pre">Pinkse_error,</span> <span class="pre">KP_error,</span> <span class="pre">PS_error</span></span></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">[statistic,</span> <span class="pre">p-value]</span></code> of the spatial tests. Only with
+<code class="docutils literal notranslate"><span class="pre">spat_diag=True</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="type">Type<span class="colon">:</span><a class="headerlink" href="#type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p>ndarray, shape (2,)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py">
+<span class="sig-name descname"><span class="pre">q,</span> <span class="pre">xb,</span> <span class="pre">predy,</span> <span class="pre">predybin,</span> <span class="pre">phiy,</span> <span class="pre">u_naive,</span> <span class="pre">u_gen,</span> <span class="pre">u,</span> <span class="pre">xmean,</span> <span class="pre">warning</span></span></dt>
+<dd><p>As <a class="reference internal" href="torchspreg.BaseProbit.html#torchspreg.BaseProbit" title="torchspreg.BaseProbit (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseProbit</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.Probit.w">
+<span class="sig-name descname"><span class="pre">w</span></span><a class="headerlink" href="#torchspreg.Probit.w" title="Link to this definition">¶</a></dt>
+<dd><p>The weights as given.</p>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py">
+<span class="sig-name descname"><span class="pre">slx_lags,</span> <span class="pre">optim,</span> <span class="pre">bstart,</span> <span class="pre">scalem,</span> <span class="pre">predflag,</span> <span class="pre">maxiter</span></span></dt>
+<dd><p>The options.</p>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.Probit.slx_vars">
+<span class="sig-name descname"><span class="pre">slx_vars</span></span><a class="headerlink" href="#torchspreg.Probit.slx_vars" title="Link to this definition">¶</a></dt>
+<dd><p>The <code class="docutils literal notranslate"><span class="pre">slx_vars</span></code> option. Only with <code class="docutils literal notranslate"><span class="pre">slx_lags</span> <span class="pre">&gt;</span> <span class="pre">0</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.Probit.slx_vars-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.Probit.slx_vars-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p>“All” or <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a> of <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py">
+<span class="sig-name descname"><span class="pre">title,</span> <span class="pre">summary,</span> <span class="pre">output,</span> <span class="pre">other_top,</span> <span class="pre">other_mid</span></span></dt>
+<dd><p>spreg’s report.</p>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.Probit.torch_fit">
+<span class="sig-name descname"><span class="pre">torch_fit</span></span><a class="headerlink" href="#torchspreg.Probit.torch_fit" title="Link to this definition">¶</a></dt>
+<dd><p>The underlying torchspreg result.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.Probit.torch_fit-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.Probit.torch_fit-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference internal" href="torchspreg.ProbitFit.html#torchspreg.ProbitFit" title="torchspreg.ProbitFit (Python class) — Bases: object">ProbitFit</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.Probit.device">
+<span class="sig-name descname"><span class="pre">device</span></span><a class="headerlink" href="#torchspreg.Probit.device" title="Link to this definition">¶</a></dt>
+<dd><p>Device the fit ran on.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.Probit.device-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.Probit.device-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device" title="(in PyTorch v2.15)">torch.device</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.Probit.dtype">
+<span class="sig-name descname"><span class="pre">dtype</span></span><a class="headerlink" href="#torchspreg.Probit.dtype" title="Link to this definition">¶</a></dt>
+<dd><p>Floating-point dtype the fit ran in.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.Probit.dtype-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.Probit.dtype-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.dtype" title="(in PyTorch v2.15)">torch.dtype</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.Probit.k">
+<span class="sig-name descname"><span class="pre">k</span></span><a class="headerlink" href="#torchspreg.Probit.k" title="Link to this definition">¶</a></dt>
+<dd><p>Number of variables for which coefficients are estimated, including the
+constant.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.Probit.k-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.Probit.k-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.Probit.mean_y">
+<span class="sig-name descname"><span class="pre">mean_y</span></span><a class="headerlink" href="#torchspreg.Probit.mean_y" title="Link to this definition">¶</a></dt>
+<dd><p>Mean of the dependent variable.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.Probit.mean_y-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.Probit.mean_y-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.Probit.n">
+<span class="sig-name descname"><span class="pre">n</span></span><a class="headerlink" href="#torchspreg.Probit.n" title="Link to this definition">¶</a></dt>
+<dd><p>Number of observations.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.Probit.n-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.Probit.n-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.Probit.name_ds">
+<span class="sig-name descname"><span class="pre">name_ds</span></span><a class="headerlink" href="#torchspreg.Probit.name_ds" title="Link to this definition">¶</a></dt>
+<dd><p>Name of the dataset for use in output.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.Probit.name_ds-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.Probit.name_ds-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.Probit.name_w">
+<span class="sig-name descname"><span class="pre">name_w</span></span><a class="headerlink" href="#torchspreg.Probit.name_w" title="Link to this definition">¶</a></dt>
+<dd><p>Name of the weights matrix for use in output.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.Probit.name_w-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.Probit.name_w-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.Probit.name_x">
+<span class="sig-name descname"><span class="pre">name_x</span></span><a class="headerlink" href="#torchspreg.Probit.name_x" title="Link to this definition">¶</a></dt>
+<dd><p>Names of the independent variables for use in output.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.Probit.name_x-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.Probit.name_x-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a> of <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.Probit.name_y">
+<span class="sig-name descname"><span class="pre">name_y</span></span><a class="headerlink" href="#torchspreg.Probit.name_y" title="Link to this definition">¶</a></dt>
+<dd><p>Name of the dependent variable for use in output.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.Probit.name_y-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.Probit.name_y-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.Probit.sig2n">
+<span class="sig-name descname"><span class="pre">sig2n</span></span><a class="headerlink" href="#torchspreg.Probit.sig2n" title="Link to this definition">¶</a></dt>
+<dd><p>Sigma squared computed with n in the denominator.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.Probit.sig2n-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.Probit.sig2n-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.Probit.sig2n_k">
+<span class="sig-name descname"><span class="pre">sig2n_k</span></span><a class="headerlink" href="#torchspreg.Probit.sig2n_k" title="Link to this definition">¶</a></dt>
+<dd><p>Sigma squared computed with n - k in the denominator.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.Probit.sig2n_k-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.Probit.sig2n_k-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.Probit.std_y">
+<span class="sig-name descname"><span class="pre">std_y</span></span><a class="headerlink" href="#torchspreg.Probit.std_y" title="Link to this definition">¶</a></dt>
+<dd><p>Standard deviation of the dependent variable.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.Probit.std_y-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.Probit.std_y-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.Probit.utu">
+<span class="sig-name descname"><span class="pre">utu</span></span><a class="headerlink" href="#torchspreg.Probit.utu" title="Link to this definition">¶</a></dt>
+<dd><p>Sum of squared residuals.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.Probit.utu-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.Probit.utu-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.Probit.x">
+<span class="sig-name descname"><span class="pre">x</span></span><a class="headerlink" href="#torchspreg.Probit.x" title="Link to this definition">¶</a></dt>
+<dd><p>Independent (exogenous) variables, including the constant.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.Probit.x-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.Probit.x-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p>ndarray or <a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.csr_array.html#scipy.sparse.csr_array" title="(in SciPy v1.18.0)">scipy.sparse.csr_array</a>, shape (<a class="reference internal" href="#torchspreg.Probit.n" title="torchspreg.Probit.n (Python attribute) — Number of observations.">n</a>, <a class="reference internal" href="#torchspreg.Probit.k" title="torchspreg.Probit.k (Python attribute) — Number of variables for which coefficients are estimated, including the constant.">k</a>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.Probit.y">
+<span class="sig-name descname"><span class="pre">y</span></span><a class="headerlink" href="#torchspreg.Probit.y" title="Link to this definition">¶</a></dt>
+<dd><p>Dependent variable.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.Probit.y-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.Probit.y-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p>ndarray, shape (<a class="reference internal" href="#torchspreg.Probit.n" title="torchspreg.Probit.n (Python attribute) — Number of observations.">n</a>, 1)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<p class="example rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span><span class="o">,</span><span class="w"> </span><span class="nn">libpysal</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">libpysal.graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">Graph</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">gdf</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">read_file</span><span class="p">(</span><span class="n">libpysal</span><span class="o">.</span><span class="n">examples</span><span class="o">.</span><span class="n">get_path</span><span class="p">(</span><span class="s2">"columbus.shp"</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">w</span> <span class="o">=</span> <span class="n">Graph</span><span class="o">.</span><span class="n">build_contiguity</span><span class="p">(</span><span class="n">gdf</span><span class="p">,</span> <span class="n">rook</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="s2">"r"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <span class="p">(</span><span class="n">gdf</span><span class="p">[[</span><span class="s2">"CRIME"</span><span class="p">]]</span> <span class="o">&gt;</span> <span class="mi">40</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">reg</span> <span class="o">=</span> <span class="n">Probit</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">gdf</span><span class="p">[[</span><span class="s2">"INC"</span><span class="p">,</span> <span class="s2">"HOVAL"</span><span class="p">]],</span> <span class="n">w</span><span class="p">,</span> <span class="n">slx_lags</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">reg</span><span class="o">.</span><span class="n">name_x</span>
+<span class="go">['CONSTANT', 'INC', 'HOVAL', 'W_INC', 'W_HOVAL']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">reg</span><span class="o">.</span><span class="n">fit</span><span class="p">[</span><span class="s2">"PREDPC"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">80</span>
+<span class="go">np.True_</span>
+</code></pre></div>
+</div>
+</dd></dl>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="torchspreg.GM_Lag_Endog_Regimes.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: torchspreg.GM_Lag_Endog_Regimes">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                torchspreg.GM_Lag_Endog_Regimes
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="torchspreg.NSLX.html" class="md-footer__link md-footer__link--next" aria-label="Next: torchspreg.NSLX">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                torchspreg.NSLX
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  
+  
+  <div class="md-footer-meta md-typeset">
+    
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-footer-copyright__highlight">
+        &#169; Copyright 2026, James Horine.
+        
+    </div>
+  
+    Created using
+    <a href="https://www.sphinx-doc.org/" target="_blank" rel="noopener">Sphinx</a>
+    9.2.0.
+     and
+    <a href="https://github.com/jbms/sphinx-immaterial/" target="_blank" rel="noopener">Sphinx-Immaterial</a>
+  
+</div>
+      
+    </div>
+    
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.footer", "toc.follow", "toc.sticky", "search.highlight"], "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+      
+        <script src="../_static/sphinx_immaterial_theme.ce3f826234c1e494c.min.js?v=6917d573"></script>
+        <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../_static/copybutton.js?v=f281be69"></script>
+    
+  </body>
+</html>

@@ -1,0 +1,6 @@
+﻿torchspreg.dgp.dgp\_lagerr
+==========================
+
+.. currentmodule:: torchspreg.dgp
+
+.. autofunction:: dgp_lagerr

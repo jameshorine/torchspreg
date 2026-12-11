@@ -21,7 +21,7 @@
     
     
       
-        <title>Tutorial: a raster from 10³ to 10⁷ cells - torchspreg 0.1.4</title>
+        <title>Tutorial: a raster from 10³ to 10⁷ cells - torchspreg 0.2.0</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.4" class="md-header__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.2.0" class="md-header__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4
+            torchspreg 0.2.0
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.4" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.2.0" class="md-nav__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4
+    torchspreg 0.2.0
   </label>
   
     <div class="md-nav__source">
@@ -787,6 +787,30 @@
 
               
             
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Working with results</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1257,6 +1281,10 @@
   
 
 <h1 id="tutorial-a-raster-from-103-to-107-cells">Tutorial: a raster from 10³ to 10⁷ cells<a class="headerlink" href="#tutorial-a-raster-from-103-to-107-cells" title="Link to this heading">¶</a></h1>
+<div class="note admonition">
+<p class="admonition-title">Note</p>
+<p>This page also runs spreg, which is optional: <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;torchspreg[spreg]&quot;</span></code> (<a class="reference internal" href="../installation.html"><span class="doc">Installation</span></a>).</p>
+</div>
 <p>This tutorial fits <a class="reference internal" href="../glossary.html#term-spatial-lag-model" title="spatial lag model (glossary term)"><span class="xref std std-term">spatial lag</span></a> and error models on a <a class="reference internal" href="../glossary.html#term-raster" title="raster (glossary term)"><span class="xref std std-term">raster</span></a> with nodata
 cells, and asks what changes as the raster grows from 10³ to 10⁷ cells:</p>
 <ol class="arabic simple">
@@ -1321,7 +1349,6 @@ uses the same code.</p>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torchspreg</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">torchspreg</span><span class="w"> </span><span class="kn">import</span> <span class="n">RasterWeights</span><span class="p">,</span> <span class="n">SpatialError</span><span class="p">,</span> <span class="n">SpatialLag</span><span class="p">,</span> <span class="n">dgp</span><span class="p">,</span> <span class="n">i_multipliers</span>
 
-<span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="ne">FutureWarning</span><span class="p">)</span>
 <span class="n">figstyle</span><span class="o">.</span><span class="n">use</span><span class="p">()</span>
 
 
@@ -1370,7 +1397,7 @@ more cells stay, as separate components:</p>
     <span class="n">masks</span><span class="p">[</span><span class="n">side</span><span class="p">],</span> <span class="n">steps</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">side</span><span class="si">}</span><span class="s2"> x </span><span class="si">{</span><span class="n">side</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">study_mask</span><span class="p">(</span><span class="n">side</span><span class="p">)</span>
 <span class="n">steps</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">steps</span><span class="p">)</span>
 <span class="n">removed</span> <span class="o">=</span> <span class="p">(</span><span class="o">-</span><span class="n">steps</span><span class="o">.</span><span class="n">diff</span><span class="p">())</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
-<span class="n">steps</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">removed</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="k">lambda</span> <span class="n">c</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"removed (</span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s2">)"</span><span class="p">))</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">counts</span><span class="p">(</span><span class="n">steps</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">removed</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="k">lambda</span> <span class="n">c</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"removed (</span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s2">)"</span><span class="p">)))</span>
 </code></pre></div>
 </div>
 </div>
@@ -1402,36 +1429,36 @@ more cells stay, as separate components:</p>
   <tbody>
     <tr>
       <th>grid</th>
-      <td>1849</td>
-      <td>182329</td>
+      <td>1,849</td>
+      <td>182,329</td>
       <td>0</td>
       <td>0</td>
     </tr>
     <tr>
       <th>land and islets</th>
-      <td>1043</td>
-      <td>103006</td>
+      <td>1,043</td>
+      <td>103,006</td>
       <td>806</td>
-      <td>79323</td>
+      <td>79,323</td>
     </tr>
     <tr>
       <th>minus lake</th>
-      <td>1005</td>
-      <td>99343</td>
+      <td>1,005</td>
+      <td>99,343</td>
       <td>38</td>
-      <td>3663</td>
+      <td>3,663</td>
     </tr>
     <tr>
       <th>minus gaps</th>
       <td>989</td>
-      <td>97338</td>
+      <td>97,338</td>
       <td>16</td>
-      <td>2005</td>
+      <td>2,005</td>
     </tr>
     <tr>
       <th>minus isolated cells</th>
       <td>979</td>
-      <td>97337</td>
+      <td>97,337</td>
       <td>10</td>
       <td>1</td>
     </tr>
@@ -1532,7 +1559,7 @@ comes in patches, and the lag model’s <span class="math notranslate nohighligh
 </div>
 <h2 id="weights">Weights<a class="headerlink" href="#weights" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">RasterWeights</span></code> stores no matrix: <span class="math notranslate nohighlight">\(Wy\)</span> is the mean of shifted copies of the
-grid. Rook counts the 4 edge neighbours, queen also the 4 corners:</p>
+grid (a <a class="reference internal" href="../glossary.html#term-stencil" title="stencil (glossary term)"><span class="xref std std-term">stencil</span></a>). Rook counts the 4 edge neighbours, queen also the 4 corners:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">describe</span><span class="p">(</span><span class="n">op</span><span class="p">):</span>
@@ -1549,7 +1576,8 @@ grid. Rook counts the 4 edge neighbours, queen also the 4 corners:</p>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"rook components: the island (</span><span class="si">{</span><span class="n">size</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> cells) and </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">size</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2"> "</span>
       <span class="sa">f</span><span class="s2">"islets (</span><span class="si">{</span><span class="n">size</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">size</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">}</span><span class="s2"> cells)"</span><span class="p">)</span>
 <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">c</span><span class="p">:</span> <span class="n">describe</span><span class="p">(</span><span class="n">RasterWeights</span><span class="p">(</span><span class="n">masks</span><span class="p">[</span><span class="n">STUDY</span><span class="p">],</span> <span class="n">c</span><span class="p">))</span>
-              <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"rook"</span><span class="p">,</span> <span class="s2">"queen"</span><span class="p">)},</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">object</span><span class="p">)</span>
+              <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"rook"</span><span class="p">,</span> <span class="s2">"queen"</span><span class="p">)},</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">object</span><span class="p">)</span><span class="o">.</span><span class="n">map</span><span class="p">(</span>
+    <span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="n">v</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">v</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1582,13 +1610,13 @@ grid. Rook counts the 4 edge neighbours, queen also the 4 corners:</p>
   <tbody>
     <tr>
       <th>cells</th>
-      <td>97337</td>
-      <td>97337</td>
+      <td>97,337</td>
+      <td>97,337</td>
     </tr>
     <tr>
       <th>nonzero weights</th>
-      <td>378990</td>
-      <td>756944</td>
+      <td>378,990</td>
+      <td>756,944</td>
     </tr>
     <tr>
       <th>mean neighbours</th>
@@ -1612,17 +1640,17 @@ grid. Rook counts the 4 edge neighbours, queen also the 4 corners:</p>
     </tr>
     <tr>
       <th>2 neighbours</th>
-      <td>1013</td>
+      <td>1,013</td>
       <td>6</td>
     </tr>
     <tr>
       <th>3 neighbours</th>
-      <td>8185</td>
+      <td>8,185</td>
       <td>80</td>
     </tr>
     <tr>
       <th>4 neighbours</th>
-      <td>88090</td>
+      <td>88,090</td>
       <td>575</td>
     </tr>
     <tr>
@@ -1633,17 +1661,17 @@ grid. Rook counts the 4 edge neighbours, queen also the 4 corners:</p>
     <tr>
       <th>6 neighbours</th>
       <td>0</td>
-      <td>1409</td>
+      <td>1,409</td>
     </tr>
     <tr>
       <th>7 neighbours</th>
       <td>0</td>
-      <td>13897</td>
+      <td>13,897</td>
     </tr>
     <tr>
       <th>8 neighbours</th>
       <td>0</td>
-      <td>80603</td>
+      <td>80,603</td>
     </tr>
   </tbody>
 </table>
@@ -1794,7 +1822,7 @@ libpysal from the study raster:</p>
       <span class="nb">bool</span><span class="p">((</span><span class="n">check</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">exact</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:,</span> <span class="mi">3</span><span class="p">:</span><span class="mi">7</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">1e-6</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">()))</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"cheb, mc: estimates within 0.25 s.e. of spreg LU:"</span><span class="p">,</span>
       <span class="nb">bool</span><span class="p">((</span><span class="n">check</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="o">~</span><span class="n">exact</span><span class="p">,</span> <span class="s2">"max |diff| / s.e."</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">0.25</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()))</span>
-<span class="n">check</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="s2">"</span><span class="si">{:.1e}</span><span class="s2">"</span><span class="p">,</span> <span class="n">subset</span><span class="o">=</span><span class="n">check</span><span class="o">.</span><span class="n">columns</span><span class="p">[</span><span class="mi">3</span><span class="p">:])</span>
+<span class="n">check</span><span class="o">.</span><span class="n">set_index</span><span class="p">([</span><span class="s2">"model"</span><span class="p">,</span> <span class="s2">"torchspreg"</span><span class="p">,</span> <span class="s2">"spreg"</span><span class="p">])</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="s2">"</span><span class="si">{:.1e}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1806,136 +1834,139 @@ libpysal from the study raster:</p>
 cheb, mc: estimates within 0.25 s.e. of spreg LU: True
 </code></pre></div>
 </div>
-<div class="output text_html"><style type="text/css">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
 </style>
-<table id="T_cfa60">
+<table border="1" class="dataframe">
   <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th></th>
+      <th></th>
+      <th>spatial, abs. diff</th>
+      <th>betas, rel. diff</th>
+      <th>s.e., rel. diff</th>
+      <th>logL, rel. diff</th>
+      <th>max |diff| / s.e.</th>
+    </tr>
     <tr>
-      <th class="blank level0" >&nbsp;</th>
-      <th id="T_cfa60_level0_col0" class="col_heading level0 col0" >model</th>
-      <th id="T_cfa60_level0_col1" class="col_heading level0 col1" >torchspreg</th>
-      <th id="T_cfa60_level0_col2" class="col_heading level0 col2" >spreg</th>
-      <th id="T_cfa60_level0_col3" class="col_heading level0 col3" >spatial, abs. diff</th>
-      <th id="T_cfa60_level0_col4" class="col_heading level0 col4" >betas, rel. diff</th>
-      <th id="T_cfa60_level0_col5" class="col_heading level0 col5" >s.e., rel. diff</th>
-      <th id="T_cfa60_level0_col6" class="col_heading level0 col6" >logL, rel. diff</th>
-      <th id="T_cfa60_level0_col7" class="col_heading level0 col7" >max |diff| / s.e.</th>
+      <th>model</th>
+      <th>torchspreg</th>
+      <th>spreg</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <th id="T_cfa60_level0_row0" class="row_heading level0 row0" >0</th>
-      <td id="T_cfa60_row0_col0" class="data row0 col0" >lag</td>
-      <td id="T_cfa60_row0_col1" class="data row0 col1" >full</td>
-      <td id="T_cfa60_row0_col2" class="data row0 col2" >full</td>
-      <td id="T_cfa60_row0_col3" class="data row0 col3" >3.1e-13</td>
-      <td id="T_cfa60_row0_col4" class="data row0 col4" >9.8e-13</td>
-      <td id="T_cfa60_row0_col5" class="data row0 col5" >6.3e-10</td>
-      <td id="T_cfa60_row0_col6" class="data row0 col6" >3.1e-16</td>
-      <td id="T_cfa60_row0_col7" class="data row0 col7" >2.5e-11</td>
+      <th rowspan="5" valign="top">lag</th>
+      <th>full</th>
+      <th>full</th>
+      <td>3.1e-13</td>
+      <td>9.8e-13</td>
+      <td>6.3e-10</td>
+      <td>3.1e-16</td>
+      <td>2.5e-11</td>
     </tr>
     <tr>
-      <th id="T_cfa60_level0_row1" class="row_heading level0 row1" >1</th>
-      <td id="T_cfa60_row1_col0" class="data row1 col0" >lag</td>
-      <td id="T_cfa60_row1_col1" class="data row1 col1" >ord</td>
-      <td id="T_cfa60_row1_col2" class="data row1 col2" >ord</td>
-      <td id="T_cfa60_row1_col3" class="data row1 col3" >4.9e-13</td>
-      <td id="T_cfa60_row1_col4" class="data row1 col4" >1.6e-12</td>
-      <td id="T_cfa60_row1_col5" class="data row1 col5" >6.3e-10</td>
-      <td id="T_cfa60_row1_col6" class="data row1 col6" >6.3e-16</td>
-      <td id="T_cfa60_row1_col7" class="data row1 col7" >4.0e-11</td>
+      <th>ord</th>
+      <th>ord</th>
+      <td>4.9e-13</td>
+      <td>1.6e-12</td>
+      <td>6.3e-10</td>
+      <td>6.3e-16</td>
+      <td>4.0e-11</td>
     </tr>
     <tr>
-      <th id="T_cfa60_level0_row2" class="row_heading level0 row2" >2</th>
-      <td id="T_cfa60_row2_col0" class="data row2 col0" >lag</td>
-      <td id="T_cfa60_row2_col1" class="data row2 col1" >lu</td>
-      <td id="T_cfa60_row2_col2" class="data row2 col2" >LU</td>
-      <td id="T_cfa60_row2_col3" class="data row2 col3" >2.5e-12</td>
-      <td id="T_cfa60_row2_col4" class="data row2 col4" >8.0e-12</td>
-      <td id="T_cfa60_row2_col5" class="data row2 col5" >6.3e-10</td>
-      <td id="T_cfa60_row2_col6" class="data row2 col6" >6.3e-16</td>
-      <td id="T_cfa60_row2_col7" class="data row2 col7" >2.0e-10</td>
+      <th>lu</th>
+      <th>LU</th>
+      <td>2.5e-12</td>
+      <td>8.0e-12</td>
+      <td>6.3e-10</td>
+      <td>6.3e-16</td>
+      <td>2.0e-10</td>
     </tr>
     <tr>
-      <th id="T_cfa60_level0_row3" class="row_heading level0 row3" >3</th>
-      <td id="T_cfa60_row3_col0" class="data row3 col0" >lag</td>
-      <td id="T_cfa60_row3_col1" class="data row3 col1" >cheb</td>
-      <td id="T_cfa60_row3_col2" class="data row3 col2" >LU</td>
-      <td id="T_cfa60_row3_col3" class="data row3 col3" >3.4e-05</td>
-      <td id="T_cfa60_row3_col4" class="data row3 col4" >1.1e-04</td>
-      <td id="T_cfa60_row3_col5" class="data row3 col5" >5.1e-05</td>
-      <td id="T_cfa60_row3_col6" class="data row3 col6" >3.6e-05</td>
-      <td id="T_cfa60_row3_col7" class="data row3 col7" >2.8e-03</td>
+      <th>cheb</th>
+      <th>LU</th>
+      <td>3.4e-05</td>
+      <td>1.1e-04</td>
+      <td>5.1e-05</td>
+      <td>3.6e-05</td>
+      <td>2.8e-03</td>
     </tr>
     <tr>
-      <th id="T_cfa60_level0_row4" class="row_heading level0 row4" >4</th>
-      <td id="T_cfa60_row4_col0" class="data row4 col0" >lag</td>
-      <td id="T_cfa60_row4_col1" class="data row4 col1" >mc</td>
-      <td id="T_cfa60_row4_col2" class="data row4 col2" >LU</td>
-      <td id="T_cfa60_row4_col3" class="data row4 col3" >3.4e-04</td>
-      <td id="T_cfa60_row4_col4" class="data row4 col4" >1.1e-03</td>
-      <td id="T_cfa60_row4_col5" class="data row4 col5" >5.1e-04</td>
-      <td id="T_cfa60_row4_col6" class="data row4 col6" >3.0e-04</td>
-      <td id="T_cfa60_row4_col7" class="data row4 col7" >2.8e-02</td>
+      <th>mc</th>
+      <th>LU</th>
+      <td>3.4e-04</td>
+      <td>1.1e-03</td>
+      <td>5.1e-04</td>
+      <td>3.0e-04</td>
+      <td>2.8e-02</td>
     </tr>
     <tr>
-      <th id="T_cfa60_level0_row5" class="row_heading level0 row5" >5</th>
-      <td id="T_cfa60_row5_col0" class="data row5 col0" >error</td>
-      <td id="T_cfa60_row5_col1" class="data row5 col1" >full</td>
-      <td id="T_cfa60_row5_col2" class="data row5 col2" >full</td>
-      <td id="T_cfa60_row5_col3" class="data row5 col3" >3.2e-11</td>
-      <td id="T_cfa60_row5_col4" class="data row5 col4" >1.6e-12</td>
-      <td id="T_cfa60_row5_col5" class="data row5 col5" >8.5e-11</td>
-      <td id="T_cfa60_row5_col6" class="data row5 col6" >1.3e-15</td>
-      <td id="T_cfa60_row5_col7" class="data row5 col7" >1.1e-09</td>
+      <th rowspan="5" valign="top">error</th>
+      <th>full</th>
+      <th>full</th>
+      <td>3.2e-11</td>
+      <td>1.6e-12</td>
+      <td>8.5e-11</td>
+      <td>1.3e-15</td>
+      <td>1.1e-09</td>
     </tr>
     <tr>
-      <th id="T_cfa60_level0_row6" class="row_heading level0 row6" >6</th>
-      <td id="T_cfa60_row6_col0" class="data row6 col0" >error</td>
-      <td id="T_cfa60_row6_col1" class="data row6 col1" >ord</td>
-      <td id="T_cfa60_row6_col2" class="data row6 col2" >ord</td>
-      <td id="T_cfa60_row6_col3" class="data row6 col3" >1.2e-11</td>
-      <td id="T_cfa60_row6_col4" class="data row6 col4" >5.9e-13</td>
-      <td id="T_cfa60_row6_col5" class="data row6 col5" >3.3e-11</td>
-      <td id="T_cfa60_row6_col6" class="data row6 col6" >1.9e-15</td>
-      <td id="T_cfa60_row6_col7" class="data row6 col7" >4.2e-10</td>
+      <th>ord</th>
+      <th>ord</th>
+      <td>1.2e-11</td>
+      <td>5.9e-13</td>
+      <td>3.3e-11</td>
+      <td>1.9e-15</td>
+      <td>4.2e-10</td>
     </tr>
     <tr>
-      <th id="T_cfa60_level0_row7" class="row_heading level0 row7" >7</th>
-      <td id="T_cfa60_row7_col0" class="data row7 col0" >error</td>
-      <td id="T_cfa60_row7_col1" class="data row7 col1" >lu</td>
-      <td id="T_cfa60_row7_col2" class="data row7 col2" >LU</td>
-      <td id="T_cfa60_row7_col3" class="data row7 col3" >5.5e-12</td>
-      <td id="T_cfa60_row7_col4" class="data row7 col4" >2.6e-13</td>
-      <td id="T_cfa60_row7_col5" class="data row7 col5" >1.4e-11</td>
-      <td id="T_cfa60_row7_col6" class="data row7 col6" >1.3e-15</td>
-      <td id="T_cfa60_row7_col7" class="data row7 col7" >1.9e-10</td>
+      <th>lu</th>
+      <th>LU</th>
+      <td>5.5e-12</td>
+      <td>2.6e-13</td>
+      <td>1.4e-11</td>
+      <td>1.3e-15</td>
+      <td>1.9e-10</td>
     </tr>
     <tr>
-      <th id="T_cfa60_level0_row8" class="row_heading level0 row8" >8</th>
-      <td id="T_cfa60_row8_col0" class="data row8 col0" >error</td>
-      <td id="T_cfa60_row8_col1" class="data row8 col1" >cheb</td>
-      <td id="T_cfa60_row8_col2" class="data row8 col2" >LU</td>
-      <td id="T_cfa60_row8_col3" class="data row8 col3" >1.9e-04</td>
-      <td id="T_cfa60_row8_col4" class="data row8 col4" >9.0e-06</td>
-      <td id="T_cfa60_row8_col5" class="data row8 col5" >4.9e-04</td>
-      <td id="T_cfa60_row8_col6" class="data row8 col6" >3.1e-05</td>
-      <td id="T_cfa60_row8_col7" class="data row8 col7" >6.4e-03</td>
+      <th>cheb</th>
+      <th>LU</th>
+      <td>1.9e-04</td>
+      <td>9.0e-06</td>
+      <td>4.9e-04</td>
+      <td>3.1e-05</td>
+      <td>6.4e-03</td>
     </tr>
     <tr>
-      <th id="T_cfa60_level0_row9" class="row_heading level0 row9" >9</th>
-      <td id="T_cfa60_row9_col0" class="data row9 col0" >error</td>
-      <td id="T_cfa60_row9_col1" class="data row9 col1" >mc</td>
-      <td id="T_cfa60_row9_col2" class="data row9 col2" >LU</td>
-      <td id="T_cfa60_row9_col3" class="data row9 col3" >1.7e-03</td>
-      <td id="T_cfa60_row9_col4" class="data row9 col4" >8.1e-05</td>
-      <td id="T_cfa60_row9_col5" class="data row9 col5" >4.4e-03</td>
-      <td id="T_cfa60_row9_col6" class="data row9 col6" >2.5e-04</td>
-      <td id="T_cfa60_row9_col7" class="data row9 col7" >5.8e-02</td>
+      <th>mc</th>
+      <th>LU</th>
+      <td>1.7e-03</td>
+      <td>8.1e-05</td>
+      <td>4.4e-03</td>
+      <td>2.5e-04</td>
+      <td>5.8e-02</td>
     </tr>
   </tbody>
 </table>
-</div></div>
+</div></div></div>
 </div>
 <ul class="simple">
 <li><p>The exact methods reproduce spreg, <a class="reference internal" href="../glossary.html#term-standard-error" title="standard error (glossary term)"><span class="xref std std-term">standard errors</span></a> included.</p></li>
@@ -2047,7 +2078,9 @@ standard errors without spreg’s summary attributes:</p>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"cheb within 0.05 s.e. of lu:"</span><span class="p">,</span> <span class="nb">bool</span><span class="p">((</span><span class="n">est</span><span class="p">[</span><span class="s2">"(cheb - lu) / s.e."</span><span class="p">]</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mf">0.05</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()))</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"truth within 3 s.e., lu and cheb:"</span><span class="p">,</span>
       <span class="nb">bool</span><span class="p">(</span><span class="n">est</span><span class="p">[[</span><span class="s2">"(lu - truth) / s.e."</span><span class="p">,</span> <span class="s2">"(cheb - truth) / s.e."</span><span class="p">]]</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">()))</span>
-<span class="n">est</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">agree</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"(cheb - lu) / s.e."</span><span class="p">:</span> <span class="n">est</span><span class="p">[</span><span class="s2">"(cheb - lu) / s.e."</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="s2">"</span><span class="si">{:.1e}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">)}</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">est</span><span class="p">,</span> <span class="s2">"truth"</span><span class="p">,</span> <span class="s2">"lu"</span><span class="p">,</span> <span class="s2">"cheb"</span><span class="p">,</span> <span class="s2">"s.e."</span><span class="p">)</span><span class="o">.</span><span class="n">pipe</span><span class="p">(</span>
+    <span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">,</span> <span class="s2">"(lu - truth) / s.e."</span><span class="p">,</span> <span class="s2">"(cheb - truth) / s.e."</span><span class="p">,</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="o">**</span><span class="n">agree</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -2088,84 +2121,84 @@ truth within 3 s.e., lu and cheb: True
     <tr>
       <th rowspan="4" valign="top">lag</th>
       <th>const</th>
-      <td>1</td>
+      <td>1.0000</td>
       <td>0.9979</td>
       <td>0.9979</td>
       <td>0.0051</td>
-      <td>0.0021</td>
-      <td>-0.4055</td>
-      <td>-0.4034</td>
+      <td>2.1e-03</td>
+      <td>-0.41</td>
+      <td>-0.40</td>
     </tr>
     <tr>
       <th>x1</th>
-      <td>2</td>
-      <td>1.992</td>
-      <td>1.992</td>
+      <td>2.0000</td>
+      <td>1.9923</td>
+      <td>1.9924</td>
       <td>0.0057</td>
-      <td>0.0022</td>
-      <td>-1.336</td>
-      <td>-1.333</td>
+      <td>2.2e-03</td>
+      <td>-1.34</td>
+      <td>-1.33</td>
     </tr>
     <tr>
       <th>x2</th>
-      <td>-1</td>
+      <td>-1.0000</td>
       <td>-0.9994</td>
       <td>-0.9994</td>
       <td>0.0032</td>
-      <td>-3.0e-04</td>
-      <td>0.1743</td>
-      <td>0.1741</td>
+      <td>-2.7e-04</td>
+      <td>0.17</td>
+      <td>0.17</td>
     </tr>
     <tr>
       <th>rho</th>
-      <td>0.7</td>
+      <td>0.7000</td>
       <td>0.7012</td>
       <td>0.7012</td>
       <td>0.0012</td>
-      <td>-0.0027</td>
-      <td>1.032</td>
-      <td>1.029</td>
+      <td>-2.7e-03</td>
+      <td>1.03</td>
+      <td>1.03</td>
     </tr>
     <tr>
       <th rowspan="4" valign="top">error</th>
       <th>const</th>
-      <td>1</td>
-      <td>1.007</td>
-      <td>1.007</td>
+      <td>1.0000</td>
+      <td>1.0069</td>
+      <td>1.0069</td>
       <td>0.0106</td>
-      <td>0</td>
-      <td>0.6438</td>
-      <td>0.6439</td>
+      <td>9.1e-06</td>
+      <td>0.64</td>
+      <td>0.64</td>
     </tr>
     <tr>
       <th>x1</th>
-      <td>2</td>
-      <td>1.994</td>
-      <td>1.994</td>
+      <td>2.0000</td>
+      <td>1.9937</td>
+      <td>1.9937</td>
       <td>0.0057</td>
-      <td>0</td>
-      <td>-1.112</td>
-      <td>-1.112</td>
+      <td>1.2e-05</td>
+      <td>-1.11</td>
+      <td>-1.11</td>
     </tr>
     <tr>
       <th>x2</th>
-      <td>-1</td>
+      <td>-1.0000</td>
       <td>-0.9971</td>
       <td>-0.9971</td>
-      <td>0.003</td>
-      <td>-0</td>
-      <td>0.9726</td>
-      <td>0.9726</td>
+      <td>0.0030</td>
+      <td>-3.5e-05</td>
+      <td>0.97</td>
+      <td>0.97</td>
     </tr>
     <tr>
       <th>lambda</th>
-      <td>0.7</td>
+      <td>0.7000</td>
       <td>0.6985</td>
       <td>0.6985</td>
       <td>0.0028</td>
-      <td>-0.0061</td>
-      <td>-0.5334</td>
-      <td>-0.5395</td>
+      <td>-6.1e-03</td>
+      <td>-0.53</td>
+      <td>-0.54</td>
     </tr>
   </tbody>
 </table>
@@ -2200,7 +2233,7 @@ are built without one, so there it runs float32 on the CPU:</p>
                    <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">f32</span><span class="o">.</span><span class="n">betas</span> <span class="o">-</span> <span class="n">f64</span><span class="o">.</span><span class="n">betas</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span> <span class="o">/</span> <span class="n">f64</span><span class="o">.</span><span class="n">std_err</span><span class="p">),</span>
                    <span class="s2">"s.e. max rel. diff"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">f32</span><span class="o">.</span><span class="n">std_err</span> <span class="o">/</span> <span class="n">f64</span><span class="o">.</span><span class="n">std_err</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))}</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"float32 on </span><span class="si">{</span><span class="n">device</span><span class="si">}</span><span class="s2"> against float64 on cpu, both cheb"</span><span class="p">)</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="s2">"</span><span class="si">{:.1e}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="s2">"</span><span class="si">{:.1e}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -2208,84 +2241,110 @@ are built without one, so there it runs float32 on the CPU:</p>
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>float32 on cpu against float64 on cpu, both cheb
 </code></pre></div>
 </div>
-<div class="output text_html"><style type="text/css">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
 </style>
-<table id="T_1c4d3">
+<table border="1" class="dataframe">
   <thead>
-    <tr>
-      <th class="blank level0" >&nbsp;</th>
-      <th id="T_1c4d3_level0_col0" class="col_heading level0 col0" >float32 - float64, max / s.e.</th>
-      <th id="T_1c4d3_level0_col1" class="col_heading level0 col1" >s.e. max rel. diff</th>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>float32 - float64, max / s.e.</th>
+      <th>s.e. max rel. diff</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <th id="T_1c4d3_level0_row0" class="row_heading level0 row0" >lag</th>
-      <td id="T_1c4d3_row0_col0" class="data row0 col0" >9.4e-05</td>
-      <td id="T_1c4d3_row0_col1" class="data row0 col1" >3.8e-07</td>
+      <th>lag</th>
+      <td>9.4e-05</td>
+      <td>3.8e-07</td>
     </tr>
     <tr>
-      <th id="T_1c4d3_level0_row1" class="row_heading level0 row1" >error</th>
-      <td id="T_1c4d3_row1_col0" class="data row1 col0" >1.9e-04</td>
-      <td id="T_1c4d3_row1_col1" class="data row1 col1" >1.6e-06</td>
+      <th>error</th>
+      <td>1.9e-04</td>
+      <td>1.6e-06</td>
     </tr>
   </tbody>
 </table>
-</div></div>
+</div></div></div>
 </div>
 <p>The recorded benchmark run (<a class="reference external" href="https://github.com/jameshorine/torchspreg/blob/main/benchmarks/results/tutorial-raster-small-apple-m2.json"><code class="docutils literal notranslate"><span class="pre">tutorial-raster-small-apple-m2.json</span></code></a>; see <a class="reference internal" href="#tutorial-raster-timings"><span class="std std-ref">Timings</span></a>)
-holds <code class="docutils literal notranslate"><span class="pre">cheb</span></code> fits on MPS in float32 and on the CPU in float64 at each size:</p>
+holds <code class="docutils literal notranslate"><span class="pre">cheb</span></code> fits on MPS in float32 and on the CPU in float64 at each size. At
+n ≈ 10³ every fit’s standard errors are a dense solve on the CPU, inside the
+timed fit, on MPS too:</p>
 <div class="cell tag_remove-input docutils container">
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>recorded on Apple M2, MPS float32 against CPU float64, both cheb
 </code></pre></div>
 </div>
-<div class="output text_html"><style type="text/css">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
 </style>
-<table id="T_32cf9">
+<table border="1" class="dataframe">
   <thead>
-    <tr>
-      <th class="blank" >&nbsp;</th>
-      <th class="blank level0" >&nbsp;</th>
-      <th id="T_32cf9_level0_col0" class="col_heading level0 col0" >MPS float32 - CPU float64, max / s.e.</th>
+    <tr style="text-align: right;">
+      <th></th>
+      <th></th>
+      <th>MPS float32 - CPU float64, max / s.e.</th>
     </tr>
     <tr>
-      <th class="index_name level0" >cells</th>
-      <th class="index_name level1" >model</th>
-      <th class="blank col0" >&nbsp;</th>
+      <th>cells</th>
+      <th>model</th>
+      <th></th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <th id="T_32cf9_level0_row0" class="row_heading level0 row0" rowspan="2">979</th>
-      <th id="T_32cf9_level1_row0" class="row_heading level1 row0" >lag</th>
-      <td id="T_32cf9_row0_col0" class="data row0 col0" >5.8e-06</td>
+      <th rowspan="2" valign="top">979</th>
+      <th>lag</th>
+      <td>5.8e-06</td>
     </tr>
     <tr>
-      <th id="T_32cf9_level1_row1" class="row_heading level1 row1" >error</th>
-      <td id="T_32cf9_row1_col0" class="data row1 col0" >1.3e-05</td>
+      <th>error</th>
+      <td>1.3e-05</td>
     </tr>
     <tr>
-      <th id="T_32cf9_level0_row2" class="row_heading level0 row2" rowspan="2">9,730</th>
-      <th id="T_32cf9_level1_row2" class="row_heading level1 row2" >lag</th>
-      <td id="T_32cf9_row2_col0" class="data row2 col0" >1.9e-05</td>
+      <th rowspan="2" valign="top">9,730</th>
+      <th>lag</th>
+      <td>1.9e-05</td>
     </tr>
     <tr>
-      <th id="T_32cf9_level1_row3" class="row_heading level1 row3" >error</th>
-      <td id="T_32cf9_row3_col0" class="data row3 col0" >7.0e-05</td>
+      <th>error</th>
+      <td>7.0e-05</td>
     </tr>
     <tr>
-      <th id="T_32cf9_level0_row4" class="row_heading level0 row4" rowspan="2">97,337</th>
-      <th id="T_32cf9_level1_row4" class="row_heading level1 row4" >lag</th>
-      <td id="T_32cf9_row4_col0" class="data row4 col0" >7.6e-05</td>
+      <th rowspan="2" valign="top">97,337</th>
+      <th>lag</th>
+      <td>7.6e-05</td>
     </tr>
     <tr>
-      <th id="T_32cf9_level1_row5" class="row_heading level1 row5" >error</th>
-      <td id="T_32cf9_row5_col0" class="data row5 col0" >3.6e-05</td>
+      <th>error</th>
+      <td>3.6e-05</td>
     </tr>
   </tbody>
 </table>
-</div></div>
+</div></div></div>
 </div>
 <p>float32 moves the estimates far less than <code class="docutils literal notranslate"><span class="pre">cheb</span></code> differs from <code class="docutils literal notranslate"><span class="pre">lu</span></code> (the
 table above): precision is not what limits a GPU fit.</p>
@@ -2337,9 +2396,6 @@ diagonal:</p>
 
 <span class="n">card</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">op</span><span class="o">.</span><span class="n">to_scipy</span><span class="p">()</span><span class="o">.</span><span class="n">indptr</span><span class="p">)</span>
 <span class="n">on_island</span> <span class="o">=</span> <span class="n">component</span> <span class="o">==</span> <span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">component</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">direct</span><span class="p">[</span><span class="n">on_island</span><span class="p">])</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">card</span><span class="p">[</span><span class="n">on_island</span><span class="p">])</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-      <span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"mean direct impact, main island"</span><span class="p">)</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"rook neighbours"</span><span class="p">)</span>
-      <span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"beta_1 = </span><span class="si">{</span><span class="n">b1</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">; direct impact: min </span><span class="si">{</span><span class="n">direct</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, "</span>
       <span class="sa">f</span><span class="s2">"mean </span><span class="si">{</span><span class="n">direct</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, max </span><span class="si">{</span><span class="n">direct</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="n">top</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">direct</span><span class="p">)</span>
@@ -2347,20 +2403,62 @@ diagonal:</p>
       <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">set</span><span class="p">(</span><span class="n">card</span><span class="p">[</span><span class="n">op</span><span class="o">.</span><span class="n">to_scipy</span><span class="p">()</span><span class="o">.</span><span class="n">tocsr</span><span class="p">()[[</span><span class="n">top</span><span class="p">]]</span><span class="o">.</span><span class="n">indices</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span><span class="si">}</span><span class="s2"> neighbour(s), in a "</span>
       <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">component</span><span class="p">)[</span><span class="n">component</span><span class="p">[</span><span class="n">top</span><span class="p">]]</span><span class="si">}</span><span class="s2">-cell islet; "</span>
       <span class="sa">f</span><span class="s2">"beta_1 / (1 - rho^2) = </span><span class="si">{</span><span class="n">b1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">rho_hat</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">by_card</span> <span class="o">=</span> <span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">direct</span><span class="p">[</span><span class="n">on_island</span><span class="p">])</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">card</span><span class="p">[</span><span class="n">on_island</span><span class="p">])</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+           <span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"rook neighbours"</span><span class="p">)</span><span class="o">.</span><span class="n">to_frame</span><span class="p">(</span><span class="s2">"mean direct impact, main island"</span><span class="p">))</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">by_card</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>rook neighbours
-1   2.387
-2   2.376
-3   2.356
-4   2.353
-beta_1 = 1.9923; direct impact: min 2.3214, mean 2.3550, max 3.9199
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>beta_1 = 1.9923; direct impact: min 2.3214, mean 2.3550, max 3.9199
 max: a cell with 3 neighbours, each with {1} neighbour(s), in a 4-cell islet; beta_1 / (1 - rho^2) = 3.9199
 </code></pre></div>
 </div>
-<a class="reference internal image-reference" href="../_images/fa1588ec313df027e9523961085dfb19cb5993665060966e2af3f5209e64bbc4.png"><img alt="../_images/fa1588ec313df027e9523961085dfb19cb5993665060966e2af3f5209e64bbc4.png" height="269" src="../_images/fa1588ec313df027e9523961085dfb19cb5993665060966e2af3f5209e64bbc4.png" width="871" />
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>mean direct impact, main island</th>
+    </tr>
+    <tr>
+      <th>rook neighbours</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>1</th>
+      <td>2.3868</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>2.3763</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>2.3563</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>2.3534</td>
+    </tr>
+  </tbody>
+</table>
+</div></div><a class="reference internal image-reference" href="../_images/fa1588ec313df027e9523961085dfb19cb5993665060966e2af3f5209e64bbc4.png"><img alt="../_images/fa1588ec313df027e9523961085dfb19cb5993665060966e2af3f5209e64bbc4.png" height="269" src="../_images/fa1588ec313df027e9523961085dfb19cb5993665060966e2af3f5209e64bbc4.png" width="871" />
 </a>
 </div>
 </div>
@@ -2413,82 +2511,92 @@ on the grid (no fit, no matrix):</p>
   <thead>
     <tr style="text-align: right;">
       <th></th>
-      <th>grid cells</th>
-      <th>removed: sea</th>
-      <th>removed: lake</th>
-      <th>removed: gaps</th>
-      <th>removed: isolated cells</th>
-      <th>valid cells</th>
-      <th>rook nonzero weights</th>
-      <th>queen nonzero weights</th>
-      <th>isolated cells (rook, queen)</th>
-      <th>components (rook, queen)</th>
+      <th>43 x 43</th>
+      <th>135 x 135</th>
+      <th>427 x 427</th>
+      <th>1350 x 1350</th>
+      <th>4270 x 4270</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <th>43 x 43</th>
-      <td>1849</td>
+      <th>grid cells</th>
+      <td>1,849</td>
+      <td>18,225</td>
+      <td>182,329</td>
+      <td>1,822,500</td>
+      <td>18,232,900</td>
+    </tr>
+    <tr>
+      <th>removed: sea</th>
       <td>806</td>
+      <td>7,933</td>
+      <td>79,323</td>
+      <td>792,884</td>
+      <td>7,932,053</td>
+    </tr>
+    <tr>
+      <th>removed: lake</th>
       <td>38</td>
-      <td>16</td>
-      <td>10</td>
-      <td>979</td>
-      <td>3674</td>
-      <td>7280</td>
-      <td>(0, 0)</td>
-      <td>(1, 1)</td>
-    </tr>
-    <tr>
-      <th>135 x 135</th>
-      <td>18225</td>
-      <td>7933</td>
       <td>366</td>
+      <td>3,663</td>
+      <td>36,624</td>
+      <td>366,600</td>
+    </tr>
+    <tr>
+      <th>removed: gaps</th>
+      <td>16</td>
       <td>191</td>
+      <td>2,005</td>
+      <td>20,060</td>
+      <td>199,439</td>
+    </tr>
+    <tr>
+      <th>removed: isolated cells</th>
+      <td>10</td>
       <td>5</td>
-      <td>9730</td>
-      <td>37440</td>
-      <td>74574</td>
+      <td>1</td>
+      <td>1</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <th>valid cells</th>
+      <td>979</td>
+      <td>9,730</td>
+      <td>97,337</td>
+      <td>972,931</td>
+      <td>9,734,803</td>
+    </tr>
+    <tr>
+      <th>rook nonzero weights</th>
+      <td>3,674</td>
+      <td>37,440</td>
+      <td>378,990</td>
+      <td>3,805,066</td>
+      <td>38,132,306</td>
+    </tr>
+    <tr>
+      <th>queen nonzero weights</th>
+      <td>7,280</td>
+      <td>74,574</td>
+      <td>756,944</td>
+      <td>7,606,978</td>
+      <td>76,253,818</td>
+    </tr>
+    <tr>
+      <th>isolated cells (rook, queen)</th>
       <td>(0, 0)</td>
+      <td>(0, 0)</td>
+      <td>(0, 0)</td>
+      <td>(0, 0)</td>
+      <td>(0, 0)</td>
+    </tr>
+    <tr>
+      <th>components (rook, queen)</th>
+      <td>(1, 1)</td>
       <td>(22, 22)</td>
-    </tr>
-    <tr>
-      <th>427 x 427</th>
-      <td>182329</td>
-      <td>79323</td>
-      <td>3663</td>
-      <td>2005</td>
-      <td>1</td>
-      <td>97337</td>
-      <td>378990</td>
-      <td>756944</td>
-      <td>(0, 0)</td>
       <td>(29, 29)</td>
-    </tr>
-    <tr>
-      <th>1350 x 1350</th>
-      <td>1822500</td>
-      <td>792884</td>
-      <td>36624</td>
-      <td>20060</td>
-      <td>1</td>
-      <td>972931</td>
-      <td>3805066</td>
-      <td>7606978</td>
-      <td>(0, 0)</td>
       <td>(29, 29)</td>
-    </tr>
-    <tr>
-      <th>4270 x 4270</th>
-      <td>18232900</td>
-      <td>7932053</td>
-      <td>366600</td>
-      <td>199439</td>
-      <td>5</td>
-      <td>9734803</td>
-      <td>38132306</td>
-      <td>76253818</td>
-      <td>(0, 0)</td>
       <td>(29, 29)</td>
     </tr>
   </tbody>
@@ -2538,7 +2646,7 @@ pending: 10⁶ and 10⁷ cells
   <tbody>
     <tr>
       <th>full cpu</th>
-      <td>0.0922</td>
+      <td>0.092</td>
       <td>—</td>
       <td>—</td>
       <td>—</td>
@@ -2546,7 +2654,7 @@ pending: 10⁶ and 10⁷ cells
     </tr>
     <tr>
       <th>ord cpu</th>
-      <td>0.0871</td>
+      <td>0.087</td>
       <td>—</td>
       <td>—</td>
       <td>—</td>
@@ -2554,25 +2662,25 @@ pending: 10⁶ and 10⁷ cells
     </tr>
     <tr>
       <th>lu cpu</th>
-      <td>0.0362</td>
+      <td>0.036</td>
       <td>0.276</td>
-      <td>4.42</td>
+      <td>4.424</td>
       <td>—</td>
       <td>—</td>
     </tr>
     <tr>
       <th>cheb cpu</th>
-      <td>0.0639</td>
+      <td>0.064</td>
       <td>0.212</td>
-      <td>2.37</td>
+      <td>2.368</td>
       <td>—</td>
       <td>—</td>
     </tr>
     <tr>
       <th>mc cpu</th>
-      <td>0.0554</td>
+      <td>0.055</td>
       <td>0.164</td>
-      <td>1.91</td>
+      <td>1.907</td>
       <td>—</td>
       <td>—</td>
     </tr>
@@ -2580,7 +2688,7 @@ pending: 10⁶ and 10⁷ cells
       <th>cheb mps</th>
       <td>0.111</td>
       <td>0.164</td>
-      <td>1.20</td>
+      <td>1.196</td>
       <td>—</td>
       <td>—</td>
     </tr>
@@ -2715,13 +2823,13 @@ pending: 10⁶ and 10⁷ cells
     <tr>
       <th>lag</th>
       <td>1.87</td>
-      <td>0.805</td>
+      <td>0.81</td>
       <td>1.98</td>
     </tr>
     <tr>
       <th>error</th>
       <td>2.01</td>
-      <td>0.805</td>
+      <td>0.81</td>
       <td>1.97</td>
     </tr>
   </tbody>
@@ -2767,41 +2875,41 @@ equivalence check passed):</p>
     <tr>
       <th rowspan="2" valign="top">979</th>
       <th>lag</th>
-      <td>0.00278</td>
-      <td>0.00278</td>
-      <td>0.0279</td>
+      <td>2.8e-03</td>
+      <td>2.8e-03</td>
+      <td>2.8e-02</td>
     </tr>
     <tr>
       <th>error</th>
-      <td>0.00645</td>
-      <td>0.00643</td>
-      <td>0.0580</td>
+      <td>6.4e-03</td>
+      <td>6.4e-03</td>
+      <td>5.8e-02</td>
     </tr>
     <tr>
       <th rowspan="2" valign="top">9,730</th>
       <th>lag</th>
-      <td>0.0221</td>
-      <td>0.0220</td>
-      <td>0.0397</td>
+      <td>2.2e-02</td>
+      <td>2.2e-02</td>
+      <td>4.0e-02</td>
     </tr>
     <tr>
       <th>error</th>
-      <td>0.0474</td>
-      <td>0.0474</td>
-      <td>0.0855</td>
+      <td>4.7e-02</td>
+      <td>4.7e-02</td>
+      <td>8.5e-02</td>
     </tr>
     <tr>
       <th rowspan="2" valign="top">97,337</th>
       <th>lag</th>
-      <td>0.00268</td>
-      <td>0.00261</td>
-      <td>0.0326</td>
+      <td>2.7e-03</td>
+      <td>2.6e-03</td>
+      <td>3.3e-02</td>
     </tr>
     <tr>
       <th>error</th>
-      <td>0.00612</td>
-      <td>0.00611</td>
-      <td>0.0748</td>
+      <td>6.1e-03</td>
+      <td>6.1e-03</td>
+      <td>7.5e-02</td>
     </tr>
   </tbody>
 </table>
@@ -2819,7 +2927,7 @@ largest at 10⁴ cells, still under 0.05 s.e.</p></li>
 is the interpreter and libraries, as the 10³ and 10⁴ columns show.</p></li>
 <li><p>The 10⁶ and 10⁷ columns and <a class="reference internal" href="../glossary.html#term-CUDA" title="CUDA (glossary term)"><span class="xref std std-term">CUDA</span></a> wait for the benchmark machine
 (<a class="reference external" href="https://github.com/jameshorine/torchspreg/issues/2">#2</a>) and CUDA
-validation (<a class="reference external" href="https://github.com/jameshorine/torchspreg/issues/48">#48</a>),
+timing (<a class="reference external" href="https://github.com/jameshorine/torchspreg/issues/48">#48</a>),
 whose run replaces these laptop times. The load average at the end
 includes the benchmark’s own threads.</p></li>
 </ul>

@@ -21,7 +21,7 @@
     
     
       
-        <title>torchspreg.panel.check_panel - torchspreg 0.1.4</title>
+        <title>torchspreg.panel.check_panel - torchspreg 0.2.0</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.4" class="md-header__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.2.0" class="md-header__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4
+            torchspreg 0.2.0
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.4" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.2.0" class="md-nav__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4
+    torchspreg 0.2.0
   </label>
   
     <div class="md-nav__source">
@@ -426,6 +426,30 @@
   
   <span class="md-ellipsis">
     <span>Quick start:<wbr> a drop-<wbr>in for spreg</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Working with results</span>
     
   </span>
   
@@ -2120,6 +2144,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../api/summary-report.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Summary report</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../api/warnings.html" class="md-nav__link">
         
   
@@ -2357,9 +2405,9 @@ weights with an <code class="docutils literal notranslate"><span class="pre">n</
 <dl class="field-list simple">
 <dt class="field-odd" id="torchspreg.panel.check_panel-parameters">Parameters<span class="colon">:</span><a class="headerlink" href="#torchspreg.panel.check_panel-parameters" title="Permalink to this headline">¶</a></dt>
 <dd class="field-odd"><dl class="simple api-field highlight">
-<dt id="torchspreg.panel.check_panel.y"><span class="sig-name descname">y</span><span class="p"> : </span><span class="desctype"><span class="desctype">array or pandas object, shape (<a class="reference internal" href="torchspreg.GM_KKP.html#torchspreg.GM_KKP.n" title="torchspreg.GM_KKP.n (Python attribute) — N, as spreg.">n</a>, <a class="reference internal" href="torchspreg.GM_ErrorPooled.html#torchspreg.GM_ErrorPooled.t" title="torchspreg.GM_ErrorPooled.t (Python attribute) — Number of periods.">t</a>) or (n * t, 1)</span></span><a class="headerlink" href="#torchspreg.panel.check_panel.y" title="Permalink to this definition">¶</a></dt><dd><p>Dependent variable, wide (one column per period) or long.</p>
+<dt id="torchspreg.panel.check_panel.y"><span class="sig-name descname">y</span><span class="p"> : </span><span class="desctype"><span class="desctype">array or pandas object, shape (<a class="reference internal" href="torchspreg.BaseGM_Lag.html#torchspreg.BaseGM_Lag.n" title="torchspreg.BaseGM_Lag.n (Python attribute) — Number of observations.">n</a>, <a class="reference internal" href="torchspreg.GM_ErrorPooled.html#torchspreg.GM_ErrorPooled.t" title="torchspreg.GM_ErrorPooled.t (Python attribute) — Number of periods.">t</a>) or (n * t, 1)</span></span><a class="headerlink" href="#torchspreg.panel.check_panel.y" title="Permalink to this definition">¶</a></dt><dd><p>Dependent variable, wide (one column per period) or long.</p>
 </dd>
-<dt id="torchspreg.panel.check_panel.x"><span class="sig-name descname">x</span><span class="p"> : </span><span class="desctype"><span class="desctype">array or pandas object, shape (<a class="reference internal" href="torchspreg.GM_KKP.html#torchspreg.GM_KKP.n" title="torchspreg.GM_KKP.n (Python attribute) — N, as spreg.">n</a>, k * t) or (n * t, k)</span></span><a class="headerlink" href="#torchspreg.panel.check_panel.x" title="Permalink to this definition">¶</a></dt><dd><p>Regressors without a constant. Wide columns are grouped by variable:
+<dt id="torchspreg.panel.check_panel.x"><span class="sig-name descname">x</span><span class="p"> : </span><span class="desctype"><span class="desctype">array or pandas object, shape (<a class="reference internal" href="torchspreg.BaseGM_Lag.html#torchspreg.BaseGM_Lag.n" title="torchspreg.BaseGM_Lag.n (Python attribute) — Number of observations.">n</a>, k * t) or (n * t, <a class="reference internal" href="torchspreg.BaseGM_Lag.html#torchspreg.BaseGM_Lag.k" title="torchspreg.BaseGM_Lag.k (Python attribute) — Number of variables for which coefficients are estimated, including the constant.">k</a>)</span></span><a class="headerlink" href="#torchspreg.panel.check_panel.x" title="Permalink to this definition">¶</a></dt><dd><p>Regressors without a constant. Wide columns are grouped by variable:
 <code class="docutils literal notranslate"><span class="pre">x[:,</span> <span class="pre">0:t]</span></code> are the <code class="docutils literal notranslate"><span class="pre">t</span></code> periods of the first variable, and so on.</p>
 </dd>
 <dt id="torchspreg.panel.check_panel.n"><span class="n sig-name">n</span><a class="headerlink" href="#torchspreg.panel.check_panel.n" title="Permalink to this definition">¶</a></dt><dd><p>Cross-sectional units.</p>

@@ -1,0 +1,3150 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="torchspreg.as_operator.html">
+      
+      
+        <link rel="next" href="torchspreg.SparseWeights.html">
+      
+      
+      <link rel="icon" href="">
+    
+    
+      
+        <title>torchspreg.WeightsOperator - torchspreg 0.2.0</title>
+      
+    
+    
+      
+        
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+        <link rel="stylesheet" type="text/css" href="../_static/sphinx_immaterial_theme.6efbe22605a23fcd6.min.css?v=b2ceb110" />
+        <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+        <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+        <link rel="stylesheet" type="text/css" href="../_static/outputs.css?v=e86095d7" />
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#torchspreg.WeightsOperator" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../index.html" title="torchspreg 0.2.0" class="md-header__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            torchspreg 0.2.0
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              torchspreg.WeightsOperator
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/jameshorine/torchspreg" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    torchspreg
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../installation.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Get started</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../user-guide/index.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>User guide</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../benchmarks/index.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Benchmarks</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+    
+  
+  
+    <li class="md-tabs__item md-tabs__item--active">
+      <a href="../api.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Reference</span>
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="torchspreg 0.2.0" class="md-nav__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+    </a>
+    torchspreg 0.2.0
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/jameshorine/torchspreg" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    torchspreg
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Get started</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Get started</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Installation</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Tutorials</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/quickstart.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Quick start:<wbr> a drop-<wbr>in for spreg</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Working with results</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>User guide</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            <span>User guide</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>User guide</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Benchmarks</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Benchmarks</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../benchmarks/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Benchmarks</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Reference</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Reference</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../api.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    <span>API reference</span>
+    
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_1">
+            <span class="md-nav__icon md-icon"></span>
+            <span>API reference</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/spreg-compatible-models.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>spreg-<wbr>compatible models</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/panels.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Panels</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/sur-and-3sls.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>SUR and 3SLS</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/spatial-lag-sur.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial lag SUR</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/spatial-error-sur.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial error SUR</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/base-estimators.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Base estimators</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/torch-native-models.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Torch-<wbr>native models</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1_8" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../api/spatial-weights.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial weights</span>
+    
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_1_8" id="__nav_4_1_8_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_1_8_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_1_8">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Spatial weights</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.as_operator.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>as_<wbr>operator</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>Weights<wbr>Operator</span>
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="#" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>Weights<wbr>Operator</span>
+    
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary">
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator" class="md-nav__link">
+    
+      <span aria-label="Python class" class="objinfo-icon objinfo-icon__data" title="Python class">C</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator (Python class) — Bases: object"><span>torchspreg.<wbr>Weights<wbr>Operator</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="torchspreg.WeightsOperator">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.n" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.n (Python attribute) — Number of observations."><span>n</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="n">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.n-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.device" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.device (Python attribute) — Device where products with W are computed."><span>device</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="device">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.device-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.dtype" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.dtype (Python attribute) — Floating dtype of those products."><span>dtype</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="dtype">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.dtype-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.row_standardized" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.row_standardized (Python attribute) — Every non-isolate row sums to one."><span>row_<wbr>standardized</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="row_standardized">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.row_standardized-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.symmetric_pattern" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.symmetric_pattern (Python attribute) — W[i, j] != 0 exactly when W[j, i] != 0."><span>symmetric_<wbr>pattern</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="symmetric_pattern">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.symmetric_pattern-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.symmetrizable" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.symmetrizable (Python attribute) — W is similar to a symmetric matrix through a positive diagonal scaling (W = D^-1 C with C symmetric), so its spectrum is real."><span>symmetrizable</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="symmetrizable">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.symmetrizable-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.diag_wtw" class="md-nav__link">
+    
+      <span aria-label="Python property" class="objinfo-icon objinfo-icon__alias" title="Python property">P</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.diag_wtw (Python property) — column sums of squared weights (libpysal W.diagWtW)."><span>diag_<wbr>wtw</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="diag_wtw">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.diag_wtw-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.estimate" class="md-nav__link">
+    
+      <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.estimate (Python method) — Hutchinson estimate of a trace or weighted form, with its standard error."><span>estimate</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="estimate">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.estimate-parameters" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Parameters</span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Parameters">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.estimate.kind" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.estimate.kind (Python parameter) — A hadamard_form() kind, or one of &#34;trace_wtw&#34;, &#34;trace_w2&#34;, &#34;trace_wtww&#34;, &#34;frob_wtw&#34;."><span>kind</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.estimate.e" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.estimate.e (Python parameter) — Weights of the form."><span>e</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.estimate.probes" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.estimate.probes (Python parameter) — Number of probe vectors (at least 2)."><span>probes</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.estimate.seed" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.estimate.seed (Python parameter) — Seed of the CPU probe generator."><span>seed</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.estimate.batch" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.estimate.batch (Python parameter) — Probes per block."><span>batch</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.estimate-returns" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Returns</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.estimate_se" class="md-nav__link">
+    
+      <span aria-label="Python property" class="objinfo-icon objinfo-icon__alias" title="Python property">P</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.estimate_se (Python property) — Standard errors of Hutchinson fallback estimates, keyed by name."><span>estimate_<wbr>se</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.frob_wtw" class="md-nav__link">
+    
+      <span aria-label="Python property" class="objinfo-icon objinfo-icon__alias" title="Python property">P</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.frob_wtw (Python property) — Squared Frobenius norm of W&#39;W, tr(W&#39;WW&#39;W)."><span>frob_<wbr>wtw</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.hadamard_form" class="md-nav__link">
+    
+      <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.hadamard_form (Python method) — Return the weighted quadratic form e&#39;(P \circ Q)e."><span>hadamard_<wbr>form</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="hadamard_form">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.hadamard_form-parameters" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Parameters</span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Parameters">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.hadamard_form.e" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.hadamard_form.e (Python parameter) — Weights of the form (for example squared residuals)."><span>e</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.hadamard_form.kind" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.hadamard_form.kind (Python parameter) — The Hadamard product P \circ Q:"><span>kind</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.hadamard_form-returns" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Returns</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.matmat" class="md-nav__link">
+    
+      <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.matmat (Python method) — Return W @ X for X of shape (n,) or (n, p)."><span>matmat</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.restrict" class="md-nav__link">
+    
+      <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.restrict (Python method) — Keep only the links within regimes (block-diagonal W)."><span>restrict</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="restrict">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.restrict-parameters" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Parameters</span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Parameters">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.restrict.labels" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.restrict.labels (Python parameter) — Regime of each observation."><span>labels</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.restrict.transform" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.restrict.transform (Python parameter) — Row-standardize, binarize or keep the kept weights."><span>transform</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.restrict-returns" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Returns</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.rmatmat" class="md-nav__link">
+    
+      <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.rmatmat (Python method) — Return W.T @ X for X of shape (n,) or (n, p)."><span>rmatmat</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.s0" class="md-nav__link">
+    
+      <span aria-label="Python property" class="objinfo-icon objinfo-icon__alias" title="Python property">P</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.s0 (Python property) — Sum of all weights, sum_ij w_ij (libpysal W.s0)."><span>s0</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.s1" class="md-nav__link">
+    
+      <span aria-label="Python property" class="objinfo-icon objinfo-icon__alias" title="Python property">P</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.s1 (Python property) — s1 = 1/2 sum_ij (w_ij + w_ji)^2 = tr(W&#39;W) + tr(WW)."><span>s1</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.to" class="md-nav__link">
+    
+      <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.to (Python method) — Return a copy of the operator on another device or dtype."><span>to</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.to_scipy" class="md-nav__link">
+    
+      <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.to_scipy (Python method) — Return W as a float64 SciPy CSR array (CPU)."><span>to_<wbr>scipy</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.trace_w2" class="md-nav__link">
+    
+      <span aria-label="Python property" class="objinfo-icon objinfo-icon__alias" title="Python property">P</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.trace_w2 (Python property) — tr(WW) = sum_ij w_ij w_ji (libpysal W.trcW2)."><span>trace_<wbr>w2</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.trace_wtw" class="md-nav__link">
+    
+      <span aria-label="Python property" class="objinfo-icon objinfo-icon__alias" title="Python property">P</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.trace_wtw (Python property) — tr(W&#39;W) = sum_ij w_ij^2 (libpysal W.trcWtW)."><span>trace_<wbr>wtw</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.trace_wtww" class="md-nav__link">
+    
+      <span aria-label="Python property" class="objinfo-icon objinfo-icon__alias" title="Python property">P</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.trace_wtww (Python property) — tr(W&#39;WW), which also equals tr(W&#39;WW&#39;)."><span>trace_<wbr>wtww</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.SparseWeights.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>Sparse<wbr>Weights</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.RasterWeights.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>Raster<wbr>Weights</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.A1Operator.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>A1Operator</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="torchspreg.A2Operator.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>torchspreg.<wbr>A2Operator</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/log-determinants.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Log-<wbr>determinants</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/solves-and-traces.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Solves and traces</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/slx-and-spatial-durbin-terms.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>SLX and spatial Durbin terms</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/diagnostics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Diagnostics</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/spatial-diagnostics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial diagnostics</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/probit-diagnostics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Probit diagnostics</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/specification-search.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Specification search</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/robust-covariance.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Robust covariance</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/impacts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Impacts</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/spatial-regimes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial regimes</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/differentiable-losses.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Differentiable losses</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/example-data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Example data</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/simulation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Simulation</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/summary-report.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Summary report</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/warnings.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Warnings</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Glossary</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../references.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>References</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary">
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator" class="md-nav__link">
+    
+      <span aria-label="Python class" class="objinfo-icon objinfo-icon__data" title="Python class">C</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator (Python class) — Bases: object"><span>torchspreg.<wbr>Weights<wbr>Operator</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="torchspreg.WeightsOperator">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.n" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.n (Python attribute) — Number of observations."><span>n</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="n">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.n-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.device" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.device (Python attribute) — Device where products with W are computed."><span>device</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="device">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.device-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.dtype" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.dtype (Python attribute) — Floating dtype of those products."><span>dtype</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="dtype">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.dtype-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.row_standardized" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.row_standardized (Python attribute) — Every non-isolate row sums to one."><span>row_<wbr>standardized</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="row_standardized">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.row_standardized-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.symmetric_pattern" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.symmetric_pattern (Python attribute) — W[i, j] != 0 exactly when W[j, i] != 0."><span>symmetric_<wbr>pattern</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="symmetric_pattern">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.symmetric_pattern-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.symmetrizable" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.symmetrizable (Python attribute) — W is similar to a symmetric matrix through a positive diagonal scaling (W = D^-1 C with C symmetric), so its spectrum is real."><span>symmetrizable</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="symmetrizable">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.symmetrizable-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.diag_wtw" class="md-nav__link">
+    
+      <span aria-label="Python property" class="objinfo-icon objinfo-icon__alias" title="Python property">P</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.diag_wtw (Python property) — column sums of squared weights (libpysal W.diagWtW)."><span>diag_<wbr>wtw</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="diag_wtw">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.diag_wtw-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.estimate" class="md-nav__link">
+    
+      <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.estimate (Python method) — Hutchinson estimate of a trace or weighted form, with its standard error."><span>estimate</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="estimate">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.estimate-parameters" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Parameters</span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Parameters">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.estimate.kind" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.estimate.kind (Python parameter) — A hadamard_form() kind, or one of &#34;trace_wtw&#34;, &#34;trace_w2&#34;, &#34;trace_wtww&#34;, &#34;frob_wtw&#34;."><span>kind</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.estimate.e" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.estimate.e (Python parameter) — Weights of the form."><span>e</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.estimate.probes" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.estimate.probes (Python parameter) — Number of probe vectors (at least 2)."><span>probes</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.estimate.seed" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.estimate.seed (Python parameter) — Seed of the CPU probe generator."><span>seed</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.estimate.batch" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.estimate.batch (Python parameter) — Probes per block."><span>batch</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.estimate-returns" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Returns</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.estimate_se" class="md-nav__link">
+    
+      <span aria-label="Python property" class="objinfo-icon objinfo-icon__alias" title="Python property">P</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.estimate_se (Python property) — Standard errors of Hutchinson fallback estimates, keyed by name."><span>estimate_<wbr>se</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.frob_wtw" class="md-nav__link">
+    
+      <span aria-label="Python property" class="objinfo-icon objinfo-icon__alias" title="Python property">P</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.frob_wtw (Python property) — Squared Frobenius norm of W&#39;W, tr(W&#39;WW&#39;W)."><span>frob_<wbr>wtw</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.hadamard_form" class="md-nav__link">
+    
+      <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.hadamard_form (Python method) — Return the weighted quadratic form e&#39;(P \circ Q)e."><span>hadamard_<wbr>form</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="hadamard_form">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.hadamard_form-parameters" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Parameters</span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Parameters">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.hadamard_form.e" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.hadamard_form.e (Python parameter) — Weights of the form (for example squared residuals)."><span>e</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.hadamard_form.kind" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.hadamard_form.kind (Python parameter) — The Hadamard product P \circ Q:"><span>kind</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.hadamard_form-returns" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Returns</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.matmat" class="md-nav__link">
+    
+      <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.matmat (Python method) — Return W @ X for X of shape (n,) or (n, p)."><span>matmat</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.restrict" class="md-nav__link">
+    
+      <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.restrict (Python method) — Keep only the links within regimes (block-diagonal W)."><span>restrict</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="restrict">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.restrict-parameters" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Parameters</span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Parameters">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.restrict.labels" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.restrict.labels (Python parameter) — Regime of each observation."><span>labels</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.restrict.transform" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.restrict.transform (Python parameter) — Row-standardize, binarize or keep the kept weights."><span>transform</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.restrict-returns" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Returns</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.rmatmat" class="md-nav__link">
+    
+      <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.rmatmat (Python method) — Return W.T @ X for X of shape (n,) or (n, p)."><span>rmatmat</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.s0" class="md-nav__link">
+    
+      <span aria-label="Python property" class="objinfo-icon objinfo-icon__alias" title="Python property">P</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.s0 (Python property) — Sum of all weights, sum_ij w_ij (libpysal W.s0)."><span>s0</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.s1" class="md-nav__link">
+    
+      <span aria-label="Python property" class="objinfo-icon objinfo-icon__alias" title="Python property">P</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.s1 (Python property) — s1 = 1/2 sum_ij (w_ij + w_ji)^2 = tr(W&#39;W) + tr(WW)."><span>s1</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.to" class="md-nav__link">
+    
+      <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.to (Python method) — Return a copy of the operator on another device or dtype."><span>to</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.to_scipy" class="md-nav__link">
+    
+      <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.to_scipy (Python method) — Return W as a float64 SciPy CSR array (CPU)."><span>to_<wbr>scipy</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.trace_w2" class="md-nav__link">
+    
+      <span aria-label="Python property" class="objinfo-icon objinfo-icon__alias" title="Python property">P</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.trace_w2 (Python property) — tr(WW) = sum_ij w_ij w_ji (libpysal W.trcW2)."><span>trace_<wbr>w2</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.trace_wtw" class="md-nav__link">
+    
+      <span aria-label="Python property" class="objinfo-icon objinfo-icon__alias" title="Python property">P</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.trace_wtw (Python property) — tr(W&#39;W) = sum_ij w_ij^2 (libpysal W.trcWtW)."><span>trace_<wbr>wtw</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#torchspreg.WeightsOperator.trace_wtww" class="md-nav__link">
+    
+      <span aria-label="Python property" class="objinfo-icon objinfo-icon__alias" title="Python property">P</span>
+    
+    <span class="md-ellipsis">
+      <span title="torchspreg.WeightsOperator.trace_wtww (Python property) — tr(W&#39;WW), which also equals tr(W&#39;WW&#39;)."><span>trace_<wbr>wtww</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset" role="main">
+                
+                
+                  
+
+
+  
+  
+
+<h1 id="torchspreg-weightsoperator">torchspreg.WeightsOperator<a class="headerlink" href="#torchspreg-weightsoperator" title="Link to this heading">¶</a></h1>
+<dl class="py class objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.WeightsOperator">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">torchspreg.</span></span><span class="sig-name descname"><span class="pre">WeightsOperator</span></span><a class="reference internal" href="../_modules/torchspreg/operators.html#WeightsOperator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torchspreg.WeightsOperator" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Base class for a fixed <code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">x</span> <span class="pre">n</span></code> spatial weights operator.</p>
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.WeightsOperator.n">
+<span class="sig-name descname"><span class="pre">n</span></span><a class="headerlink" href="#torchspreg.WeightsOperator.n" title="Link to this definition">¶</a></dt>
+<dd><p>Number of observations.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.WeightsOperator.n-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.WeightsOperator.n-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.WeightsOperator.device">
+<span class="sig-name descname"><span class="pre">device</span></span><a class="headerlink" href="#torchspreg.WeightsOperator.device" title="Link to this definition">¶</a></dt>
+<dd><p>Device where products with <code class="docutils literal notranslate"><span class="pre">W</span></code> are computed.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.WeightsOperator.device-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.WeightsOperator.device-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device" title="(in PyTorch v2.15)">torch.device</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.WeightsOperator.dtype">
+<span class="sig-name descname"><span class="pre">dtype</span></span><a class="headerlink" href="#torchspreg.WeightsOperator.dtype" title="Link to this definition">¶</a></dt>
+<dd><p>Floating dtype of those products.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.WeightsOperator.dtype-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.WeightsOperator.dtype-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.dtype" title="(in PyTorch v2.15)">torch.dtype</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.WeightsOperator.row_standardized">
+<span class="sig-name descname"><span class="pre">row_standardized</span></span><a class="headerlink" href="#torchspreg.WeightsOperator.row_standardized" title="Link to this definition">¶</a></dt>
+<dd><p>Every non-isolate row sums to one.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.WeightsOperator.row_standardized-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.WeightsOperator.row_standardized-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.WeightsOperator.symmetric_pattern">
+<span class="sig-name descname"><span class="pre">symmetric_pattern</span></span><a class="headerlink" href="#torchspreg.WeightsOperator.symmetric_pattern" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">W[i,</span> <span class="pre">j]</span> <span class="pre">!=</span> <span class="pre">0</span></code> exactly when <code class="docutils literal notranslate"><span class="pre">W[j,</span> <span class="pre">i]</span> <span class="pre">!=</span> <span class="pre">0</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.WeightsOperator.symmetric_pattern-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.WeightsOperator.symmetric_pattern-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.WeightsOperator.symmetrizable">
+<span class="sig-name descname"><span class="pre">symmetrizable</span></span><a class="headerlink" href="#torchspreg.WeightsOperator.symmetrizable" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">W</span></code> is similar to a symmetric matrix through a positive diagonal
+scaling (<code class="docutils literal notranslate"><span class="pre">W</span> <span class="pre">=</span> <span class="pre">D^-1</span> <span class="pre">C</span></code> with <code class="docutils literal notranslate"><span class="pre">C</span></code> symmetric), so its spectrum is real.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.WeightsOperator.symmetrizable-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.WeightsOperator.symmetrizable-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py">
+<span class="sig-name descname"><span class="pre">n_unit,</span> <span class="pre">n_negunit,</span> <span class="pre">n_isolates</span></span></dt>
+<dd><p>Multiplicities of the eigenvalues +1, -1 and 0 that are known exactly
+from the graph structure (non-isolate components, bipartite components,
+isolates). They are zero when not known.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="type">Type<span class="colon">:</span><a class="headerlink" href="#type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<p class="rubric">Notes</p>
+<p>The trace properties (<a class="reference internal" href="#torchspreg.WeightsOperator.s0" title="torchspreg.WeightsOperator.s0 (Python property) — Sum of all weights, sum_ij w_ij (libpysal W.s0)."><code class="xref py py-attr docutils literal notranslate"><span class="pre">s0</span></code></a>, <a class="reference internal" href="#torchspreg.WeightsOperator.s1" title="torchspreg.WeightsOperator.s1 (Python property) — s1 = 1/2 sum_ij (w_ij + w_ji)^2 = tr(W'W) + tr(WW)."><code class="xref py py-attr docutils literal notranslate"><span class="pre">s1</span></code></a>, <a class="reference internal" href="#torchspreg.WeightsOperator.trace_wtw" title="torchspreg.WeightsOperator.trace_wtw (Python property) — tr(W'W) = sum_ij w_ij^2 (libpysal W.trcWtW)."><code class="xref py py-attr docutils literal notranslate"><span class="pre">trace_wtw</span></code></a>,
+<a class="reference internal" href="#torchspreg.WeightsOperator.trace_w2" title="torchspreg.WeightsOperator.trace_w2 (Python property) — tr(WW) = sum_ij w_ij w_ji (libpysal W.trcW2)."><code class="xref py py-attr docutils literal notranslate"><span class="pre">trace_w2</span></code></a>, <a class="reference internal" href="#torchspreg.WeightsOperator.trace_wtww" title="torchspreg.WeightsOperator.trace_wtww (Python property) — tr(W'WW), which also equals tr(W'WW')."><code class="xref py py-attr docutils literal notranslate"><span class="pre">trace_wtww</span></code></a>, <a class="reference internal" href="#torchspreg.WeightsOperator.frob_wtw" title="torchspreg.WeightsOperator.frob_wtw (Python property) — Squared Frobenius norm of W'W, tr(W'WW'W)."><code class="xref py py-attr docutils literal notranslate"><span class="pre">frob_wtw</span></code></a>) are float64 scalars
+computed once on the CPU and cached. <a class="reference internal" href="torchspreg.SparseWeights.html#torchspreg.SparseWeights" title="torchspreg.SparseWeights (Python class) — Bases: WeightsOperator"><code class="xref py py-class docutils literal notranslate"><span class="pre">SparseWeights</span></code></a> and
+<a class="reference internal" href="torchspreg.RasterWeights.html#torchspreg.RasterWeights" title="torchspreg.RasterWeights (Python class) — Bases: WeightsOperator"><code class="xref py py-class docutils literal notranslate"><span class="pre">RasterWeights</span></code></a> compute them exactly. An operator that only
+implements products falls back to Hutchinson estimates (64 Rademacher
+probes, seed 0) and records their standard errors in <a class="reference internal" href="#torchspreg.WeightsOperator.estimate_se" title="torchspreg.WeightsOperator.estimate_se (Python property) — Standard errors of Hutchinson fallback estimates, keyed by name."><code class="xref py py-attr docutils literal notranslate"><span class="pre">estimate_se</span></code></a>.
+Formulas involving <code class="docutils literal notranslate"><span class="pre">A1</span></code> and <code class="docutils literal notranslate"><span class="pre">A2</span></code> assume a zero diagonal of <code class="docutils literal notranslate"><span class="pre">W</span></code>.</p>
+<dl class="py property objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.WeightsOperator.diag_wtw">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">diag_wtw</span></span><span class="p"> <span class="pre">:</span> </span><span class="desctype"><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><span class="pre">torch.Tensor</span></a></span><a class="headerlink" href="#torchspreg.WeightsOperator.diag_wtw" title="Link to this definition">¶</a></dt>
+<dd><p>column sums of squared weights (libpysal <code class="docutils literal notranslate"><span class="pre">W.diagWtW</span></code>).</p>
+<p>A tensor of shape <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> on <a class="reference internal" href="#torchspreg.WeightsOperator.device" title="torchspreg.WeightsOperator.device (Python attribute) — Device where products with W are computed."><code class="xref py py-attr docutils literal notranslate"><span class="pre">device</span></code></a> in <a class="reference internal" href="#torchspreg.WeightsOperator.dtype" title="torchspreg.WeightsOperator.dtype (Python attribute) — Floating dtype of those products."><code class="xref py py-attr docutils literal notranslate"><span class="pre">dtype</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.WeightsOperator.diag_wtw-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.WeightsOperator.diag_wtw-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">diag(W'W)</span></code></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.WeightsOperator.estimate">
+<span class="sig-name descname"><span class="pre">estimate</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.WeightsOperator.estimate.kind" title="torchspreg.WeightsOperator.estimate.kind (Python parameter) — A hadamard_form() kind, or one of &quot;trace_wtw&quot;, &quot;trace_w2&quot;, &quot;trace_wtww&quot;, &quot;frob_wtw&quot;."><span class="n"><span class="pre">kind</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.WeightsOperator.estimate.e" title="torchspreg.WeightsOperator.estimate.e (Python parameter) — Weights of the form."><span class="n"><span class="pre">e</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.WeightsOperator.estimate.probes" title="torchspreg.WeightsOperator.estimate.probes (Python parameter) — Number of probe vectors (at least 2)."><span class="n"><span class="pre">probes</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mi">64</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.WeightsOperator.estimate.seed" title="torchspreg.WeightsOperator.estimate.seed (Python parameter) — Seed of the CPU probe generator."><span class="n"><span class="pre">seed</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mi">0</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.WeightsOperator.estimate.batch" title="torchspreg.WeightsOperator.estimate.batch (Python parameter) — Probes per block."><span class="n"><span class="pre">batch</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mi">16</span></code></em></span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/torchspreg/operators.html#WeightsOperator.estimate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torchspreg.WeightsOperator.estimate" title="Link to this definition">¶</a></dt>
+<dd><p>Hutchinson estimate of a trace or weighted form, with its standard error.</p>
+<p>Uses only products with <code class="docutils literal notranslate"><span class="pre">W</span></code> and <code class="docutils literal notranslate"><span class="pre">W'</span></code>:
+<span class="math notranslate nohighlight">\(e'(P \circ Q)e = \operatorname{tr}(D_e P D_e Q')\)</span> is estimated by
+the mean of <span class="math notranslate nohighlight">\((D_e z)' P D_e Q' z\)</span> over Rademacher probes <code class="docutils literal notranslate"><span class="pre">z</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.WeightsOperator.estimate-parameters">Parameters<span class="colon">:</span><a class="headerlink" href="#torchspreg.WeightsOperator.estimate-parameters" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><dl class="simple api-field highlight">
+<dt id="torchspreg.WeightsOperator.estimate.kind"><span class="sig-name descname">kind</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></span></span><a class="headerlink" href="#torchspreg.WeightsOperator.estimate.kind" title="Permalink to this definition">¶</a></dt><dd><p>A <a class="reference internal" href="#torchspreg.WeightsOperator.hadamard_form" title="torchspreg.WeightsOperator.hadamard_form (Python method) — Return the weighted quadratic form e'(P \circ Q)e."><code class="xref py py-meth docutils literal notranslate"><span class="pre">hadamard_form()</span></code></a> kind, or one of <code class="docutils literal notranslate"><span class="pre">&quot;trace_wtw&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;trace_w2&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;trace_wtww&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;frob_wtw&quot;</span></code>.</p>
+</dd>
+<dt id="torchspreg.WeightsOperator.estimate.e"><span class="sig-name descname">e</span><span class="p"> : </span><span class="desctype"><span class="desctype">array-like or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a>, shape (<a class="reference internal" href="#torchspreg.WeightsOperator.n" title="torchspreg.WeightsOperator.n (Python attribute) — Number of observations.">n</a>,), optional</span></span><a class="headerlink" href="#torchspreg.WeightsOperator.estimate.e" title="Permalink to this definition">¶</a></dt><dd><p>Weights of the form. <code class="docutils literal notranslate"><span class="pre">None</span></code> means ones (the plain trace).</p>
+</dd>
+<dt id="torchspreg.WeightsOperator.estimate.probes"><span class="sig-name descname">probes</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></span></span><a class="headerlink" href="#torchspreg.WeightsOperator.estimate.probes" title="Permalink to this definition">¶</a></dt><dd><p>Number of probe vectors (at least 2).</p>
+</dd>
+<dt id="torchspreg.WeightsOperator.estimate.seed"><span class="sig-name descname">seed</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></span></span><a class="headerlink" href="#torchspreg.WeightsOperator.estimate.seed" title="Permalink to this definition">¶</a></dt><dd><p>Seed of the CPU probe generator.</p>
+</dd>
+<dt id="torchspreg.WeightsOperator.estimate.batch"><span class="sig-name descname">batch</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></span></span><a class="headerlink" href="#torchspreg.WeightsOperator.estimate.batch" title="Permalink to this definition">¶</a></dt><dd><p>Probes per block.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even" id="torchspreg.WeightsOperator.estimate-returns">Returns<span class="colon">:</span><a class="headerlink" href="#torchspreg.WeightsOperator.estimate-returns" title="Permalink to this headline">¶</a></dt>
+<dd class="field-even"><p><strong>value, se</strong> (<em>float</em>) – The estimate and its standard error (sample standard deviation of
+the per-probe values over <code class="docutils literal notranslate"><span class="pre">sqrt(probes)</span></code>).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.WeightsOperator.estimate_se">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">estimate_se</span></span><span class="p"> <span class="pre">:</span> </span><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span><a class="headerlink" href="#torchspreg.WeightsOperator.estimate_se" title="Link to this definition">¶</a></dt>
+<dd><p>Standard errors of Hutchinson fallback estimates, keyed by name.</p>
+<p>Empty for <a class="reference internal" href="torchspreg.SparseWeights.html#torchspreg.SparseWeights" title="torchspreg.SparseWeights (Python class) — Bases: WeightsOperator"><code class="xref py py-class docutils literal notranslate"><span class="pre">SparseWeights</span></code></a> and <a class="reference internal" href="torchspreg.RasterWeights.html#torchspreg.RasterWeights" title="torchspreg.RasterWeights (Python class) — Bases: WeightsOperator"><code class="xref py py-class docutils literal notranslate"><span class="pre">RasterWeights</span></code></a>, whose values
+are exact. For a weighted form it holds the most recent call.</p>
+</dd></dl>
+
+<dl class="py property objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.WeightsOperator.frob_wtw">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">frob_wtw</span></span><span class="p"> <span class="pre">:</span> </span><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#torchspreg.WeightsOperator.frob_wtw" title="Link to this definition">¶</a></dt>
+<dd><p>Squared Frobenius norm of <code class="docutils literal notranslate"><span class="pre">W'W</span></code>, <code class="docutils literal notranslate"><span class="pre">tr(W'WW'W)</span></code>.</p>
+</dd></dl>
+
+<dl class="py method objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.WeightsOperator.hadamard_form">
+<span class="sig-name descname"><span class="pre">hadamard_form</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.WeightsOperator.hadamard_form.e" title="torchspreg.WeightsOperator.hadamard_form.e (Python parameter) — Weights of the form (for example squared residuals)."><span class="n"><span class="pre">e</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.WeightsOperator.hadamard_form.kind" title="torchspreg.WeightsOperator.hadamard_form.kind (Python parameter) — The Hadamard product P \circ Q:"><span class="n"><span class="pre">kind</span></span></a></em></span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/torchspreg/operators.html#WeightsOperator.hadamard_form"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torchspreg.WeightsOperator.hadamard_form" title="Link to this definition">¶</a></dt>
+<dd><p>Return the weighted quadratic form <span class="math notranslate nohighlight">\(e'(P \circ Q)e\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.WeightsOperator.hadamard_form-parameters">Parameters<span class="colon">:</span><a class="headerlink" href="#torchspreg.WeightsOperator.hadamard_form-parameters" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><dl class="simple api-field highlight">
+<dt id="torchspreg.WeightsOperator.hadamard_form.e"><span class="sig-name descname">e</span><span class="p"> : </span><span class="desctype"><span class="desctype">array-like or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a>, shape (<a class="reference internal" href="#torchspreg.WeightsOperator.n" title="torchspreg.WeightsOperator.n (Python attribute) — Number of observations.">n</a>,)</span></span><a class="headerlink" href="#torchspreg.WeightsOperator.hadamard_form.e" title="Permalink to this definition">¶</a></dt><dd><p>Weights of the form (for example squared residuals).</p>
+</dd>
+<dt id="torchspreg.WeightsOperator.hadamard_form.kind"><span class="sig-name descname">kind</span><span class="p"> : </span><span class="desctype"><span class="desctype">{&quot;w*w&quot;, &quot;w*wt&quot;, &quot;wtw*w&quot;, &quot;wtw*wtw&quot;}</span></span><a class="headerlink" href="#torchspreg.WeightsOperator.hadamard_form.kind" title="Permalink to this definition">¶</a></dt><dd><p><p>The Hadamard product <span class="math notranslate nohighlight">\(P \circ Q\)</span>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;w*w&quot;</span></code>: <span class="math notranslate nohighlight">\(\sum_{ij} w_{ij}^2 e_i e_j\)</span></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;w*wt&quot;</span></code>: <span class="math notranslate nohighlight">\(\sum_{ij} w_{ij} w_{ji} e_i e_j\)</span></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;wtw*w&quot;</span></code>: <span class="math notranslate nohighlight">\(\sum_{ij} (W'W)_{ij} w_{ij} e_i e_j\)</span></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;wtw*wtw&quot;</span></code>: <span class="math notranslate nohighlight">\(\sum_{ij} (W'W)_{ij}^2 e_i e_j\)</span></p></li>
+</ul>
+<p>At <code class="docutils literal notranslate"><span class="pre">e</span> <span class="pre">=</span> <span class="pre">1</span></code> they equal <a class="reference internal" href="#torchspreg.WeightsOperator.trace_wtw" title="torchspreg.WeightsOperator.trace_wtw (Python property) — tr(W'W) = sum_ij w_ij^2 (libpysal W.trcWtW)."><code class="xref py py-attr docutils literal notranslate"><span class="pre">trace_wtw</span></code></a>, <a class="reference internal" href="#torchspreg.WeightsOperator.trace_w2" title="torchspreg.WeightsOperator.trace_w2 (Python property) — tr(WW) = sum_ij w_ij w_ji (libpysal W.trcW2)."><code class="xref py py-attr docutils literal notranslate"><span class="pre">trace_w2</span></code></a>,
+<a class="reference internal" href="#torchspreg.WeightsOperator.trace_wtww" title="torchspreg.WeightsOperator.trace_wtww (Python property) — tr(W'WW), which also equals tr(W'WW')."><code class="xref py py-attr docutils literal notranslate"><span class="pre">trace_wtww</span></code></a> and <a class="reference internal" href="#torchspreg.WeightsOperator.frob_wtw" title="torchspreg.WeightsOperator.frob_wtw (Python property) — Squared Frobenius norm of W'W, tr(W'WW'W)."><code class="xref py py-attr docutils literal notranslate"><span class="pre">frob_wtw</span></code></a>.</p>
+</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even" id="torchspreg.WeightsOperator.hadamard_form-returns">Returns<span class="colon">:</span><a class="headerlink" href="#torchspreg.WeightsOperator.hadamard_form-returns" title="Permalink to this headline">¶</a></dt>
+<dd class="field-even"><p><em>float</em> – Computed on <a class="reference internal" href="#torchspreg.WeightsOperator.device" title="torchspreg.WeightsOperator.device (Python attribute) — Device where products with W are computed."><code class="xref py py-attr docutils literal notranslate"><span class="pre">device</span></code></a>, accumulated in float64 (float32 on MPS).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.WeightsOperator.matmat">
+<span class="sig-name descname"><span class="pre">matmat</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.WeightsOperator.matmat" title="torchspreg.WeightsOperator.matmat.X (Python parameter)"><span class="n"><span class="pre">X</span></span></a></em></span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/torchspreg/operators.html#WeightsOperator.matmat"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torchspreg.WeightsOperator.matmat" title="Link to this definition">¶</a></dt>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">W</span> <span class="pre">&#64;</span> <span class="pre">X</span></code> for <code class="docutils literal notranslate"><span class="pre">X</span></code> of shape <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> or <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">p)</span></code>.</p>
+<p>Differentiable with respect to <code class="docutils literal notranslate"><span class="pre">X</span></code>.</p>
+</dd></dl>
+
+<dl class="py method objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.WeightsOperator.restrict">
+<span class="sig-name descname"><span class="pre">restrict</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.WeightsOperator.restrict.labels" title="torchspreg.WeightsOperator.restrict.labels (Python parameter) — Regime of each observation."><span class="n"><span class="pre">labels</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.WeightsOperator.restrict.transform" title="torchspreg.WeightsOperator.restrict.transform (Python parameter) — Row-standardize, binarize or keep the kept weights."><span class="n"><span class="pre">transform</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">'r'</span></code></em></span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/torchspreg/operators.html#WeightsOperator.restrict"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torchspreg.WeightsOperator.restrict" title="Link to this definition">¶</a></dt>
+<dd><p>Keep only the links within regimes (block-diagonal <code class="docutils literal notranslate"><span class="pre">W</span></code>).</p>
+<p>See <a class="reference internal" href="torchspreg.regimes.restrict.html#torchspreg.regimes.restrict" title="torchspreg.regimes.restrict (Python function) — Keep only the links within regimes: a block-diagonal weights operator."><code class="xref py py-func docutils literal notranslate"><span class="pre">torchspreg.regimes.restrict()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd" id="torchspreg.WeightsOperator.restrict-parameters">Parameters<span class="colon">:</span><a class="headerlink" href="#torchspreg.WeightsOperator.restrict-parameters" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><dl class="simple api-field highlight">
+<dt id="torchspreg.WeightsOperator.restrict.labels"><span class="sig-name descname">labels</span><span class="p"> : </span><span class="desctype"><span class="desctype">array-like or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a>, shape (<a class="reference internal" href="#torchspreg.WeightsOperator.n" title="torchspreg.WeightsOperator.n (Python attribute) — Number of observations.">n</a>,)</span></span><a class="headerlink" href="#torchspreg.WeightsOperator.restrict.labels" title="Permalink to this definition">¶</a></dt><dd><p>Regime of each observation.</p>
+</dd>
+<dt id="torchspreg.WeightsOperator.restrict.transform"><span class="sig-name descname">transform</span><span class="p"> : </span><span class="desctype"><span class="desctype">{&quot;r&quot;, &quot;b&quot;, &quot;o&quot;}</span></span><a class="headerlink" href="#torchspreg.WeightsOperator.restrict.transform" title="Permalink to this definition">¶</a></dt><dd><p>Row-standardize, binarize or keep the kept weights.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even" id="torchspreg.WeightsOperator.restrict-returns">Returns<span class="colon">:</span><a class="headerlink" href="#torchspreg.WeightsOperator.restrict-returns" title="Permalink to this headline">¶</a></dt>
+<dd class="field-even"><p><em>WeightsOperator</em> – On the same device, with exact structure facts and traces.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.WeightsOperator.rmatmat">
+<span class="sig-name descname"><span class="pre">rmatmat</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.WeightsOperator.rmatmat" title="torchspreg.WeightsOperator.rmatmat.X (Python parameter)"><span class="n"><span class="pre">X</span></span></a></em></span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/torchspreg/operators.html#WeightsOperator.rmatmat"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torchspreg.WeightsOperator.rmatmat" title="Link to this definition">¶</a></dt>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">W.T</span> <span class="pre">&#64;</span> <span class="pre">X</span></code> for <code class="docutils literal notranslate"><span class="pre">X</span></code> of shape <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> or <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">p)</span></code>.</p>
+</dd></dl>
+
+<dl class="py property objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.WeightsOperator.s0">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">s0</span></span><span class="p"> <span class="pre">:</span> </span><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#torchspreg.WeightsOperator.s0" title="Link to this definition">¶</a></dt>
+<dd><p>Sum of all weights, <code class="docutils literal notranslate"><span class="pre">sum_ij</span> <span class="pre">w_ij</span></code> (libpysal <code class="docutils literal notranslate"><span class="pre">W.s0</span></code>).</p>
+</dd></dl>
+
+<dl class="py property objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.WeightsOperator.s1">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">s1</span></span><span class="p"> <span class="pre">:</span> </span><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#torchspreg.WeightsOperator.s1" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">s1</span> <span class="pre">=</span> <span class="pre">1/2</span> <span class="pre">sum_ij</span> <span class="pre">(w_ij</span> <span class="pre">+</span> <span class="pre">w_ji)^2</span> <span class="pre">=</span> <span class="pre">tr(W'W)</span> <span class="pre">+</span> <span class="pre">tr(WW)</span></code>.</p>
+<p>Equal to libpysal <code class="docutils literal notranslate"><span class="pre">W.s1</span></code> and <code class="docutils literal notranslate"><span class="pre">W.trcWtW_WW</span></code>.</p>
+</dd></dl>
+
+<dl class="py method objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.WeightsOperator.to">
+<span class="sig-name descname"><span class="pre">to</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.WeightsOperator.to" title="torchspreg.WeightsOperator.to.device (Python parameter)"><span class="n"><span class="pre">device</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#torchspreg.WeightsOperator.to" title="torchspreg.WeightsOperator.to.dtype (Python parameter)"><span class="n"><span class="pre">dtype</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em></span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/torchspreg/operators.html#WeightsOperator.to"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torchspreg.WeightsOperator.to" title="Link to this definition">¶</a></dt>
+<dd><p>Return a copy of the operator on another device or dtype.</p>
+</dd></dl>
+
+<dl class="py method objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.WeightsOperator.to_scipy">
+<span class="sig-name descname"><span class="pre">to_scipy</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/torchspreg/operators.html#WeightsOperator.to_scipy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torchspreg.WeightsOperator.to_scipy" title="Link to this definition">¶</a></dt>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">W</span></code> as a float64 SciPy CSR array (CPU).</p>
+</dd></dl>
+
+<dl class="py property objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.WeightsOperator.trace_w2">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">trace_w2</span></span><span class="p"> <span class="pre">:</span> </span><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#torchspreg.WeightsOperator.trace_w2" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">tr(WW)</span> <span class="pre">=</span> <span class="pre">sum_ij</span> <span class="pre">w_ij</span> <span class="pre">w_ji</span></code> (libpysal <code class="docutils literal notranslate"><span class="pre">W.trcW2</span></code>).</p>
+</dd></dl>
+
+<dl class="py property objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.WeightsOperator.trace_wtw">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">trace_wtw</span></span><span class="p"> <span class="pre">:</span> </span><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#torchspreg.WeightsOperator.trace_wtw" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">tr(W'W)</span> <span class="pre">=</span> <span class="pre">sum_ij</span> <span class="pre">w_ij^2</span></code> (libpysal <code class="docutils literal notranslate"><span class="pre">W.trcWtW</span></code>).</p>
+</dd></dl>
+
+<dl class="py property objdesc">
+<dt class="sig sig-object highlight py" id="torchspreg.WeightsOperator.trace_wtww">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">trace_wtww</span></span><span class="p"> <span class="pre">:</span> </span><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#torchspreg.WeightsOperator.trace_wtww" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">tr(W'WW)</span></code>, which also equals <code class="docutils literal notranslate"><span class="pre">tr(W'WW')</span></code>.</p>
+</dd></dl>
+
+</dd></dl>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="torchspreg.as_operator.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: torchspreg.as_operator">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                torchspreg.as_operator
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="torchspreg.SparseWeights.html" class="md-footer__link md-footer__link--next" aria-label="Next: torchspreg.SparseWeights">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                torchspreg.SparseWeights
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  
+  
+  <div class="md-footer-meta md-typeset">
+    
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-footer-copyright__highlight">
+        &#169; Copyright 2026, James Horine.
+        
+    </div>
+  
+    Created using
+    <a href="https://www.sphinx-doc.org/" target="_blank" rel="noopener">Sphinx</a>
+    9.2.0.
+     and
+    <a href="https://github.com/jbms/sphinx-immaterial/" target="_blank" rel="noopener">Sphinx-Immaterial</a>
+  
+</div>
+      
+    </div>
+    
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.footer", "toc.follow", "toc.sticky", "search.highlight"], "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+      
+        <script src="../_static/sphinx_immaterial_theme.ce3f826234c1e494c.min.js?v=6917d573"></script>
+        <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../_static/copybutton.js?v=f281be69"></script>
+        <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+        <script id="MathJax-script" src="../_static/mathjax/tex-mml-chtml.js"></script>
+    
+  </body>
+</html>

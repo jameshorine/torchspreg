@@ -17,7 +17,7 @@
     
     
       
-        <title>torchspreg.ols_regimes - torchspreg 0.1.4</title>
+        <title>torchspreg.ols_regimes - torchspreg 0.2.0</title>
       
     
     
@@ -77,7 +77,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../../index.html" title="torchspreg 0.1.4" class="md-header__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.2.0" class="md-header__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -90,7 +90,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4
+            torchspreg 0.2.0
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -290,12 +290,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../../index.html" title="torchspreg 0.1.4" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.2.0" class="md-nav__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4
+    torchspreg 0.2.0
   </label>
   
     <div class="md-nav__source">
@@ -415,6 +415,30 @@
   
   <span class="md-ellipsis">
     <span>Quick start:<wbr> a drop-<wbr>in for spreg</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Working with results</span>
     
   </span>
   
@@ -770,6 +794,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">_spreg_compat</span> <span class="k">as</span> <span class="n">C</span>  <span class="c1"># noqa: N812</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">diagnostics</span> <span class="k">as</span> <span class="n">D</span>  <span class="c1"># noqa: N812</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">regimes</span> <span class="k">as</span> <span class="n">R</span>  <span class="c1"># noqa: N812</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._attrdoc</span><span class="w"> </span><span class="kn">import</span> <span class="n">attributes</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._config</span><span class="w"> </span><span class="kn">import</span> <span class="n">as_cpu64</span><span class="p">,</span> <span class="n">resolve_device_dtype</span><span class="p">,</span> <span class="n">to_device</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._facade</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpregFacade</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.ols</span><span class="w"> </span><span class="kn">import</span> <span class="n">OLS</span><span class="p">,</span> <span class="n">_spat_diag_text</span>
@@ -819,6 +844,21 @@
 
 <div class="viewcode-block" id="OLS_Regimes">
 <a class="viewcode-back" href="../../generated/torchspreg.OLS_Regimes.html#torchspreg.OLS_Regimes">[docs]</a>
+<span class="nd">@attributes</span><span class="p">(</span>
+    <span class="p">(</span>
+        <span class="s2">"cols2regi constant_regi device dtype mean_y n name_ds name_gwk name_regimes "</span>
+        <span class="s2">"name_w name_x name_x_r name_y regime_err_sep regimes regimes_set sig2n "</span>
+        <span class="s2">"slx_lags std_y utu y"</span>
+    <span class="p">),</span>
+    <span class="n">options</span><span class="o">=</span><span class="p">(</span>
+        <span class="s2">"aic ar2 breusch_pagan f_stat hac_var jarque_bera k koenker_bassett logll "</span>
+        <span class="s2">"mulColli other_mid other_top r2 robust schwarz sig2 sig2ML sig2n_k std_err "</span>
+        <span class="s2">"t_stat title xtx xtxi"</span>
+    <span class="p">),</span>
+    <span class="n">warning</span><span class="o">=</span><span class="s2">"warning"</span><span class="p">,</span>
+    <span class="n">white</span><span class="o">=</span><span class="s2">"white"</span><span class="p">,</span>
+    <span class="n">chow</span><span class="o">=</span><span class="s2">"output_chow"</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">OLS_Regimes</span><span class="p">(</span><span class="n">SpregFacade</span><span class="p">):</span>  <span class="c1"># noqa: N801 (spreg's name)</span>
 <span class="w">    </span><span class="sd">"""OLS with spatial regimes (``spreg.OLS_Regimes``).</span>
 
@@ -891,12 +931,16 @@
 <span class="sd">        Regime and global variables, regime endogenous variables, regimes.</span>
 <span class="sd">    multi : dict</span>
 <span class="sd">        Separate regressions: ``{tag: result}`` with spreg's ``BaseOLS``</span>
-<span class="sd">        attributes and that regime's diagnostics.</span>
+<span class="sd">        attributes and that regime's diagnostics. Only when the regimes are</span>
+<span class="sd">        fitted separately.</span>
 <span class="sd">    x : scipy.sparse.csr_array</span>
 <span class="sd">        The ``n x K`` regime design (spreg's ``regimeX_setup``); for separate</span>
-<span class="sd">        regressions only with ``spat_diag``.</span>
+<span class="sd">        regressions only with ``spat_diag``. Only for some combinations of</span>
+<span class="sd">        options, as in spreg.</span>
 <span class="sd">    lm_error, lm_lag, rlm_error, rlm_lag, lm_sarma, moran_res : tuple</span>
-<span class="sd">        Spatial diagnostics (with ``spat_diag``; ``moran_res`` with ``moran``).</span>
+<span class="sd">        Spatial diagnostics (``moran_res`` also needs ``moran``). Only with</span>
+<span class="sd">        ``spat_diag=True``, and only for some combinations of options, as in</span>
+<span class="sd">        spreg.</span>
 <span class="sd">    output, summary</span>
 <span class="sd">        spreg's coefficient table and report.</span>
 <span class="sd">    torch_fit : regimes.RegimeOLSFit</span>

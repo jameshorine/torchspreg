@@ -31,7 +31,14 @@ and `"mc"` for large $n$. The `vm` traces are dense for $n \le 5000$, else
 log-determinant derivatives and {term}`Hutchinson <Hutchinson estimator>` {term}`probes <probe>` shared by the equations.
 
 ```{code-cell} ipython3
+:tags: [remove-cell]
+# Hidden setup: the contiguity graph has islands; each fit warns about them.
 import warnings
+
+warnings.filterwarnings("ignore")
+```
+
+```{code-cell} ipython3
 
 import geopandas as gpd
 import libpysal
@@ -43,7 +50,6 @@ from libpysal.graph import Graph
 import figstyle
 import torchspreg
 
-warnings.filterwarnings("ignore")  # islands in the contiguity graph
 figstyle.use()
 
 libpysal.examples.load_example("NCOVR")
@@ -81,10 +87,10 @@ figstyle.diverging_map(gdf, eps, label="1990 residual",
 
 ```{code-cell} ipython3
 gm = torchspreg.SURerrorGM(ys, xs, w, df=gdf)
-pd.DataFrame(
+figstyle.fixed(pd.DataFrame(
     {"GM": gm.lamsur.ravel(), "ML": ml.lamsur.ravel()},
     index=["lambda_1", "lambda_2"],
-).round(4)
+), decimals=4)
 ```
 
 ## Notes
@@ -97,4 +103,5 @@ pd.DataFrame(
   $-\infty$). torchspreg fits each equation; `spreg_compat=True` reproduces
   spreg.
 - `method="cheb"` with three equations on a $10^6$-cell {term}`raster` runs in the
-  scale benchmarks (`benchmarks/scale/test_sur.py`), on the CPU and on {term}`MPS`.
+  scale benchmarks (`benchmarks/scale/test_sur.py`), on the CPU, on {term}`MPS`
+  and on {term}`CUDA` (a T4, [#228](https://github.com/jameshorine/torchspreg/issues/228)).

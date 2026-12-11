@@ -1,0 +1,8 @@
+﻿torchspreg.BaseNSLX
+===================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: BaseNSLX
+   :members:
+   :show-inheritance:

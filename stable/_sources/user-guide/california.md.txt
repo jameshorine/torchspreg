@@ -19,8 +19,15 @@ introduced: 20,640 California census block groups from the 1990 Census
 {cite:p}`pace1999data`.
 
 ```{code-cell} ipython3
-import time
+:tags: [remove-cell]
+# Hidden setup: dependencies raise FutureWarnings unrelated to this page.
 import warnings
+
+warnings.filterwarnings("ignore", category=FutureWarning)
+```
+
+```{code-cell} ipython3
+import time
 
 import geopandas as gpd
 import libpysal
@@ -31,11 +38,12 @@ import figstyle
 import torchspreg
 from torchspreg.datasets import california_housing
 
-warnings.filterwarnings("ignore", category=FutureWarning)
 figstyle.use()
 
 data = california_housing()  # downloads 537 kB once
-data.frame.describe().T.round(2)
+summary = data.frame.describe().T
+summary["count"] = summary["count"].astype(int)
+figstyle.fixed(figstyle.counts(summary), *summary.columns[1:], decimals=2)
 ```
 
 Values cluster in space: the coast from the Bay Area south is expensive; the
@@ -109,8 +117,9 @@ e_ols = y - X @ beta
 s2 = e_ols @ e_ols / (X.shape[0] - X.shape[1])
 t = beta / np.sqrt(s2 * np.diag(np.linalg.inv(X.T @ X)))
 paper = data.table1[["ols_beta", "ols_t"]].set_axis(["beta", "t"], axis=1)
-pd.concat({"here": pd.DataFrame({"beta": beta, "t": t}, index=data.names).round(4),
-           "Table 1": paper}, axis=1)
+table = pd.concat({"here": pd.DataFrame({"beta": beta, "t": t}, index=data.names).round(4),
+                   "Table 1": paper}, axis=1)
+figstyle.fixed(table, decimals=4, max_decimals=4)
 ```
 
 Identical to the published four decimals.
@@ -138,7 +147,7 @@ table = pd.concat({"here": pd.DataFrame({"beta": b, "t": b / err.std_err[:-1]},
                                        index=data.names).round(4),
                    "Table 1": paper}, axis=1)
 table.loc["lambda"] = [round(float(err.lam), 4), np.nan, data.alpha, np.nan]
-table
+figstyle.fixed(table, decimals=4, max_decimals=4)
 ```
 
 $\hat\lambda = 0.857$ (paper: 0.854); tie order alone moves it between 0.845
@@ -150,8 +159,9 @@ halves the median absolute error (paper: 0.2101 and 0.1084):
 
 ```{code-cell} ipython3
 e_sar = y - (X @ b + float(err.lam) * (data.w.sparse @ (y - X @ b)))
-pd.Series({"OLS": np.median(np.abs(e_ols)), "spatial error": np.median(np.abs(e_sar))},
-          name="median |error|").round(4)
+figstyle.fixed(pd.DataFrame({"median |error|": [np.median(np.abs(e_ols)),
+                                                 np.median(np.abs(e_sar))]},
+                             index=["OLS", "spatial error"]), decimals=4)
 ```
 
 ## Matrix-free
@@ -170,7 +180,9 @@ for method in ("lu", "mc"):
     fit = SpatialError(op, method=method).fit(data.y, data.X)
     rows[method] = {"seconds": time.perf_counter() - t0, "lambda": fit.spatial,
                     "se": fit.std_err[-1], "log-likelihood": fit.logll}
-pd.DataFrame(rows).T.round(5)
+table = pd.DataFrame(rows).T
+figstyle.fixed(figstyle.fixed(table, "seconds", "log-likelihood", decimals=1),
+               "lambda", "se", decimals=5)
 ```
 
 `"mc"` moves $\hat\lambda$ by a small fraction of its {term}`standard error`; its

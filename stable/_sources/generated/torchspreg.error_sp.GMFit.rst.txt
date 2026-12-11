@@ -1,0 +1,8 @@
+﻿torchspreg.error\_sp.GMFit
+==========================
+
+.. currentmodule:: torchspreg.error_sp
+
+.. autoclass:: GMFit
+   :members:
+   :show-inheritance:

@@ -21,7 +21,7 @@
     
     
       
-        <title>Setup - torchspreg 0.1.4</title>
+        <title>Setup - torchspreg 0.2.0</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.4" class="md-header__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.2.0" class="md-header__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4
+            torchspreg 0.2.0
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.4" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.2.0" class="md-nav__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4
+    torchspreg 0.2.0
   </label>
   
     <div class="md-nav__source">
@@ -426,6 +426,30 @@
   
   <span class="md-ellipsis">
     <span>Quick start:<wbr> a drop-<wbr>in for spreg</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Working with results</span>
     
   </span>
   
@@ -1079,16 +1103,20 @@ measure: <a class="reference internal" href="design.html"><span class="doc">Desi
 </thead>
 <tbody>
 <tr class="row-even"><td><p>CPU box</p></td>
-<td><p>spreg <code class="docutils literal notranslate"><span class="pre">&quot;LU&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;cheb&quot;</span></code> on CPU</p></td>
+<td><p>spreg <code class="docutils literal notranslate"><span class="pre">&quot;LU&quot;</span></code> and every torchspreg method on CPU</p></td>
 <td><p>full <a class="reference external" href="https://github.com/jameshorine/torchspreg/issues/2">#2</a> run pending</p></td>
 </tr>
 <tr class="row-odd"><td><p>Apple silicon</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">&quot;cheb&quot;</span></code> on <a class="reference internal" href="../glossary.html#term-MPS" title="MPS (glossary term)"><span class="xref std std-term">MPS</span></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;cheb&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;mc&quot;</span></code> on <a class="reference internal" href="../glossary.html#term-MPS" title="MPS (glossary term)"><span class="xref std std-term">MPS</span></a></p></td>
 <td><p>preliminary runs on an Apple M2 laptop (<a class="reference internal" href="results.html"><span class="doc">Results</span></a>)</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../glossary.html#term-CUDA" title="CUDA (glossary term)"><span class="xref std std-term">CUDA</span></a> box</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;cheb&quot;</span></code> on CUDA</p></td>
 <td><p>pending (<a class="reference external" href="https://github.com/jameshorine/torchspreg/issues/48">#48</a>)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Colab GPU (T4, L4, A100)</p></td>
+<td><p>data gathering only, not a benchmark machine: tests, scale checks, precision and memory on CUDA; no timing</p></td>
+<td><p><a class="reference external" href="https://colab.research.google.com/github/jameshorine/torchspreg/blob/dev/notebooks/colab_cuda_validation.ipynb">validation notebook</a> (<a class="reference external" href="https://github.com/jameshorine/torchspreg/issues/228">#228</a>)</p></td>
 </tr>
 </tbody>
 </table>
@@ -1096,8 +1124,8 @@ measure: <a class="reference internal" href="design.html"><span class="doc">Desi
 <p><code class="docutils literal notranslate"><span class="pre">pytest</span> <span class="pre">benchmarks/scale</span></code>, on dedicated hardware:</p>
 <ul class="simple">
 <li><p><strong>Checks:</strong> fits run with no n × n object; peak memory within bounds;
-recovery of the true parameters; <a class="reference internal" href="../glossary.html#term-dtype" title="dtype (glossary term)"><span class="xref std std-term">float32</span></a> on MPS/CUDA agrees with float64 on
-the CPU; NSLX Wald coverage (2,000 replications).</p></li>
+recovery of the true parameters; <a class="reference internal" href="../glossary.html#term-dtype" title="dtype (glossary term)"><span class="xref std std-term">float32</span></a> on MPS (and on CUDA where a check
+sets it; most CUDA checks run float64) agrees with float64 on the CPU; NSLX Wald coverage (2,000 replications).</p></li>
 <li><p><strong>When:</strong> before each release, and when operators, <a class="reference internal" href="../glossary.html#term-log-determinant" title="log-determinant (glossary term)"><span class="xref std std-term">log-determinant</span></a> methods
 or solvers change.</p></li>
 <li><p><strong>Hardware:</strong> MPS and CUDA cases skip without the device; record CPU, GPU
@@ -1127,14 +1155,16 @@ Untimed: loading or simulating the data, and spreg’s libpysal W.</p></li>
 median; every sample is kept in the JSON.</p></li>
 <li><p>Applies to <code class="docutils literal notranslate"><span class="pre">scaling.py</span></code>, <code class="docutils literal notranslate"><span class="pre">california.py</span></code>, <code class="docutils literal notranslate"><span class="pre">raster_scale.py</span></code> and
 <code class="docutils literal notranslate"><span class="pre">tutorial_raster.py</span> <span class="pre">--config</span> <span class="pre">full</span></code>. <code class="docutils literal notranslate"><span class="pre">panel_ncovr.py</span></code> times a cold fit and
-<code class="docutils literal notranslate"><span class="pre">--repeat</span></code> fits (default 2); <code class="docutils literal notranslate"><span class="pre">spatial_ml_devices.py</span></code> times 100 epochs after
-5 warm-up epochs.</p></li>
+<code class="docutils literal notranslate"><span class="pre">--repeat</span></code> fits (default 2); <code class="docutils literal notranslate"><span class="pre">spatial_ml_devices.py</span></code> times 1500 training
+epochs in total and each epoch after the first 5.</p></li>
 </ul>
 <h2 id="threads-and-precision">Threads and precision<a class="headerlink" href="#threads-and-precision" title="Link to this heading">¶</a></h2>
 <ul class="simple">
 <li><p>Every math library is pinned to the same thread count before the fit
 processes start; a second run uses 1 thread on the CPU backends.</p></li>
-<li><p>CPU, CUDA and spreg fits run in float64.</p></li>
+<li><p>Timed CPU, CUDA and spreg fits run in float64, except
+<code class="docutils literal notranslate"><span class="pre">spatial_ml_devices.py</span></code>, which also times CPU float32. The scale and Colab
+checks also run float32 on CUDA, untimed.</p></li>
 <li><p>MPS has no float64, so MPS fits run their n-length work (products with W,
 trace <a class="reference internal" href="../glossary.html#term-probe" title="probe (glossary term)"><span class="xref std std-term">probes</span></a>) in float32.</p></li>
 <li><p>The optimizer and information matrix use float64 on the CPU on every device.</p></li>

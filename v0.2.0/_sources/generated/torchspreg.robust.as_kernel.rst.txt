@@ -1,0 +1,6 @@
+﻿torchspreg.robust.as\_kernel
+============================
+
+.. currentmodule:: torchspreg.robust
+
+.. autofunction:: as_kernel

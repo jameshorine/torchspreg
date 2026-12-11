@@ -17,7 +17,7 @@
     
     
       
-        <title>torchspreg.twosls_sp - torchspreg 0.1.4</title>
+        <title>torchspreg.twosls_sp - torchspreg 0.2.0</title>
       
     
     
@@ -77,7 +77,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../../index.html" title="torchspreg 0.1.4" class="md-header__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.2.0" class="md-header__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -90,7 +90,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.4
+            torchspreg 0.2.0
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -290,12 +290,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../../index.html" title="torchspreg 0.1.4" class="md-nav__button md-logo" aria-label="torchspreg 0.1.4" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.2.0" class="md-nav__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.4
+    torchspreg 0.2.0
   </label>
   
     <div class="md-nav__source">
@@ -415,6 +415,30 @@
   
   <span class="md-ellipsis">
     <span>Quick start:<wbr> a drop-<wbr>in for spreg</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Working with results</span>
     
   </span>
   
@@ -788,6 +812,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">_spreg_compat</span> <span class="k">as</span> <span class="n">C</span>  <span class="c1"># noqa: N812</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._attrdoc</span><span class="w"> </span><span class="kn">import</span> <span class="n">attributes</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._config</span><span class="w"> </span><span class="kn">import</span> <span class="n">as_cpu64</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.diagnostics_sp</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpatialDiagCache</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.error_sp</span><span class="w"> </span><span class="kn">import</span> <span class="n">_check_slx</span><span class="p">,</span> <span class="n">_dev</span><span class="p">,</span> <span class="n">_lags</span>
@@ -972,6 +997,9 @@
 
 <div class="viewcode-block" id="BaseGM_Lag">
 <a class="viewcode-back" href="../../generated/torchspreg.BaseGM_Lag.html#torchspreg.BaseGM_Lag">[docs]</a>
+<span class="nd">@attributes</span><span class="p">(</span>
+    <span class="s2">"device dtype k kstar mean_y n sig2n sig2n_k std_y torch_fit utu y"</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">BaseGM_Lag</span><span class="p">(</span><span class="n">BaseTSLS</span><span class="p">):</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""Spatial two-stage least squares without checks, names or diagnostics.</span>
 
@@ -1139,6 +1167,14 @@
 
 <div class="viewcode-block" id="GM_Lag">
 <a class="viewcode-back" href="../../generated/torchspreg.GM_Lag.html#torchspreg.GM_Lag">[docs]</a>
+<span class="nd">@attributes</span><span class="p">(</span>
+    <span class="p">(</span>
+        <span class="s2">"device dtype h hth hthi htz k kstar mean_y n name_ds name_gwk name_w name_x "</span>
+        <span class="s2">"name_y name_yend other_top pfora1a2 q robust sig2 sig2n sig2n_k slx_lags "</span>
+        <span class="s2">"slx_vars std_y utu varb x y yend z zthhthi"</span>
+    <span class="p">),</span>
+    <span class="n">warning</span><span class="o">=</span><span class="s2">"warning"</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">GM_Lag</span><span class="p">(</span><span class="n">BaseGM_Lag</span><span class="p">):</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""Spatial two-stage least squares with results and diagnostics (``spreg.GM_Lag``).</span>
 
@@ -1223,20 +1259,27 @@
 <span class="sd">    predy_e, e_pred : numpy.ndarray, shape (n, 1)</span>
 <span class="sd">        Reduced-form predictions :math:`(I - \rho W)^{-1}(\hat y - \rho W</span>
 <span class="sd">        y)` and their errors.</span>
-<span class="sd">    pr2, pr2_e : float</span>
-<span class="sd">        Pseudo R-squared and spatial pseudo R-squared.</span>
+<span class="sd">    pr2 : float</span>
+<span class="sd">        Pseudo R-squared.</span>
+<span class="sd">    pr2_e : float</span>
+<span class="sd">        Spatial pseudo R-squared. Not set when :math:`|\rho| \ge 1`.</span>
 <span class="sd">    vm, std_err, z_stat</span>
 <span class="sd">        Variance-covariance matrix, standard errors and z statistics.</span>
 <span class="sd">    ak_test : tuple of float</span>
-<span class="sd">        Anselin-Kelejian test (statistic, p-value), with ``spat_diag``.</span>
+<span class="sd">        Anselin-Kelejian test (statistic, p-value). Only with</span>
+<span class="sd">        ``spat_diag=True`` (not with HAC standard errors).</span>
 <span class="sd">    cfh_test : tuple of float</span>
-<span class="sd">        Common factor hypothesis test, when reported.</span>
+<span class="sd">        Common factor hypothesis test. Only with ``spat_diag=True``,</span>
+<span class="sd">        ``slx_lags=1``, ``slx_vars='All'`` and no other endogenous variables.</span>
 <span class="sd">    sp_multipliers : dict</span>
-<span class="sd">        ``(adi, aii, ati)`` by method, with ``spat_impacts``.</span>
+<span class="sd">        ``(adi, aii, ati)`` by method. Only when ``spat_impacts`` is not None.</span>
 <span class="sd">    impacts : dict</span>
-<span class="sd">        :class:`torchspreg.impacts.Impacts` by method, with ``spat_impacts``.</span>
-<span class="sd">    name_z, name_h, name_q, name_x0 : list of str</span>
-<span class="sd">        spreg's names (``name_x0`` with ``slx_lags``).</span>
+<span class="sd">        :class:`torchspreg.impacts.Impacts` by method. Only when</span>
+<span class="sd">        ``spat_impacts`` is not None.</span>
+<span class="sd">    name_z, name_h, name_q : list of str</span>
+<span class="sd">        spreg's names.</span>
+<span class="sd">    name_x0 : list of str</span>
+<span class="sd">        Names of the unlagged regressors. Only with ``slx_lags &gt; 0``.</span>
 <span class="sd">    title, summary : str</span>
 <span class="sd">        Model title and spreg-formatted summary.</span>
 <span class="sd">    output : pandas.DataFrame</span>
