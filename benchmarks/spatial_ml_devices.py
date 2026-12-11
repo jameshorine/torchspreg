@@ -1,4 +1,4 @@
-"""Training time of a neural spatial lag model on CPU and MPS.
+"""Training time of a neural spatial lag model on CPU, MPS and CUDA.
 
 The model and data are those of the spatial-ML tutorial
 (docs/source/user-guide/tutorial-spatial-ml.md), on a side x side raster with
@@ -16,7 +16,8 @@ log-determinant (method="cheb", the only exact-enough option on a GPU).
 Each configuration (side, device, dtype) runs in a fresh process. It records
 the time of the first --warmup epochs (kernel loading, Chebyshev moments)
 and the median time per epoch of the next --epochs epochs, the final rho and
-the peak physical memory of the process (on macOS this includes MPS memory).
+the peak physical memory of the process (on macOS this includes MPS memory)
+and, on CUDA, the peak memory torch allocated on the GPU.
 
 Results are written to benchmarks/results/spatial-ml-devices-<machine>.json.
 
@@ -33,7 +34,9 @@ from time import perf_counter
 
 from _common import (
     command_line,
+    cuda_peak_gib,
     environment,
+    fmt_memory,
     machine_slug,
     pin_threads,
     run_isolated,
@@ -111,6 +114,7 @@ def train(side: int, device: str, dtype: str, warmup: int, epochs: int) -> dict:
         "epoch_median_s": statistics.median(times),
         "epoch_times_s": times,
         "rho": float(torch.tanh(raw.detach())),
+        "cuda_peak_gib": cuda_peak_gib(device),
     }
 
 
@@ -146,7 +150,7 @@ def main():
                     f"{1e3 * r['epoch_median_s']:.1f} ms/epoch, "
                     f"setup {r['setup_s']:.2f} s, "
                     f"warm-up {r['warmup_s']:.2f} s, rho {r['rho']:.3f}, "
-                    f"peak {r['peak_memory_gib']:.2f} GiB"
+                    f"peak {fmt_memory(r)}"
                 )
     path = write_json(
         f"spatial-ml-devices-{machine_slug(args.devices)}",
