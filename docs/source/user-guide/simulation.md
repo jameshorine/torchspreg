@@ -51,6 +51,7 @@ import geopandas as gpd
 import libpysal
 import matplotlib.pyplot as plt
 import numpy as np
+import pandas as pd
 import spreg.dgp
 import torch
 from libpysal.graph import Graph
@@ -73,7 +74,7 @@ def simulate(mod, w, seed=12345):
 
 y = simulate(dgp, w)
 y_spreg = simulate(spreg.dgp, w.to_W())
-print(type(y), tuple(y.shape), "max |difference|:", np.abs(y.numpy() - y_spreg).max())
+print(type(y), tuple(y.shape), f"max |difference|: {np.abs(y.numpy() - y_spreg).max():.1e}")
 ```
 
 An integer seed (or a `torch.Generator`) draws from the same distributions
@@ -117,7 +118,8 @@ its slopes are biased:
 ```{code-cell} ipython3
 X = torch.column_stack([torch.ones(n, dtype=x.dtype), x])
 b = torch.linalg.lstsq(X, Y).solution
-print("mean OLS slopes:", b[1:].mean(1).numpy().round(3), "  truth:", beta[1:])
+pd.DataFrame({"mean OLS estimate": b[1:].mean(1).numpy(), "truth": beta[1:]},
+             index=["x1", "x2"]).pipe(figstyle.fixed, decimals=3)
 ```
 
 Every one of the 200 samples misses, in the same direction:
@@ -142,7 +144,8 @@ The spatial lag model recovers them:
 
 ```{code-cell} ipython3
 fit = SpatialLag(op).fit(Y[:, 0].numpy(), X.numpy())
-print("estimates:", fit.betas.ravel().round(3), "  truth:", [*beta, rho])
+pd.DataFrame({"estimate": fit.betas.ravel(), "truth": [*beta, rho]},
+             index=["const", "x1", "x2", "rho"]).pipe(figstyle.fixed, decimals=3)
 ```
 
 ## MESS at a million cells

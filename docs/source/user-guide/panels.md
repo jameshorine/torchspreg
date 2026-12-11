@@ -130,10 +130,10 @@ with contextlib.redirect_stdout(io.StringIO()):
     ref_fe = spreg.PanelFE(y, x, w.to_W(), time_effects=True)
     ref_re = spreg.PanelRE(y, x, w.to_W(), spat_diag=False)
 rows = [f"FE {n}" for n in fe.name_x] + [f"RE {n}" for n in re.name_x] + ["Hausman"]
-pd.DataFrame({
+figstyle.fixed(pd.DataFrame({
     "torchspreg": np.r_[fe.betas[:, 0], re.betas[:, 0], re.hausman_stat],
     "spreg": np.r_[ref_fe.betas[:, 0], ref_re.betas[:, 0], ref_re.hausman_stat],
-}, index=rows)
+}, index=rows), decimals=4)
 ```
 
 {class}`~torchspreg.PooledOLS` takes `robust="white"` and `slx_lags` (spatial
@@ -155,7 +155,8 @@ correlation {cite:p}`baltagi2003`. The facades run them as spreg does:
 ```{code-cell} ipython3
 pooled = torchspreg.PooledOLS(y, x, w, spat_diag=False)
 bsk = torchspreg.BSK_tests(pooled, w)  # refits RE and the spatial error model as needed
-figstyle.with_p(bsk.set_index("Test").rename_axis(None), "p-value")
+figstyle.fixed(figstyle.with_p(bsk.set_index("Test").rename_axis(None), "p-value"),
+               "Statistic", decimals=3)
 ```
 
 `LMC_RE` takes its traces from the ML variance instead of spreg's dense
@@ -207,17 +208,18 @@ fe_err = torchspreg.ML_ErrorFE(y, x, w)
 with contextlib.redirect_stdout(io.StringIO()):
     W = w.to_W()
     ref_lag, ref_err = spreg.ML_LagRE(y, x, W), spreg.ML_ErrorRE(y, x, W)
-pd.DataFrame({
+figstyle.fixed(pd.DataFrame({
     "torchspreg": np.r_[re_lag.betas[:, 0], re_err.betas[:, 0]],
     "spreg": np.r_[ref_lag.betas[:, 0], ref_err.betas[:, 0]],
-}, index=[f"lag {n}" for n in re_lag.name_x] + [f"error {n}" for n in re_err.name_x])
+}, index=[f"lag {n}" for n in re_lag.name_x] + [f"error {n}" for n in re_err.name_x]),
+    decimals=4)
 ```
 
 ```{code-cell} ipython3
-pd.DataFrame(
+figstyle.fixed(pd.DataFrame(
     [torchspreg.panel_Hausman(fe_lag, re_lag), torchspreg.panel_Hausman(fe_err, re_err)],
     index=["lag", "error"], columns=["H", "p-value"],
-)
+), "H", decimals=3)
 ```
 
 | defect in spreg (fixed by default) | `spreg_compat=True` |
@@ -244,10 +246,11 @@ gm_pooled = torchspreg.GM_ErrorPooled(y, x, w)
 gm_re = torchspreg.GM_ErrorRE(y, x, w)
 with contextlib.redirect_stdout(io.StringIO()):
     ref_pooled, ref_re = spreg.GM_ErrorPooled(y, x, W), spreg.GM_ErrorRE(y, x, W)
-pd.DataFrame({
+figstyle.fixed(pd.DataFrame({
     "torchspreg": np.r_[gm_pooled.betas[:, 0], gm_re.betas[:, 0]],
     "spreg": np.r_[ref_pooled.betas[:, 0], ref_re.betas[:, 0]],
-}, index=[f"pooled {n}" for n in gm_pooled.name_x] + [f"RE {n}" for n in gm_re.name_x])
+}, index=[f"pooled {n}" for n in gm_pooled.name_x] + [f"RE {n.strip()}" for n in gm_re.name_x]),
+    decimals=4)
 ```
 
 | defect in spreg (fixed by default) | `spreg_compat=True` |
@@ -266,7 +269,8 @@ times those of $W$:
 P = PanelOperator(w, T=3)
 X = torch.randn(P.n, 2, dtype=torch.float64)
 WX = P @ X                        # = kron(I_3, W) @ X
-print(P.n, WX.shape, P.trace_wtw / w.to_W().trcWtW)
+print(f"P.n = {P.n:,}, WX.shape = ({WX.shape[0]:,}, {WX.shape[1]}), "
+      f"trace_wtw ratio = {P.trace_wtw / w.to_W().trcWtW:.1f}")
 ```
 
 ## At raster scale
@@ -290,13 +294,14 @@ t0 = time.perf_counter()
 big_fe = torchspreg.PanelFE(ys.reshape(-1, 1), xs, op, slx_lags=1, name_x=["x1", "x2"])
 big_re = torchspreg.PanelRE(ys.reshape(-1, 1), xs, op, name_x=["x1", "x2"])
 print(f"n = {big_fe.n:,} in {time.perf_counter() - t0:.1f} s")
-pd.DataFrame({"FE": big_fe.betas[:, 0], "true": [2, -1, 0, 0]}, index=big_fe.name_x)
+table = pd.DataFrame({"FE": big_fe.betas[:, 0], "true": [2, -1, 0, 0]}, index=big_fe.name_x)
+figstyle.fixed(table, "FE")
 ```
 
 RE's estimate of `x1` is biased upward by the unit effects:
 
 ```{code-cell} ipython3
-pd.Series(big_re.betas[:, 0], index=big_re.name_x).round(3)
+figstyle.fixed(pd.DataFrame({"RE": big_re.betas[:, 0]}, index=big_re.name_x), decimals=3)
 ```
 
 The fixed-effects spatial lag model on the same raster with the {term}`matrix-free`
@@ -310,5 +315,7 @@ ys_lag = resolvent(P, 0.5, torch.from_numpy(ys.reshape(-1, 1))).numpy()
 t0 = time.perf_counter()
 big_lag = torchspreg.ML_LagFE(ys_lag, xs, op, method="cheb", name_x=["x1", "x2"])
 print(f"n = {big_lag.n:,} in {time.perf_counter() - t0:.1f} s")
-pd.DataFrame({"ML_LagFE": big_lag.betas[:, 0], "true": [2, -1, 0.5]}, index=big_lag.name_x)
+table = pd.DataFrame({"ML_LagFE": big_lag.betas[:, 0], "true": [2, -1, 0.5]},
+                     index=big_lag.name_x)
+figstyle.fixed(table, decimals=3)
 ```

@@ -87,10 +87,10 @@ figstyle.diverging_map(gdf, eps, label="1990 residual",
 
 ```{code-cell} ipython3
 gm = torchspreg.SURerrorGM(ys, xs, w, df=gdf)
-pd.DataFrame(
+figstyle.fixed(pd.DataFrame(
     {"GM": gm.lamsur.ravel(), "ML": ml.lamsur.ravel()},
     index=["lambda_1", "lambda_2"],
-).round(4)
+), decimals=4)
 ```
 
 ## Notes

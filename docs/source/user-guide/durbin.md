@@ -91,7 +91,8 @@ with contextlib.redirect_stdout(io.StringIO()):
     ref = spreg.ML_Lag(y, x, w.to_W(), slx_lags=1, spat_impacts="all", **names)
 sources = {"torchspreg": sdm.sp_multipliers, "spreg": ref.sp_multipliers}
 mult = {(m, src): v for src, d in sources.items() for m, v in d.items()}
-pd.DataFrame(mult, index=["direct", "indirect", "total"]).T.sort_index()
+figstyle.fixed(pd.DataFrame(mult, index=["direct", "indirect", "total"]).T.sort_index(),
+               decimals=3)
 ```
 
 Each method's impacts are an {class}`~torchspreg.impacts.Impacts` in `sdm.impacts`.
@@ -106,19 +107,25 @@ W)^{-1}\big)/n$, as direct: pass `durbin="lesage-pace"`. `draws` simulates
 ```{code-cell} ipython3
 lp = torchspreg.ML_Lag(y, x, w, slx_lags=1, spat_impacts="full",
                        impacts_kw={"durbin": "lesage-pace", "draws": 1000}, **names)
-pd.concat({"spreg": sdm.impacts["full"].to_frame(),
-           "LeSage-Pace": lp.impacts["full"].to_frame()}, axis=1).round(3)
+fr = lp.impacts["full"].to_frame()
+effects = ["Direct", "Indirect", "Total"]
+figstyle.fixed(pd.concat({"spreg": sdm.impacts["full"].to_frame(),
+                          "LeSage-Pace": fr[effects]}, axis=1), decimals=3)
 ```
 
-Totals are the same under both conventions.
+Totals are the same under both conventions. The simulated standard errors
+(LeSage-Pace):
+
+```{code-cell} ipython3
+figstyle.fixed(fr[[f"SE {k}" for k in effects]].set_axis(effects, axis=1), decimals=3)
+```
 
 With 95% intervals from the draws, only CRIME's direct impact is clearly
 below zero; every indirect (spillover) interval spans zero.
 
 ```{code-cell} ipython3
-fr = lp.impacts["full"].to_frame()
 figstyle.coefficients(
-    {k: (fr[k], fr[f"SE {k}"]) for k in ("Direct", "Indirect", "Total")},
+    {k: (fr[k], fr[f"SE {k}"]) for k in effects},
     names=list(fr.index), title="Impacts on HOVAL (LeSage-Pace)");
 ```
 
@@ -142,5 +149,5 @@ big = torchspreg.ML_Lag(ys.numpy(), xs.numpy(), op, slx_lags=1, method="cheb",
 print(f"n = {op.n:,} in {time.perf_counter() - t0:.1f} s")
 impacts = big.impacts["full"].to_frame()
 impacts["true total"] = (beta + theta) / (1 - rho)
-impacts.round(3)
+figstyle.fixed(impacts, decimals=3)
 ```

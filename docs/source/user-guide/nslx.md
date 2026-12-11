@@ -40,8 +40,10 @@ import time
 import warnings
 
 import numpy as np
+import pandas as pd
 import spreg
 
+import figstyle
 import torchspreg
 from torchspreg.nslx import fit_nslx, nslx_weights
 
@@ -81,8 +83,11 @@ with warnings.catch_warnings():
     warnings.simplefilter("ignore")
     ref = spreg.NSLX(y, x, coords, **kw)
 compat = torchspreg.NSLX(y, x, coords, spreg_compat=True, **kw)
-print("betas    ", np.abs(reg.betas / ref.betas - 1).max())
-print("SE alpha ", reg.std_err[-1], "spreg", ref.std_err[-1], "compat", compat.std_err[-1])
+print(f"betas: largest relative difference from spreg {np.abs(reg.betas / ref.betas - 1).max():.1e}")
+figstyle.fixed(pd.DataFrame(
+    {"SE of alpha": [reg.std_err[-1], ref.std_err[-1], compat.std_err[-1]]},
+    index=["torchspreg", "spreg", "torchspreg, spreg_compat=True"],
+))
 ```
 
 ## At scale
