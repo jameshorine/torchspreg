@@ -6,8 +6,8 @@ authors:
   - family-names: Horine
     given-names: James
     orcid: "https://orcid.org/0000-0002-7671-5358"
-version: 0.1.4
-date-released: "2026-12-08"
+version: 0.2.0
+date-released: "2026-12-11"
 doi: 10.5281/zenodo.24958459  # all versions (Zenodo concept DOI)
 license: BSD-3-Clause
 abstract: >-
