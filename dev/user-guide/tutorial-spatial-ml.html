@@ -21,7 +21,7 @@
     
     
       
-        <title>Tutorial: the spatial likelihood as a PyTorch loss - torchspreg 0.1.5.dev55</title>
+        <title>Tutorial: the spatial likelihood as a PyTorch loss - torchspreg 0.1.5.dev57</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.5.dev55" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev55" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev57" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev57" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.5.dev55
+            torchspreg 0.1.5.dev57
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.5.dev55" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev55" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev57" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev57" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.5.dev55
+    torchspreg 0.1.5.dev57
   </label>
   
     <div class="md-nav__source">
@@ -1742,7 +1742,7 @@ specification as the reference. Every model on this page uses
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>check: max |gradient descent - ML_Lag| = 4.0e-10, max |ML_Lag - spreg| = 2.7e-12, both &lt; 1e-05; max |estimate - true| / SE = 1.46 &lt; 3: True
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>check: max |gradient descent - ML_Lag| = 4.1e-10, max |ML_Lag - spreg| = 4.9e-12, both &lt; 1e-05; max |estimate - true| / SE = 1.46 &lt; 3: True
 </code></pre></div>
 </div>
 </div>
@@ -1769,9 +1769,9 @@ specification as the reference. Every model on this page uses
 </div>
 </div>
 <div class="cell_output docutils container">
-<a class="reference internal image-reference" href="../_images/15d33d63e41b29d343b1a2f84e15e5d3e111212ae4b7fa347f28f07f5b6659c8.png"><img alt="../_images/15d33d63e41b29d343b1a2f84e15e5d3e111212ae4b7fa347f28f07f5b6659c8.png" height="351" src="../_images/15d33d63e41b29d343b1a2f84e15e5d3e111212ae4b7fa347f28f07f5b6659c8.png" width="1011" />
+<a class="reference internal image-reference" href="../_images/f6909eeff25c80a2dec8d2d7c2dbe30c655a1aa27b2a67d40f6c9cc9ef9b18fd.png"><img alt="../_images/f6909eeff25c80a2dec8d2d7c2dbe30c655a1aa27b2a67d40f6c9cc9ef9b18fd.png" height="351" src="../_images/f6909eeff25c80a2dec8d2d7c2dbe30c655a1aa27b2a67d40f6c9cc9ef9b18fd.png" width="1011" />
 </a>
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>gap below 1e-6 from epoch 199, at the rounding floor from epoch 328
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>gap below 1e-6 from epoch 199, at the rounding floor from epoch 329
 </code></pre></div>
 </div>
 </div>
@@ -1987,8 +1987,8 @@ true basis <span class="math notranslate nohighlight">\([\sin(2x_1), x_2^2]\)</s
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>MLP + rho: loss change over the last 100 steps -7.7
-MLP, no rho: loss change over the last 100 steps -7.2
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>MLP + rho: loss change over the last 100 steps -11.3
+MLP, no rho: loss change over the last 100 steps -7.0
 </code></pre></div>
 </div>
 </div>
@@ -2059,7 +2059,7 @@ from <span class="math notranslate nohighlight">\(x\)</span> and <span class="ma
       <th>MLP + rho</th>
       <td>0.497</td>
       <td>NaN</td>
-      <td>0.216</td>
+      <td>0.213</td>
       <td>0.601</td>
     </tr>
     <tr>
@@ -2073,7 +2073,7 @@ from <span class="math notranslate nohighlight">\(x\)</span> and <span class="ma
       <th>MLP, no rho</th>
       <td>0.000</td>
       <td>NaN</td>
-      <td>1.068</td>
+      <td>1.057</td>
       <td>0.700</td>
     </tr>
     <tr>
@@ -2113,7 +2113,7 @@ can be estimated from this sample. The check for MLP + <span class="math notrans
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>check: |rho - 0.5| = 0.003 &lt; 0.034; RMSE of f = 0.216 &lt; 0.242: True
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>check: |rho - 0.5| = 0.003 &lt; 0.034; RMSE of f = 0.213 &lt; 0.242: True
 ML_Lag (linear): rho is 6.8 SE from the true value
 </code></pre></div>
 </div>
@@ -2146,7 +2146,7 @@ linear model, but worse than MLP + <span class="math notranslate nohighlight">\(
 </div>
 </div>
 <div class="cell_output docutils container">
-<a class="reference internal image-reference" href="../_images/934d6db217fe6123818f0d23c2f4ba883e76836222ba5216ce29e4bd167cf51f.png"><img alt="../_images/934d6db217fe6123818f0d23c2f4ba883e76836222ba5216ce29e4bd167cf51f.png" height="371" src="../_images/934d6db217fe6123818f0d23c2f4ba883e76836222ba5216ce29e4bd167cf51f.png" width="1011" />
+<a class="reference internal image-reference" href="../_images/51853cd626efdd296675d2c95b7de3484e4f3fd95e10db04589aa7e69d678606.png"><img alt="../_images/51853cd626efdd296675d2c95b7de3484e4f3fd95e10db04589aa7e69d678606.png" height="371" src="../_images/51853cd626efdd296675d2c95b7de3484e4f3fd95e10db04589aa7e69d678606.png" width="1011" />
 </a>
 </div>
 </div>
@@ -2169,7 +2169,7 @@ linear model, but worse than MLP + <span class="math notranslate nohighlight">\(
 </div>
 </div>
 <div class="cell_output docutils container">
-<a class="reference internal image-reference" href="../_images/403415644a72699752649394e5f574522d5978e9270a236e4ad3b07067fe4f8d.png"><img alt="../_images/403415644a72699752649394e5f574522d5978e9270a236e4ad3b07067fe4f8d.png" height="371" src="../_images/403415644a72699752649394e5f574522d5978e9270a236e4ad3b07067fe4f8d.png" width="1111" />
+<a class="reference internal image-reference" href="../_images/8ee78b3fe1f19bb5171daa23ee3b308bda46cd48914102826a46902e901d3e9b.png"><img alt="../_images/8ee78b3fe1f19bb5171daa23ee3b308bda46cd48914102826a46902e901d3e9b.png" height="371" src="../_images/8ee78b3fe1f19bb5171daa23ee3b308bda46cd48914102826a46902e901d3e9b.png" width="1111" />
 </a>
 <div class="output text_html"><div>
 <style scoped>
@@ -2197,9 +2197,9 @@ linear model, but worse than MLP + <span class="math notranslate nohighlight">\(
   <tbody>
     <tr>
       <th>MLP + rho</th>
-      <td>0.982</td>
-      <td>0.015</td>
-      <td>-0.0037</td>
+      <td>0.988</td>
+      <td>0.014</td>
+      <td>0.0018</td>
     </tr>
     <tr>
       <th>ML_Lag (linear)</th>
@@ -2209,9 +2209,9 @@ linear model, but worse than MLP + <span class="math notranslate nohighlight">\(
     </tr>
     <tr>
       <th>MLP, no rho</th>
-      <td>1.119</td>
-      <td>0.904</td>
-      <td>1.0246</td>
+      <td>1.116</td>
+      <td>0.896</td>
+      <td>1.0144</td>
     </tr>
   </tbody>
 </table>
@@ -2244,7 +2244,7 @@ true curves <span class="math notranslate nohighlight">\(0.5 + \sin(2x_1)\)</spa
 </div>
 </div>
 <div class="cell_output docutils container">
-<a class="reference internal image-reference" href="../_images/45942ab6e90256fda442e730417cc6dc1de34c3f280f1530509b85452baa90e7.png"><img alt="../_images/45942ab6e90256fda442e730417cc6dc1de34c3f280f1530509b85452baa90e7.png" height="371" src="../_images/45942ab6e90256fda442e730417cc6dc1de34c3f280f1530509b85452baa90e7.png" width="1011" />
+<a class="reference internal image-reference" href="../_images/f5fff188f795ff348457c01a481519d3961f75f9bbc866df38c20a4a4563525d.png"><img alt="../_images/f5fff188f795ff348457c01a481519d3961f75f9bbc866df38c20a4a4563525d.png" height="371" src="../_images/f5fff188f795ff348457c01a481519d3961f75f9bbc866df38c20a4a4563525d.png" width="1011" />
 </a>
 </div>
 </div>
@@ -2283,9 +2283,9 @@ of the mean.</p></li>
 </div>
 </div>
 <div class="cell_output docutils container">
-<a class="reference internal image-reference" href="../_images/b72ab44d745f4b7e57c9989cd29691b8f92c8f1cdc797ff9941ab1ddf8de959d.png"><img alt="../_images/b72ab44d745f4b7e57c9989cd29691b8f92c8f1cdc797ff9941ab1ddf8de959d.png" height="351" src="../_images/b72ab44d745f4b7e57c9989cd29691b8f92c8f1cdc797ff9941ab1ddf8de959d.png" width="758" />
+<a class="reference internal image-reference" href="../_images/c2a15b68385aef615ee17fd97dc1c29824abefa43103750cceec556d4b82b822.png"><img alt="../_images/c2a15b68385aef615ee17fd97dc1c29824abefa43103750cceec556d4b82b822.png" height="351" src="../_images/c2a15b68385aef615ee17fd97dc1c29824abefa43103750cceec556d4b82b822.png" width="758" />
 </a>
-<a class="reference internal image-reference" href="../_images/b20125e37d7d53b6ddef3fa7e16316752775944ab4460af7f317a03b76ae6451.png"><img alt="../_images/b20125e37d7d53b6ddef3fa7e16316752775944ab4460af7f317a03b76ae6451.png" height="351" src="../_images/b20125e37d7d53b6ddef3fa7e16316752775944ab4460af7f317a03b76ae6451.png" width="1087" />
+<a class="reference internal image-reference" href="../_images/9aec6d77b0e33c6f1bb095025c1f2c39f199d45148c6180eb48ed1f8bf0fde74.png"><img alt="../_images/9aec6d77b0e33c6f1bb095025c1f2c39f199d45148c6180eb48ed1f8bf0fde74.png" height="351" src="../_images/9aec6d77b0e33c6f1bb095025c1f2c39f199d45148c6180eb48ed1f8bf0fde74.png" width="1087" />
 </a>
 </div>
 </div>
@@ -2703,7 +2703,7 @@ stray output (#117, part 1) is discarded again.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>check: max |GD - ML_Lag| = 4.2e-08, max |ML_Lag - spreg| = 1.1e-10, |log L difference| = 0.0e+00, all &lt; 1e-05: True
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>check: max |GD - ML_Lag| = 4.3e-08, max |ML_Lag - spreg| = 2.3e-10, |log L difference| = 1.8e-12, all &lt; 1e-05: True
 </code></pre></div>
 </div>
 </div>
@@ -2731,8 +2731,8 @@ stray output (#117, part 1) is discarded again.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>lambda: gradient descent 0.326136696, ML_Error 0.326136697, spreg 0.326136737
-check: max |GD - ML_Error| = 5.9e-09, max |ML_Error - spreg| = 3.5e-07, both &lt; 1e-05: True
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>lambda: gradient descent 0.326136696, ML_Error 0.326136696, spreg 0.326136698
+check: max |GD - ML_Error| = 5.4e-09, max |ML_Error - spreg| = 1.6e-08, both &lt; 1e-05: True
 </code></pre></div>
 </div>
 </div>
@@ -2926,43 +2926,43 @@ Actions runner), not on the machine of the device results below:</p>
       <th>1. linear, simulated</th>
       <td>900</td>
       <td>600</td>
-      <td>0.18</td>
-      <td>0.31</td>
+      <td>0.34</td>
+      <td>0.56</td>
     </tr>
     <tr>
       <th>2. MLP + rho, simulated</th>
       <td>1,600</td>
       <td>1,500</td>
-      <td>1.27</td>
-      <td>0.85</td>
+      <td>2.53</td>
+      <td>1.69</td>
     </tr>
     <tr>
       <th>2. MLP, no rho, simulated</th>
       <td>1,600</td>
       <td>1,500</td>
-      <td>1.22</td>
-      <td>0.81</td>
+      <td>2.49</td>
+      <td>1.66</td>
     </tr>
     <tr>
       <th>3. linear, NCOVR</th>
       <td>3,085</td>
       <td>1,000</td>
-      <td>0.35</td>
-      <td>0.35</td>
+      <td>0.54</td>
+      <td>0.54</td>
     </tr>
     <tr>
       <th>3. linear error, NCOVR</th>
       <td>3,085</td>
       <td>1,000</td>
-      <td>0.42</td>
-      <td>0.42</td>
+      <td>0.61</td>
+      <td>0.61</td>
     </tr>
     <tr>
       <th>3. MLP + rho, NCOVR</th>
       <td>3,085</td>
       <td>800</td>
-      <td>0.47</td>
-      <td>0.59</td>
+      <td>0.71</td>
+      <td>0.89</td>
     </tr>
   </tbody>
 </table>

@@ -21,7 +21,7 @@
     
     
       
-        <title>Tutorial: spatial panels, county homicide 1960-90 - torchspreg 0.1.5.dev55</title>
+        <title>Tutorial: spatial panels, county homicide 1960-90 - torchspreg 0.1.5.dev57</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.5.dev55" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev55" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev57" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev57" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.5.dev55
+            torchspreg 0.1.5.dev57
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.5.dev55" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev55" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev57" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev57" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.5.dev55
+    torchspreg 0.1.5.dev57
   </label>
   
     <div class="md-nav__source">
@@ -2268,7 +2268,7 @@ have the same number of parameters:</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>torchspreg, all models and the BSK tests: 8.0 s
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>torchspreg, all models and the BSK tests: 14.9 s
 </code></pre></div>
 </div>
 <div class="output text_html"><div>
@@ -2299,39 +2299,39 @@ have the same number of parameters:</p>
   <tbody>
     <tr>
       <th>PooledOLS</th>
-      <td>0.014</td>
+      <td>0.017</td>
     </tr>
     <tr>
       <th>BSK_tests</th>
-      <td>0.701</td>
+      <td>1.348</td>
     </tr>
     <tr>
       <th>ML_ErrorPooled</th>
-      <td>0.691</td>
+      <td>1.356</td>
     </tr>
     <tr>
       <th>GM_ErrorPooled</th>
-      <td>0.622</td>
+      <td>1.275</td>
     </tr>
     <tr>
       <th>ML_LagFE</th>
-      <td>0.663</td>
+      <td>1.319</td>
     </tr>
     <tr>
       <th>ML_ErrorFE</th>
-      <td>0.666</td>
+      <td>1.313</td>
     </tr>
     <tr>
       <th>ML_LagRE</th>
-      <td>1.122</td>
+      <td>1.927</td>
     </tr>
     <tr>
       <th>ML_ErrorRE</th>
-      <td>3.470</td>
+      <td>6.340</td>
     </tr>
     <tr>
       <th>GM_ErrorRE</th>
-      <td>0.016</td>
+      <td>0.021</td>
     </tr>
   </tbody>
 </table>
@@ -2498,7 +2498,7 @@ estimates recorded by <code class="docutils literal notranslate"><span class="pr
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>spreg, 6 models: 9.8 s
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>spreg, 6 models: 17.2 s
 </code></pre></div>
 </div>
 </div>
@@ -2621,7 +2621,7 @@ parameter) moves materially:</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>all 26 checks pass: False
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>all 26 checks pass: True
 </code></pre></div>
 </div>
 <div class="output text_html"><div>
@@ -2668,9 +2668,9 @@ parameter) moves materially:</p>
       <th rowspan="3" valign="top">PooledOLS</th>
       <th>betas</th>
       <td>refit here</td>
-      <td>4.1e-13</td>
-      <td>1.9e-13</td>
-      <td>time_3</td>
+      <td>5.9e-13</td>
+      <td>6.9e-14</td>
+      <td>UE</td>
       <td>1.0e-08</td>
       <td>0.0e+00</td>
       <td>True</td>
@@ -2678,9 +2678,9 @@ parameter) moves materially:</p>
     <tr>
       <th>std. errors</th>
       <td>refit here</td>
-      <td>3.3e-15</td>
-      <td>9.2e-15</td>
-      <td>MA</td>
+      <td>1.6e-14</td>
+      <td>4.2e-14</td>
+      <td>CONSTANT</td>
       <td>1.0e-08</td>
       <td>0.0e+00</td>
       <td>True</td>
@@ -2699,8 +2699,8 @@ parameter) moves materially:</p>
       <th rowspan="3" valign="top">ML_ErrorPooled</th>
       <th>betas</th>
       <td>recorded</td>
-      <td>1.3e-09</td>
-      <td>1.1e-09</td>
+      <td>5.2e-11</td>
+      <td>8.6e-12</td>
       <td>UE</td>
       <td>1.0e-06</td>
       <td>0.0e+00</td>
@@ -2709,9 +2709,9 @@ parameter) moves materially:</p>
     <tr>
       <th>std. errors</th>
       <td>recorded</td>
-      <td>8.0e-11</td>
-      <td>3.8e-10</td>
-      <td>time_2</td>
+      <td>1.4e-12</td>
+      <td>3.3e-12</td>
+      <td>CONSTANT</td>
       <td>2.0e-06</td>
       <td>0.0e+00</td>
       <td>True</td>
@@ -2719,8 +2719,8 @@ parameter) moves materially:</p>
     <tr>
       <th>log L</th>
       <td>recorded</td>
-      <td>2.2e-11</td>
-      <td>5.8e-16</td>
+      <td>2.6e-10</td>
+      <td>6.9e-15</td>
       <td></td>
       <td>1.0e-09</td>
       <td>0.0e+00</td>
@@ -2730,9 +2730,9 @@ parameter) moves materially:</p>
       <th rowspan="2" valign="top">GM_ErrorPooled</th>
       <th>betas</th>
       <td>refit here</td>
-      <td>1.4e-09</td>
-      <td>3.3e-09</td>
-      <td>lambda</td>
+      <td>3.0e-10</td>
+      <td>2.2e-10</td>
+      <td>UE</td>
       <td>1.0e-06</td>
       <td>0.0e+00</td>
       <td>True</td>
@@ -2740,8 +2740,8 @@ parameter) moves materially:</p>
     <tr>
       <th>std. errors</th>
       <td>refit here</td>
-      <td>5.5e-10</td>
-      <td>2.4e-09</td>
+      <td>3.3e-11</td>
+      <td>1.4e-10</td>
       <td>time_2</td>
       <td>1.0e-05</td>
       <td>1.0e-10</td>
@@ -2802,8 +2802,8 @@ parameter) moves materially:</p>
     <tr>
       <th>log L</th>
       <td>refit here</td>
-      <td>0.0e+00</td>
-      <td>0.0e+00</td>
+      <td>7.3e-11</td>
+      <td>2.1e-15</td>
       <td></td>
       <td>1.0e-09</td>
       <td>0.0e+00</td>
@@ -2813,18 +2813,18 @@ parameter) moves materially:</p>
       <th rowspan="3" valign="top">ML_LagRE</th>
       <th>betas</th>
       <td>refit here</td>
-      <td>2.3e-07</td>
-      <td>2.1e-06</td>
+      <td>1.2e-07</td>
+      <td>1.1e-06</td>
       <td>time_3</td>
       <td>1.0e-06</td>
       <td>1.0e-08</td>
-      <td>False</td>
+      <td>True</td>
     </tr>
     <tr>
       <th>std. errors (compat)</th>
       <td>refit here</td>
-      <td>2.1e-08</td>
-      <td>8.5e-08</td>
+      <td>1.1e-08</td>
+      <td>4.4e-08</td>
       <td>PS</td>
       <td>1.0e-05</td>
       <td>1.0e-10</td>
@@ -2833,8 +2833,8 @@ parameter) moves materially:</p>
     <tr>
       <th>log L</th>
       <td>refit here</td>
-      <td>6.5e-11</td>
-      <td>1.7e-15</td>
+      <td>1.2e-10</td>
+      <td>3.3e-15</td>
       <td></td>
       <td>1.0e-08</td>
       <td>0.0e+00</td>
@@ -2844,8 +2844,8 @@ parameter) moves materially:</p>
       <th rowspan="3" valign="top">ML_ErrorRE</th>
       <th>betas</th>
       <td>recorded</td>
-      <td>8.4e-10</td>
-      <td>2.7e-10</td>
+      <td>3.9e-09</td>
+      <td>1.3e-09</td>
       <td>sigma2_u</td>
       <td>1.0e-06</td>
       <td>1.0e-08</td>
@@ -2854,9 +2854,9 @@ parameter) moves materially:</p>
     <tr>
       <th>std. errors</th>
       <td>recorded</td>
-      <td>1.9e-11</td>
-      <td>8.2e-11</td>
-      <td>sigma2_u</td>
+      <td>1.0e-10</td>
+      <td>3.9e-10</td>
+      <td>time_2</td>
       <td>1.0e-05</td>
       <td>1.0e-10</td>
       <td>True</td>
@@ -2864,8 +2864,8 @@ parameter) moves materially:</p>
     <tr>
       <th>log L</th>
       <td>recorded</td>
-      <td>7.3e-12</td>
-      <td>1.9e-16</td>
+      <td>2.2e-11</td>
+      <td>5.8e-16</td>
       <td></td>
       <td>1.0e-08</td>
       <td>0.0e+00</td>
@@ -2875,8 +2875,8 @@ parameter) moves materially:</p>
       <th rowspan="2" valign="top">GM_ErrorRE</th>
       <th>betas</th>
       <td>refit here</td>
-      <td>1.5e-13</td>
-      <td>2.7e-14</td>
+      <td>3.9e-14</td>
+      <td>2.6e-14</td>
       <td>UE</td>
       <td>1.0e-06</td>
       <td>0.0e+00</td>
@@ -2885,8 +2885,8 @@ parameter) moves materially:</p>
     <tr>
       <th>std. errors</th>
       <td>refit here</td>
-      <td>5.3e-15</td>
-      <td>1.1e-14</td>
+      <td>5.6e-16</td>
+      <td>1.1e-15</td>
       <td>CONSTANT</td>
       <td>1.0e-05</td>
       <td>1.0e-10</td>
@@ -2906,8 +2906,8 @@ parameter) moves materially:</p>
     <tr>
       <th>LMC RE</th>
       <td>recorded</td>
-      <td>5.2e-10</td>
-      <td>3.4e-11</td>
+      <td>8.0e-12</td>
+      <td>5.3e-13</td>
       <td></td>
       <td>1.0e-05</td>
       <td>0.0e+00</td>
@@ -2917,8 +2917,8 @@ parameter) moves materially:</p>
       <th rowspan="2" valign="top">panel_Hausman</th>
       <th>lag H</th>
       <td>refit here</td>
-      <td>3.2e-05</td>
-      <td>5.0e-08</td>
+      <td>1.7e-05</td>
+      <td>2.7e-08</td>
       <td></td>
       <td>1.0e-06</td>
       <td>0.0e+00</td>
@@ -2927,8 +2927,8 @@ parameter) moves materially:</p>
     <tr>
       <th>error H</th>
       <td>recorded</td>
-      <td>4.6e-08</td>
-      <td>6.6e-11</td>
+      <td>3.9e-08</td>
+      <td>5.5e-11</td>
       <td></td>
       <td>1.0e-06</td>
       <td>0.0e+00</td>
