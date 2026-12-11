@@ -55,8 +55,8 @@ From [`_common.py`](https://github.com/jameshorine/torchspreg/blob/main/benchmar
   median; every sample is kept in the JSON.
 * Applies to `scaling.py`, `california.py`, `raster_scale.py` and
   `tutorial_raster.py --config full`. `panel_ncovr.py` times a cold fit and
-  `--repeat` fits (default 2); `spatial_ml_devices.py` times 100 epochs after
-  5 warm-up epochs.
+  `--repeat` fits (default 2); `spatial_ml_devices.py` times 1500 training
+  epochs in total and each epoch after the first 5.
 
 ## Threads and precision
 

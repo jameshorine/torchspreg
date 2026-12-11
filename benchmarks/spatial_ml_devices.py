@@ -13,9 +13,11 @@ device. An MLP 2-32-32-1 (tanh) and rho = tanh(raw) are trained by Adam
 (lr 0.01) on torchspreg.nn.SpatialLagNLL with the matrix-free Chebyshev
 log-determinant (method="cheb", the only exact-enough option on a GPU).
 
-Each configuration (side, device, dtype) runs in a fresh process. It records
-the time of the first --warmup epochs (kernel loading, Chebyshev moments)
-and the median time per epoch of the next --epochs epochs, the final rho and
+Each configuration (side, device, dtype) runs in a fresh process and trains
+for --epochs epochs, the tutorial's budget (1500). It records the setup time,
+the total training time (every epoch), the time of the first --warmup epochs
+(kernel loading, Chebyshev moments), the median time per epoch of the rest,
+the final rho and
 the peak physical memory of the process (on macOS this includes MPS memory)
 and, on CUDA, the peak memory torch allocated on the GPU.
 
@@ -93,23 +95,26 @@ def train(side: int, device: str, dtype: str, warmup: int, epochs: int) -> dict:
         return loss
 
     sync(device)
-    t0 = perf_counter()
+    t_train = t0 = perf_counter()
     for _ in range(warmup):
         step()
     sync(device)
     first = perf_counter() - t0
     times = []
-    for _ in range(epochs):
+    for _ in range(epochs - warmup):
         t0 = perf_counter()
         step()
         sync(device)
         times.append(perf_counter() - t0)
+    train_s = perf_counter() - t_train
     return {
         "side": side,
         "n": n,
         "device": device,
         "dtype": dtype,
         "setup_s": setup,
+        "train_s": train_s,
+        "total_s": setup + train_s,
         "warmup_s": first,
         "epoch_median_s": statistics.median(times),
         "epoch_times_s": times,
@@ -127,10 +132,12 @@ def main():
     ap.add_argument("--sides", type=int, nargs="+", default=[40, 200, 1000])
     ap.add_argument("--devices", nargs="+", default=["cpu", "mps"])
     ap.add_argument("--warmup", type=int, default=5)
-    ap.add_argument("--epochs", type=int, default=100)
+    ap.add_argument("--epochs", type=int, default=1500, help="epochs in all")
     ap.add_argument("--threads", type=int, default=None)
     ap.add_argument("--output", default=None)
     args = ap.parse_args()
+    if args.epochs <= args.warmup:
+        ap.error("--epochs must exceed --warmup")
 
     threads = pin_threads(args.threads)
     results = []
@@ -148,7 +155,7 @@ def main():
                 print(
                     f"{side}x{side} {device:>3} {dtype}: "
                     f"{1e3 * r['epoch_median_s']:.1f} ms/epoch, "
-                    f"setup {r['setup_s']:.2f} s, "
+                    f"total {r['total_s']:.1f} s, setup {r['setup_s']:.2f} s, "
                     f"warm-up {r['warmup_s']:.2f} s, rho {r['rho']:.3f}, "
                     f"peak {fmt_memory(r)}"
                 )
@@ -166,8 +173,9 @@ def main():
                 "sigma2": 0.25,
                 "model": "MLP 2-32-32-1 tanh + rho = tanh(raw), Adam lr 0.01",
                 "logdet": "cheb",
+                "epochs": args.epochs,
                 "warmup_epochs": args.warmup,
-                "timed_epochs": args.epochs,
+                "timed_epochs": args.epochs - args.warmup,
             },
             "results": results,
         },
