@@ -16,6 +16,7 @@ Base estimators
    OLSFit
    tsls_fit
    TSLSFit
+   error_sp.GMFit
    BaseProbit
    fit_probit
    ProbitFit

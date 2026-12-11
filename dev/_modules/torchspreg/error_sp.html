@@ -17,7 +17,7 @@
     
     
       
-        <title>torchspreg.error_sp - torchspreg 0.1.5.dev38</title>
+        <title>torchspreg.error_sp - torchspreg 0.1.5.dev43</title>
       
     
     
@@ -77,7 +77,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../../index.html" title="torchspreg 0.1.5.dev38" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev38" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.1.5.dev43" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev43" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -90,7 +90,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.5.dev38
+            torchspreg 0.1.5.dev43
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -290,12 +290,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../../index.html" title="torchspreg 0.1.5.dev38" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev38" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.1.5.dev43" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev43" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.5.dev38
+    torchspreg 0.1.5.dev43
   </label>
   
     <div class="md-nav__source">
@@ -1195,6 +1195,8 @@
 <span class="c1"># ---------------------------------------------------------------------------</span>
 <span class="c1"># KP98/99 fits</span>
 <span class="c1"># ---------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="GMFit">
+<a class="viewcode-back" href="../../generated/torchspreg.error_sp.GMFit.html#torchspreg.GMFit">[docs]</a>
 <span class="nd">@dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">GMFit</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Result of a GM spatial error fit.</span>
@@ -1224,7 +1226,8 @@
     <span class="n">e_filtered</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
     <span class="n">vm</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
     <span class="n">iteration</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="n">extra</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
+    <span class="n">extra</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span></div>
+
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_finish</span><span class="p">(</span><span class="n">op</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">Z</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">lam</span><span class="p">,</span> <span class="n">vm</span><span class="p">,</span> <span class="o">**</span><span class="n">extra</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">GMFit</span><span class="p">:</span>

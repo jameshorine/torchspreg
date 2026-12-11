@@ -21,7 +21,7 @@
     
     
       
-        <title>Working with results - torchspreg 0.1.5.dev38</title>
+        <title>Working with results - torchspreg 0.1.5.dev43</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.5.dev38" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev38" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev43" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev43" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.5.dev38
+            torchspreg 0.1.5.dev43
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.5.dev38" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev38" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev43" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev43" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.5.dev38
+    torchspreg 0.1.5.dev43
   </label>
   
     <div class="md-nav__source">
@@ -560,6 +560,16 @@
     
     <span class="md-ellipsis">
       <span>Where models differ</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#results-torch-fit" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span title="results-torch-fit (reference label)"><span>The core fit:<wbr> torch_<wbr>fit</span></span>
     </span>
   </a>
   
@@ -937,6 +947,16 @@
     
     <span class="md-ellipsis">
       <span>Where models differ</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#results-torch-fit" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span title="results-torch-fit (reference label)"><span>The core fit:<wbr> torch_<wbr>fit</span></span>
     </span>
   </a>
   
@@ -1408,9 +1428,9 @@ spatially filtered residuals <code class="docutils literal notranslate"><span cl
 <td><p><code class="docutils literal notranslate"><span class="pre">multi</span></code></p></td>
 <td><p><a class="reference internal" href="regimes.html"><span class="doc">Spatial regimes</span></a></p></td>
 </tr>
-<tr class="row-even"><td><p>Torch-native result (tensors, traces, error bounds)</p></td>
+<tr class="row-even"><td><p>Core fit (traces, error bounds, optimizer details)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">torch_fit</span></code></p></td>
-<td><p><a class="reference internal" href="../generated/torchspreg.MLFit.html#torchspreg.MLFit" title="torchspreg.MLFit (Python class) — Bases: object"><code class="xref py py-class docutils literal notranslate"><span class="pre">MLFit</span></code></a></p></td>
+<td><p><a class="reference internal" href="#results-torch-fit"><span class="std std-ref">The core fit: torch_fit</span></a></p></td>
 </tr>
 </tbody>
 </table>
@@ -1579,6 +1599,147 @@ per family, fitted live when this page is built:</p>
 </tr>
 </tbody>
 </table>
+<h2 id="results-torch-fit"><span id="the-core-fit-torch-fit"></span>The core fit: <code class="docutils literal notranslate"><span class="pre">torch_fit</span></code><a class="headerlink" href="#results-torch-fit" title="Link to this heading">¶</a></h2>
+<p>Every model also keeps the result of the torchspreg core that produced it as
+<code class="docutils literal notranslate"><span class="pre">torch_fit</span></code>. It holds the same numbers in NumPy float64, under the core’s
+field names (decided on <a class="reference external" href="https://github.com/jameshorine/torchspreg/issues/254">#254</a>),
+plus what spreg has no attribute for: the log-determinant method, its
+truncation bound, the information-matrix traces and the optimizer’s
+evaluations.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">cheb</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">ML_Lag</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"cheb"</span><span class="p">,</span> <span class="o">**</span><span class="n">names</span><span class="p">)</span>
+<span class="n">fit</span> <span class="o">=</span> <span class="n">cheb</span><span class="o">.</span><span class="n">torch_fit</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"spatial = </span><span class="si">{</span><span class="n">fit</span><span class="o">.</span><span class="n">spatial</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">   (rho = </span><span class="si">{</span><span class="n">cheb</span><span class="o">.</span><span class="n">rho</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"method = </span><span class="si">{</span><span class="n">fit</span><span class="o">.</span><span class="n">method</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"log-determinant bound = </span><span class="si">{</span><span class="n">fit</span><span class="o">.</span><span class="n">logdet_error_bound</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"likelihood evaluations = </span><span class="si">{</span><span class="n">fit</span><span class="o">.</span><span class="n">nfev</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>spatial = 0.17476   (rho = 0.17476)
+method = cheb
+log-determinant bound = 1.80e-128
+likelihood evaluations = 10
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>For <code class="docutils literal notranslate"><span class="pre">MLFit</span></code>, the fields that the model stores under another name:</p>
+<table class="docutils data align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">MLFit</span></code> field</p></th>
+<th class="head"><p>Model attribute</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">spatial</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rho</span></code> (lag), <code class="docutils literal notranslate"><span class="pre">lam</span></code> (error)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">extra[&quot;predy_e&quot;]</span></code>, <code class="docutils literal notranslate"><span class="pre">extra[&quot;e_pred&quot;]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">predy_e</span></code>, <code class="docutils literal notranslate"><span class="pre">e_pred</span></code> (lag)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">extra[&quot;e_filtered&quot;]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">e_filtered</span></code> (error)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">model</span></code>, <code class="docutils literal notranslate"><span class="pre">traces</span></code>, <code class="docutils literal notranslate"><span class="pre">nfev</span></code>, <code class="docutils literal notranslate"><span class="pre">logdet_error_bound</span></code></p></td>
+<td><p>none</p></td>
+</tr>
+</tbody>
+</table>
+<p>The type of <code class="docutils literal notranslate"><span class="pre">torch_fit</span></code> follows the model family; the fields listed are the
+ones the model does not have under the same name. Built from the models
+above when this page is built:</p>
+<div class="cell tag_remove-input docutils container">
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>torch_fit</th>
+      <th>fields not on the model</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>OLS</th>
+      <td>OLSFit</td>
+      <td>xty, yty, pinv, weighted</td>
+    </tr>
+    <tr>
+      <th>TSLS</th>
+      <td>TSLSFit</td>
+      <td>gram, l</td>
+    </tr>
+    <tr>
+      <th>ML_Lag</th>
+      <td>MLFit</td>
+      <td>model, spatial, traces, nfev, logdet_error_bound, extra</td>
+    </tr>
+    <tr>
+      <th>ML_Error</th>
+      <td>MLFit</td>
+      <td>model, spatial, traces, nfev, logdet_error_bound, extra</td>
+    </tr>
+    <tr>
+      <th>GM_Lag</th>
+      <td>TSLSFit</td>
+      <td>gram, l</td>
+    </tr>
+    <tr>
+      <th>GM_Error_Het</th>
+      <td>GMFit</td>
+      <td>lam, extra</td>
+    </tr>
+    <tr>
+      <th>GM_Combo_Het</th>
+      <td>GMFit</td>
+      <td>lam, extra</td>
+    </tr>
+    <tr>
+      <th>ML_Lag_Regimes</th>
+      <td>MLFit</td>
+      <td>model, spatial, traces, nfev, logdet_error_bound, extra</td>
+    </tr>
+    <tr>
+      <th>ML_LagFE</th>
+      <td>MLFit</td>
+      <td>model, spatial, traces, nfev, logdet_error_bound, extra</td>
+    </tr>
+    <tr>
+      <th>SUR</th>
+      <td>—</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <th>Probit</th>
+      <td>ProbitFit</td>
+      <td>gradient, iterations, passes, phimean</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>Each record’s fields are documented on its API page (<a class="reference internal" href="../generated/torchspreg.MLFit.html#torchspreg.MLFit" title="torchspreg.MLFit (Python class) — Bases: object"><code class="xref py py-class docutils literal notranslate"><span class="pre">MLFit</span></code></a>,
+<a class="reference internal" href="../generated/torchspreg.OLSFit.html#torchspreg.OLSFit" title="torchspreg.OLSFit (Python class) — Bases: object"><code class="xref py py-class docutils literal notranslate"><span class="pre">OLSFit</span></code></a>, <a class="reference internal" href="../generated/torchspreg.TSLSFit.html#torchspreg.TSLSFit" title="torchspreg.TSLSFit (Python class) — Bases: object"><code class="xref py py-class docutils literal notranslate"><span class="pre">TSLSFit</span></code></a>,
+<a class="reference internal" href="../generated/torchspreg.error_sp.GMFit.html#torchspreg.error_sp.GMFit" title="torchspreg.error_sp.GMFit (Python class) — Bases: object"><code class="xref py py-class docutils literal notranslate"><span class="pre">GMFit</span></code></a>, <a class="reference internal" href="../generated/torchspreg.ProbitFit.html#torchspreg.ProbitFit" title="torchspreg.ProbitFit (Python class) — Bases: object"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProbitFit</span></code></a>,
+<a class="reference internal" href="../generated/torchspreg.NSLXFit.html#torchspreg.NSLXFit" title="torchspreg.NSLXFit (Python class) — Bases: object"><code class="xref py py-class docutils literal notranslate"><span class="pre">NSLXFit</span></code></a>). <code class="docutils literal notranslate"><span class="pre">torch_fit</span></code> holds results, not tensors: for
+gradients, use the differentiable losses in <a class="reference internal" href="differentiable.html"><span class="doc">Differentiable spatial likelihoods</span></a>.</p>
 
 
 
