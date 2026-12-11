@@ -21,7 +21,7 @@
     
     
       
-        <title>Working with results - torchspreg 0.1.5.dev50</title>
+        <title>Working with results - torchspreg 0.1.5.dev55</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.5.dev50" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev50" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev55" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev55" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.5.dev50
+            torchspreg 0.1.5.dev55
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.5.dev50" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev50" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev55" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev55" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.5.dev50
+    torchspreg 0.1.5.dev55
   </label>
   
     <div class="md-nav__source">
@@ -1017,20 +1017,53 @@ is also stored on its own: <code class="docutils literal notranslate"><span clas
 <a class="reference internal" href="../generated/torchspreg.ML_Error.html#torchspreg.ML_Error" title="torchspreg.ML_Error (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">ML_Error</span></code></a>.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">coef</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">lag</span><span class="o">.</span><span class="n">betas</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">index</span><span class="o">=</span><span class="n">lag</span><span class="o">.</span><span class="n">name_x</span><span class="p">)</span>
-<span class="n">coef</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">coef</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"betas"</span><span class="p">:</span> <span class="n">lag</span><span class="o">.</span><span class="n">betas</span><span class="o">.</span><span class="n">ravel</span><span class="p">()},</span> <span class="n">index</span><span class="o">=</span><span class="n">lag</span><span class="o">.</span><span class="n">name_x</span><span class="p">)</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">coef</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>CONSTANT     39.67
-INC         0.5793
-CRIME      -0.4635
-W_HOVAL     0.1748
-dtype: float64
-</code></pre></div>
-</div>
-</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>betas</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>CONSTANT</th>
+      <td>39.6683</td>
+    </tr>
+    <tr>
+      <th>INC</th>
+      <td>0.5793</td>
+    </tr>
+    <tr>
+      <th>CRIME</th>
+      <td>-0.4635</td>
+    </tr>
+    <tr>
+      <th>W_HOVAL</th>
+      <td>0.1748</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -1052,7 +1085,7 @@ is a list of <code class="docutils literal notranslate"><span class="pre">(stati
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">tests</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">lag</span><span class="o">.</span><span class="n">z_stat</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"z"</span><span class="p">,</span> <span class="s2">"p-value"</span><span class="p">],</span> <span class="n">index</span><span class="o">=</span><span class="n">lag</span><span class="o">.</span><span class="n">name_x</span><span class="p">)</span>
 <span class="n">tests</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"std_err"</span><span class="p">,</span> <span class="n">lag</span><span class="o">.</span><span class="n">std_err</span><span class="p">)</span>
-<span class="n">tests</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">with_p</span><span class="p">(</span><span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">tests</span><span class="p">,</span> <span class="s2">"std_err"</span><span class="p">),</span> <span class="s2">"z"</span><span class="p">,</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">3</span><span class="p">),</span> <span class="s2">"p-value"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1083,7 +1116,7 @@ is a list of <code class="docutils literal notranslate"><span class="pre">(stati
   <tbody>
     <tr>
       <th>CONSTANT</th>
-      <td>14.32</td>
+      <td>14.3249</td>
       <td>2.769</td>
       <td>0.00562</td>
     </tr>
@@ -1095,7 +1128,7 @@ is a list of <code class="docutils literal notranslate"><span class="pre">(stati
     </tr>
     <tr>
       <th>CRIME</th>
-      <td>0.18</td>
+      <td>0.1800</td>
       <td>-2.575</td>
       <td>0.01002</td>
     </tr>
@@ -1111,7 +1144,7 @@ is a list of <code class="docutils literal notranslate"><span class="pre">(stati
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">lag</span><span class="o">.</span><span class="n">vm</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">lag</span><span class="o">.</span><span class="n">name_x</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">lag</span><span class="o">.</span><span class="n">name_x</span><span class="p">)</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">lag</span><span class="o">.</span><span class="n">vm</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">lag</span><span class="o">.</span><span class="n">name_x</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">lag</span><span class="o">.</span><span class="n">name_x</span><span class="p">))</span>
 </code></pre></div>
 </div>
 </div>
@@ -1143,31 +1176,31 @@ is a list of <code class="docutils literal notranslate"><span class="pre">(stati
   <tbody>
     <tr>
       <th>CONSTANT</th>
-      <td>205.2</td>
-      <td>-5.399</td>
-      <td>-2.262</td>
-      <td>-1.134</td>
+      <td>205.2036</td>
+      <td>-5.3988</td>
+      <td>-2.2625</td>
+      <td>-1.1342</td>
     </tr>
     <tr>
       <th>INC</th>
-      <td>-5.399</td>
+      <td>-5.3988</td>
       <td>0.2693</td>
-      <td>0.05863</td>
-      <td>-0.01377</td>
+      <td>0.0586</td>
+      <td>-0.0138</td>
     </tr>
     <tr>
       <th>CRIME</th>
-      <td>-2.262</td>
-      <td>0.05863</td>
+      <td>-2.2625</td>
+      <td>0.0586</td>
       <td>0.0324</td>
-      <td>0.007286</td>
+      <td>0.0073</td>
     </tr>
     <tr>
       <th>W_HOVAL</th>
-      <td>-1.134</td>
-      <td>-0.01377</td>
-      <td>0.007286</td>
-      <td>0.02787</td>
+      <td>-1.1342</td>
+      <td>-0.0138</td>
+      <td>0.0073</td>
+      <td>0.0279</td>
     </tr>
   </tbody>
 </table>
@@ -1177,7 +1210,9 @@ is a list of <code class="docutils literal notranslate"><span class="pre">(stati
 <p><code class="docutils literal notranslate"><span class="pre">output</span></code> is the same table as a DataFrame, ready to filter, join or export:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">lag</span><span class="o">.</span><span class="n">output</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">out</span> <span class="o">=</span> <span class="n">lag</span><span class="o">.</span><span class="n">output</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"var_names"</span><span class="p">)</span>
+<span class="n">out</span> <span class="o">=</span> <span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="s2">"coefficients"</span><span class="p">,</span> <span class="s2">"std_err"</span><span class="p">),</span> <span class="s2">"zt_stat"</span><span class="p">,</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">with_p</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="s2">"prob"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1200,41 +1235,43 @@ is a list of <code class="docutils literal notranslate"><span class="pre">(stati
   <thead>
     <tr style="text-align: right;">
       <th></th>
-      <th>var_names</th>
       <th>coefficients</th>
       <th>std_err</th>
       <th>zt_stat</th>
       <th>prob</th>
     </tr>
+    <tr>
+      <th>var_names</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
   </thead>
   <tbody>
     <tr>
-      <th>0</th>
-      <td>CONSTANT</td>
-      <td>39.67</td>
-      <td>14.32</td>
+      <th>CONSTANT</th>
+      <td>39.6683</td>
+      <td>14.3249</td>
       <td>2.769</td>
       <td>0.00562</td>
     </tr>
     <tr>
-      <th>1</th>
-      <td>INC</td>
+      <th>INC</th>
       <td>0.5793</td>
       <td>0.5189</td>
       <td>1.116</td>
       <td>0.2643</td>
     </tr>
     <tr>
-      <th>2</th>
-      <td>CRIME</td>
+      <th>CRIME</th>
       <td>-0.4635</td>
-      <td>0.18</td>
+      <td>0.1800</td>
       <td>-2.575</td>
       <td>0.01002</td>
     </tr>
     <tr>
-      <th>3</th>
-      <td>W_HOVAL</td>
+      <th>W_HOVAL</th>
       <td>0.1748</td>
       <td>0.1669</td>
       <td>1.047</td>
@@ -1247,7 +1284,7 @@ is a list of <code class="docutils literal notranslate"><span class="pre">(stati
 <h2 id="fit-statistics">Fit statistics<a class="headerlink" href="#fit-statistics" title="Link to this heading">¶</a></h2>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
     <span class="p">{</span>
         <span class="n">label</span><span class="p">:</span> <span class="p">{</span>
             <span class="s2">"log-likelihood"</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">logll</span><span class="p">,</span>
@@ -1258,7 +1295,7 @@ is a list of <code class="docutils literal notranslate"><span class="pre">(stati
         <span class="p">}</span>
         <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">m</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"ML_Lag"</span><span class="p">:</span> <span class="n">lag</span><span class="p">,</span> <span class="s2">"ML_Error"</span><span class="p">:</span> <span class="n">err</span><span class="p">}</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
     <span class="p">}</span>
-<span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="p">))</span>
 </code></pre></div>
 </div>
 </div>
@@ -1288,18 +1325,18 @@ is a list of <code class="docutils literal notranslate"><span class="pre">(stati
   <tbody>
     <tr>
       <th>log-likelihood</th>
-      <td>-200.9</td>
-      <td>-199.8</td>
+      <td>-200.8802</td>
+      <td>-199.7687</td>
     </tr>
     <tr>
       <th>AIC</th>
-      <td>409.8</td>
-      <td>405.5</td>
+      <td>409.7605</td>
+      <td>405.5374</td>
     </tr>
     <tr>
       <th>Schwarz</th>
-      <td>417.3</td>
-      <td>411.2</td>
+      <td>417.3278</td>
+      <td>411.2129</td>
     </tr>
     <tr>
       <th>pseudo R-squared</th>
@@ -1308,8 +1345,8 @@ is a list of <code class="docutils literal notranslate"><span class="pre">(stati
     </tr>
     <tr>
       <th>sigma squared</th>
-      <td>211.5</td>
-      <td>197.3</td>
+      <td>211.5317</td>
+      <td>197.3144</td>
     </tr>
   </tbody>
 </table>
@@ -1329,7 +1366,8 @@ spatially filtered residuals <code class="docutils literal notranslate"><span cl
      <span class="s2">"e_filtered"</span><span class="p">:</span> <span class="n">err</span><span class="o">.</span><span class="n">e_filtered</span><span class="o">.</span><span class="n">ravel</span><span class="p">()},</span>
     <span class="n">index</span><span class="o">=</span><span class="n">gdf</span><span class="o">.</span><span class="n">index</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="n">resid</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span><span class="o">.</span><span class="n">loc</span><span class="p">[[</span><span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"std"</span><span class="p">,</span> <span class="s2">"min"</span><span class="p">,</span> <span class="s2">"max"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">summary</span> <span class="o">=</span> <span class="n">resid</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span><span class="o">.</span><span class="n">loc</span><span class="p">[[</span><span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"std"</span><span class="p">,</span> <span class="s2">"min"</span><span class="p">,</span> <span class="s2">"max"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.0</span>  <span class="c1"># -0.0 -&gt; 0.0</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">summary</span><span class="p">,</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1361,31 +1399,31 @@ spatially filtered residuals <code class="docutils literal notranslate"><span cl
   <tbody>
     <tr>
       <th>mean</th>
-      <td>-0</td>
-      <td>38.44</td>
+      <td>0.000</td>
+      <td>38.436</td>
       <td>-0.029</td>
-      <td>-0</td>
+      <td>0.000</td>
     </tr>
     <tr>
       <th>std</th>
-      <td>14.7</td>
-      <td>11.04</td>
-      <td>15.13</td>
-      <td>14.19</td>
+      <td>14.695</td>
+      <td>11.044</td>
+      <td>15.126</td>
+      <td>14.192</td>
     </tr>
     <tr>
       <th>min</th>
-      <td>-16.3</td>
-      <td>19.22</td>
-      <td>-18.16</td>
-      <td>-17.24</td>
+      <td>-16.297</td>
+      <td>19.220</td>
+      <td>-18.163</td>
+      <td>-17.240</td>
     </tr>
     <tr>
       <th>max</th>
-      <td>55.61</td>
-      <td>65.53</td>
-      <td>56.67</td>
-      <td>55.89</td>
+      <td>55.607</td>
+      <td>65.535</td>
+      <td>56.669</td>
+      <td>55.888</td>
     </tr>
   </tbody>
 </table>
@@ -1612,7 +1650,7 @@ evaluations.</p>
 <span class="n">fit</span> <span class="o">=</span> <span class="n">cheb</span><span class="o">.</span><span class="n">torch_fit</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"spatial = </span><span class="si">{</span><span class="n">fit</span><span class="o">.</span><span class="n">spatial</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">   (rho = </span><span class="si">{</span><span class="n">cheb</span><span class="o">.</span><span class="n">rho</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"method = </span><span class="si">{</span><span class="n">fit</span><span class="o">.</span><span class="n">method</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"log-determinant bound = </span><span class="si">{</span><span class="n">fit</span><span class="o">.</span><span class="n">logdet_error_bound</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"log-determinant bound = </span><span class="si">{</span><span class="n">fit</span><span class="o">.</span><span class="n">logdet_error_bound</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"likelihood evaluations = </span><span class="si">{</span><span class="n">fit</span><span class="o">.</span><span class="n">nfev</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
@@ -1620,7 +1658,7 @@ evaluations.</p>
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>spatial = 0.17476   (rho = 0.17476)
 method = cheb
-log-determinant bound = 1.80e-128
+log-determinant bound = 1.8e-128
 likelihood evaluations = 10
 </code></pre></div>
 </div>

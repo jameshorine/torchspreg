@@ -61,17 +61,23 @@ def table(header, rows):
     return "\n".join(lines)
 
 
-def s(t):
-    return f"{t:.2f} s" if t < 10 else f"{t:.1f} s"
+def dec(values, base=2):
+    """One column's decimal count: ``base``, widened so its smallest value keeps 2 digits."""
+    nz = [abs(v) for v in values if v]
+    return max(base, 1 - int(np.floor(np.log10(min(nz))))) if nz else base
+
+
+def s(t, d=2):
+    return f"{t:,.{d}f} s"
 
 
 def gib(m):
     return f"{m:.2f} GiB"
 
 
-def num(t):
+def num(t, d=2):
     """A table value without its unit (the unit goes in the caption)."""
-    return f"{t:.2f}" if t < 10 else f"{t:.1f}"
+    return f"{t:,.{d}f}"
 ```
 
 (results-scaling)=
@@ -106,15 +112,17 @@ ns = sorted({r["n"] for r in sc["results"] if r["k"] == 2})
 NAMES = ['spreg `"LU"`', '`"lu"`, CPU', '`"cheb"`, CPU', '`"cheb"`, MPS']
 
 
-def cell(r, key):
+def value(r, key):
     if r is None or "skipped" in r:
-        return "—"
-    return num(r["stats"]["median"] if key == "time" else r["peak_memory_gib"])
+        return None
+    return r["stats"]["median"] if key == "time" else r["peak_memory_gib"]
 
 
 def rows_for(key):
-    return [[name, *(cell(res.get(("lag", n, 2, lab)), key) for n in ns)]
-            for name, lab in zip(NAMES, LABELS, strict=True)]
+    grid = [[value(res.get(("lag", n, 2, lab)), key) for n in ns] for lab in LABELS]
+    ds = [dec([v for v in col if v is not None]) for col in zip(*grid, strict=True)]
+    return [[name, *("—" if v is None else num(v, d) for v, d in zip(vals, ds, strict=True))]
+            for name, vals in zip(NAMES, grid, strict=True)]
 
 
 head = ["method", *(f"n = {n:,}" for n in ns)]
@@ -178,6 +186,8 @@ ORDER = ["spreg LU", "lu cpu", "cheb cpu", "cheb mps", "mc cpu", "mc mps"]
 
 def ca_table(rec):
     by = {(r["model"], r["label"]): r for r in rec["results"] if "skipped" not in r}
+    times = [r[k] for r in by.values() for k in ("total_s", "warm_total_s") if r.get(k)]
+    d = dec(times)  # one decimal count for every time in the column
     rows = []
     for lab in ORDER:
         if ("error", lab) not in by:
@@ -188,15 +198,15 @@ def ca_table(rec):
 
         def t(r):
             w = r.get("warm_total_s")
-            return s(r["total_s"]) + (f" ({w:.2f} warm)" if dev == "MPS" else "")
+            return s(r["total_s"], d) + (f" ({w:.{d}f} warm)" if dev == "MPS" else "")
 
         if lab == "lu cpu":
             diff, ll = "reference", "reference"
         else:
-            d = max(r[k] for r in (e, g) for k in ("d_spatial_in_se", "max_d_beta_in_se"))
-            diff = f"{d:.4f} SE"
+            dmax = max(r[k] for r in (e, g) for k in ("d_spatial_in_se", "max_d_beta_in_se"))
+            diff = f"{dmax:.1e} SE"
             dll = [r["logll"] - by[r["model"], "lu cpu"]["logll"] for r in (e, g)]
-            ll = " / ".join("0.00" if abs(x) < 0.005 else f"{x:+.2f}" for x in dll)
+            ll = " / ".join(f"{x:+.1e}" for x in dll)
         rows.append([method, dev, f"{t(e)} / {t(g)}",
                      f"{e['peak_memory_gib']:.2f} / {g['peak_memory_gib']:.2f}", diff, ll])
     return table(["method", "device", "time, error / lag", "peak memory (GiB), error / lag",
@@ -259,18 +269,25 @@ get = {(id(rec), m, lab): b.get((m, lab)) for rec, b in zip(rs, by_rec, strict=T
 
 def val(rec, m, lab, field):
     r = get[id(rec), m, lab]
-    return "—" if r is None else num(r[field])
+    return None if r is None else r[field]
+
+
+def rows_of(spec):
+    """Table rows from (name, label, field), one decimal count per column."""
+    grid = [[val(rec, m, lab, field) for rec, m in cols] for _, lab, field in spec]
+    ds = [dec([v for v in col if v is not None]) for col in zip(*grid, strict=True)]
+    return [[name, *("—" if v is None else num(v, d) for v, d in zip(vals, ds, strict=True))]
+            for (name, _, _), vals in zip(spec, grid, strict=True)]
 
 
 head = ["method", *(f"n = {rec['design']['n']:,}, {m}" for rec, m in cols)]
-time_rows = [
-    ['`"cheb"`, CPU', *(val(rec, m, "cheb cpu", "total_s") for rec, m in cols)],
-    ['`"cheb"`, MPS', *(val(rec, m, "cheb mps", "total_s") for rec, m in cols)],
-    ['`"cheb"`, MPS, warm', *(val(rec, m, "cheb mps", "warm_total_s") for rec, m in cols)],
-    ['spreg `"LU"`', *(val(rec, m, "spreg LU", "total_s") for rec, m in cols)]]
-mem_rows = [[name, *(val(rec, m, lab, "peak_memory_gib") for rec, m in cols)]
-            for name, lab in (('`"cheb"`, CPU', "cheb cpu"), ('`"cheb"`, MPS', "cheb mps"),
-                              ('spreg `"LU"`', "spreg LU"))]
+time_rows = rows_of([('`"cheb"`, CPU', "cheb cpu", "total_s"),
+                     ('`"cheb"`, MPS', "cheb mps", "total_s"),
+                     ('`"cheb"`, MPS, warm', "cheb mps", "warm_total_s"),
+                     ('spreg `"LU"`', "spreg LU", "total_s")])
+mem_rows = rows_of([('`"cheb"`, CPU', "cheb cpu", "peak_memory_gib"),
+                    ('`"cheb"`, MPS', "cheb mps", "peak_memory_gib"),
+                    ('spreg `"LU"`', "spreg LU", "peak_memory_gib")])
 for rec, by in zip(rs, by_rec, strict=True):
     for m in ("lag", "error"):
         cpu, mps = by[m, "cheb cpu"], by[m, "cheb mps"]
@@ -316,9 +333,13 @@ accuracy.
 
 LABS = ["full cpu", "ord cpu", "lu cpu", "cheb cpu", "mc cpu", "cheb mps", "spreg LU"]
 by = {(r["n"], r["label"]): r for r in tr["results"] if r["model"] == "lag"}
+ns = sorted({r["n"] for r in tr["results"]})
+d_lab = {lab: dec([by[n, lab]["stats"]["median"] for n in ns
+                   if "skipped" not in by[n, lab]]) for lab in LABS}
 rows = []
-for n in sorted({r["n"] for r in tr["results"]}):
-    rows.append([f"{n:,}", *("—" if "skipped" in by[n, lab] else s(by[n, lab]["stats"]["median"])
+for n in ns:
+    rows.append([f"{n:,}", *("—" if "skipped" in by[n, lab]
+                             else s(by[n, lab]["stats"]["median"], d_lab[lab])
                              for lab in LABS)])
 head = ["n", *(f'`"{lab.split()[0]}"`, {lab.split()[1].upper()}' for lab in LABS[:-1]),
         'spreg `"LU"`']
@@ -342,19 +363,20 @@ recorded([PN], f"{pn['design']['timing']}, a laptop")
 ```{code-cell} ipython3
 :tags: [remove-input]
 
-def ms(t):
-    return f"{1e3 * t:.1f} ms" if t < 0.1 else s(t)
-
-
-rows = [[f"`{r['model']}`", ms(r["torchspreg"]["stats"]["median"]),
-         ms(r["spreg"]["stats"]["median"]),
-         f"{r['spreg']['stats']['median'] / r['torchspreg']['stats']['median']:.1f}×"]
-        for r in pn["results"]]
+med_ms = {lib: [1e3 * r[lib]["stats"]["median"] for r in pn["results"]]
+          for lib in ("torchspreg", "spreg")}
+d_ms = {lib: dec(v, base=1) for lib, v in med_ms.items()}
+d_ratio = dec([sp_t / t for t, sp_t in zip(med_ms["torchspreg"], med_ms["spreg"],
+                                            strict=True)], base=1)
+rows = [[f"`{r['model']}`", num(t, d_ms["torchspreg"]), num(sp_t, d_ms["spreg"]),
+         f"{sp_t / t:.{d_ratio}f}×"]
+        for r, t, sp_t in zip(pn["results"], med_ms["torchspreg"], med_ms["spreg"],
+                              strict=True)]
 worst, where = max((v, f"`{r['model']}` {k}") for r in pn["results"]
                    for k, v in r["max_rel_diff"].items())
 Markdown(
     f"{pn['design']['data']}; {pn['design']['model']}; {pn['design']['weights']}. "
-    "Median time:\n\n"
+    "Median time (ms):\n\n"
     + table(["model", "torchspreg", "spreg", "spreg / torchspreg"], rows)
     + "\n\n* Largest relative difference from spreg in estimates, standard errors and "
     f"log-likelihood: {worst:.1e} ({where}); "
@@ -370,8 +392,8 @@ Markdown(
 
 ML = "spatial-ml-devices-apple-m2.json"
 ml = load(ML)
-recorded([ML], f"{ml['design']['epochs']} epochs, median per epoch over the last "
-         f"{ml['design']['timed_epochs']}, a laptop")
+recorded([ML], f"{ml['design']['epochs']:,} epochs, median per epoch over the last "
+         f"{ml['design']['timed_epochs']:,}, a laptop")
 ```
 
 The {doc}`spatial ML tutorial's <../user-guide/tutorial-spatial-ml>` part 2
@@ -381,12 +403,15 @@ model, with `method="cheb"`.
 :tags: [remove-input]
 
 d = ml["design"]
-rows = [[f"{r['n']:,}", r["device"].upper(), r["dtype"], s(r["setup_s"]),
-         f"{1e3 * r['epoch_median_s']:.2f}", s(r["total_s"]), gib(r["peak_memory_gib"])]
+d_setup = dec([r["setup_s"] for r in ml["results"]])
+d_total = dec([r["total_s"] for r in ml["results"]])
+rows = [[f"{r['n']:,}", r["device"].upper(), r["dtype"], s(r["setup_s"], d_setup),
+         f"{1e3 * r['epoch_median_s']:,.2f}", s(r["total_s"], d_total),
+         gib(r["peak_memory_gib"])]
         for r in ml["results"]]
 Markdown(f"{d['model']}; {d['weights']}; f(x) = {d['f']}.\n\n"
          + table(["n", "device", "dtype", "setup", "ms / epoch (median)",
-                 f"total, {d['epochs']} epochs", "peak memory"], rows))
+                 f"total, {d['epochs']:,} epochs", "peak memory"], rows))
 ```
 
 (results-cuda-t4)=
@@ -441,9 +466,14 @@ def worst(method, ref):
             " and ".join(sorted({r["n"] for r in rows}, key=val)))
 
 
+def within(x):
+    """'within x' at 3 decimals; a stored 0 (rounded at 3 decimals) is 'below 0.0005'."""
+    return "below 0.0005" if x == 0 else f"within {x:.3f}"
+
+
 precision_rows = [
     [f"`{m}`, float32 and float64, against `{ref}` on the CPU in float64",
-     "within {:.3f} s.e. (n = {}; lag and error)".format(*worst(m, ref))]
+     "{} s.e. (n = {}; lag and error)".format(within(worst(m, ref)[0]), worst(m, ref)[1])]
     for m in ("cheb", "mc") for ref in ("lu", "cheb")
 ]
 impacts = max(float(r["value"].split()[-1]) for r in nn

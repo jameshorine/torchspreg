@@ -21,7 +21,7 @@
     
     
       
-        <title>Quick start: a drop-in for spreg - torchspreg 0.1.5.dev50</title>
+        <title>Quick start: a drop-in for spreg - torchspreg 0.1.5.dev55</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.5.dev50" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev50" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev55" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev55" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.5.dev50
+            torchspreg 0.1.5.dev55
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.5.dev50" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev50" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev55" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev55" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.5.dev50
+    torchspreg 0.1.5.dev55
   </label>
   
     <div class="md-nav__source">
@@ -902,6 +902,10 @@
   
 
 <h1 id="quick-start-a-drop-in-for-spreg">Quick start: a drop-in for spreg<a class="headerlink" href="#quick-start-a-drop-in-for-spreg" title="Link to this heading">¶</a></h1>
+<div class="note admonition">
+<p class="admonition-title">Note</p>
+<p>This page also runs spreg, which is optional: <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;torchspreg[spreg]&quot;</span></code> (<a class="reference internal" href="../installation.html"><span class="doc">Installation</span></a>).</p>
+</div>
 <p><code class="docutils literal notranslate"><span class="pre">torchspreg.ML_Lag</span></code> and <code class="docutils literal notranslate"><span class="pre">torchspreg.ML_Error</span></code> take the same arguments as their
 <code class="docutils literal notranslate"><span class="pre">spreg</span></code> counterparts and expose the same attributes and summary. With the exact
 <a class="reference internal" href="../glossary.html#term-log-determinant" title="log-determinant (glossary term)"><span class="xref std std-term">log-determinant</span></a> methods (<code class="docutils literal notranslate"><span class="pre">&quot;full&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;ord&quot;</span></code>) they reproduce spreg.</p>
@@ -994,11 +998,11 @@ Impacts computed using the 'simple' method.
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="k">with</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">redirect_stdout</span><span class="p">(</span><span class="n">io</span><span class="o">.</span><span class="n">StringIO</span><span class="p">()):</span>  <span class="c1"># spreg prints its class name</span>
     <span class="n">ref</span> <span class="o">=</span> <span class="n">spreg</span><span class="o">.</span><span class="n">ML_Lag</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="o">.</span><span class="n">to_W</span><span class="p">(),</span> <span class="o">**</span><span class="n">names</span><span class="p">)</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
     <span class="p">{</span><span class="s2">"spreg"</span><span class="p">:</span> <span class="n">ref</span><span class="o">.</span><span class="n">betas</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="s2">"torchspreg"</span><span class="p">:</span> <span class="n">lag</span><span class="o">.</span><span class="n">betas</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span>
      <span class="s2">"spreg se"</span><span class="p">:</span> <span class="n">ref</span><span class="o">.</span><span class="n">std_err</span><span class="p">,</span> <span class="s2">"torchspreg se"</span><span class="p">:</span> <span class="n">lag</span><span class="o">.</span><span class="n">std_err</span><span class="p">},</span>
     <span class="n">index</span><span class="o">=</span><span class="n">lag</span><span class="o">.</span><span class="n">name_x</span><span class="p">,</span>
-<span class="p">)</span>
+<span class="p">))</span>
 </code></pre></div>
 </div>
 </div>
@@ -1030,10 +1034,10 @@ Impacts computed using the 'simple' method.
   <tbody>
     <tr>
       <th>CONSTANT</th>
-      <td>39.67</td>
-      <td>39.67</td>
-      <td>14.32</td>
-      <td>14.32</td>
+      <td>39.6683</td>
+      <td>39.6683</td>
+      <td>14.3249</td>
+      <td>14.3249</td>
     </tr>
     <tr>
       <th>INC</th>
@@ -1046,8 +1050,8 @@ Impacts computed using the 'simple' method.
       <th>CRIME</th>
       <td>-0.4635</td>
       <td>-0.4635</td>
-      <td>0.18</td>
-      <td>0.18</td>
+      <td>0.1800</td>
+      <td>0.1800</td>
     </tr>
     <tr>
       <th>W_HOVAL</th>
@@ -1066,17 +1070,50 @@ Impacts computed using the 'simple' method.
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">err</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">ML_Error</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="o">**</span><span class="n">names</span><span class="p">)</span>
 <span class="k">with</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">redirect_stdout</span><span class="p">(</span><span class="n">io</span><span class="o">.</span><span class="n">StringIO</span><span class="p">()):</span>
     <span class="n">ref_err</span> <span class="o">=</span> <span class="n">spreg</span><span class="o">.</span><span class="n">ML_Error</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="o">.</span><span class="n">to_W</span><span class="p">(),</span> <span class="o">**</span><span class="n">names</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"lambda: torchspreg </span><span class="si">{</span><span class="n">err</span><span class="o">.</span><span class="n">lam</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">   spreg </span><span class="si">{</span><span class="n">ref_err</span><span class="o">.</span><span class="n">lam</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"logll:  torchspreg </span><span class="si">{</span><span class="n">err</span><span class="o">.</span><span class="n">logll</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">   spreg </span><span class="si">{</span><span class="n">ref_err</span><span class="o">.</span><span class="n">logll</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+    <span class="p">{</span><span class="s2">"torchspreg"</span><span class="p">:</span> <span class="p">[</span><span class="n">err</span><span class="o">.</span><span class="n">lam</span><span class="p">,</span> <span class="n">err</span><span class="o">.</span><span class="n">logll</span><span class="p">],</span> <span class="s2">"spreg"</span><span class="p">:</span> <span class="p">[</span><span class="n">ref_err</span><span class="o">.</span><span class="n">lam</span><span class="p">,</span> <span class="n">ref_err</span><span class="o">.</span><span class="n">logll</span><span class="p">]},</span>
+    <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"lambda"</span><span class="p">,</span> <span class="s2">"log-likelihood"</span><span class="p">],</span>
+<span class="p">),</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>lambda: torchspreg 0.357823   spreg 0.357823
-logll:  torchspreg -199.768699   spreg -199.768699
-</code></pre></div>
-</div>
-</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>torchspreg</th>
+      <th>spreg</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>lambda</th>
+      <td>0.357823</td>
+      <td>0.357823</td>
+    </tr>
+    <tr>
+      <th>log-likelihood</th>
+      <td>-199.768699</td>
+      <td>-199.768699</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
 </div>
 <h2 id="matrix-free-methods">Matrix-free methods<a class="headerlink" href="#matrix-free-methods" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">method=&quot;cheb&quot;</span></code> replaces the exact log-determinant with a <a class="reference internal" href="../glossary.html#term-Chebyshev-log-determinant" title="Chebyshev log-determinant (glossary term)"><span class="xref std std-term">Chebyshev</span></a> expansion
@@ -1086,13 +1123,13 @@ indistinguishable from the exact one:</p>
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">cheb</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">ML_Lag</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"cheb"</span><span class="p">,</span> <span class="o">**</span><span class="n">names</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"rho: full </span><span class="si">{</span><span class="n">lag</span><span class="o">.</span><span class="n">rho</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">   cheb </span><span class="si">{</span><span class="n">cheb</span><span class="o">.</span><span class="n">rho</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"truncation bound at the estimate:"</span><span class="p">,</span> <span class="n">cheb</span><span class="o">.</span><span class="n">torch_fit</span><span class="o">.</span><span class="n">logdet_error_bound</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"truncation bound at the estimate: </span><span class="si">{</span><span class="n">cheb</span><span class="o">.</span><span class="n">torch_fit</span><span class="o">.</span><span class="n">logdet_error_bound</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>rho: full 0.17485   cheb 0.17476
-truncation bound at the estimate: 1.799668099219147e-128
+truncation bound at the estimate: 1.8e-128
 </code></pre></div>
 </div>
 </div>

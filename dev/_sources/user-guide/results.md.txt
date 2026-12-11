@@ -52,8 +52,8 @@ is also stored on its own: `rho` for lag models, `lam` for
 {class}`~torchspreg.ML_Error`.
 
 ```{code-cell} ipython3
-coef = pd.Series(lag.betas.ravel(), index=lag.name_x)
-coef
+coef = pd.DataFrame({"betas": lag.betas.ravel()}, index=lag.name_x)
+figstyle.fixed(coef)
 ```
 
 ```{code-cell} ipython3
@@ -69,11 +69,11 @@ is a list of `(statistic, p-value)` tuples:
 ```{code-cell} ipython3
 tests = pd.DataFrame(lag.z_stat, columns=["z", "p-value"], index=lag.name_x)
 tests.insert(0, "std_err", lag.std_err)
-tests
+figstyle.with_p(figstyle.fixed(figstyle.fixed(tests, "std_err"), "z", decimals=3), "p-value")
 ```
 
 ```{code-cell} ipython3
-pd.DataFrame(lag.vm, index=lag.name_x, columns=lag.name_x)
+figstyle.fixed(pd.DataFrame(lag.vm, index=lag.name_x, columns=lag.name_x))
 ```
 
 ## The coefficient table
@@ -81,13 +81,15 @@ pd.DataFrame(lag.vm, index=lag.name_x, columns=lag.name_x)
 `output` is the same table as a DataFrame, ready to filter, join or export:
 
 ```{code-cell} ipython3
-lag.output
+out = lag.output.set_index("var_names")
+out = figstyle.fixed(figstyle.fixed(out, "coefficients", "std_err"), "zt_stat", decimals=3)
+figstyle.with_p(out, "prob")
 ```
 
 ## Fit statistics
 
 ```{code-cell} ipython3
-pd.DataFrame(
+figstyle.fixed(pd.DataFrame(
     {
         label: {
             "log-likelihood": m.logll,
@@ -98,7 +100,7 @@ pd.DataFrame(
         }
         for label, m in {"ML_Lag": lag, "ML_Error": err}.items()
     }
-).round(4)
+))
 ```
 
 `sig2` is a float in {class}`~torchspreg.ML_Lag` and a `(1, 1)` array in
@@ -117,7 +119,8 @@ resid = pd.DataFrame(
      "e_filtered": err.e_filtered.ravel()},
     index=gdf.index,
 )
-resid.describe().loc[["mean", "std", "min", "max"]].round(3)
+summary = resid.describe().loc[["mean", "std", "min", "max"]].round(3) + 0.0  # -0.0 -> 0.0
+figstyle.fixed(summary, decimals=3)
 ```
 
 ```{code-cell} ipython3
@@ -229,7 +232,7 @@ cheb = torchspreg.ML_Lag(y, x, w, method="cheb", **names)
 fit = cheb.torch_fit
 print(f"spatial = {fit.spatial:.5f}   (rho = {cheb.rho:.5f})")
 print(f"method = {fit.method}")
-print(f"log-determinant bound = {fit.logdet_error_bound:.2e}")
+print(f"log-determinant bound = {fit.logdet_error_bound:.1e}")
 print(f"likelihood evaluations = {fit.nfev}")
 ```
 

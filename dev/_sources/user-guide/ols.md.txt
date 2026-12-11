@@ -14,6 +14,10 @@ guide:
 
 # OLS with spatial diagnostics
 
+:::{note}
+This page also runs spreg, which is optional: `pip install "torchspreg[spreg]"` ({doc}`../installation`).
+:::
+
 `torchspreg.OLS` is `spreg.OLS`: same arguments, attributes and report. The
 spatial diagnostics are {term}`matrix-free`, so they also run on a {term}`raster` with
 millions of cells.
@@ -79,8 +83,9 @@ with contextlib.redirect_stdout(io.StringIO()), warnings.catch_warnings():
     warnings.simplefilter("ignore")  # spreg's condition number warns on complex eigenvalues
     ref = spreg.OLS(y.to_numpy(), x.to_numpy(), w.to_W(), spat_diag=True)
 tests = ["lm_error", "lm_lag", "rlm_error", "rlm_lag", "lm_sarma"]
-pd.DataFrame({"torchspreg": [getattr(reg, t)[0] for t in tests],
-              "spreg": [getattr(ref, t)[0] for t in tests]}, index=tests)
+figstyle.fixed(pd.DataFrame({"torchspreg": [getattr(reg, t)[0] for t in tests],
+                            "spreg": [getattr(ref, t)[0] for t in tests]}, index=tests),
+               decimals=3)
 ```
 
 ## Robust standard errors
@@ -93,8 +98,8 @@ a unit diagonal:
 gwk = Graph.build_kernel(gdf.centroid, kernel="triangular", k=5).assign_self_weight(1)
 white = torchspreg.OLS(y, x, robust="white")
 hac = torchspreg.OLS(y, x, robust="hac", gwk=gwk)
-pd.DataFrame({"OLS": reg.std_err, "White": white.std_err, "HAC": hac.std_err},
-             index=reg.name_x).round(4)
+figstyle.fixed(pd.DataFrame({"OLS": reg.std_err, "White": white.std_err, "HAC": hac.std_err},
+                            index=reg.name_x))
 ```
 
 The three fits share their estimates and differ only in interval width, here
@@ -123,8 +128,9 @@ big = torchspreg.OLS(ys.numpy(), xs.numpy(), op, spat_diag=True, moran=True)
 print(f"n = {op.n:,} in {time.perf_counter() - t0:.2f} s")
 lm_names = {"lm_error": "LM error", "lm_lag": "LM lag", "rlm_error": "robust LM error",
             "rlm_lag": "robust LM lag", "lm_sarma": "LM SARMA"}
-figstyle.with_p(pd.DataFrame([getattr(big, t) for t in tests],
-                             index=[lm_names[t] for t in tests], columns=["statistic", "p"]))
+lm = pd.DataFrame([getattr(big, t) for t in tests],
+                  index=[lm_names[t] for t in tests], columns=["statistic", "p"])
+figstyle.with_p(figstyle.fixed(lm, "statistic", decimals=2))
 ```
 
 The robust tests pick the true model: error, not lag.

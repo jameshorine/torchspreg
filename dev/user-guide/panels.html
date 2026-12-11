@@ -21,7 +21,7 @@
     
     
       
-        <title>Spatial panels - torchspreg 0.1.5.dev50</title>
+        <title>Spatial panels - torchspreg 0.1.5.dev55</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.5.dev50" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev50" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev55" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev55" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.5.dev50
+            torchspreg 0.1.5.dev55
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.5.dev50" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev50" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev55" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev55" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.5.dev50
+    torchspreg 0.1.5.dev55
   </label>
   
     <div class="md-nav__source">
@@ -1353,6 +1353,10 @@
   
 
 <h1 id="spatial-panels">Spatial panels<a class="headerlink" href="#spatial-panels" title="Link to this heading">¶</a></h1>
+<div class="note admonition">
+<p class="admonition-title">Note</p>
+<p>This page also runs spreg, which is optional: <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;torchspreg[spreg]&quot;</span></code> (<a class="reference internal" href="../installation.html"><span class="doc">Installation</span></a>).</p>
+</div>
 <p>A balanced panel observes <span class="math notranslate nohighlight">\(N\)</span> units over <span class="math notranslate nohighlight">\(T\)</span> periods. torchspreg stacks it
 period by period (time-major), as spreg does, so the panel weights are
 <span class="math notranslate nohighlight">\(I_T \otimes W\)</span>. <a class="reference internal" href="../generated/torchspreg.PanelOperator.html#torchspreg.PanelOperator" title="torchspreg.PanelOperator (Python class) — Bases: WeightsOperator"><code class="xref py py-class docutils literal notranslate"><span class="pre">PanelOperator</span></code></a> applies them to <span class="math notranslate nohighlight">\((N, T)\)</span>
@@ -1585,10 +1589,10 @@ autocorrelation.</p>
     <span class="n">ref_fe</span> <span class="o">=</span> <span class="n">spreg</span><span class="o">.</span><span class="n">PanelFE</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="o">.</span><span class="n">to_W</span><span class="p">(),</span> <span class="n">time_effects</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">ref_re</span> <span class="o">=</span> <span class="n">spreg</span><span class="o">.</span><span class="n">PanelRE</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="o">.</span><span class="n">to_W</span><span class="p">(),</span> <span class="n">spat_diag</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="n">rows</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"FE </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">fe</span><span class="o">.</span><span class="n">name_x</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"RE </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">re</span><span class="o">.</span><span class="n">name_x</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"Hausman"</span><span class="p">]</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
     <span class="s2">"torchspreg"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="n">fe</span><span class="o">.</span><span class="n">betas</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">re</span><span class="o">.</span><span class="n">betas</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">re</span><span class="o">.</span><span class="n">hausman_stat</span><span class="p">],</span>
     <span class="s2">"spreg"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="n">ref_fe</span><span class="o">.</span><span class="n">betas</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">ref_re</span><span class="o">.</span><span class="n">betas</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">ref_re</span><span class="o">.</span><span class="n">hausman_stat</span><span class="p">],</span>
-<span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="n">rows</span><span class="p">)</span>
+<span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="n">rows</span><span class="p">),</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1623,8 +1627,8 @@ autocorrelation.</p>
     </tr>
     <tr>
       <th>FE PS</th>
-      <td>-7.763</td>
-      <td>-7.763</td>
+      <td>-7.7632</td>
+      <td>-7.7632</td>
     </tr>
     <tr>
       <th>FE time_2</th>
@@ -1638,23 +1642,23 @@ autocorrelation.</p>
     </tr>
     <tr>
       <th>RE CONSTANT</th>
-      <td>7.574</td>
-      <td>7.574</td>
+      <td>7.5743</td>
+      <td>7.5743</td>
     </tr>
     <tr>
       <th>RE RD</th>
-      <td>4.467</td>
-      <td>4.467</td>
+      <td>4.4670</td>
+      <td>4.4670</td>
     </tr>
     <tr>
       <th>RE PS</th>
-      <td>1.101</td>
-      <td>1.101</td>
+      <td>1.1006</td>
+      <td>1.1006</td>
     </tr>
     <tr>
       <th>Hausman</th>
-      <td>107.8</td>
-      <td>107.8</td>
+      <td>107.7615</td>
+      <td>107.7615</td>
     </tr>
   </tbody>
 </table>
@@ -1705,7 +1709,8 @@ correlation <span class="bibtex-citation" id="id9">[<a class="reference internal
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">pooled</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">PooledOLS</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">spat_diag</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="n">bsk</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">BSK_tests</span><span class="p">(</span><span class="n">pooled</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span>  <span class="c1"># refits RE and the spatial error model as needed</span>
-<span class="n">figstyle</span><span class="o">.</span><span class="n">with_p</span><span class="p">(</span><span class="n">bsk</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Test"</span><span class="p">)</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span> <span class="s2">"p-value"</span><span class="p">)</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">figstyle</span><span class="o">.</span><span class="n">with_p</span><span class="p">(</span><span class="n">bsk</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Test"</span><span class="p">)</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span> <span class="s2">"p-value"</span><span class="p">),</span>
+               <span class="s2">"Statistic"</span><span class="p">,</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1736,25 +1741,25 @@ correlation <span class="bibtex-citation" id="id9">[<a class="reference internal
   <tbody>
     <tr>
       <th>LM Marginal RE (LM1)</th>
-      <td>13.53</td>
+      <td>13.527</td>
       <td>1</td>
       <td>&lt; 1e-16</td>
     </tr>
     <tr>
       <th>LM Marginal Spatial (LM2)</th>
-      <td>19.99</td>
+      <td>19.991</td>
       <td>1</td>
       <td>&lt; 1e-16</td>
     </tr>
     <tr>
       <th>LM Joint (LMJ)</th>
-      <td>582.6</td>
+      <td>582.610</td>
       <td>2</td>
       <td>&lt; 1e-16</td>
     </tr>
     <tr>
       <th>LM Conditional Spatial</th>
-      <td>11.84</td>
+      <td>11.836</td>
       <td>1</td>
       <td>&lt; 1e-16</td>
     </tr>
@@ -1879,10 +1884,11 @@ matrices. <a class="reference internal" href="../generated/torchspreg.ML_ErrorRE
 <span class="k">with</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">redirect_stdout</span><span class="p">(</span><span class="n">io</span><span class="o">.</span><span class="n">StringIO</span><span class="p">()):</span>
     <span class="n">W</span> <span class="o">=</span> <span class="n">w</span><span class="o">.</span><span class="n">to_W</span><span class="p">()</span>
     <span class="n">ref_lag</span><span class="p">,</span> <span class="n">ref_err</span> <span class="o">=</span> <span class="n">spreg</span><span class="o">.</span><span class="n">ML_LagRE</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">W</span><span class="p">),</span> <span class="n">spreg</span><span class="o">.</span><span class="n">ML_ErrorRE</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">W</span><span class="p">)</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
     <span class="s2">"torchspreg"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="n">re_lag</span><span class="o">.</span><span class="n">betas</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">re_err</span><span class="o">.</span><span class="n">betas</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]],</span>
     <span class="s2">"spreg"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="n">ref_lag</span><span class="o">.</span><span class="n">betas</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">ref_err</span><span class="o">.</span><span class="n">betas</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]],</span>
-<span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="sa">f</span><span class="s2">"lag </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">re_lag</span><span class="o">.</span><span class="n">name_x</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"error </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">re_err</span><span class="o">.</span><span class="n">name_x</span><span class="p">])</span>
+<span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="sa">f</span><span class="s2">"lag </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">re_lag</span><span class="o">.</span><span class="n">name_x</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"error </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">re_err</span><span class="o">.</span><span class="n">name_x</span><span class="p">]),</span>
+    <span class="n">decimals</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1912,53 +1918,53 @@ matrices. <a class="reference internal" href="../generated/torchspreg.ML_ErrorRE
   <tbody>
     <tr>
       <th>lag CONSTANT</th>
-      <td>4.508</td>
-      <td>4.508</td>
+      <td>4.5085</td>
+      <td>4.5085</td>
     </tr>
     <tr>
       <th>lag RD</th>
-      <td>3.581</td>
-      <td>3.581</td>
+      <td>3.5807</td>
+      <td>3.5807</td>
     </tr>
     <tr>
       <th>lag PS</th>
-      <td>1.196</td>
-      <td>1.196</td>
+      <td>1.1955</td>
+      <td>1.1955</td>
     </tr>
     <tr>
       <th>lag W_HR</th>
-      <td>0.358</td>
-      <td>0.358</td>
+      <td>0.3580</td>
+      <td>0.3580</td>
     </tr>
     <tr>
       <th>lag phi</th>
-      <td>0.742</td>
-      <td>0.742</td>
+      <td>0.7420</td>
+      <td>0.7420</td>
     </tr>
     <tr>
       <th>error CONSTANT</th>
-      <td>7.58</td>
-      <td>7.58</td>
+      <td>7.5795</td>
+      <td>7.5795</td>
     </tr>
     <tr>
       <th>error RD</th>
-      <td>4.408</td>
-      <td>4.408</td>
+      <td>4.4083</td>
+      <td>4.4083</td>
     </tr>
     <tr>
       <th>error PS</th>
-      <td>1.054</td>
-      <td>1.054</td>
+      <td>1.0543</td>
+      <td>1.0543</td>
     </tr>
     <tr>
       <th>error lambda</th>
-      <td>0.474</td>
-      <td>0.474</td>
+      <td>0.4740</td>
+      <td>0.4740</td>
     </tr>
     <tr>
       <th>error sigma2_u</th>
-      <td>4.104</td>
-      <td>4.104</td>
+      <td>4.1040</td>
+      <td>4.1040</td>
     </tr>
   </tbody>
 </table>
@@ -1966,10 +1972,10 @@ matrices. <a class="reference internal" href="../generated/torchspreg.ML_ErrorRE
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
     <span class="p">[</span><span class="n">torchspreg</span><span class="o">.</span><span class="n">panel_Hausman</span><span class="p">(</span><span class="n">fe_lag</span><span class="p">,</span> <span class="n">re_lag</span><span class="p">),</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">panel_Hausman</span><span class="p">(</span><span class="n">fe_err</span><span class="p">,</span> <span class="n">re_err</span><span class="p">)],</span>
     <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"lag"</span><span class="p">,</span> <span class="s2">"error"</span><span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"H"</span><span class="p">,</span> <span class="s2">"p-value"</span><span class="p">],</span>
-<span class="p">)</span>
+<span class="p">),</span> <span class="s2">"H"</span><span class="p">,</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1999,12 +2005,12 @@ matrices. <a class="reference internal" href="../generated/torchspreg.ML_ErrorRE
   <tbody>
     <tr>
       <th>lag</th>
-      <td>160.3</td>
+      <td>160.332</td>
       <td>1.6e-34</td>
     </tr>
     <tr>
       <th>error</th>
-      <td>142.7</td>
+      <td>142.660</td>
       <td>1.1e-31</td>
     </tr>
   </tbody>
@@ -2043,10 +2049,11 @@ filtered data. Neither forms <span class="math notranslate nohighlight">\(I_T \o
 <span class="n">gm_re</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">GM_ErrorRE</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span>
 <span class="k">with</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">redirect_stdout</span><span class="p">(</span><span class="n">io</span><span class="o">.</span><span class="n">StringIO</span><span class="p">()):</span>
     <span class="n">ref_pooled</span><span class="p">,</span> <span class="n">ref_re</span> <span class="o">=</span> <span class="n">spreg</span><span class="o">.</span><span class="n">GM_ErrorPooled</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">W</span><span class="p">),</span> <span class="n">spreg</span><span class="o">.</span><span class="n">GM_ErrorRE</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">W</span><span class="p">)</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
     <span class="s2">"torchspreg"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="n">gm_pooled</span><span class="o">.</span><span class="n">betas</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">gm_re</span><span class="o">.</span><span class="n">betas</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]],</span>
     <span class="s2">"spreg"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="n">ref_pooled</span><span class="o">.</span><span class="n">betas</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">ref_re</span><span class="o">.</span><span class="n">betas</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]],</span>
-<span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="sa">f</span><span class="s2">"pooled </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">gm_pooled</span><span class="o">.</span><span class="n">name_x</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"RE </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">gm_re</span><span class="o">.</span><span class="n">name_x</span><span class="p">])</span>
+<span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="sa">f</span><span class="s2">"pooled </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">gm_pooled</span><span class="o">.</span><span class="n">name_x</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"RE </span><span class="si">{</span><span class="n">n</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">gm_re</span><span class="o">.</span><span class="n">name_x</span><span class="p">]),</span>
+    <span class="n">decimals</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -2076,18 +2083,18 @@ filtered data. Neither forms <span class="math notranslate nohighlight">\(I_T \o
   <tbody>
     <tr>
       <th>pooled CONSTANT</th>
-      <td>7.541</td>
-      <td>7.541</td>
+      <td>7.5410</td>
+      <td>7.5410</td>
     </tr>
     <tr>
       <th>pooled RD</th>
-      <td>4.523</td>
-      <td>4.523</td>
+      <td>4.5226</td>
+      <td>4.5226</td>
     </tr>
     <tr>
       <th>pooled PS</th>
-      <td>1.063</td>
-      <td>1.063</td>
+      <td>1.0632</td>
+      <td>1.0632</td>
     </tr>
     <tr>
       <th>pooled lambda</th>
@@ -2096,13 +2103,13 @@ filtered data. Neither forms <span class="math notranslate nohighlight">\(I_T \o
     </tr>
     <tr>
       <th>RE CONSTANT</th>
-      <td>7.618</td>
-      <td>7.618</td>
+      <td>7.6178</td>
+      <td>7.6178</td>
     </tr>
     <tr>
       <th>RE RD</th>
-      <td>4.332</td>
-      <td>4.332</td>
+      <td>4.3325</td>
+      <td>4.3325</td>
     </tr>
     <tr>
       <th>RE PS</th>
@@ -2115,14 +2122,14 @@ filtered data. Neither forms <span class="math notranslate nohighlight">\(I_T \o
       <td>0.4369</td>
     </tr>
     <tr>
-      <th>RE&nbsp;&nbsp;sigma2_v</th>
-      <td>23.9</td>
-      <td>23.9</td>
+      <th>RE sigma2_v</th>
+      <td>23.9031</td>
+      <td>23.9031</td>
     </tr>
     <tr>
       <th>RE sigma2_1</th>
-      <td>41.39</td>
-      <td>41.39</td>
+      <td>41.3936</td>
+      <td>41.3936</td>
     </tr>
   </tbody>
 </table>
@@ -2150,12 +2157,13 @@ times those of <span class="math notranslate nohighlight">\(W\)</span>:</p>
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">P</span> <span class="o">=</span> <span class="n">PanelOperator</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">T</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 <span class="n">X</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="n">P</span><span class="o">.</span><span class="n">n</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
 <span class="n">WX</span> <span class="o">=</span> <span class="n">P</span> <span class="o">@</span> <span class="n">X</span>                        <span class="c1"># = kron(I_3, W) @ X</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">P</span><span class="o">.</span><span class="n">n</span><span class="p">,</span> <span class="n">WX</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">P</span><span class="o">.</span><span class="n">trace_wtw</span> <span class="o">/</span> <span class="n">w</span><span class="o">.</span><span class="n">to_W</span><span class="p">()</span><span class="o">.</span><span class="n">trcWtW</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"P.n = </span><span class="si">{</span><span class="n">P</span><span class="o">.</span><span class="n">n</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">, WX.shape = (</span><span class="si">{</span><span class="n">WX</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">WX</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">), "</span>
+      <span class="sa">f</span><span class="s2">"trace_wtw ratio = </span><span class="si">{</span><span class="n">P</span><span class="o">.</span><span class="n">trace_wtw</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">w</span><span class="o">.</span><span class="n">to_W</span><span class="p">()</span><span class="o">.</span><span class="n">trcWtW</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>2367 torch.Size([2367, 2]) 3.0
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>P.n = 2,367, WX.shape = (2,367, 2), trace_wtw ratio = 3.0
 </code></pre></div>
 </div>
 </div>
@@ -2180,12 +2188,13 @@ observations), with a time-varying regressor correlated with the unit effects
 <span class="n">big_fe</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">PanelFE</span><span class="p">(</span><span class="n">ys</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">xs</span><span class="p">,</span> <span class="n">op</span><span class="p">,</span> <span class="n">slx_lags</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">name_x</span><span class="o">=</span><span class="p">[</span><span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">])</span>
 <span class="n">big_re</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">PanelRE</span><span class="p">(</span><span class="n">ys</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">xs</span><span class="p">,</span> <span class="n">op</span><span class="p">,</span> <span class="n">name_x</span><span class="o">=</span><span class="p">[</span><span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">])</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"n = </span><span class="si">{</span><span class="n">big_fe</span><span class="o">.</span><span class="n">n</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> in </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">t0</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> s"</span><span class="p">)</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"FE"</span><span class="p">:</span> <span class="n">big_fe</span><span class="o">.</span><span class="n">betas</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="s2">"true"</span><span class="p">:</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]},</span> <span class="n">index</span><span class="o">=</span><span class="n">big_fe</span><span class="o">.</span><span class="n">name_x</span><span class="p">)</span>
+<span class="n">table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"FE"</span><span class="p">:</span> <span class="n">big_fe</span><span class="o">.</span><span class="n">betas</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="s2">"true"</span><span class="p">:</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]},</span> <span class="n">index</span><span class="o">=</span><span class="n">big_fe</span><span class="o">.</span><span class="n">name_x</span><span class="p">)</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="s2">"FE"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 2,500,000 in 0.9 s
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 2,500,000 in 1.0 s
 </code></pre></div>
 </div>
 <div class="output text_html"><div>
@@ -2213,22 +2222,22 @@ observations), with a time-varying regressor correlated with the unit effects
   <tbody>
     <tr>
       <th>x1</th>
-      <td>2.001</td>
+      <td>2.00134</td>
       <td>2</td>
     </tr>
     <tr>
       <th>x2</th>
-      <td>-1</td>
+      <td>-1.00020</td>
       <td>-1</td>
     </tr>
     <tr>
       <th>W_x1</th>
-      <td>8.9e-04</td>
+      <td>0.00089</td>
       <td>0</td>
     </tr>
     <tr>
       <th>W_x2</th>
-      <td>-0.003084</td>
+      <td>-0.00308</td>
       <td>0</td>
     </tr>
   </tbody>
@@ -2238,18 +2247,48 @@ observations), with a time-varying regressor correlated with the unit effects
 <p>RE’s estimate of <code class="docutils literal notranslate"><span class="pre">x1</span></code> is biased upward by the unit effects:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">big_re</span><span class="o">.</span><span class="n">betas</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">index</span><span class="o">=</span><span class="n">big_re</span><span class="o">.</span><span class="n">name_x</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"RE"</span><span class="p">:</span> <span class="n">big_re</span><span class="o">.</span><span class="n">betas</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]},</span> <span class="n">index</span><span class="o">=</span><span class="n">big_re</span><span class="o">.</span><span class="n">name_x</span><span class="p">),</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>CONSTANT   0.999
-x1         2.133
-x2            -1
-dtype: float64
-</code></pre></div>
-</div>
-</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>RE</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>CONSTANT</th>
+      <td>0.999</td>
+    </tr>
+    <tr>
+      <th>x1</th>
+      <td>2.133</td>
+    </tr>
+    <tr>
+      <th>x2</th>
+      <td>-1.000</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
 </div>
 <p>The fixed-effects spatial lag model on the same raster with the <a class="reference internal" href="../glossary.html#term-matrix-free" title="matrix-free (glossary term)"><span class="xref std std-term">matrix-free</span></a>
 <a class="reference internal" href="../glossary.html#term-Chebyshev-log-determinant" title="Chebyshev log-determinant (glossary term)"><span class="xref std std-term">Chebyshev log-determinant</span></a> (<span class="math notranslate nohighlight">\(\rho = 0.5\)</span>):</p>
@@ -2262,12 +2301,14 @@ dtype: float64
 <span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
 <span class="n">big_lag</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">ML_LagFE</span><span class="p">(</span><span class="n">ys_lag</span><span class="p">,</span> <span class="n">xs</span><span class="p">,</span> <span class="n">op</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"cheb"</span><span class="p">,</span> <span class="n">name_x</span><span class="o">=</span><span class="p">[</span><span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">])</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"n = </span><span class="si">{</span><span class="n">big_lag</span><span class="o">.</span><span class="n">n</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> in </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">t0</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> s"</span><span class="p">)</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"ML_LagFE"</span><span class="p">:</span> <span class="n">big_lag</span><span class="o">.</span><span class="n">betas</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="s2">"true"</span><span class="p">:</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">]},</span> <span class="n">index</span><span class="o">=</span><span class="n">big_lag</span><span class="o">.</span><span class="n">name_x</span><span class="p">)</span>
+<span class="n">table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"ML_LagFE"</span><span class="p">:</span> <span class="n">big_lag</span><span class="o">.</span><span class="n">betas</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="s2">"true"</span><span class="p">:</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">]},</span>
+                     <span class="n">index</span><span class="o">=</span><span class="n">big_lag</span><span class="o">.</span><span class="n">name_x</span><span class="p">)</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 2,500,000 in 6.4 s
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 2,500,000 in 7.2 s
 </code></pre></div>
 </div>
 <div class="output text_html"><div>
@@ -2296,17 +2337,17 @@ dtype: float64
     <tr>
       <th>x1</th>
       <td>2.001</td>
-      <td>2</td>
+      <td>2.000</td>
     </tr>
     <tr>
       <th>x2</th>
-      <td>-1</td>
-      <td>-1</td>
+      <td>-1.000</td>
+      <td>-1.000</td>
     </tr>
     <tr>
       <th>W_dep_var</th>
-      <td>0.5012</td>
-      <td>0.5</td>
+      <td>0.501</td>
+      <td>0.500</td>
     </tr>
   </tbody>
 </table>

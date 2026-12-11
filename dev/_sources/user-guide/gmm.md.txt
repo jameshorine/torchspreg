@@ -14,6 +14,10 @@ guide:
 
 # GMM spatial models
 
+:::{note}
+This page also runs spreg, which is optional: `pip install "torchspreg[spreg]"` ({doc}`../installation`).
+:::
+
 The generalized moments estimators need no {term}`log-determinant`, so they are fast
 at any $n$. Each class has spreg's name and interface.
 
@@ -98,7 +102,9 @@ for name, (args, kw) in fits.items():
     rows[name] = {"lambda": ours.betas[-1, 0],
                   "max |diff| betas vs spreg": np.abs(ours.betas - theirs.betas).max(),
                   "max |diff| std. errors": np.abs(ours.std_err - theirs.std_err).max()}
-pd.DataFrame(rows).T
+agree = pd.DataFrame(rows).T
+diffs = ["max |diff| betas vs spreg", "max |diff| std. errors"]
+figstyle.fixed(agree, "lambda").assign(**{c: agree[c].map("{:.1e}".format) for c in diffs})
 ```
 
 ## Spatial lag: GM_Lag and ML_Lag
@@ -111,11 +117,11 @@ efficient when the errors are normal.
 ```{code-cell} ipython3
 ml = torchspreg.ML_Lag(y, x, w, **names)
 gm = torchspreg.GM_Lag(y, x, w=w, w_lags=2, **names)
-pd.DataFrame(
+figstyle.fixed(pd.DataFrame(
     {"ML_Lag": ml.betas[:, 0], "ML std. error": ml.std_err,
      "GM_Lag": gm.betas[:, 0], "GM std. error": gm.std_err},
     index=gm.name_z,
-).round(3)
+), decimals=3)
 ```
 
 The estimates agree within one {term}`GM <GMM>` {term}`standard error`, and the IV standard errors
@@ -149,7 +155,7 @@ for name in ("GM_Error", "GM_Error_Het"):
                   "mean std. error": np.mean([f.std_err[1] for f in fits]),
                   "mean lambda": np.mean([f.betas[-1, 0] for f in fits])}
 print(f"200 fits in {time.perf_counter() - t0:.1f} s")
-pd.DataFrame(rows).T.round(3)
+figstyle.fixed(pd.DataFrame(rows).T, decimals=3)
 ```
 
 Both are unbiased (truth: slope 1, $\lambda = 0.5$). `GM_Error`'s standard

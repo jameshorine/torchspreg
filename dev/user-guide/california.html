@@ -21,7 +21,7 @@
     
     
       
-        <title>Spatial error model: California housing - torchspreg 0.1.5.dev50</title>
+        <title>Spatial error model: California housing - torchspreg 0.1.5.dev55</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.5.dev50" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev50" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev55" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev55" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.5.dev50
+            torchspreg 0.1.5.dev55
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.5.dev50" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev50" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev55" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev55" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.5.dev50
+    torchspreg 0.1.5.dev55
   </label>
   
     <div class="md-nav__source">
@@ -1312,7 +1312,9 @@ introduced: 20,640 California census block groups from the 1990 Census
 <span class="n">figstyle</span><span class="o">.</span><span class="n">use</span><span class="p">()</span>
 
 <span class="n">data</span> <span class="o">=</span> <span class="n">california_housing</span><span class="p">()</span>  <span class="c1"># downloads 537 kB once</span>
-<span class="n">data</span><span class="o">.</span><span class="n">frame</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">summary</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">frame</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span><span class="o">.</span><span class="n">T</span>
+<span class="n">summary</span><span class="p">[</span><span class="s2">"count"</span><span class="p">]</span> <span class="o">=</span> <span class="n">summary</span><span class="p">[</span><span class="s2">"count"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">figstyle</span><span class="o">.</span><span class="n">counts</span><span class="p">(</span><span class="n">summary</span><span class="p">),</span> <span class="o">*</span><span class="n">summary</span><span class="o">.</span><span class="n">columns</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1349,79 +1351,79 @@ introduced: 20,640 California census block groups from the 1990 Census
     <tr>
       <th>value</th>
       <td>20,640</td>
-      <td>206,856</td>
-      <td>115,396</td>
-      <td>14,999</td>
-      <td>119,600</td>
-      <td>179,700</td>
-      <td>264,725</td>
-      <td>500,001</td>
+      <td>206,855.82</td>
+      <td>115,395.62</td>
+      <td>14,999.00</td>
+      <td>119,600.00</td>
+      <td>179,700.00</td>
+      <td>264,725.00</td>
+      <td>500,001.00</td>
     </tr>
     <tr>
       <th>income</th>
       <td>20,640</td>
       <td>3.87</td>
-      <td>1.9</td>
-      <td>0.5</td>
+      <td>1.90</td>
+      <td>0.50</td>
       <td>2.56</td>
       <td>3.53</td>
       <td>4.74</td>
-      <td>15</td>
+      <td>15.00</td>
     </tr>
     <tr>
       <th>age</th>
       <td>20,640</td>
       <td>28.64</td>
       <td>12.59</td>
-      <td>1</td>
-      <td>18</td>
-      <td>29</td>
-      <td>37</td>
-      <td>52</td>
+      <td>1.00</td>
+      <td>18.00</td>
+      <td>29.00</td>
+      <td>37.00</td>
+      <td>52.00</td>
     </tr>
     <tr>
       <th>rooms</th>
       <td>20,640</td>
-      <td>2,636</td>
-      <td>2,182</td>
-      <td>2</td>
-      <td>1,448</td>
-      <td>2,127</td>
-      <td>3,148</td>
-      <td>39,320</td>
+      <td>2,635.76</td>
+      <td>2,181.62</td>
+      <td>2.00</td>
+      <td>1,447.75</td>
+      <td>2,127.00</td>
+      <td>3,148.00</td>
+      <td>39,320.00</td>
     </tr>
     <tr>
       <th>bedrooms</th>
       <td>20,640</td>
-      <td>537.9</td>
-      <td>421.2</td>
-      <td>1</td>
-      <td>295</td>
-      <td>435</td>
-      <td>647</td>
-      <td>6,445</td>
+      <td>537.90</td>
+      <td>421.25</td>
+      <td>1.00</td>
+      <td>295.00</td>
+      <td>435.00</td>
+      <td>647.00</td>
+      <td>6,445.00</td>
     </tr>
     <tr>
       <th>population</th>
       <td>20,640</td>
-      <td>1,425</td>
-      <td>1,132</td>
-      <td>3</td>
-      <td>787</td>
-      <td>1,166</td>
-      <td>1,725</td>
-      <td>35,682</td>
+      <td>1,425.48</td>
+      <td>1,132.46</td>
+      <td>3.00</td>
+      <td>787.00</td>
+      <td>1,166.00</td>
+      <td>1,725.00</td>
+      <td>35,682.00</td>
     </tr>
     <tr>
       <th>households</th>
       <td>20,640</td>
-      <td>499.5</td>
-      <td>382.3</td>
-      <td>1</td>
-      <td>280</td>
-      <td>409</td>
-      <td>605</td>
-      <td>6,082</td>
+      <td>499.54</td>
+      <td>382.33</td>
+      <td>1.00</td>
+      <td>280.00</td>
+      <td>409.00</td>
+      <td>605.00</td>
+      <td>6,082.00</td>
     </tr>
     <tr>
       <th>latitude</th>
@@ -1437,13 +1439,13 @@ introduced: 20,640 California census block groups from the 1990 Census
     <tr>
       <th>longitude</th>
       <td>20,640</td>
-      <td>-119.6</td>
-      <td>2</td>
-      <td>-124.3</td>
-      <td>-121.8</td>
-      <td>-118.5</td>
-      <td>-118</td>
-      <td>-114.3</td>
+      <td>-119.57</td>
+      <td>2.00</td>
+      <td>-124.35</td>
+      <td>-121.80</td>
+      <td>-118.49</td>
+      <td>-118.01</td>
+      <td>-114.31</td>
     </tr>
   </tbody>
 </table>
@@ -1517,8 +1519,9 @@ does not say how it broke them, so
 <span class="n">s2</span> <span class="o">=</span> <span class="n">e_ols</span> <span class="o">@</span> <span class="n">e_ols</span> <span class="o">/</span> <span class="p">(</span><span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
 <span class="n">t</span> <span class="o">=</span> <span class="n">beta</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">s2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="n">X</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">X</span><span class="p">)))</span>
 <span class="n">paper</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">table1</span><span class="p">[[</span><span class="s2">"ols_beta"</span><span class="p">,</span> <span class="s2">"ols_t"</span><span class="p">]]</span><span class="o">.</span><span class="n">set_axis</span><span class="p">([</span><span class="s2">"beta"</span><span class="p">,</span> <span class="s2">"t"</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">({</span><span class="s2">"here"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"beta"</span><span class="p">:</span> <span class="n">beta</span><span class="p">,</span> <span class="s2">"t"</span><span class="p">:</span> <span class="n">t</span><span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">names</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">),</span>
-           <span class="s2">"Table 1"</span><span class="p">:</span> <span class="n">paper</span><span class="p">},</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">({</span><span class="s2">"here"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"beta"</span><span class="p">:</span> <span class="n">beta</span><span class="p">,</span> <span class="s2">"t"</span><span class="p">:</span> <span class="n">t</span><span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">names</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">),</span>
+                   <span class="s2">"Table 1"</span><span class="p">:</span> <span class="n">paper</span><span class="p">},</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">max_decimals</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1555,66 +1558,66 @@ does not say how it broke them, so
   <tbody>
     <tr>
       <th>CONSTANT</th>
-      <td>11.49</td>
-      <td>275.8</td>
-      <td>11.49</td>
-      <td>275.8</td>
+      <td>11.4939</td>
+      <td>275.7518</td>
+      <td>11.4939</td>
+      <td>275.7518</td>
     </tr>
     <tr>
       <th>income</th>
-      <td>0.479</td>
-      <td>45.78</td>
-      <td>0.479</td>
-      <td>45.78</td>
+      <td>0.4790</td>
+      <td>45.7768</td>
+      <td>0.4790</td>
+      <td>45.7768</td>
     </tr>
     <tr>
       <th>income^2</th>
       <td>-0.0166</td>
-      <td>-9.484</td>
+      <td>-9.4841</td>
       <td>-0.0166</td>
-      <td>-9.484</td>
+      <td>-9.4841</td>
     </tr>
     <tr>
       <th>income^3</th>
-      <td>-2.0e-04</td>
-      <td>-1.916</td>
-      <td>-2.0e-04</td>
-      <td>-1.916</td>
+      <td>-0.0002</td>
+      <td>-1.9157</td>
+      <td>-0.0002</td>
+      <td>-1.9157</td>
     </tr>
     <tr>
       <th>ln(age)</th>
-      <td>0.157</td>
-      <td>33.61</td>
-      <td>0.157</td>
-      <td>33.61</td>
+      <td>0.1570</td>
+      <td>33.6123</td>
+      <td>0.1570</td>
+      <td>33.6123</td>
     </tr>
     <tr>
       <th>ln(rooms/population)</th>
       <td>-0.8582</td>
-      <td>-56.13</td>
+      <td>-56.1280</td>
       <td>-0.8582</td>
-      <td>-56.13</td>
+      <td>-56.1280</td>
     </tr>
     <tr>
       <th>ln(bedrooms/population)</th>
       <td>0.8043</td>
-      <td>38.07</td>
+      <td>38.0685</td>
       <td>0.8043</td>
-      <td>38.07</td>
+      <td>38.0685</td>
     </tr>
     <tr>
       <th>ln(population/households)</th>
       <td>-0.4077</td>
-      <td>-20.88</td>
+      <td>-20.8762</td>
       <td>-0.4077</td>
-      <td>-20.88</td>
+      <td>-20.8762</td>
     </tr>
     <tr>
       <th>ln(households)</th>
       <td>0.0477</td>
-      <td>13.08</td>
+      <td>13.0792</td>
       <td>0.0477</td>
-      <td>13.08</td>
+      <td>13.0792</td>
     </tr>
   </tbody>
 </table>
@@ -1638,7 +1641,7 @@ LU factorization as in the paper:</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>0.6 s
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>0.9 s
 
 REGRESSION RESULTS
 ------------------
@@ -1658,16 +1661,16 @@ S.E of regression   :      0.2147                Schwarz criterion     :    -603
 ------------------------------------------------------------------------------------
             Variable     Coefficient       Std.Error     z-Statistic     Probability
 ------------------------------------------------------------------------------------
-            CONSTANT        11.67608         0.02901       402.54480         0.00000
-              income         0.03008         0.00739         4.06831         0.00005
+            CONSTANT        11.67608         0.02901       402.54481         0.00000
+              income         0.03008         0.00739         4.06832         0.00005
             income^2         0.01091         0.00119         9.18951         0.00000
             income^3        -0.00073         0.00006       -13.00491         0.00000
-             ln(age)        -0.04215         0.00381       -11.06046         0.00000
-ln(rooms/population)         0.30789         0.01265        24.34471         0.00000
+             ln(age)        -0.04215         0.00381       -11.06045         0.00000
+ln(rooms/population)         0.30789         0.01265        24.34470         0.00000
 ln(bedrooms/population)        -0.19140         0.01638       -11.68745         0.00000
-ln(population/households)        -0.03789         0.01458        -2.59874         0.00936
-      ln(households)         0.00369         0.00221         1.66596         0.09572
-              lambda         0.85729         0.00266       321.95346         0.00000
+ln(population/households)        -0.03789         0.01458        -2.59875         0.00936
+      ln(households)         0.00369         0.00221         1.66597         0.09572
+              lambda         0.85729         0.00266       321.95314         0.00000
 ------------------------------------------------------------------------------------
 ================================ END OF REPORT =====================================
 </code></pre></div>
@@ -1682,7 +1685,7 @@ ln(population/households)        -0.03789         0.01458        -2.59874       
                                        <span class="n">index</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">names</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">),</span>
                    <span class="s2">"Table 1"</span><span class="p">:</span> <span class="n">paper</span><span class="p">},</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <span class="n">table</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s2">"lambda"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">err</span><span class="o">.</span><span class="n">lam</span><span class="p">),</span> <span class="mi">4</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">alpha</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">]</span>
-<span class="n">table</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">max_decimals</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1719,66 +1722,66 @@ ln(population/households)        -0.03789         0.01458        -2.59874       
   <tbody>
     <tr>
       <th>CONSTANT</th>
-      <td>11.68</td>
-      <td>402.5</td>
-      <td>11.66</td>
-      <td>402.6</td>
+      <td>11.6761</td>
+      <td>402.5448</td>
+      <td>11.6637</td>
+      <td>402.5925</td>
     </tr>
     <tr>
       <th>income</th>
       <td>0.0301</td>
-      <td>4.068</td>
+      <td>4.0683</td>
       <td>0.0349</td>
-      <td>4.71</td>
+      <td>4.7104</td>
     </tr>
     <tr>
       <th>income^2</th>
       <td>0.0109</td>
-      <td>9.19</td>
-      <td>0.01</td>
-      <td>8.428</td>
+      <td>9.1895</td>
+      <td>0.0100</td>
+      <td>8.4280</td>
     </tr>
     <tr>
       <th>income^3</th>
-      <td>-7.0e-04</td>
-      <td>-13</td>
-      <td>-7.0e-04</td>
-      <td>-12.24</td>
+      <td>-0.0007</td>
+      <td>-13.0049</td>
+      <td>-0.0007</td>
+      <td>-12.2444</td>
     </tr>
     <tr>
       <th>ln(age)</th>
       <td>-0.0422</td>
-      <td>-11.06</td>
+      <td>-11.0605</td>
       <td>-0.0421</td>
-      <td>-11.09</td>
+      <td>-11.0942</td>
     </tr>
     <tr>
       <th>ln(rooms/population)</th>
       <td>0.3079</td>
-      <td>24.34</td>
+      <td>24.3447</td>
       <td>0.3098</td>
-      <td>24.58</td>
+      <td>24.5768</td>
     </tr>
     <tr>
       <th>ln(bedrooms/population)</th>
       <td>-0.1914</td>
-      <td>-11.69</td>
+      <td>-11.6874</td>
       <td>-0.1926</td>
-      <td>-11.8</td>
+      <td>-11.8049</td>
     </tr>
     <tr>
       <th>ln(population/households)</th>
       <td>-0.0379</td>
-      <td>-2.599</td>
+      <td>-2.5987</td>
       <td>-0.0342</td>
-      <td>-2.358</td>
+      <td>-2.3582</td>
     </tr>
     <tr>
       <th>ln(households)</th>
       <td>0.0037</td>
-      <td>1.666</td>
+      <td>1.6660</td>
       <td>0.0034</td>
-      <td>1.557</td>
+      <td>1.5569</td>
     </tr>
     <tr>
       <th>lambda</th>
@@ -1800,18 +1803,46 @@ halves the median absolute error (paper: 0.2101 and 0.1084):</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">e_sar</span> <span class="o">=</span> <span class="n">y</span> <span class="o">-</span> <span class="p">(</span><span class="n">X</span> <span class="o">@</span> <span class="n">b</span> <span class="o">+</span> <span class="nb">float</span><span class="p">(</span><span class="n">err</span><span class="o">.</span><span class="n">lam</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">w</span><span class="o">.</span><span class="n">sparse</span> <span class="o">@</span> <span class="p">(</span><span class="n">y</span> <span class="o">-</span> <span class="n">X</span> <span class="o">@</span> <span class="n">b</span><span class="p">)))</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">({</span><span class="s2">"OLS"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">e_ols</span><span class="p">)),</span> <span class="s2">"spatial error"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">e_sar</span><span class="p">))},</span>
-          <span class="n">name</span><span class="o">=</span><span class="s2">"median |error|"</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"median |error|"</span><span class="p">:</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">e_ols</span><span class="p">)),</span>
+                                                 <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">e_sar</span><span class="p">))]},</span>
+                             <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"OLS"</span><span class="p">,</span> <span class="s2">"spatial error"</span><span class="p">]),</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>OLS             0.2101
-spatial error   0.1087
-Name: median |error|, dtype: float64
-</code></pre></div>
-</div>
-</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>median |error|</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>OLS</th>
+      <td>0.2101</td>
+    </tr>
+    <tr>
+      <th>spatial error</th>
+      <td>0.1087</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
 </div>
 <h2 id="matrix-free">Matrix-free<a class="headerlink" href="#matrix-free" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">method=&quot;mc&quot;</span></code> <span class="bibtex-citation" id="id3">[<a class="reference internal" href="../references.html#id13" title="Ronald Paul Barry and R. Kelley Pace. Monte Carlo estimates of the log determinant of large sparse matrices. Linear Algebra and its Applications, 289:41–54, 1999. doi:10.1016/S0024-3795(97)10009-X.">Barry and Pace, 1999</a>]</span> needs only products <span class="math notranslate nohighlight">\(Wv\)</span>, so it runs on a
@@ -1828,7 +1859,9 @@ needs a symmetric neighbour relation, which nearest neighbours are not.</p>
     <span class="n">fit</span> <span class="o">=</span> <span class="n">SpatialError</span><span class="p">(</span><span class="n">op</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">y</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">X</span><span class="p">)</span>
     <span class="n">rows</span><span class="p">[</span><span class="n">method</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"seconds"</span><span class="p">:</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">t0</span><span class="p">,</span> <span class="s2">"lambda"</span><span class="p">:</span> <span class="n">fit</span><span class="o">.</span><span class="n">spatial</span><span class="p">,</span>
                     <span class="s2">"se"</span><span class="p">:</span> <span class="n">fit</span><span class="o">.</span><span class="n">std_err</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="s2">"log-likelihood"</span><span class="p">:</span> <span class="n">fit</span><span class="o">.</span><span class="n">logll</span><span class="p">}</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="s2">"seconds"</span><span class="p">,</span> <span class="s2">"log-likelihood"</span><span class="p">,</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>
+               <span class="s2">"lambda"</span><span class="p">,</span> <span class="s2">"se"</span><span class="p">,</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1860,17 +1893,17 @@ needs a symmetric neighbour relation, which nearest neighbours are not.</p>
   <tbody>
     <tr>
       <th>lu</th>
-      <td>0.5496</td>
-      <td>0.8573</td>
+      <td>0.86</td>
+      <td>0.85729</td>
       <td>0.00266</td>
       <td>346.6</td>
     </tr>
     <tr>
       <th>mc</th>
-      <td>0.1467</td>
-      <td>0.8575</td>
+      <td>0.33</td>
+      <td>0.85746</td>
       <td>0.00266</td>
-      <td>349</td>
+      <td>349.0</td>
     </tr>
   </tbody>
 </table>

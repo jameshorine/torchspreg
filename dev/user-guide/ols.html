@@ -21,7 +21,7 @@
     
     
       
-        <title>OLS with spatial diagnostics - torchspreg 0.1.5.dev50</title>
+        <title>OLS with spatial diagnostics - torchspreg 0.1.5.dev55</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.5.dev50" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev50" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev55" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev55" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.5.dev50
+            torchspreg 0.1.5.dev55
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.5.dev50" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev50" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev55" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev55" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.5.dev50
+    torchspreg 0.1.5.dev55
   </label>
   
     <div class="md-nav__source">
@@ -1253,6 +1253,10 @@
   
 
 <h1 id="ols-with-spatial-diagnostics">OLS with spatial diagnostics<a class="headerlink" href="#ols-with-spatial-diagnostics" title="Link to this heading">¶</a></h1>
+<div class="note admonition">
+<p class="admonition-title">Note</p>
+<p>This page also runs spreg, which is optional: <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;torchspreg[spreg]&quot;</span></code> (<a class="reference internal" href="../installation.html"><span class="doc">Installation</span></a>).</p>
+</div>
 <p><code class="docutils literal notranslate"><span class="pre">torchspreg.OLS</span></code> is <code class="docutils literal notranslate"><span class="pre">spreg.OLS</span></code>: same arguments, attributes and report. The
 spatial diagnostics are <a class="reference internal" href="../glossary.html#term-matrix-free" title="matrix-free (glossary term)"><span class="xref std std-term">matrix-free</span></a>, so they also run on a <a class="reference internal" href="../glossary.html#term-raster" title="raster (glossary term)"><span class="xref std std-term">raster</span></a> with
 millions of cells.</p>
@@ -1379,8 +1383,9 @@ north and east:</p>
     <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">)</span>  <span class="c1"># spreg's condition number warns on complex eigenvalues</span>
     <span class="n">ref</span> <span class="o">=</span> <span class="n">spreg</span><span class="o">.</span><span class="n">OLS</span><span class="p">(</span><span class="n">y</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">x</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">w</span><span class="o">.</span><span class="n">to_W</span><span class="p">(),</span> <span class="n">spat_diag</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">tests</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"lm_error"</span><span class="p">,</span> <span class="s2">"lm_lag"</span><span class="p">,</span> <span class="s2">"rlm_error"</span><span class="p">,</span> <span class="s2">"rlm_lag"</span><span class="p">,</span> <span class="s2">"lm_sarma"</span><span class="p">]</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"torchspreg"</span><span class="p">:</span> <span class="p">[</span><span class="nb">getattr</span><span class="p">(</span><span class="n">reg</span><span class="p">,</span> <span class="n">t</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tests</span><span class="p">],</span>
-              <span class="s2">"spreg"</span><span class="p">:</span> <span class="p">[</span><span class="nb">getattr</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">t</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tests</span><span class="p">]},</span> <span class="n">index</span><span class="o">=</span><span class="n">tests</span><span class="p">)</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"torchspreg"</span><span class="p">:</span> <span class="p">[</span><span class="nb">getattr</span><span class="p">(</span><span class="n">reg</span><span class="p">,</span> <span class="n">t</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tests</span><span class="p">],</span>
+                            <span class="s2">"spreg"</span><span class="p">:</span> <span class="p">[</span><span class="nb">getattr</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">t</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tests</span><span class="p">]},</span> <span class="n">index</span><span class="o">=</span><span class="n">tests</span><span class="p">),</span>
+               <span class="n">decimals</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1415,8 +1420,8 @@ north and east:</p>
     </tr>
     <tr>
       <th>lm_lag</th>
-      <td>0.9816</td>
-      <td>0.9816</td>
+      <td>0.982</td>
+      <td>0.982</td>
     </tr>
     <tr>
       <th>rlm_error</th>
@@ -1446,8 +1451,8 @@ a unit diagonal:</p>
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">gwk</span> <span class="o">=</span> <span class="n">Graph</span><span class="o">.</span><span class="n">build_kernel</span><span class="p">(</span><span class="n">gdf</span><span class="o">.</span><span class="n">centroid</span><span class="p">,</span> <span class="n">kernel</span><span class="o">=</span><span class="s2">"triangular"</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">assign_self_weight</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 <span class="n">white</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">OLS</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">robust</span><span class="o">=</span><span class="s2">"white"</span><span class="p">)</span>
 <span class="n">hac</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">OLS</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">robust</span><span class="o">=</span><span class="s2">"hac"</span><span class="p">,</span> <span class="n">gwk</span><span class="o">=</span><span class="n">gwk</span><span class="p">)</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"OLS"</span><span class="p">:</span> <span class="n">reg</span><span class="o">.</span><span class="n">std_err</span><span class="p">,</span> <span class="s2">"White"</span><span class="p">:</span> <span class="n">white</span><span class="o">.</span><span class="n">std_err</span><span class="p">,</span> <span class="s2">"HAC"</span><span class="p">:</span> <span class="n">hac</span><span class="o">.</span><span class="n">std_err</span><span class="p">},</span>
-             <span class="n">index</span><span class="o">=</span><span class="n">reg</span><span class="o">.</span><span class="n">name_x</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"OLS"</span><span class="p">:</span> <span class="n">reg</span><span class="o">.</span><span class="n">std_err</span><span class="p">,</span> <span class="s2">"White"</span><span class="p">:</span> <span class="n">white</span><span class="o">.</span><span class="n">std_err</span><span class="p">,</span> <span class="s2">"HAC"</span><span class="p">:</span> <span class="n">hac</span><span class="o">.</span><span class="n">std_err</span><span class="p">},</span>
+                            <span class="n">index</span><span class="o">=</span><span class="n">reg</span><span class="o">.</span><span class="n">name_x</span><span class="p">))</span>
 </code></pre></div>
 </div>
 </div>
@@ -1478,9 +1483,9 @@ a unit diagonal:</p>
   <tbody>
     <tr>
       <th>CONSTANT</th>
-      <td>13.19</td>
-      <td>14.35</td>
-      <td>14.58</td>
+      <td>13.1918</td>
+      <td>14.3464</td>
+      <td>14.5839</td>
     </tr>
     <tr>
       <th>INC</th>
@@ -1529,13 +1534,14 @@ by little (the constant is left out so the slopes are readable):</p>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"n = </span><span class="si">{</span><span class="n">op</span><span class="o">.</span><span class="n">n</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> in </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">t0</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> s"</span><span class="p">)</span>
 <span class="n">lm_names</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"lm_error"</span><span class="p">:</span> <span class="s2">"LM error"</span><span class="p">,</span> <span class="s2">"lm_lag"</span><span class="p">:</span> <span class="s2">"LM lag"</span><span class="p">,</span> <span class="s2">"rlm_error"</span><span class="p">:</span> <span class="s2">"robust LM error"</span><span class="p">,</span>
             <span class="s2">"rlm_lag"</span><span class="p">:</span> <span class="s2">"robust LM lag"</span><span class="p">,</span> <span class="s2">"lm_sarma"</span><span class="p">:</span> <span class="s2">"LM SARMA"</span><span class="p">}</span>
-<span class="n">figstyle</span><span class="o">.</span><span class="n">with_p</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span><span class="nb">getattr</span><span class="p">(</span><span class="n">big</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tests</span><span class="p">],</span>
-                             <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="n">lm_names</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tests</span><span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"statistic"</span><span class="p">,</span> <span class="s2">"p"</span><span class="p">]))</span>
+<span class="n">lm</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span><span class="nb">getattr</span><span class="p">(</span><span class="n">big</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tests</span><span class="p">],</span>
+                  <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="n">lm_names</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tests</span><span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"statistic"</span><span class="p">,</span> <span class="s2">"p"</span><span class="p">])</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">with_p</span><span class="p">(</span><span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">lm</span><span class="p">,</span> <span class="s2">"statistic"</span><span class="p">,</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 250,000 in 0.10 s
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 250,000 in 0.12 s
 </code></pre></div>
 </div>
 <div class="output text_html"><div>
@@ -1563,17 +1569,17 @@ by little (the constant is left out so the slopes are readable):</p>
   <tbody>
     <tr>
       <th>LM error</th>
-      <td>8,487</td>
+      <td>8,487.08</td>
       <td>&lt; 1e-16</td>
     </tr>
     <tr>
       <th>LM lag</th>
-      <td>2,624</td>
+      <td>2,623.56</td>
       <td>&lt; 1e-16</td>
     </tr>
     <tr>
       <th>robust LM error</th>
-      <td>5,867</td>
+      <td>5,866.59</td>
       <td>&lt; 1e-16</td>
     </tr>
     <tr>
@@ -1583,7 +1589,7 @@ by little (the constant is left out so the slopes are readable):</p>
     </tr>
     <tr>
       <th>LM SARMA</th>
-      <td>8,490</td>
+      <td>8,490.15</td>
       <td>&lt; 1e-16</td>
     </tr>
   </tbody>

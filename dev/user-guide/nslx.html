@@ -21,7 +21,7 @@
     
     
       
-        <title>Nonlinear SLX - torchspreg 0.1.5.dev50</title>
+        <title>Nonlinear SLX - torchspreg 0.1.5.dev55</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.5.dev50" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev50" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev55" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev55" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.5.dev50
+            torchspreg 0.1.5.dev55
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.5.dev50" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev50" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev55" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev55" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.5.dev50
+    torchspreg 0.1.5.dev55
   </label>
   
     <div class="md-nav__source">
@@ -1253,6 +1253,10 @@
   
 
 <h1 id="nonlinear-slx">Nonlinear SLX<a class="headerlink" href="#nonlinear-slx" title="Link to this heading">¶</a></h1>
+<div class="note admonition">
+<p class="admonition-title">Note</p>
+<p>This page also runs spreg, which is optional: <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;torchspreg[spreg]&quot;</span></code> (<a class="reference internal" href="../installation.html"><span class="doc">Installation</span></a>).</p>
+</div>
 <p>The nonlinear <a class="reference internal" href="../glossary.html#term-SLX" title="SLX (glossary term)"><span class="xref std std-term">SLX</span></a> model lags regressors with weights that decay with distance
 at an estimated rate <span class="math notranslate nohighlight">\(\alpha\)</span> <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../references.html#id21" title="Solmaria Halleck Vega and J. Paul Elhorst. The SLX model. Journal of Regional Science, 55(3):339–363, 2015. doi:10.1111/jors.12188.">Halleck Vega and Elhorst, 2015</a>]</span>:</p>
 <div class="math notranslate nohighlight">
@@ -1268,8 +1272,10 @@ is formed.</p>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">spreg</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">figstyle</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torchspreg</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">torchspreg.nslx</span><span class="w"> </span><span class="kn">import</span> <span class="n">fit_nslx</span><span class="p">,</span> <span class="n">nslx_weights</span>
 
@@ -1341,17 +1347,55 @@ analytic gradient is wrong. <code class="docutils literal notranslate"><span cla
     <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">)</span>
     <span class="n">ref</span> <span class="o">=</span> <span class="n">spreg</span><span class="o">.</span><span class="n">NSLX</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">coords</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">)</span>
 <span class="n">compat</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">NSLX</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">coords</span><span class="p">,</span> <span class="n">spreg_compat</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"betas    "</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">reg</span><span class="o">.</span><span class="n">betas</span> <span class="o">/</span> <span class="n">ref</span><span class="o">.</span><span class="n">betas</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"SE alpha "</span><span class="p">,</span> <span class="n">reg</span><span class="o">.</span><span class="n">std_err</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="s2">"spreg"</span><span class="p">,</span> <span class="n">ref</span><span class="o">.</span><span class="n">std_err</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="s2">"compat"</span><span class="p">,</span> <span class="n">compat</span><span class="o">.</span><span class="n">std_err</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"betas: largest relative difference from spreg </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">reg</span><span class="o">.</span><span class="n">betas</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">ref</span><span class="o">.</span><span class="n">betas</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+    <span class="p">{</span><span class="s2">"SE of alpha"</span><span class="p">:</span> <span class="p">[</span><span class="n">reg</span><span class="o">.</span><span class="n">std_err</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">ref</span><span class="o">.</span><span class="n">std_err</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">compat</span><span class="o">.</span><span class="n">std_err</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]]},</span>
+    <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"torchspreg"</span><span class="p">,</span> <span class="s2">"spreg"</span><span class="p">,</span> <span class="s2">"torchspreg, spreg_compat=True"</span><span class="p">],</span>
+<span class="p">))</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>betas     3.082335031656669e-08
-SE alpha  0.08431197460102355 spreg 0.13497064801012917 compat 0.13497065249300239
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>betas: largest relative difference from spreg 6.9e-09
 </code></pre></div>
 </div>
-</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>SE of alpha</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>torchspreg</th>
+      <td>0.0843</td>
+    </tr>
+    <tr>
+      <th>spreg</th>
+      <td>0.1350</td>
+    </tr>
+    <tr>
+      <th>torchspreg, spreg_compat=True</th>
+      <td>0.1350</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
 </div>
 <h2 id="at-scale">At scale<a class="headerlink" href="#at-scale" title="Link to this heading">¶</a></h2>
 <p><code class="xref py py-func docutils literal notranslate"><span class="pre">fit_nslx()</span></code> takes the regressors and a graph from
@@ -1369,7 +1413,7 @@ SE alpha  0.08431197460102355 spreg 0.13497064801012917 compat 0.134970652493002
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 1,000,000 in 2.9 s; alpha = 2.993
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 1,000,000 in 2.1 s; alpha = 2.993
 </code></pre></div>
 </div>
 </div>

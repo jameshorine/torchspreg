@@ -14,6 +14,10 @@ guide:
 
 # Specification search
 
+:::{note}
+This page also runs spreg, which is optional: `pip install "torchspreg[spreg]"` ({doc}`../installation`).
+:::
+
 Five strategies {cite:p}`anselin2024spsearch` choose a spatial model from
 tests, as `spreg.spsearch` does:
 
@@ -105,8 +109,8 @@ for name, ys in processes.items():
     t0 = time.perf_counter()
     label, reg = torchspreg.stge_classic(ys.numpy(), xs.numpy(), op, mprint=False)
     rows[name] = {"label": label, "model": type(reg).__name__,
-                  "spatial parameters": np.round(reg.betas[3:, 0], 3),
-                  "seconds": round(time.perf_counter() - t0, 2)}
+                  "spatial parameters": ", ".join(f"{v:.3f}" for v in reg.betas[3:, 0]),
+                  "seconds": f"{time.perf_counter() - t0:.2f}"}
 print(f"n = {op.n:,}")
 pd.DataFrame(rows).T
 ```
@@ -189,5 +193,5 @@ rather than `LAGr`.
 label, ml = torchspreg.stge_classic(processes["SAR"].numpy(), xs.numpy(), op,
                                     mprint=False, estimator="ml",
                                     ml_kwargs={"method": "cheb"})
-label, type(ml).__name__, round(float(ml.rho), 3)
+print(f"label {label}, final model {type(ml).__name__}, rho = {float(ml.rho):.3f}")
 ```

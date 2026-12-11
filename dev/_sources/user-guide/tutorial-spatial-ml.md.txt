@@ -13,6 +13,10 @@ tutorial:
 
 # Tutorial: the spatial likelihood as a PyTorch loss
 
+:::{note}
+This page also runs spreg, which is optional: `pip install "torchspreg[spreg]"` ({doc}`../installation`).
+:::
+
 The {term}`spatial lag model`
 
 $$
@@ -135,13 +139,13 @@ n = op.n
 def describe_weights(S):
     """Units, nonzero weights, neighbour counts, islands, components."""
     card = np.diff(S.indptr)
-    print(f"{S.shape[0]} units, {S.nnz} nonzero weights, "
+    print(f"{S.shape[0]:,} units, {S.nnz:,} nonzero weights, "
           f"{(card == 0).sum()} islands, "
           f"{connected_components(S, directed=False)[0]} connected component(s), "
           f"max |row sum - 1| = {np.abs(S.sum(1) - 1).max():.1e}, "
           f"diagonal all zero: {not S.diagonal().any()}")
     counts = pd.Series(card).value_counts().sort_index()
-    return counts.rename_axis("neighbours").to_frame("units").T
+    return figstyle.counts(counts.rename_axis("neighbours").to_frame("units"))
 
 
 describe_weights(op.to_scipy())
@@ -223,7 +227,8 @@ cmp1 = pd.DataFrame({"true": [*BETA, RHO], "spreg ML_Lag": sp1.betas.ravel(),
                      "ML_Lag": ml1.betas.ravel(), "gradient descent": gd1,
                      "SE (ML_Lag)": np.sqrt(np.diag(ml1.vm))}, index=ml1.name_x)
 print(f"log-likelihood: ML_Lag {ml1.logll:.4f}, gradient descent {-hist1['loss'][-1]:.4f}")
-cmp1.round(6)
+figstyle.fixed(cmp1, "spreg ML_Lag", "ML_Lag", "gradient descent", "SE (ML_Lag)",
+               decimals=6).pipe(figstyle.fixed, "true", decimals=1)
 ```
 
 ```{code-cell} ipython3
@@ -290,7 +295,7 @@ $$
 
 | Quantity | Training map | Held-out map |
 |---|---|---|
-| Weights | 40 × 40 queen raster, $n = 1600$ | same |
+| Weights | 40 × 40 queen raster, $n = 1{,}600$ | same |
 | Seeds (`make_x`, `make_error`) | 10, 11 | 20, 21 |
 | $\rho$, $\sigma^2$ | 0.5, 0.25 | same |
 
@@ -346,7 +351,7 @@ plt.show()
 | `ML_Lag` | $X\beta$ | $\rho$ by {term}`ML <maximum likelihood>` |
 | MLP, no $\rho$ | same MLP | none ($\rho = 0$) |
 
-Both networks start from the same weights (seed 0) and take 1500 Adam steps
+Both networks start from the same weights (seed 0) and take 1,500 Adam steps
 at learning rate 0.01. Training stops after this fixed budget. The loss is
 still falling (change over the last 100 steps printed), so each network's
 log-likelihood is a lower bound on its maximum. A fourth fit, `ML_Lag` on the
@@ -407,7 +412,7 @@ res2 = pd.DataFrame({
         "RMSE of y (held out)": rmse(resolvent(op2, rho_hat[m], fh[:, None]), y2h)}
     for m, fh in {**f_hat, **ref_f}.items()}).T
 print(f"true rho = {RHO2}; s.d. of true f (held out) = {f_h.std():.3f}")
-res2.round(3)
+figstyle.fixed(res2, decimals=3)
 ```
 
 The last two rows are yardsticks: the true model shows the error in $y$ left
@@ -463,7 +468,8 @@ ax[0].set_ylabel("learned f")
 plt.show()
 fit = {m: np.polyfit(f_h.numpy(), fh.numpy(), 1) for m, fh in f_hat.items()}
 pd.DataFrame({m: {"slope": s, "intercept": c, "mean(learned f - true f)":
-                  (f_hat[m] - f_h).mean().item()} for m, (s, c) in fit.items()}).T.round(2)
+                  (f_hat[m] - f_h).mean().item()} for m, (s, c) in fit.items()}).T.pipe(
+    figstyle.fixed, decimals=2)
 ```
 
 The network without $\rho$ lies above the diagonal, shifted up by about the
@@ -554,19 +560,21 @@ Preprocessing, with the rows left at each step:
 ```{code-cell} ipython3
 yname, xnames = "HR90", ["RD90", "PS90", "UE90", "DV90", "MA90"]
 steps = {}
+libpysal.examples.load_example("NCOVR")  # downloads once
 nat = gpd.read_file(libpysal.examples.get_path("NAT.shp"))
 steps["read NAT.shp"] = len(nat)
 nat = nat.dropna(subset=[yname, *xnames])
 steps["drop rows with a missing value"] = len(nat)
 nat = nat.sort_values("FIPSNO").reset_index(drop=True)
 steps["sort by FIPS code (fixed row order)"] = len(nat)
-pd.Series(steps, name="counties").to_frame()
+figstyle.counts(pd.Series(steps, name="counties").to_frame())
 ```
 
 No county is removed. The outcome is not transformed:
 
 ```{code-cell} ipython3
-nat[[yname, *xnames]].describe().T[["mean", "std", "min", "max"]].round(2)
+summary = nat[[yname, *xnames]].describe().T[["mean", "std", "min", "max"]]
+figstyle.fixed(summary.round(2) + 0.0, decimals=2, max_decimals=2)  # + 0.0: no "-0.00"
 ```
 
 ```{code-cell} ipython3
@@ -623,7 +631,7 @@ gd3 = np.r_[unstandardize(lin3.weight.detach().numpy().ravel()), rho3]
 
 cmp3 = pd.DataFrame({"gradient descent": gd3, "torchspreg ML_Lag": ml3.betas.ravel(),
                      "spreg ML_Lag": sp3.betas.ravel()}, index=ml3.name_x)
-cmp3.round(6)
+figstyle.fixed(cmp3, decimals=6)
 ```
 
 ```{code-cell} ipython3
@@ -683,7 +691,7 @@ res3 = pd.DataFrame({
                   "AIC": 2 * k_net - 2 * ll_net}}).T
 print(f"MLP + rho: loss change over the last 100 steps "
       f"{hist3n['loss'][-1] - hist3n['loss'][-101]:.1f}")
-res3.astype({"parameters": int}).round(3)
+figstyle.fixed(res3.astype({"parameters": int}), "rho", "log L", "AIC", decimals=3)
 ```
 
 Training on the NCOVR data:
@@ -747,11 +755,12 @@ print(f"built on {platform.system()} {platform.machine()}, "
       f"{torch.get_num_threads()} threads")
 tt = pd.DataFrame(timings).T
 tt["ms / epoch"] = 1e3 * tt["seconds"] / tt["epochs"]
-tt.astype({"n": int, "epochs": int}).round(3)
+figstyle.counts(tt.astype({"n": int, "epochs": int})).pipe(
+    figstyle.fixed, "seconds", "ms / epoch", decimals=2)
 ```
 
 `benchmarks/spatial_ml_devices.py` trains the part 2 model (with the
-matrix-free `method="cheb"`) for the same 1500 epochs on larger rasters, on
+matrix-free `method="cheb"`) for the same 1,500 epochs on larger rasters, on
 the CPU and on the Apple GPU ({term}`MPS`, float32 only), each configuration
 in a fresh process. Total time is setup plus every epoch. Recorded results:
 
@@ -760,8 +769,8 @@ rec = json.loads((Path(torchspreg.__file__).parents[1] / "benchmarks" / "results
                   / "spatial-ml-devices-apple-m2.json").read_text())
 env = rec["environment"]
 print(f"{env['cpu']}, torch {env['packages']['torch']}, recorded {rec['created_utc'][:10]}; "
-      f"{rec['design']['epochs']} epochs, median per epoch over the last "
-      f"{rec['design']['timed_epochs']}")
+      f"{rec['design']['epochs']:,} epochs, median per epoch over the last "
+      f"{rec['design']['timed_epochs']:,}")
 dev = pd.DataFrame(rec["results"])
 dev["ms / epoch"] = 1e3 * dev["epoch_median_s"]
 fig, ax = plt.subplots(1, 2, figsize=(10, 3.8), layout="constrained")
@@ -771,21 +780,21 @@ for (device, dtype), g in dev.groupby(["device", "dtype"], sort=False):
     ax[1].loglog(g["n"], g["total_s"], "o-", label=label)
 ax[0].set(xlabel="cells n", ylabel="ms per epoch (median)", title="Time per epoch")
 ax[1].set(xlabel="cells n", ylabel="seconds",
-          title=f"Total training time, {rec['design']['epochs']} epochs")
+          title=f"Total training time, {rec['design']['epochs']:,} epochs")
 ax[0].legend()
 plt.show()
 dev = dev.rename(columns={"setup_s": "setup (s)", "total_s": "total (s)",
                           "peak_memory_gib": "peak memory (GiB)"})
 dev["n"] = dev["n"].map("{:,}".format)
 cols = ["setup (s)", "ms / epoch", "total (s)", "peak memory (GiB)"]
-dev.set_index(["n", "device", "dtype"])[cols].round(2)
+figstyle.fixed(dev.set_index(["n", "device", "dtype"])[cols], *cols, decimals=2)
 ```
 
 - At 1,600 cells the CPU is faster than MPS in both dtypes.
 - At 40,000 cells MPS beats the CPU in float64, but not in float32.
 - At a million cells, MPS and the CPU in float32 take about the same time
   per epoch; the CPU in float64 takes about twice as long.
-- In total, 1500 epochs on a million cells take about 3 minutes on MPS or
+- In total, 1,500 epochs on a million cells take about 3 minutes on MPS or
   the CPU in float32, and about 6 minutes on the CPU in float64. Setup
   (building the operator and the Chebyshev moments) is under 20 seconds of
   that.

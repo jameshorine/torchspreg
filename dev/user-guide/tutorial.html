@@ -21,7 +21,7 @@
     
     
       
-        <title>Tutorial: county homicide rates - torchspreg 0.1.5.dev50</title>
+        <title>Tutorial: county homicide rates - torchspreg 0.1.5.dev55</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.1.5.dev50" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev50" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev55" class="md-header__button md-logo" aria-label="torchspreg 0.1.5.dev55" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.1.5.dev50
+            torchspreg 0.1.5.dev55
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.1.5.dev50" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev50" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.1.5.dev55" class="md-nav__button md-logo" aria-label="torchspreg 0.1.5.dev55" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.1.5.dev50
+    torchspreg 0.1.5.dev55
   </label>
   
     <div class="md-nav__source">
@@ -1195,14 +1195,15 @@ contiguous US. We keep the South:</p>
 
 <span class="n">figstyle</span><span class="o">.</span><span class="n">use</span><span class="p">()</span>
 
+<span class="n">libpysal</span><span class="o">.</span><span class="n">examples</span><span class="o">.</span><span class="n">load_example</span><span class="p">(</span><span class="s2">"NCOVR"</span><span class="p">)</span>  <span class="c1"># downloads once</span>
 <span class="n">nat</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">read_file</span><span class="p">(</span><span class="n">libpysal</span><span class="o">.</span><span class="n">examples</span><span class="o">.</span><span class="n">get_path</span><span class="p">(</span><span class="s2">"NAT.shp"</span><span class="p">))</span>
 <span class="n">south</span> <span class="o">=</span> <span class="n">nat</span><span class="p">[</span><span class="n">nat</span><span class="p">[</span><span class="s2">"SOUTH"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="nb">len</span><span class="p">(</span><span class="n">south</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">south</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> counties"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>1412
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>1,412 counties
 </code></pre></div>
 </div>
 </div>
@@ -1262,13 +1263,13 @@ counts counties that share an edge or a corner. <a class="reference internal" hr
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">w</span> <span class="o">=</span> <span class="n">Graph</span><span class="o">.</span><span class="n">build_contiguity</span><span class="p">(</span><span class="n">south</span><span class="p">,</span> <span class="n">rook</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="s2">"r"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">w</span><span class="o">.</span><span class="n">n</span><span class="si">}</span><span class="s2"> counties, </span><span class="si">{</span><span class="n">w</span><span class="o">.</span><span class="n">cardinalities</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> neighbours on average, "</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">w</span><span class="o">.</span><span class="n">n</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> counties, </span><span class="si">{</span><span class="n">w</span><span class="o">.</span><span class="n">cardinalities</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> neighbours on average, "</span>
       <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">isolates</span><span class="p">)</span><span class="si">}</span><span class="s2"> without neighbours"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>1412 counties, 5.7 neighbours on average, 0 without neighbours
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>1,412 counties, 5.7 neighbours on average, 0 without neighbours
 </code></pre></div>
 </div>
 </div>
@@ -1430,7 +1431,7 @@ and, through <span class="math notranslate nohighlight">\(\rho W y\)</span>, eve
 spillover) <span class="bibtex-citation" id="id3">[<a class="reference internal" href="../references.html#id32" title="James LeSage and R. Kelley Pace. Introduction to Spatial Econometrics. Chapman &amp; Hall/CRC, 2009. doi:10.1201/9781420064254.">LeSage and Pace, 2009</a>]</span>. The impacts table reports the averages:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">lag</span><span class="o">.</span><span class="n">impacts</span><span class="p">[</span><span class="s2">"full"</span><span class="p">]</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">lag</span><span class="o">.</span><span class="n">impacts</span><span class="p">[</span><span class="s2">"full"</span><span class="p">]</span><span class="o">.</span><span class="n">to_frame</span><span class="p">(),</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1467,32 +1468,32 @@ spillover) <span class="bibtex-citation" id="id3">[<a class="reference internal"
   <tbody>
     <tr>
       <th>RD90</th>
-      <td>4.059</td>
-      <td>1.168</td>
+      <td>4.0591</td>
+      <td>1.1680</td>
       <td>5.227</td>
     </tr>
     <tr>
       <th>PS90</th>
-      <td>1.807</td>
-      <td>0.52</td>
+      <td>1.8073</td>
+      <td>0.5200</td>
       <td>2.327</td>
     </tr>
     <tr>
       <th>UE90</th>
-      <td>-0.441</td>
-      <td>-0.127</td>
+      <td>-0.4411</td>
+      <td>-0.1269</td>
       <td>-0.568</td>
     </tr>
     <tr>
       <th>DV90</th>
-      <td>0.477</td>
-      <td>0.137</td>
+      <td>0.4770</td>
+      <td>0.1373</td>
       <td>0.614</td>
     </tr>
     <tr>
       <th>MA90</th>
-      <td>-0.009</td>
-      <td>-0.003</td>
+      <td>-0.0091</td>
+      <td>-0.0026</td>
       <td>-0.012</td>
     </tr>
   </tbody>
@@ -1563,7 +1564,9 @@ against OLS has one degree of freedom:</p>
     <span class="n">rows</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"spatial parameter"</span><span class="p">:</span> <span class="n">param</span><span class="p">,</span> <span class="s2">"log L"</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">logll</span><span class="p">,</span> <span class="s2">"AIC"</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">aic</span><span class="p">,</span>
                    <span class="s2">"LR vs OLS"</span><span class="p">:</span> <span class="n">lr</span> <span class="k">if</span> <span class="n">param</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
                    <span class="s2">"p"</span><span class="p">:</span> <span class="n">chi2</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="n">lr</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="n">param</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">}</span>
-<span class="n">figstyle</span><span class="o">.</span><span class="n">with_p</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">))</span>
+<span class="n">comparison</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">with_p</span><span class="p">(</span><span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">comparison</span><span class="p">,</span> <span class="s2">"spatial parameter"</span><span class="p">,</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">3</span><span class="p">),</span>
+                               <span class="s2">"log L"</span><span class="p">,</span> <span class="s2">"AIC"</span><span class="p">,</span> <span class="s2">"LR vs OLS"</span><span class="p">,</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
 </code></pre></div>
 </div>
 </div>
@@ -1597,25 +1600,25 @@ against OLS has one degree of freedom:</p>
     <tr>
       <th>OLS</th>
       <td>NaN</td>
-      <td>-4,497</td>
-      <td>9,007</td>
+      <td>-4,497.4</td>
+      <td>9,006.7</td>
       <td>NaN</td>
       <td>NaN</td>
     </tr>
     <tr>
       <th>lag</th>
-      <td>0.2315</td>
-      <td>-4,475</td>
-      <td>8,963</td>
-      <td>45.42</td>
+      <td>0.231</td>
+      <td>-4,474.7</td>
+      <td>8,963.3</td>
+      <td>45.4</td>
       <td>1.6e-11</td>
     </tr>
     <tr>
       <th>error</th>
-      <td>0.2981</td>
-      <td>-4,471</td>
-      <td>8,955</td>
-      <td>51.98</td>
+      <td>0.298</td>
+      <td>-4,471.4</td>
+      <td>8,954.8</td>
+      <td>52.0</td>
       <td>5.6e-13</td>
     </tr>
   </tbody>
@@ -1693,13 +1696,13 @@ test rejects that restriction:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">stat</span><span class="p">,</span> <span class="n">p</span> <span class="o">=</span> <span class="n">sdm</span><span class="o">.</span><span class="n">cfh_test</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"common factor test: </span><span class="si">{</span><span class="n">stat</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">, p = </span><span class="si">{</span><span class="n">p</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2">;  AIC: SDM </span><span class="si">{</span><span class="n">sdm</span><span class="o">.</span><span class="n">aic</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">, "</span>
-      <span class="sa">f</span><span class="s2">"error </span><span class="si">{</span><span class="n">err</span><span class="o">.</span><span class="n">aic</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"common factor test: </span><span class="si">{</span><span class="n">stat</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">, p = </span><span class="si">{</span><span class="n">p</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2">;  AIC: SDM </span><span class="si">{</span><span class="n">sdm</span><span class="o">.</span><span class="n">aic</span><span class="si">:</span><span class="s2">,.1f</span><span class="si">}</span><span class="s2">, "</span>
+      <span class="sa">f</span><span class="s2">"error </span><span class="si">{</span><span class="n">err</span><span class="o">.</span><span class="n">aic</span><span class="si">:</span><span class="s2">,.1f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>common factor test: 38.5, p = 3.1e-07;  AIC: SDM 8927.6, error 8954.8
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>common factor test: 38.5, p = 3.1e-07;  AIC: SDM 8,927.6, error 8,954.8
 </code></pre></div>
 </div>
 </div>
@@ -1707,7 +1710,7 @@ test rejects that restriction:</p>
 <p>The Durbin model also has the lowest AIC. Its impacts show the spillovers:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">sdm</span><span class="o">.</span><span class="n">impacts</span><span class="p">[</span><span class="s2">"full"</span><span class="p">]</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">sdm</span><span class="o">.</span><span class="n">impacts</span><span class="p">[</span><span class="s2">"full"</span><span class="p">]</span><span class="o">.</span><span class="n">to_frame</span><span class="p">(),</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1751,7 +1754,7 @@ test rejects that restriction:</p>
     <tr>
       <th>PS90</th>
       <td>1.399</td>
-      <td>1.19</td>
+      <td>1.190</td>
       <td>2.589</td>
     </tr>
     <tr>
@@ -1763,7 +1766,7 @@ test rejects that restriction:</p>
     <tr>
       <th>DV90</th>
       <td>0.549</td>
-      <td>-0.06</td>
+      <td>-0.060</td>
       <td>0.489</td>
     </tr>
     <tr>
@@ -1786,9 +1789,9 @@ that allow the variance to differ across counties <span class="bibtex-citation" 
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">het</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">GM_Error_Het</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="o">**</span><span class="n">names</span><span class="p">)</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"ML"</span><span class="p">:</span> <span class="n">err</span><span class="o">.</span><span class="n">betas</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="s2">"GMM het"</span><span class="p">:</span> <span class="n">het</span><span class="o">.</span><span class="n">betas</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span>
-              <span class="s2">"ML s.e."</span><span class="p">:</span> <span class="n">err</span><span class="o">.</span><span class="n">std_err</span><span class="p">,</span> <span class="s2">"GMM het s.e."</span><span class="p">:</span> <span class="n">het</span><span class="o">.</span><span class="n">std_err</span><span class="p">},</span>
-             <span class="n">index</span><span class="o">=</span><span class="n">err</span><span class="o">.</span><span class="n">name_x</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"ML"</span><span class="p">:</span> <span class="n">err</span><span class="o">.</span><span class="n">betas</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="s2">"GMM het"</span><span class="p">:</span> <span class="n">het</span><span class="o">.</span><span class="n">betas</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span>
+                             <span class="s2">"ML s.e."</span><span class="p">:</span> <span class="n">err</span><span class="o">.</span><span class="n">std_err</span><span class="p">,</span> <span class="s2">"GMM het s.e."</span><span class="p">:</span> <span class="n">het</span><span class="o">.</span><span class="n">std_err</span><span class="p">},</span>
+                            <span class="n">index</span><span class="o">=</span><span class="n">err</span><span class="o">.</span><span class="n">name_x</span><span class="p">),</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1835,13 +1838,13 @@ that allow the variance to differ across counties <span class="bibtex-citation" 
     <tr>
       <th>PS90</th>
       <td>1.763</td>
-      <td>1.78</td>
+      <td>1.780</td>
       <td>0.226</td>
       <td>0.355</td>
     </tr>
     <tr>
       <th>UE90</th>
-      <td>-0.38</td>
+      <td>-0.380</td>
       <td>-0.393</td>
       <td>0.079</td>
       <td>0.097</td>
@@ -1882,10 +1885,11 @@ from products with <span class="math notranslate nohighlight">\(W\)</span> alone
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">cheb</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">ML_Error</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"cheb"</span><span class="p">,</span> <span class="o">**</span><span class="n">names</span><span class="p">)</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"full"</span><span class="p">:</span> <span class="n">err</span><span class="o">.</span><span class="n">betas</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="s2">"cheb"</span><span class="p">:</span> <span class="n">cheb</span><span class="o">.</span><span class="n">betas</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span>
-              <span class="s2">"difference / s.e."</span><span class="p">:</span> <span class="p">(</span><span class="n">cheb</span><span class="o">.</span><span class="n">betas</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span> <span class="o">-</span> <span class="n">err</span><span class="o">.</span><span class="n">betas</span><span class="o">.</span><span class="n">ravel</span><span class="p">())</span>
-              <span class="o">/</span> <span class="n">err</span><span class="o">.</span><span class="n">std_err</span><span class="p">},</span>
-             <span class="n">index</span><span class="o">=</span><span class="n">err</span><span class="o">.</span><span class="n">name_x</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">at_scale</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"full"</span><span class="p">:</span> <span class="n">err</span><span class="o">.</span><span class="n">betas</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="s2">"cheb"</span><span class="p">:</span> <span class="n">cheb</span><span class="o">.</span><span class="n">betas</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span>
+                         <span class="s2">"difference / s.e."</span><span class="p">:</span> <span class="p">(</span><span class="n">cheb</span><span class="o">.</span><span class="n">betas</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span> <span class="o">-</span> <span class="n">err</span><span class="o">.</span><span class="n">betas</span><span class="o">.</span><span class="n">ravel</span><span class="p">())</span>
+                         <span class="o">/</span> <span class="n">err</span><span class="o">.</span><span class="n">std_err</span><span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="n">err</span><span class="o">.</span><span class="n">name_x</span><span class="p">)</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">at_scale</span><span class="p">,</span> <span class="s2">"full"</span><span class="p">,</span> <span class="s2">"cheb"</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+    <span class="o">**</span><span class="p">{</span><span class="s2">"difference / s.e."</span><span class="p">:</span> <span class="n">at_scale</span><span class="p">[</span><span class="s2">"difference / s.e."</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="s2">"</span><span class="si">{:.1e}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">)})</span>
 </code></pre></div>
 </div>
 </div>
@@ -1916,45 +1920,45 @@ from products with <span class="math notranslate nohighlight">\(W\)</span> alone
   <tbody>
     <tr>
       <th>CONSTANT</th>
-      <td>6.518</td>
-      <td>6.514</td>
-      <td>-0.0022</td>
+      <td>6.5183</td>
+      <td>6.5139</td>
+      <td>-2.2e-03</td>
     </tr>
     <tr>
       <th>RD90</th>
-      <td>4.395</td>
-      <td>4.395</td>
-      <td>-0.0013</td>
+      <td>4.3951</td>
+      <td>4.3948</td>
+      <td>-1.3e-03</td>
     </tr>
     <tr>
       <th>PS90</th>
-      <td>1.763</td>
-      <td>1.763</td>
-      <td>-0.0014</td>
+      <td>1.7631</td>
+      <td>1.7627</td>
+      <td>-1.4e-03</td>
     </tr>
     <tr>
       <th>UE90</th>
       <td>-0.3801</td>
       <td>-0.3799</td>
-      <td>0.0032</td>
+      <td>3.2e-03</td>
     </tr>
     <tr>
       <th>DV90</th>
-      <td>0.492</td>
+      <td>0.4920</td>
       <td>0.4921</td>
-      <td>5.0e-04</td>
+      <td>4.8e-04</td>
     </tr>
     <tr>
       <th>MA90</th>
       <td>-0.0116</td>
       <td>-0.0115</td>
-      <td>0.0012</td>
+      <td>1.2e-03</td>
     </tr>
     <tr>
       <th>lambda</th>
       <td>0.2981</td>
       <td>0.2986</td>
-      <td>0.0121</td>
+      <td>1.2e-02</td>
     </tr>
   </tbody>
 </table>

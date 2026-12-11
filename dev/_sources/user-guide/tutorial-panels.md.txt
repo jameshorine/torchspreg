@@ -13,6 +13,10 @@ tutorial:
 
 # Tutorial: spatial panels, county homicide 1960-90
 
+:::{note}
+This page also runs spreg, which is optional: `pip install "torchspreg[spreg]"` ({doc}`../installation`).
+:::
+
 Do county conditions explain homicide within a county over time, or only the
 differences between counties? And which spatial panel model fits? This
 tutorial answers both with four decades of county homicide rates:
@@ -33,7 +37,7 @@ spatial lag model.
 
 NCOVR's `NAT.shp` {cite:p}`baller2001` holds the 3,085 counties of the
 contiguous US, with each variable measured in four decades (suffixes `60`,
-`70`, `80`, `90`). `libpysal.examples.get_path` downloads it on first use:
+`70`, `80`, `90`). `libpysal.examples.load_example` downloads it on first use:
 
 ```{code-cell} ipython3
 :tags: [remove-cell]
@@ -72,7 +76,7 @@ steps = {"read NAT.shp": len(nat)}
 nat = nat.dropna(subset=[f"{v}{d}" for v in names for d in decades])
 nat = nat.reset_index(drop=True)
 steps["drop missing values"] = len(nat)
-pd.Series(steps, name="counties").to_frame()
+figstyle.counts(pd.Series(steps, name="counties").to_frame())
 ```
 
 No value is missing and nothing is transformed. Rows keep the file's order in
@@ -106,8 +110,10 @@ The same data long, with the decade means:
 long = pd.DataFrame({v: nat[[f"{v}{d}" for d in decades]].to_numpy().T.ravel()
                      for v in names})                    # time-major
 long["decade"] = np.repeat([1960, 1970, 1980, 1990], N)
-long.groupby("decade")[names].mean().assign(
-    **{"HR = 0": long.HR.eq(0).groupby(long.decade).sum()}).round(2)
+means = long.groupby("decade")[names].mean()
+means = means.where(means.abs() >= 0.005, 0.0)  # RD, PS: 1e-17 noise shows as 0.00
+means["HR = 0"] = long.HR.eq(0).groupby(long.decade).sum()
+figstyle.counts(figstyle.fixed(means, *names, decimals=2))
 ```
 
 - Homicide rose from 1960 to 1980 and fell by 1990; divorce and median age
@@ -125,7 +131,8 @@ each variable's variance, after removing the decade means:
 county = np.tile(np.arange(N), T)
 dev = long[names] - long.groupby("decade")[names].transform("mean")
 within = dev - dev.groupby(county).transform("mean")
-(within.var() / dev.var()).rename("within-county share").round(2).to_frame().T
+figstyle.fixed((within.var() / dev.var()).rename("within-county share").to_frame(),
+               decimals=2)
 ```
 
 Population structure barely moves within a county (1% of its variance), so
@@ -138,8 +145,8 @@ fixed effects estimate its coefficient from little information.
 ```{code-cell} ipython3
 w = Graph.build_contiguity(nat, rook=False).transform("r")
 pd.Series({
-    "counties": w.n,
-    "nonzero weights": w.nonzero,
+    "counties": f"{w.n:,}",
+    "nonzero weights": f"{w.nonzero:,}",
     "neighbours, mean": f"{w.cardinalities.mean():.2f}",
     "islands": len(w.isolates),
     "connected components": w.n_components,
@@ -149,7 +156,8 @@ pd.Series({
 No county is an {term}`island <isolate>`, so no island policy is needed. The neighbour counts:
 
 ```{code-cell} ipython3
-w.cardinalities.value_counts().sort_index().rename("counties").to_frame().T
+figstyle.counts(w.cardinalities.value_counts().sort_index().rename_axis(
+    "neighbours").rename("counties").to_frame())
 ```
 
 The same $N \times N$ weights apply in every decade. The panel weights are
@@ -193,7 +201,8 @@ both. The conditional tests allow for the other effect:
 t0 = time.perf_counter()
 bsk = torchspreg.BSK_tests(pooled, w)  # refits RE and the pooled SEM as needed
 seconds["BSK_tests"] = time.perf_counter() - t0
-figstyle.with_p(bsk.set_index("Test").rename_axis(None), "p-value")
+figstyle.fixed(figstyle.with_p(bsk.set_index("Test").rename_axis(None), "p-value"),
+               "Statistic", decimals=2)
 ```
 
 LM1, LM2 and the two conditional tests are standard normal with one-sided
@@ -242,7 +251,7 @@ def column(m):
     for label, key in [("rho", "W_HR"), ("lambda", "lambda")]:
         if key in b:
             rows[label] = f"{b[key]:.3f}" + (f" ({se[key]:.3f})" if key in se else "")
-    rows["log L"] = f"{float(np.ravel(m.logll)[0]):.1f}" if hasattr(m, "logll") else ""
+    rows["log L"] = f"{float(np.ravel(m.logll)[0]):,.1f}" if hasattr(m, "logll") else ""
     return pd.Series(rows)
 
 
@@ -264,8 +273,10 @@ def est(m, what):
 
 
 fe, re = models["FE error"], models["RE error"]
-pd.DataFrame({f"{label}, FE / RE": est(fe, what) / est(re, what)
-              for what, label in (("betas", "coefficients"), ("std_err", "std. errors"))}).T.round(2)
+figstyle.fixed(pd.DataFrame({f"{label}, FE / RE": est(fe, what) / est(re, what)
+                             for what, label in (("betas", "coefficients"),
+                                                 ("std_err", "std. errors"))}).T,
+               decimals=2)
 ```
 
 The error models' coefficients with 95% intervals: pooled and RE nearly
@@ -315,8 +326,10 @@ for kind in ("lag", "error"):
     H5 = float(d5 @ np.linalg.solve(V5, d5))
     rows[f"{kind}, 5 regressors"] = (H5, stats.chi2.sf(H5, 5), 5,
                                      np.linalg.eigvalsh(V5).min())
-pd.DataFrame(rows, index=["H", "p-value", "df", "min. eigenvalue of V_FE - V_RE"]
-             ).T.style.format("{:.3g}")
+hausman = pd.DataFrame(rows, index=["H", "p-value", "df",
+                                    "min. eigenvalue of V_FE - V_RE"]).T
+hausman = figstyle.fixed(hausman.astype({"df": int}), "H", decimals=1)
+figstyle.fixed(figstyle.with_p(hausman, "p-value"), "min. eigenvalue of V_FE - V_RE")
 ```
 
 - `all`: what `panel_Hausman` compares, as spreg: the regressors, decade
@@ -329,8 +342,9 @@ RE is inconsistent, so fixed effects it is. Between the two FE models, which
 have the same number of parameters:
 
 ```{code-cell} ipython3
-pd.DataFrame({k: {"log L": models[k].logll, "AIC": models[k].aic}
-              for k in ("FE lag", "FE error")}).T.round(1)
+figstyle.fixed(pd.DataFrame({k: {"log L": float(np.ravel(models[k].logll)[0]),
+                                  "AIC": float(np.ravel(models[k].aic)[0])}
+                              for k in ("FE lag", "FE error")}).T, decimals=1)
 ```
 
 The error model has the higher log-likelihood.
@@ -341,7 +355,8 @@ The fits of this build, in seconds:
 
 ```{code-cell} ipython3
 print(f"torchspreg, all models and the BSK tests: {sum(seconds.values()):.1f} s")
-pd.Series(seconds, name="seconds").round(2).to_frame().T
+figstyle.fixed(pd.Series(seconds, name="seconds").rename_axis("fit").to_frame(),
+               decimals=2)
 ```
 
 spreg fits the same models too, but three of its steps take far longer.
@@ -357,7 +372,8 @@ timing = pd.DataFrame({r["model"]: {"torchspreg (s)": r["torchspreg"]["stats"]["
                                     "spreg (s)": r["spreg"]["stats"]["median"]}
                        for r in rec["results"]}).T
 timing["spreg / torchspreg"] = timing["spreg (s)"] / timing["torchspreg (s)"]
-timing.round(2)
+figstyle.fixed(figstyle.fixed(timing, "torchspreg (s)", "spreg (s)", decimals=2),
+               "spreg / torchspreg", decimals=1)
 ```
 
 Where spreg is slow:
@@ -399,9 +415,10 @@ parameter) moves materially:
 
 ```{code-cell} ipython3
 compat = torchspreg.ML_LagRE(y, x, w, spreg_compat=True, **kw)
-pd.DataFrame({"torchspreg": models["RE lag"].std_err,
-              "spreg_compat=True": compat.std_err,
-              "spreg": ref["ML_LagRE"].std_err}, index=compat.name_x).tail(2)
+figstyle.fixed(pd.DataFrame({"torchspreg": models["RE lag"].std_err,
+                             "spreg_compat=True": compat.std_err,
+                             "spreg": ref["ML_LagRE"].std_err},
+                            index=compat.name_x).tail(2), decimals=5)
 ```
 
 ```{code-cell} ipython3
@@ -459,8 +476,10 @@ rows += [  # BSK: #34 (closed form), LMC RE after two ML fits as test_bsk; Hausm
 ]
 checks = pd.DataFrame(rows)
 print(f"all {len(checks)} checks pass: {checks.ok.all()}")
-checks.style.format({"max abs. diff.": "{:.1e}", "max rel. diff.": "{:.1e}",
-                     "rtol": "{:.0e}", "atol": "{:.0e}"})
+fmt = {"max abs. diff.": "{:.1e}", "max rel. diff.": "{:.1e}", "rtol": "{:.1e}",
+       "atol": "{:.1e}"}
+checks.assign(**{c: checks[c].map(f.format) for c, f in fmt.items()}).set_index(
+    ["model", "quantity"])
 ```
 
 A check passes when every element meets $|a - b| \le \mathrm{atol} +
