@@ -48,6 +48,7 @@ from . import (
     twosls_regimes,
 )
 from ._config import PrecisionWarning
+from ._style import get_summary_style, set_summary_style
 from .diagnostics_panel import (
     BSK_tests,
     panel_Hausman,
@@ -337,6 +338,7 @@ __all__ = [
     "fit_nslx",
     "fit_ols",
     "fit_probit",
+    "get_summary_style",
     "gets_gns",
     "gets_sdm",
     "i_multipliers",
@@ -366,6 +368,7 @@ __all__ = [
     "resolvent",
     "robust",
     "robust_vm",
+    "set_summary_style",
     "skater_reg",
     "spatial_impacts",
     "spatial_lags",

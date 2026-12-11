@@ -4,9 +4,14 @@ import geopandas as gpd
 import libpysal
 import numpy as np
 import pytest
+from _nospreg import install as _install_spreg_stub
 from libpysal.graph import Graph
 
 from torchspreg import PrecisionWarning
+
+# Without spreg, a stub stands in so the suite imports and the tests that use
+# spreg skip (#82).
+HAVE_SPREG = _install_spreg_stub()
 
 # Registered here rather than in pyproject.toml so they also apply to the
 # installed test suite (pytest --pyargs torchspreg).
@@ -91,6 +96,16 @@ def _attributes_documented(monkeypatch):
         monkeypatch.setattr(cls, "__init__", wrap_init(cls))
 
 
+@pytest.fixture(autouse=True)
+def _default_summary_style():
+    """Each test starts, and ends, with the default summary style (#82)."""
+    from torchspreg import _style
+
+    _style._style = "torchspreg"
+    yield
+    _style._style = "torchspreg"
+
+
 # -- spreg-exact summary report (#82) -------------------------------------------
 _SECTIONS = (
     "_nonspat_top",
@@ -117,12 +132,11 @@ def _spreg_exact_report(monkeypatch):
     import importlib
     import io
 
-    try:
-        # spreg's package namespace binds "output" to the function, so take
-        # the module from importlib
-        spreg_output = importlib.import_module("spreg.output")
-    except ImportError:
+    if not HAVE_SPREG:
         return
+    # spreg's package namespace binds "output" to the function, so take the
+    # module from importlib
+    spreg_output = importlib.import_module("spreg.output")
 
     import pandas as pd
     from _parity import without_dropped_chow
@@ -144,7 +158,14 @@ def _spreg_exact_report(monkeypatch):
 
         return check
 
+    from torchspreg import _style
+
+    built_by_spreg = C.quiet_output
+
     def output(**kwargs):
+        if _style.get_summary_style() == "spreg":
+            built_by_spreg(**kwargs)
+            return
         reg = kwargs.pop("reg")
         ref = copy.copy(reg)
         with contextlib.redirect_stdout(io.StringIO()):
