@@ -370,8 +370,8 @@ Markdown(
 
 ML = "spatial-ml-devices-apple-m2.json"
 ml = load(ML)
-recorded([ML], f"{ml['design']['timed_epochs']} timed epochs after "
-         f"{ml['design']['warmup_epochs']} warm-up, a laptop")
+recorded([ML], f"{ml['design']['epochs']} epochs, median per epoch over the last "
+         f"{ml['design']['timed_epochs']}, a laptop")
 ```
 
 The {doc}`spatial ML tutorial's <../user-guide/tutorial-spatial-ml>` part 2
@@ -382,10 +382,11 @@ model, with `method="cheb"`.
 
 d = ml["design"]
 rows = [[f"{r['n']:,}", r["device"].upper(), r["dtype"], s(r["setup_s"]),
-         f"{1e3 * r['epoch_median_s']:.2f}", gib(r["peak_memory_gib"])]
+         f"{1e3 * r['epoch_median_s']:.2f}", s(r["total_s"]), gib(r["peak_memory_gib"])]
         for r in ml["results"]]
 Markdown(f"{d['model']}; {d['weights']}; f(x) = {d['f']}.\n\n"
-         + table(["n", "device", "dtype", "setup", "ms / epoch (median)", "peak memory"], rows))
+         + table(["n", "device", "dtype", "setup", "ms / epoch (median)",
+                 f"total, {d['epochs']} epochs", "peak memory"], rows))
 ```
 
 (results-cuda-t4)=

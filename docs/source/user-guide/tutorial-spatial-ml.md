@@ -62,6 +62,7 @@ warnings.filterwarnings("ignore", category=FutureWarning)
 import contextlib
 import io
 import json
+import platform
 import time
 import warnings
 from pathlib import Path
@@ -635,35 +636,47 @@ print(f"network f − linear Xβ: s.d. {d3.std():.2f}, range {d3.min():.1f} to {
 
 ## Training time and devices
 
-The training runs on this page, on the CPU in float64:
+The training runs on this page, on the CPU in float64. They are timed when
+the page is built, so on the build machine (for the published site, a GitHub
+Actions runner), not on the machine of the device results below:
 
 ```{code-cell} ipython3
+print(f"built on {platform.system()} {platform.machine()}, "
+      f"{torch.get_num_threads()} threads")
 tt = pd.DataFrame(timings).T
 tt["ms / epoch"] = 1e3 * tt["seconds"] / tt["epochs"]
 tt.astype({"n": int, "epochs": int}).round(3)
 ```
 
-`benchmarks/spatial_ml_devices.py` times the part 2 model (with the
-matrix-free `method="cheb"`) on larger rasters, on the CPU and on the Apple
-GPU ({term}`MPS`, float32 only), each configuration in a fresh process. Recorded
-results:
+`benchmarks/spatial_ml_devices.py` trains the part 2 model (with the
+matrix-free `method="cheb"`) for the same 1500 epochs on larger rasters, on
+the CPU and on the Apple GPU ({term}`MPS`, float32 only), each configuration
+in a fresh process. Total time is setup plus every epoch. Recorded results:
 
 ```{code-cell} ipython3
 rec = json.loads((Path(torchspreg.__file__).parents[1] / "benchmarks" / "results"
                   / "spatial-ml-devices-apple-m2.json").read_text())
-print(f"{rec['environment']['cpu']}, torch {rec['environment']['packages']['torch']}, "
-      f"{rec['design']['timed_epochs']} timed epochs after {rec['design']['warmup_epochs']}")
+env = rec["environment"]
+print(f"{env['cpu']}, torch {env['packages']['torch']}, recorded {rec['created_utc'][:10]}; "
+      f"{rec['design']['epochs']} epochs, median per epoch over the last "
+      f"{rec['design']['timed_epochs']}")
 dev = pd.DataFrame(rec["results"])
 dev["ms / epoch"] = 1e3 * dev["epoch_median_s"]
-fig, ax = plt.subplots(figsize=(6.5, 3.8), layout="constrained")
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.8), layout="constrained")
 for (device, dtype), g in dev.groupby(["device", "dtype"], sort=False):
-    ax.loglog(g["n"], g["ms / epoch"], "o-", label=f"{device.upper()}, {dtype}")
-ax.set(xlabel="cells n", ylabel="ms per epoch (median)", title="Time per epoch")
-ax.legend()
+    label = f"{device.upper()}, {dtype}"
+    ax[0].loglog(g["n"], g["ms / epoch"], "o-", label=label)
+    ax[1].loglog(g["n"], g["total_s"], "o-", label=label)
+ax[0].set(xlabel="cells n", ylabel="ms per epoch (median)", title="Time per epoch")
+ax[1].set(xlabel="cells n", ylabel="seconds",
+          title=f"Total training time, {rec['design']['epochs']} epochs")
+ax[0].legend()
 plt.show()
-dev = dev.rename(columns={"setup_s": "setup (s)", "peak_memory_gib": "peak memory (GiB)"})
+dev = dev.rename(columns={"setup_s": "setup (s)", "total_s": "total (s)",
+                          "peak_memory_gib": "peak memory (GiB)"})
 dev["n"] = dev["n"].map("{:,}".format)
-dev.set_index(["n", "device", "dtype"])[["setup (s)", "ms / epoch", "peak memory (GiB)"]].round(2)
+cols = ["setup (s)", "ms / epoch", "total (s)", "peak memory (GiB)"]
+dev.set_index(["n", "device", "dtype"])[cols].round(2)
 ```
 
 - At 1,600 cells the CPU is faster than MPS in both dtypes.
