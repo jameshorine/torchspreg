@@ -15,6 +15,8 @@ the tolerances; the summary text must match token by token (numbers within
 ``summary_rel``) and the ``output`` DataFrame within ``rtol``.
 """
 
+import re
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -161,6 +163,26 @@ def assert_p_close(p, p_ref, rtol=ITER_RTOL, df=None, where="p-value"):
     )
 
 
+_CHOW_BLOCK = re.compile(r"\nREGIMES DIAGNOSTICS\n.*?\n +Global test +[^\n]*\n", re.S)
+
+
+def without_dropped_chow(a: str, b: str) -> tuple[str, str]:
+    """Both summaries, minus the Chow block where spreg drops it (#255).
+
+    The one documented difference from spreg's text: on numpy >= 2.5 spreg
+    fails to format the Chow block's u'u and drops the block, while
+    torchspreg prints it on every numpy. Only when exactly one summary has
+    the block, on numpy >= 2.5, is it removed; every other line still has to
+    match.
+    """
+    if np.lib.NumpyVersion(np.__version__) < "2.5.0":
+        return a, b
+    ha, hb = bool(_CHOW_BLOCK.search(a)), bool(_CHOW_BLOCK.search(b))
+    if ha != hb:
+        a, b = _CHOW_BLOCK.sub("", a, count=1), _CHOW_BLOCK.sub("", b, count=1)
+    return a, b
+
+
 def assert_summary_close(a: str, b: str, rel=1e-5, abs=1e-6):  # noqa: A002
     """Same text; numbers equal within the tolerance.
 
@@ -171,6 +193,7 @@ def assert_summary_close(a: str, b: str, rel=1e-5, abs=1e-6):  # noqa: A002
     binary representation of the difference). Integers get no such slack.
     The underlying attributes are compared at full precision separately.
     """
+    a, b = without_dropped_chow(a, b)
     la, lb = a.splitlines(), b.splitlines()
     assert len(la) == len(lb), (len(la), len(lb))
     for xa, xb in zip(la, lb, strict=True):
