@@ -1,17 +1,30 @@
 # Benchmark engine
 
-Under construction ([#273](https://github.com/jameshorine/torchspreg/issues/273)):
-it plans every design and runs those in inference mode; timing and reach follow.
+Runs a design file: simulates its data, fits every configuration to them and
+records every fit, failures included ([#273](https://github.com/jameshorine/torchspreg/issues/273)).
+
+| Mode | Question | How |
+|---|---|---|
+| `inference` | How accurate are the estimates and standard errors? | many datasets, one fit each |
+| `timing` | How long does a fit take? | one dataset; new processes, warm-up, repeated fits |
+| `reach` | What is the largest n that fits in memory, and why not more? | one fit per n, going up until it fails |
+
+The engine is not in the PyPI package. Run it from a clone at the release's tag:
 
 ```bash
-python -m benchmarks.engine plan benchmarks/engine/designs/smoke.toml
-python -m benchmarks.engine plan DESIGN.toml --n 1000 10000 --set replications=5 --points
-python -m benchmarks.engine run benchmarks/engine/designs/smoke.toml
+git clone --branch v0.3.0 https://github.com/jameshorine/torchspreg && cd torchspreg
+pip install -e ".[spreg]"      # without the extra, spreg fits are recorded as "cannot run"
+python -m benchmarks.engine plan benchmarks/engine/designs/smoke.toml     # runs nothing
+python -m benchmarks.engine run benchmarks/engine/designs/smoke.toml      # about a minute
+python -m benchmarks.engine status benchmarks/engine/designs/smoke.toml
+python -m benchmarks.engine summary benchmarks/results/engine/smoke
 ```
 
-`plan` checks a design file, counts its fits and lists what cannot run and why.
-It simulates and fits nothing. `run` fits the design and records every fit.
-Run them from the repository root.
+| Design | Mode | Size |
+|---|---|---|
+| [`smoke.toml`](designs/smoke.toml) | inference | every estimator, n ≤ 10⁴; about a minute |
+| [`scaling.toml`](designs/scaling.toml) | timing | n = 10³ to 10⁸ and k = 2 to 128; hours |
+| [`reach.toml`](designs/reach.toml) | reach | n = 10³ to 10⁸ under an 8 GiB cap; hours |
 
 ## Design file
 
@@ -80,6 +93,7 @@ timing mode adds one untimed fit where the design does not time the reference.
 | `run` option | Meaning |
 |---|---|
 | `--out DIR` | where the records go; default `benchmarks/results/engine/<name>` (not in git) |
+| `--auto` | first measure the memory of each configuration, then leave out what cannot fit |
 | `--retry-failed` | repeat recorded failures |
 | `--allow-mixed` | add to records from another machine, code or package version |
 
@@ -88,7 +102,7 @@ timing mode adds one untimed fit where the design does not time the reference.
 * The engine sets no thread counts; each fit records torch's.
 * Every configuration of a replication fits the same dataset with the same
   probe seeds. The order of the datasets is shuffled with `order_seed`.
-* Times are not benchmark timings: fits share a process, without warm-up.
+* In inference and reach mode, times are not benchmark timings: there is no warm-up.
 * `peak_gib` is the process's peak during the fit. It includes `start_gib`, what
   the process already held, so it is an upper bound for the fit.
 
@@ -100,22 +114,57 @@ timing mode adds one untimed fit where the design does not time the reference.
 | `out of memory` | refused an allocation, or killed by the system (SIGKILL) |
 | `memory cap`, `time cap` | stopped by the engine at `memory_gib` or `fit_seconds` |
 | `crashed` | the process ended; `message` has the signal or exit code |
-| `cannot run` | not tried; `message` has the reason |
+| `cannot run` | not tried: a rule, a limit or this machine; `message` has the reason |
+| `not tried` | reach mode: the same configuration failed at a smaller n |
 
 Failures also record the `stage`: simulating data, building W, fitting or
 standard errors. Without `memory_gib` a fit is stopped at 90% of the machine's
 memory. A fit that runs out of memory in a process that has fitted before is
 repeated in a new one before it is recorded.
 
+### Timing
+
+* Every process is new: one cold fit, `warmup` fits, then `fits` timed ones. The
+  data are simulated once, in another process. Configurations are shuffled.
+* A torchspreg sample is building the weights operator plus the fit. A spreg
+  sample is the fit; its weights object is built before, untimed.
+* `timings(load(path))` gives the median of the process medians, their range and
+  a 95% interval from a bootstrap of processes, then of fits within each.
+* Every process is checked against the reference. An exact method in float64 that
+  is off by more than 1e-6 fails the run (`check` = `failed`); any other method
+  is `flagged` beyond 0.25 standard errors.
+
+### Reach
+
+* `[limits] memory_gib` is required: the engine stops a fit that holds more. Set it
+  below the machine's memory. macOS and Linux only.
+* Each configuration goes up in n, in a new process per fit, until its first
+  failure. The data are simulated in another process and pass through the disk.
+* `reach(load(a, b))` has a row per machine, cap, configuration and k: the largest n
+  that fitted, the first that did not, and its outcome, stage and message.
+* `memory cap` is the engine's stop; `out of memory` is the system or the GPU refusing.
+* Fits on MPS count in the process's memory. On CUDA, `cuda_peak_gib` and
+  `cuda_last_gib` give the GPU's; the cap does not apply to it.
+
+### `--auto`
+
+For designs in inference or timing mode with n above 10⁵. It fits each such
+configuration once at n = 10⁴ and 10⁵ and draws a straight line through the two
+peaks. No method's memory grows slower than n, so the line is a lower bound: a
+point over the cap on the line cannot fit, and is recorded as `cannot run`. One
+under it can still hit the cap.
+
 ## Records
 
 ```python
 from benchmarks.engine.run import run
-from benchmarks.engine.store import coefficients, load
+from benchmarks.engine.store import accuracy, coefficients, load, reach, timings
 
 path = run("benchmarks/engine/designs/smoke.toml", "out", n=1000)
 fits = load(path)  # one row per fit; load(a, b) joins several stores
 params = coefficients(fits)  # one row per coefficient
+accuracy(fits)  # inference: bias, SD, mean SE and coverage per point
+# timings(fits) and reach(fits) for the other modes
 ```
 
 | File | Content |

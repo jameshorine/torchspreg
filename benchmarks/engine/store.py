@@ -50,6 +50,11 @@ FROM_RUN = (
     "gpu",
     "platform",
 )
+# what only some outcomes record; load() always has these columns
+SOMETIMES = (
+    *("beta", "se_beta", "spatial", "se_spatial", "logll", "message", "stage"),
+    *("fit_s", "cold_s", "samples_s", "peak_gib", "cuda_peak_gib"),
+)
 SCENARIO = ("model", "n", "k", "rho", "w", "mask", "x")
 
 
@@ -315,6 +320,7 @@ def load(*paths):
             deltas = _deltas(row, refs)
             out.append(
                 {
+                    **dict.fromkeys(SOMETIMES),
                     **row,
                     "beta_true": beta_for(row["k"]).tolist(),
                     "beta_low": low,
@@ -332,9 +338,8 @@ def load(*paths):
         return table
     table["r"] = table["r"].astype("Int64")  # missing if the point cannot run
     numbers = ("spatial", "se_spatial", "spatial_low", "spatial_high")
-    for name in (*numbers, "delta_spatial"):
-        if name in table:
-            table[name] = pd.to_numeric(table[name])  # None -> NaN
+    for name in (*numbers, "delta_spatial", "fit_s", "cold_s", "peak_gib"):
+        table[name] = table[name].astype(float)  # None -> NaN
     return table
 
 
