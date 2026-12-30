@@ -277,8 +277,12 @@ def test_pooled_lag_summary_and_names(cpanel):
     assert m.t == 4 and m.n == 196 and m.rho == m.betas[-1, 0]
     assert isinstance(m.torch_fit, torchspreg.MLFit)
     np.testing.assert_allclose(m.u, m.y - m.predy, atol=1e-12)
-    for part in ("ML POOLED SPATIAL LAG MODEL (SAR)", "Spatial Pseudo R-squared",
-                 "SPATIAL LAG MODEL IMPACTS", "COEFFICIENTS VARIANCE MATRIX"):  # fmt: skip
+    for part in (
+        "ML POOLED SPATIAL LAG MODEL (SAR)",
+        "Spatial Pseudo R-squared",
+        "SPATIAL LAG MODEL IMPACTS",
+        "COEFFICIENTS VARIANCE MATRIX",
+    ):
         assert part in m.summary
     plain = PM.ML_LagPooled(
         cpanel["y"], cpanel["x"], cpanel["graph"], time_effects=True, spat_impacts=None
