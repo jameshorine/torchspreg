@@ -62,11 +62,12 @@ class MLFit:
     Attributes
     ----------
     model : str
-        ``"lag"`` or ``"error"``.
+        ``"lag"``, ``"error"`` or ``"mess"``.
     betas : ndarray, shape (k + 1, 1)
         Regression coefficients followed by the spatial parameter.
     spatial : float
-        :math:`\hat\rho` (lag) or :math:`\hat\lambda` (error).
+        :math:`\hat\rho` (lag), :math:`\hat\lambda` (error) or
+        :math:`\hat\alpha` (MESS).
     sig2 : float
         ML residual variance.
     logll : float
@@ -78,13 +79,13 @@ class MLFit:
     vm : ndarray
         Variance-covariance matrix of ``betas``.
     vm1 : ndarray
-        Variance-covariance matrix including ``sigma^2`` (lag: (k+2, k+2);
+        Variance-covariance matrix including ``sigma^2`` (lag, MESS: (k+2, k+2);
         error: the 2 x 2 block of (lambda, sigma^2), as in ``spreg``).
     traces : Traces
         Traces used in the information matrix.
     extra : dict
-        Model-specific arrays: ``predy_e`` and ``e_pred`` (lag), ``e_filtered``
-        (error).
+        Model-specific arrays: ``predy_e`` and ``e_pred`` (lag, MESS),
+        ``e_filtered`` (error).
     method : str
         Log-determinant method.
     n : int
