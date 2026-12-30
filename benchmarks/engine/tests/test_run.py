@@ -19,7 +19,7 @@ from .. import store as records
 from .. import system, worker
 from ..__main__ import main
 from ..data import Scenario, build_geometry, make_dataset, probe_seeds
-from ..design import DesignError, load_design
+from ..design import load_design
 from ..fit import fit
 from ..run import run
 from ..store import Store, StoreError, coefficients, load
@@ -367,7 +367,7 @@ def test_stores_load_together(tmp_path):
     a = run(design(reps=1), tmp_path / "a", progress=quiet)
     b = run(design(reps=1), tmp_path / "b", progress=quiet, seed=1)
     table = load(a, b)
-    assert list(table["store"]) == ["a", "b"]
+    assert list(table["store"]) == [str(a), str(b)]
     assert table["data_hash"].nunique() == 2
     long = coefficients(table)
     assert not long.duplicated(["store", "id", "r", "parameter"]).any()
@@ -396,7 +396,14 @@ def test_a_point_has_one_role(tmp_path):
 def test_the_most_exact_reference_wins():
     base = {
         **{"model": "lag", "n": 10**4, "k": 2, "rho": 0.5, "w": "rook"},
-        **{"mask": "holes", "x": "smooth", "seed": 0, "r": 0, "outcome": "ok"},
+        **{
+            "mask": "holes",
+            "x": "smooth",
+            "seed": 0,
+            "r": 0,
+            "outcome": "ok",
+            "mode": "inference",
+        },
         **{"estimator": "ML_Lag", "library": "torchspreg", "method": "lu"},
         **{"dtype": "float64", "w_repr": "raster"},
     }
@@ -595,7 +602,7 @@ def test_data_too_large_are_not_simulated(tmp_path):
         pytest.skip("no memory cap here")
     row = load(run(d, tmp_path / "s", progress=quiet)).iloc[0]
     assert row["outcome"] == "cannot run"
-    assert "the data alone need" in row["message"]
+    assert "simulating the data needs" in row["message"]
 
 
 def test_a_missing_device_cannot_run(tmp_path, monkeypatch):
@@ -751,14 +758,6 @@ def test_a_store_holds_one_mode(tmp_path):
 
 
 # -- interfaces ---------------------------------------------------------------
-@pytest.mark.parametrize("mode", ["timing", "reach"])
-def test_other_modes_are_not_built(tmp_path, mode):
-    d = {**design(), "mode": mode, "per_n": {}, "limits": {"memory_gib": 1}}
-    with pytest.raises(DesignError, match="not built yet"):
-        run(d, tmp_path / "s")
-    assert not (tmp_path / "s").exists()
-
-
 def test_the_environment_keeps_its_threads(tmp_path, monkeypatch):
     monkeypatch.setenv("OMP_NUM_THREADS", "1")  # torch caps it at the cores
     path = run(design(reps=2), tmp_path / "s", progress=quiet)

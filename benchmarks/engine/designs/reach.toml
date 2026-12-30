@@ -1,0 +1,26 @@
+# The largest n that each configuration fits in 8 GiB. Hours; stops at the cap.
+name = "reach"
+mode = "reach"
+seed = 0
+
+[limits]
+memory_gib = 8
+fit_seconds = 3600
+
+[[data]]
+n = [1000, 10_000, 100_000, 1_000_000, 10_000_000, 100_000_000]
+k = [2, 32]
+rho = 0.7
+
+[[config]]
+estimator = "ML_Lag"
+method = ["cheb", "lu", "ord"]
+
+[[config]]
+library = ["torchspreg", "spreg"]
+estimator = ["GM_Lag", "GM_Error", "GM_Error_Hom"]
+
+[[config]]
+library = "spreg"
+estimator = "ML_Lag"
+method = "lu"

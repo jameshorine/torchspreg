@@ -181,6 +181,10 @@ class Config:
 class Point:
     """One configuration on one data setting.
 
+    ``series`` names the configurations as the design writes them. ``auto`` can
+    stand for different settings at different n, and two written ones can be the
+    same fit at one n, so a point can belong to several. Reach mode follows them.
+
     ``runs`` counts replications (inference) or fresh processes (timing,
     reach); each run has a cold fit, ``warmup`` fits and ``fits`` timed ones
     in timing mode, and one fit otherwise. ``reason`` says why a point cannot
@@ -193,6 +197,7 @@ class Point:
     runs: int
     fixed: tuple[tuple[str, object], ...]  # other settings that name the point
     reason: str | None = None
+    series: tuple[str, ...] = ()
     warmup: int | None = None
     fits: int | None = None
 
@@ -392,7 +397,8 @@ def _auto(device: str, n: int, w: str) -> dict:
     }
 
 
-def _label(c: Config, n: int, w: str) -> str:
+def _label(c: Config, n: int, w: str, raw: dict | None = None) -> str:
+    """Short name of a configuration; with ``raw``, the same name at every n."""
     parts = [c.estimator] + ([c.method] if c.method else [])
     if c.library == "spreg":
         return " ".join(["spreg", *parts])
@@ -400,8 +406,14 @@ def _label(c: Config, n: int, w: str) -> str:
         parts.append(f"{c.order}x{c.probes}")
     parts += [c.device, c.dtype]
     usual = CONFIG_DEFAULTS | _auto(c.device, n, w)
+    given = asdict(c)
+    if raw and c.vm_traces:  # as written: what auto stands for depends on n
+        usual["vm_traces"] = "auto"
+        given |= {name: raw[name] for name in TRACES}
+        if raw["vm_traces"] == "dense":
+            given |= dict.fromkeys(TRACES[1:])
     for name in ("w_repr", *TRACES):
-        value = getattr(c, name)
+        value = given[name]
         if value is not None and value != usual[name]:
             parts.append(f"{name}={value}")
     return " ".join(parts)
@@ -650,6 +662,7 @@ class _Builder:
             runs=runs,
             fixed=tuple(fixed.items()),
             reason=reason,
+            series=(_label(config, n, scenario.w, raw),),
             **extra,
         )
 
@@ -659,7 +672,10 @@ class _Builder:
         except ValueError as e:
             raise DesignError(f"{where}: {e}") from None
         p = self._point(scenario, raw, "measured")
-        self.points.setdefault((p.scenario, p.config), p)
+        old = self.points.setdefault((p.scenario, p.config), p)
+        if p.series[0] not in old.series:
+            merged = replace(old, series=old.series + p.series)
+            self.points[p.scenario, p.config] = merged
 
     def add_references(self) -> None:
         """Add the reference of every point that has one and can run."""

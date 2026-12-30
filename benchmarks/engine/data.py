@@ -28,6 +28,7 @@ import json
 import math
 from dataclasses import asdict, dataclass
 from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 import scipy.sparse as sp
@@ -330,3 +331,37 @@ def make_dataset(
     elif geometry.base != base:
         raise ValueError("the geometry was built from another base seed")
     return simulate(scenario, geometry, data_rng(scenario, base, r))
+
+
+def save_dataset(data: Dataset, path: Path) -> None:
+    """Write a dataset for other processes to read; complete once named."""
+    g = data.geometry
+    part = path.with_name(path.name + ".part")
+    part.mkdir(parents=True)
+    arrays = {"y": data.y, "X": data.X, "mask": g.mask}
+    if g.w == "knn":
+        W = g.op.to_scipy()
+        arrays |= {"data": W.data, "indices": W.indices, "indptr": W.indptr}
+    for name, a in arrays.items():
+        np.save(part / f"{name}.npy", a)
+    (part / "hash").write_text(data.hash)
+    part.rename(path)
+
+
+def load_dataset(path: Path, scenario: Scenario, base: int) -> Dataset:
+    """Read what :func:`save_dataset` wrote for this scenario and base seed."""
+    from torchspreg import RasterWeights, SparseWeights
+
+    def read(name):
+        return np.load(path / f"{name}.npy")
+
+    mask = read("mask")
+    if scenario.w == "knn":
+        shape = (int(mask.sum()),) * 2
+        W = sp.csr_array((read("data"), read("indices"), read("indptr")), shape=shape)
+        op = SparseWeights(W)
+    else:
+        op = RasterWeights(mask, contiguity=scenario.w)
+    g = Geometry(scenario.n, scenario.w, scenario.mask, base, mask, op)
+    digest = (path / "hash").read_text()
+    return Dataset(scenario, g, read("y"), read("X"), digest)

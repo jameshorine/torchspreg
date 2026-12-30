@@ -15,16 +15,24 @@ import sys
 import traceback
 from collections import OrderedDict
 from contextlib import suppress
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from time import monotonic
 
 from .._common import _scrub, cuda_peak_gib
-from .data import Scenario, build_geometry, make_dataset, probe_seeds
+from .data import (
+    Scenario,
+    build_geometry,
+    load_dataset,
+    make_dataset,
+    probe_seeds,
+    save_dataset,
+)
 from .design import Config
-from .system import memory_gib, peak_gib, reset_peak
+from .system import GIB, memory_gib, peak_gib, reset_peak
 
 SIMULATING = "simulating data"
+LOADING = "loading data"
 OUT_OF_MEMORY = "out of memory"
 
 
@@ -36,6 +44,8 @@ class Job:
     base: int
     r: int
     configs: tuple[Config, ...]
+    options: dict = field(default_factory=dict)  # more arguments for the fit
+    path: Path | None = None  # read the dataset here; written if it is not there
 
 
 # ---------------------------------------------------------------------------
@@ -98,6 +108,14 @@ def _start_measuring(device: str) -> float | None:
     return memory_gib(os.getpid())
 
 
+def _cuda_now(device: str) -> float | None:
+    if device != "cuda":
+        return None
+    import torch
+
+    return torch.cuda.memory_allocated() / GIB
+
+
 def _serve(conn, fit) -> None:
     signal.signal(signal.SIGINT, signal.SIG_IGN)  # Ctrl-C: the parent decides
     conn.send(("ready", None))
@@ -120,9 +138,14 @@ def _work(conn, job: Job, geometry, fit) -> None:
 
     gc.collect()  # the last dataset, before simulating the next
     try:
-        data = make_dataset(
-            job.scenario, job.base, job.r, geometry(job.scenario, job.base)
-        )
+        if job.path is not None and job.path.exists():
+            stage(LOADING)
+            data = load_dataset(job.path, job.scenario, job.base)
+        else:
+            shared = geometry(job.scenario, job.base)
+            data = make_dataset(job.scenario, job.base, job.r, shared)
+            if job.path is not None:
+                save_dataset(data, job.path)
     except Exception as e:  # noqa: BLE001 - every failure is a result
         conn.send(("no data", failure(e)))
         return
@@ -133,10 +156,11 @@ def _work(conn, job: Job, geometry, fit) -> None:
         start = _start_measuring(config.device)
         conn.send(("started", i))
         try:
-            out = fit(config, data, seeds, stage)
+            out = fit(config, data, seeds, stage, **job.options)
         except Exception as e:  # noqa: BLE001
             out = failure(e)
             out["cuda_peak_gib"] = cuda_peak_gib(config.device)
+            out["cuda_last_gib"] = _cuda_now(config.device)
         conn.send(("done", {"start_gib": start, "peak_gib": peak_gib(), **out}))
 
 

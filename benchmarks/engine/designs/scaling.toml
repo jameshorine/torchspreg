@@ -1,0 +1,33 @@
+# Time against n (k = 2) and against k (n = 10^5) on a full rook raster.
+# The data are simulated as in scaling.py, with other draws. Hours, on dedicated hardware.
+name = "scaling"
+mode = "timing"
+seed = 0
+
+[[data]]
+n = [1000, 10_000, 100_000, 1_000_000, 10_000_000, 100_000_000]
+k = 2
+rho = 0.7
+mask = "full"
+x = "iid"
+
+[[data]]
+n = 100_000
+k = [2, 8, 32, 128]
+rho = 0.7
+mask = "full"
+x = "iid"
+
+[[config]]
+estimator = ["SpatialLag", "SpatialError"]
+method = "cheb"
+device = ["cpu", "cuda", "mps"]
+
+[[config]]
+estimator = ["SpatialLag", "SpatialError"]
+method = "lu"
+
+[[config]]
+library = "spreg"
+estimator = ["ML_Lag", "ML_Error"]
+method = "lu"
