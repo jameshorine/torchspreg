@@ -30,6 +30,7 @@ EXPECTED = {
     "user-guide/differentiable.html": 1,
     "user-guide/durbin.html": 1,
     "user-guide/gmm.html": 2,
+    "user-guide/mess.html": 1,
     "user-guide/ols.html": 2,
     "user-guide/panels.html": 1,
     "user-guide/quickstart.html": 1,
