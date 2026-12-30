@@ -299,6 +299,27 @@ def test_other_conditions_are_refused(tmp_path, monkeypatch):
     assert "scipy" in lines(path / "runs.jsonl")[-2]["differs"][0]
 
 
+def test_a_mixed_store_resumes_only_as_mixed(tmp_path, monkeypatch):
+    """Another CPU may round the data differently: its hashes are its own."""
+    path = run(design(reps=2), tmp_path / "s", progress=quiet)
+    rows = lines(path / "fits.jsonl")
+    for row in rows:
+        row["data_hash"] = "0" * 64
+    text = "".join(json.dumps(row) + "\n" for row in rows)
+    (path / "fits.jsonl").write_text(text)
+    here = {**engine.system(), "machine": "other"}
+    monkeypatch.setattr(engine, "system", lambda: here)
+    d = design(reps=2, reference_first=2)
+    run({**d, "per_n": {**d["per_n"], "replications": 1}}, path, allow_mixed=True)
+    with pytest.raises(StoreError, match="other conditions"):
+        run(d, path, progress=quiet)
+    run(d, path, progress=quiet, allow_mixed=True)
+    table = load(path)
+    assert len(table) == 4
+    # a fit is never compared with a reference on other data
+    assert table["delta_spatial"].isna().all()
+
+
 def test_changed_data_are_refused(tmp_path):
     path = run(design(reps=1), tmp_path / "s", progress=quiet)
     row = json.loads((path / "fits.jsonl").read_text())
@@ -323,6 +344,50 @@ def test_stores_load_together(tmp_path):
     table = load(a, b)
     assert list(table["store"]) == ["a", "b"]
     assert table["data_hash"].nunique() == 2
+    long = coefficients(table)
+    assert not long.duplicated(["store", "id", "r", "parameter"]).any()
+    assert set(long["seed"]) == {0, 1}
+
+
+def test_a_cap_is_not_the_memory_of_the_machine(tmp_path):
+    if not engine.can_measure_memory():
+        pytest.skip("no memory cap here")
+    for cap in (4, 8):
+        path = run(design(reps=1), tmp_path / "s", progress=quiet, memory_gib=cap)
+    table = load(path)
+    assert set(table["memory_gib"]) == {4.0, 8.0}
+    assert set(table["ram_gib"]) == {engine.system()["memory_gib"]}
+
+
+def test_a_point_has_one_role(tmp_path):
+    path = run(design(reps=3, reference_first=1), tmp_path / "s", progress=quiet)
+    more = [{"estimator": "GM_Lag", "library": ["torchspreg", "spreg"]}]
+    run(design(more, reps=3, reference_first=1), path, progress=quiet)
+    table = load(path)
+    assert set(table.loc[table["library"] == "spreg", "role"]) == {"both"}
+
+
+def test_the_most_exact_reference_wins():
+    base = {
+        **{"model": "lag", "n": 10**4, "k": 2, "rho": 0.5, "w": "rook"},
+        **{"mask": "holes", "x": "smooth", "seed": 0, "r": 0, "outcome": "ok"},
+        **{"estimator": "ML_Lag", "library": "torchspreg", "method": "lu"},
+        **{"dtype": "float64", "w_repr": "raster"},
+    }
+    rows = [
+        {**base, "id": i, "vm_traces": t, "trace_probes": p, "trace_probe_batch": b}
+        for i, t, p, b in (
+            ("few", "stochastic", 1, 16),
+            ("usual", "stochastic", 32, 16),
+            ("many", "stochastic", 64, 16),
+            ("dense", "dense", None, None),
+        )
+    ]
+    for order in (rows, rows[::-1]):
+        for left, best in ((4, "dense"), (3, "usual")):
+            some = [x for x in order if left == 4 or x["id"] != "dense"]
+            (found,) = records._find_references(some).values()
+            assert found["id"] == best
 
 
 # -- order and memory ---------------------------------------------------------

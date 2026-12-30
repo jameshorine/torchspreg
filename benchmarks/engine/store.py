@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 
 from .._common import _jsonable, beta_for
-from .design import ESTIMATORS, ML
+from .design import CONFIG_DEFAULTS, ESTIMATORS, ML
 
 Z = 1.959963984540054  # 97.5% point of the standard normal
 FITTED = ("ok", "not finite")  # outcomes that --retry-failed does not repeat
@@ -31,7 +31,8 @@ SAME = (
     ("python", "Python version"),
     ("packages", "package versions"),
 )
-# columns that load() copies from the run's record to its fits
+# columns that load() copies from the run's record to its fits; ram_gib is its
+# memory_gib, a name that a fit's record uses for its cap
 FROM_RUN = (
     "design_name",
     "design_hash",
@@ -40,7 +41,7 @@ FROM_RUN = (
     "code_modified",
     "cpu",
     "cpu_count",
-    "memory_gib",
+    "ram_gib",
     "gpu",
     "platform",
 )
@@ -118,19 +119,22 @@ class Store:
         """What differs between this run and the ones already recorded."""
         if not self.runs:
             return []
-        old = self.runs[-1]
-        if old["mode"] != mode:
-            raise StoreError(f"{self.path} holds a {old['mode']} design, not {mode}")
-        out = []
-        for name, words in SAME:
-            if old[name] != system[name]:
+        out = {}  # a dict: each difference once, in order
+        for old in self.runs:  # a mixed store differs from some of its runs
+            if old["mode"] != mode:
+                raise StoreError(
+                    f"{self.path} holds a {old['mode']} design, not {mode}"
+                )
+            for name, words in SAME:
                 was, now = old[name], system[name]
+                if was == now:
+                    continue
                 if isinstance(now, dict):
                     changed = [k for k in now if now[k] != was.get(k)]
                     was = {k: was.get(k) for k in changed}
                     now = {k: now[k] for k in changed}
-                out.append(f"{words}: {was} before, {now} now")
-        return out
+                out[f"{words}: {was} before, {now} now"] = None
+        return list(out)
 
     def done(self, retry_failed: bool) -> set[tuple[str, int]]:
         return {
@@ -166,7 +170,7 @@ def _read_rows(path: Path) -> list[dict]:
     if not (path / "fits.jsonl").exists():
         raise FileNotFoundError(f"no fits recorded in {path}")
     runs = {
-        r["run"]: {name: r.get(name) for name in FROM_RUN}
+        r["run"]: {k: r.get("memory_gib" if k == "ram_gib" else k) for k in FROM_RUN}
         for r in _lines(path / "runs.jsonl")
         if r["event"] == "start"
     }
@@ -174,8 +178,15 @@ def _read_rows(path: Path) -> list[dict]:
     for row in _lines(path / "fits.jsonl"):
         last[row["id"], row["r"]] = row
     fitted = {id_ for id_, r in last if r is not None}
+    # a design that grew can turn a reference into a measured point as well
+    roles = {row["id"]: row["role"] for row in last.values()}
     return [
-        {**row, **runs.get(row["run"], {}), "store": path.name}
+        {
+            **row,
+            **runs.get(row["run"], {}),
+            "role": roles[row["id"]],
+            "store": path.name,
+        }
         for (id_, r), row in last.items()
         if r is not None or id_ not in fitted  # a raised limit let it run
     ]
@@ -195,13 +206,23 @@ def _is_reference(row: dict) -> bool:
     return row["library"] == "spreg"
 
 
+def _trust(row: dict) -> tuple:
+    """Ranks references that differ only in the traces of their standard errors.
+
+    Dense traces are exact; then come the settings the engine's own references
+    use, then more probes. Never the order in the file, which is shuffled.
+    """
+    probes, batch = row.get("trace_probes"), row.get("trace_probe_batch")
+    usual = tuple(CONFIG_DEFAULTS[k] for k in ("trace_probes", "trace_probe_batch"))
+    dense = row.get("vm_traces") == "dense"
+    return dense, (probes, batch) == usual, probes or 0, batch or 0, row["id"]
+
+
 def _find_references(rows: list[dict]) -> dict[tuple, dict]:
-    """``{(dataset, estimator): row}``. Dense traces win: they are exact."""
+    """``{(dataset, estimator): row}``, the most trusted one of each."""
     out = {}
-    for row in filter(_is_reference, rows):
-        key = (dataset_key(row), row["estimator"])
-        if key not in out or row.get("vm_traces") == "dense":
-            out[key] = row
+    for row in sorted(filter(_is_reference, rows), key=_trust):
+        out[dataset_key(row), row["estimator"]] = row
     return out
 
 
@@ -286,7 +307,11 @@ def coefficients(table):
 
     keep = [
         c
-        for c in ("id", "r", "label", "library", "estimator", "method", *SCENARIO)
+        for c in (
+            *("store", "id", "r", "seed", "label"),
+            *("library", "estimator", "method"),
+            *SCENARIO,
+        )
         if c in table
     ]
     out = []
