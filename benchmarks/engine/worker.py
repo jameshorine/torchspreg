@@ -41,18 +41,33 @@ class Job:
 # ---------------------------------------------------------------------------
 # in the worker process
 # ---------------------------------------------------------------------------
+# how torch (CPU, CUDA, MPS), NumPy and SciPy say that memory ran out
+NO_MEMORY = (
+    "out of memory",
+    "not enough memory",
+    "unable to allocate",
+    "can't allocate",
+    "cannot allocate",
+    "invalid buffer size",
+)
+
+
+def _private(text: str) -> str:
+    """The text without the home directory, which names the user."""
+    escaped = str(Path.home()).replace("\\", "\\\\")  # Windows, in a repr
+    return _scrub(text.replace(escaped, "~"))
+
+
 def failure(e: BaseException) -> dict:
     """The outcome and message of a fit that raised."""
     text = str(e).lower()
-    memory = isinstance(e, MemoryError) or any(
-        s in text for s in ("out of memory", "unable to allocate", "can't allocate")
-    )
+    memory = isinstance(e, MemoryError) or any(s in text for s in NO_MEMORY)
     frames = traceback.extract_tb(e.__traceback__)
     at = f" ({Path(frames[-1].filename).name}:{frames[-1].lineno})" if frames else ""
-    first = (str(e).strip() or "no message").splitlines()[0][:500]
+    first = _private((str(e).strip() or "no message").splitlines()[0])[:500]
     return {
         "outcome": OUT_OF_MEMORY if memory else "error",
-        "message": _scrub(f"{type(e).__name__}: {first}{at}"),
+        "message": f"{type(e).__name__}: {first}{at}",
     }
 
 
@@ -85,14 +100,15 @@ def _start_measuring(device: str) -> float | None:
 
 def _serve(conn, fit) -> None:
     signal.signal(signal.SIGINT, signal.SIG_IGN)  # Ctrl-C: the parent decides
+    conn.send(("ready", None))
     geometry = _Geometries()
     while True:
         try:
             job = conn.recv()
-        except EOFError:
+            _work(conn, job, geometry, fit)
+            conn.send(("idle", None))
+        except (EOFError, ConnectionError):
             return  # the parent is gone
-        _work(conn, job, geometry, fit)
-        conn.send(("idle", None))
 
 
 def _work(conn, job: Job, geometry, fit) -> None:
@@ -127,6 +143,10 @@ def _work(conn, job: Job, geometry, fit) -> None:
 # ---------------------------------------------------------------------------
 # in the parent
 # ---------------------------------------------------------------------------
+class StartError(RuntimeError):
+    """The fit process ended before it could take a dataset."""
+
+
 class Worker:
     """A worker process and what it is doing."""
 
@@ -140,6 +160,17 @@ class Worker:
         self.stopped = None  # (outcome, message) when a cap stopped it
         self.current = None  # position of the running fit in the job
         self._begin(SIMULATING)
+        try:
+            started = self.receive()
+        except BaseException:  # Ctrl-C
+            self.close()
+            raise
+        if started is None:
+            self.process.join(10)
+            raise StartError(
+                f"the fit process did not start (exit code {self.process.exitcode}); "
+                'a script that calls run() needs `if __name__ == "__main__":`'
+            )
 
     def _begin(self, stage: str) -> None:
         self.stage, self.since = stage, monotonic()
