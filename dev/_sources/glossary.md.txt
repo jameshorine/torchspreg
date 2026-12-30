@@ -26,6 +26,12 @@ Chebyshev log-determinant
 Chow test
   Tests whether coefficients differ across {term}`regimes`.
 
+combination
+  One {term}`estimation method` on one {term}`device`, such as `"cheb"` on
+  `cuda`. It is real if the {term}`log-determinant` runs on that device:
+  `"full"`, `"ord"` and `"lu"` on `cpu` only; `"cheb"` and `"mc"` on `cpu`,
+  `cuda` and `mps`.
+
 concentrated likelihood
 concentrated out
 profiled out
@@ -128,6 +134,14 @@ MLP
   followed by a nonlinearity such as tanh. "2 → 32 → 32 → 1" means 2 inputs,
   two hidden layers of 32 units and 1 output.
 
+device
+  Where torch keeps and computes the n-length arrays of a fit: `cpu`, `cuda`
+  or `mps` (`torch.device`).
+
+estimation method
+  How a {term}`maximum likelihood` fit computes the {term}`log-determinant`:
+  `method="full"`, `"ord"`, `"lu"`, `"cheb"` or `"mc"`.
+
 Monte Carlo log-determinant
   `method="mc"`: approximates the {term}`log-determinant` from a power
   series in $W$ with traces estimated by random {term}`probes <probe>`
@@ -138,7 +152,7 @@ Moran's I
   residuals, is similar at neighbouring units.
 
 MPS
-  Metal Performance Shaders: Apple silicon's GPU backend in PyTorch
+  Metal Performance Shaders: Apple silicon's GPU as a PyTorch {term}`device`
   (`device="mps"`). Supports {term}`float32` only.
 
 OLS

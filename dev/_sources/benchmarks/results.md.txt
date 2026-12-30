@@ -95,11 +95,11 @@ recorded([SC], f"{st['repeat']} timed fits after {st['warmup']} warm-up, "
          f"{st['threads']['threads']} threads, no 1-thread run, a laptop")
 ```
 
-![Time against n, per backend, lag and error models](../../../benchmarks/results/prelim/figures/time-vs-n-apple-m2.png)
+![Time against n, per combination, lag and error models](../../../benchmarks/results/prelim/figures/time-vs-n-apple-m2.png)
 
-![Peak memory against n, per backend](../../../benchmarks/results/prelim/figures/memory-vs-n-apple-m2.png)
+![Peak memory against n, per combination](../../../benchmarks/results/prelim/figures/memory-vs-n-apple-m2.png)
 
-![Time against k at n ≈ 10⁵, per backend](../../../benchmarks/results/prelim/figures/time-vs-k-apple-m2.png)
+![Time against k at n ≈ 10⁵, per combination](../../../benchmarks/results/prelim/figures/time-vs-k-apple-m2.png)
 
 ```{code-cell} ipython3
 :tags: [remove-input]

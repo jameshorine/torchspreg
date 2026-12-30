@@ -8,7 +8,7 @@ measure: {doc}`design`.
 Full runs on dedicated hardware only, never on CI or laptops
 ([#126](https://github.com/jameshorine/torchspreg/issues/126)).
 
-| Machine | Backends | Status |
+| Machine | {term}`Combinations <combination>` | Status |
 |---|---|---|
 | CPU box | spreg `"LU"` and every torchspreg method on CPU | full [#2](https://github.com/jameshorine/torchspreg/issues/2) run pending |
 | Apple silicon | `"cheb"` and `"mc"` on {term}`MPS` | preliminary runs on an Apple M2 laptop ({doc}`results`) |
@@ -61,7 +61,8 @@ From [`_common.py`](https://github.com/jameshorine/torchspreg/blob/main/benchmar
 ## Threads and precision
 
 * Every math library is pinned to the same thread count before the fit
-  processes start; a second run uses 1 thread on the CPU backends.
+  processes start; a second run uses 1 thread for the fits on the CPU.
+  The {ref}`engine <setup-engine>` sets no thread counts; it records torch's.
 * Timed CPU, CUDA and spreg fits run in float64, except
   `spatial_ml_devices.py`, which also times CPU float32. The scale and Colab
   checks also run float32 on CUDA, untimed.
@@ -94,6 +95,23 @@ python benchmarks/spatial_ml_devices.py --devices cpu mps
 pytest benchmarks/scale                                   # scale checks
 ```
 
+(setup-engine)=
+## Benchmark engine
+
+The benchmarks are not in the PyPI package. Run them from a clone at the
+release's tag, so that the code is the released one:
+
+```bash
+git clone --branch v0.3.0 https://github.com/jameshorine/torchspreg && cd torchspreg
+pip install -e ".[spreg]"
+python -m benchmarks.engine plan benchmarks/engine/designs/scaling.toml   # runs nothing
+python -m benchmarks.engine run benchmarks/engine/designs/smoke.toml      # about a minute
+python -m benchmarks.engine summary benchmarks/results/engine/smoke
+```
+
+Design files, modes, records and options:
+[README](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/engine/README.md).
+
 ## Outputs
 
 * One JSON per run in
@@ -101,4 +119,6 @@ pytest benchmarks/scale                                   # scale checks
   named `<benchmark>[-<config>][-<t>thread]-<machine>.json`; `<machine>` is the
   CPU and GPU model, so machines do not overwrite each other.
 * Figures from `plot_scaling.py` under `results/…/figures/`.
+* The engine writes one directory per design under `benchmarks/results/engine/`
+  (not in git).
 * Scale checks write no JSON: pass or fail, posted on the release issue.
