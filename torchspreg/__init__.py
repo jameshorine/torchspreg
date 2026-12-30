@@ -169,6 +169,7 @@ from .panel_ml import (
     ML_ErrorFE,
     ML_ErrorPooled,
     ML_LagFE,
+    ML_LagPooled,
     Panel_FE_Error,
     Panel_FE_Lag,
 )
@@ -295,6 +296,7 @@ __all__ = [
     "ML_Error_Regimes",
     "ML_Lag",
     "ML_LagFE",
+    "ML_LagPooled",
     "ML_LagRE",
     "ML_Lag_Regimes",
     "MoranRes",

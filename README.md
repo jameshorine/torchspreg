@@ -125,7 +125,7 @@ Every estimator that spreg has is tested against it on libpysal example data
 matrix-free methods are checked against the exact ones within their error
 bounds, `RasterWeights` against libpysal, and each model at n = 10⁶ on CPU,
 MPS and CUDA (a T4, [#228](https://github.com/jameshorine/torchspreg/issues/228);
-MESS not yet on CUDA). Where spreg has a known defect, torchspreg corrects it by default and
+MESS not yet on CUDA, `ML_LagPooled` not yet at this size). Where spreg has a known defect, torchspreg corrects it by default and
 reproduces spreg with `spreg_compat=True`.
 
 ## Scope
@@ -138,7 +138,7 @@ reproduces spreg with `spreg_compat=True`.
 | GMM | `GM_Lag`, `GM_Error`, `GM_Endog_Error`, `GM_Combo` (KP98, `_Het`, `_Hom`), `GMM_Error`, `TSLS` |
 | Regimes | `OLS_Regimes`, `TSLS_Regimes`, `GM_Lag_Regimes`, `ML_Lag_Regimes`, `ML_Error_Regimes`, the GM error regimes (KP98, `_Het`, `_Hom`), `GMM_Error_Regimes` |
 | Endogenous regimes | `Skater_reg`, `OLS_Endog_Regimes`, `TSLS_Endog_Regimes`, `GM_Lag_Endog_Regimes` |
-| Panels | `PooledOLS`, `PanelFE`, `PanelRE`; ML: `ML_LagFE`, `ML_ErrorFE`, `ML_ErrorPooled`, `ML_LagRE`, `ML_ErrorRE`; GM: `GM_ErrorPooled`, `GM_ErrorRE`; `BSK_tests`, `panel_Hausman` |
+| Panels | `PooledOLS`, `PanelFE`, `PanelRE`; ML: `ML_LagFE`, `ML_ErrorFE`, `ML_LagPooled` (beyond spreg), `ML_ErrorPooled`, `ML_LagRE`, `ML_ErrorRE`; GM: `GM_ErrorPooled`, `GM_ErrorRE`; `BSK_tests`, `panel_Hausman` |
 | Systems | `SUR`, `ThreeSLS`, with spatial LM tests; spatial SUR: `SURerrorGM`, `SURerrorML`, `SURlagIV` |
 | Limited dependent | `Probit`, with spatial tests on its residuals |
 | Nonlinear SLX | `NSLX` |
