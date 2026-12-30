@@ -367,7 +367,7 @@ def test_stores_load_together(tmp_path):
     a = run(design(reps=1), tmp_path / "a", progress=quiet)
     b = run(design(reps=1), tmp_path / "b", progress=quiet, seed=1)
     table = load(a, b)
-    assert list(table["store"]) == ["a", "b"]
+    assert list(table["store"]) == [str(a), str(b)]
     assert table["data_hash"].nunique() == 2
     long = coefficients(table)
     assert not long.duplicated(["store", "id", "r", "parameter"]).any()

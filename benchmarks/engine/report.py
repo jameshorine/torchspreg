@@ -76,18 +76,22 @@ def _shown(name: str, value) -> str:
 
 
 DATA = ("label", "w", "mask", "x", "n", "k", "rho")
+# shown only if they differ between the rows
+IF_MIXED = ("w", "mask", "x", "rho", "seed", "store")
+CAPS_IF_MIXED = ("memory_gib", "fit_seconds")
 COLUMNS = {
     "inference": (
-        *(*DATA, "fits", "failed", "bias", "sd", "mean_se", "coverage"),
-        *("delta_median", "delta_max"),
+        *(*DATA, "seed", *CAPS_IF_MIXED, "fits", "failed", "bias", "sd"),
+        *("mean_se", "coverage", "delta_median", "delta_max", "store"),
     ),
     "timing": (
-        *(*DATA, "processes", "median_s", "least_s", "most_s", "low_s", "high_s"),
-        *("cold_s", "peak_gib", "check"),
+        *(*DATA, "seed", *CAPS_IF_MIXED, "warmup", "fits", "processes", "failed"),
+        *("median_s", "least_s", "most_s", "low_s", "high_s"),
+        *("cold_s", "peak_gib", "check", "store"),
     ),
     "reach": (
-        *("label", "w", "mask", "x", "k", "rho", "cap_gib", "largest_n", "peak_gib"),
-        *("failed_n", "outcome", "stage", "message"),
+        *("label", "w", "mask", "x", "k", "rho", "seed", "cap_gib", "fit_seconds"),
+        *("largest_n", "peak_gib", "failed_n", "outcome", "stage", "message"),
     ),
 }
 TABLES = {"inference": accuracy, "timing": timings, "reach": reach}
@@ -109,7 +113,8 @@ def summary(*paths) -> str:
         names = [  # one value everywhere: not worth a column
             c
             for c in names
-            if c not in ("w", "mask", "x", "rho") or table[c].nunique() > 1
+            if c not in (*IF_MIXED, *CAPS_IF_MIXED)
+            or table[c].nunique(dropna=False) > 1
         ]
         by = [c for c in ("w", "mask", "x", "rho", "k", "n") if c in table]
         table = table.sort_values([*by, "label"])

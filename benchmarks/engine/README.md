@@ -74,7 +74,8 @@ dropped; spreg always fits in float64 on the CPU, with its own W.
 | `reference` | none | none | – |
 
 GM and GMM have no size limit in either library, as fits or as references.
-`memory_gib` and `fit_seconds` in `[limits]` cap one fit; `reach` needs `memory_gib`.
+`memory_gib` and `fit_seconds` in `[limits]` cap one fit (in timing mode, one process
+with all its fits); `reach` needs `memory_gib`.
 Fits under different caps are different points.
 
 ## References
@@ -129,10 +130,11 @@ repeated in a new one before it is recorded.
 * A torchspreg sample is building the weights operator plus the fit. A spreg
   sample is the fit; its weights object is built before, untimed.
 * `timings(load(path))` gives the median of the process medians, their range and
-  a 95% interval from a bootstrap of processes, then of fits within each.
+  a 95% interval from a bootstrap of processes, then of fits within each. Use 5
+  processes or more: with 2 the interval covers only about 60%.
 * Every process is checked against the reference. An exact method in float64 that
   is off by more than 1e-6 fails the run (`check` = `failed`); any other method
-  is `flagged` beyond 0.25 standard errors.
+  is `flagged` beyond 0.25 standard errors. A result that is not finite counts as off.
 
 ### Reach
 
@@ -150,9 +152,9 @@ repeated in a new one before it is recorded.
 
 For designs in inference or timing mode with n above 10⁵. It fits each such
 configuration once at n = 10⁴ and 10⁵ and draws a straight line through the two
-peaks. No method's memory grows slower than n, so the line is a lower bound: a
-point over the cap on the line cannot fit, and is recorded as `cannot run`. One
-under it can still hit the cap.
+peaks. The line is an estimate, and can be about 3 times too high for work done in
+blocks. So only a point predicted to need 4 times the cap is left out, recorded as
+`cannot run`; the cap stops the others. Without `--auto` every point is tried.
 
 ## Records
 

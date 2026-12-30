@@ -54,6 +54,7 @@ FROM_RUN = (
 SOMETIMES = (
     *("beta", "se_beta", "spatial", "se_spatial", "logll", "message", "stage"),
     *("fit_s", "cold_s", "samples_s", "peak_gib", "cuda_peak_gib"),
+    *("memory_gib", "fit_seconds", "warmup", "fits"),
 )
 SCENARIO = ("model", "n", "k", "rho", "w", "mask", "x")
 
@@ -198,7 +199,7 @@ def _read_rows(path: Path) -> list[dict]:
             **row,
             **runs.get(row["run"], {}),
             "role": roles[row["id"]],
-            "store": path.name,
+            "store": str(path),
         }
         for (id_, r), row in last.items()
         if r is not None or id_ not in fitted  # a raised limit let it run
@@ -271,14 +272,23 @@ def _check(row: dict, refs: dict, deltas: dict) -> str | None:
 
     An exact method in float64 must be within 1e-6: the spatial parameter
     absolute, the betas and the log-likelihood relative; else it ``failed``.
-    Any other fit is ``flagged`` beyond 0.25 standard errors.
+    Any other fit is ``flagged`` beyond 0.25 standard errors. So is a fit that
+    is not finite, with or without a reference.
     """
-    if row["mode"] != "timing" or deltas["reference"] is None:
+    if row["mode"] != "timing":
         return None
+    approximate = row["method"] in ORDER or row["dtype"] != "float64"
+    if row["outcome"] == "not finite":
+        return "flagged" if approximate else "failed"
+    if deltas["reference"] is None:
+        return None
+    if approximate:
+        if max(deltas["delta_beta"]) > APPROX_SE:
+            return "flagged"
+        if deltas["delta_spatial"] is None:  # no standard error to measure it in
+            return None
+        return "ok" if deltas["delta_spatial"] <= APPROX_SE else "flagged"
     ref = refs[dataset_key(row), row["estimator"]]
-    if row["method"] in ORDER or row["dtype"] != "float64":
-        furthest = max(deltas["delta_spatial"] or 0.0, *deltas["delta_beta"])
-        return "ok" if furthest <= APPROX_SE else "flagged"
 
     def relative(name):
         a, b = np.asarray(row[name], float), np.asarray(ref[name], float)
@@ -384,6 +394,11 @@ def coefficients(table):
 CONFIG = ("label", "library", "estimator", "method", "device", "dtype", "w_repr")
 
 
+# what names a point there: two stores or machines are never pooled
+POINT = ["machine", "store", "id"]
+SETTINGS = ("seed", "memory_gib", "fit_seconds")
+
+
 def accuracy(table):
     """One row per inference point of a :func:`load` table: its spatial parameter.
 
@@ -394,17 +409,14 @@ def accuracy(table):
     import pandas as pd
 
     out = []
-    tried = table[table["r"].notna()]
-    for (store, id_), rows in tried.groupby(["store", "id"], sort=False):
+    tried = table[table["r"].notna() & (table["mode"] == "inference")]
+    for _, rows in tried.groupby(POINT, sort=False):
         first, ok = rows.iloc[0], rows[rows["outcome"] == "ok"]
         covered = ok["spatial_low"].le(ok["rho"]) & ok["spatial_high"].ge(ok["rho"])
         has_se = ok["se_spatial"].notna().any()  # GM_Error has none
         out.append(
             {
-                "store": store,
-                "id": id_,
-                "machine": first["machine"],
-                **{c: first[c] for c in (*CONFIG, *SCENARIO)},
+                **{c: first[c] for c in (*POINT, *CONFIG, *SCENARIO, *SETTINGS)},
                 "fits": len(ok),
                 "failed": len(rows) - len(ok),
                 "bias": (ok["spatial"] - ok["rho"]).mean(),
@@ -419,24 +431,34 @@ def accuracy(table):
 
 
 def reach(table):
-    """One row per machine, cap, configuration and data but n: how far it got.
+    """One row per machine, caps, configuration and data but n: how far it got.
 
     ``largest_n`` is the largest n that was fitted; ``failed_n`` the first one
-    above it that was not, with its ``outcome``, ``stage`` and ``message``. A stop at
+    above it that failed, with its ``outcome``, ``stage`` and ``message``; if none
+    failed, the first that ``cannot run``. ``label`` is the configuration as the
+    design writes it. A stop at
     the cap (``memory cap``) is not a failure of the hardware (``out of memory``).
     ``peak_gib`` is that of the largest fit and ``failed_gib`` that of the failure.
     """
     import pandas as pd
 
     data = [c for c in SCENARIO if c != "n"]
-    by = ["machine", "memory_gib", "label", *data, "seed"]
+    by = ["machine", "memory_gib", "fit_seconds", "label", *data, "seed"]
     out = []
+    table = table[table["mode"] == "reach"]
+    if table.empty:
+        return pd.DataFrame()
+    table = table.assign(label=table["series"]).explode("label")
     for key, rows in table.groupby(by, sort=False, dropna=False):
-        ok = rows[rows["outcome"] == "ok"].sort_values("n")
+        ok = rows[rows["outcome"].isin(FITTED)].sort_values("n")
         best = ok.iloc[-1] if len(ok) else None
         largest = 0 if best is None else best["n"]
-        bad = rows[~rows["outcome"].isin(["ok", "not tried"]) & (rows["n"] > largest)]
-        bad = None if bad.empty else bad.sort_values("n").iloc[0]
+        bad = rows[~rows["outcome"].isin([*FITTED, "not tried"])]
+        bad = bad[bad["n"] > largest].sort_values("n")
+        # a rule at a small n says nothing about what fits: failures come first
+        failures = bad[bad["outcome"] != "cannot run"]
+        bad = failures if len(failures) else bad
+        bad = None if bad.empty else bad.iloc[0]
         first, named = rows.iloc[0], dict(zip(by, key, strict=True))
         named["cap_gib"] = named.pop("memory_gib")
 
@@ -494,25 +516,28 @@ def timings(table):
 
     ``median_s`` is the median of the process medians, ``least_s`` and
     ``most_s`` their range, ``low_s`` and ``high_s`` a 95% interval from a
-    two-stage bootstrap (missing with one process).
+    two-stage bootstrap: missing with one process, and too narrow with two to
+    four (it covers about 60% with two). ``processes`` ended well, ``failed`` did
+    not. ``warmup`` and ``fits`` are per process.
     """
     import pandas as pd
 
     out = []
-    timed = table[table["median_s"].notna()]
-    for (store, id_), rows in timed.groupby(["store", "id"], sort=False):
-        first, medians = rows.iloc[0], rows["median_s"]
+    tried = table[table["r"].notna() & (table["mode"] == "timing")]
+    tried = tried[tried["role"] != "reference"]
+    for _, every in tried.groupby(POINT, sort=False):
+        first, rows = every.iloc[0], every[every["median_s"].notna()]
+        medians = rows["median_s"]
         low, high = _two_stage(list(rows["samples_s"]))
         checks = set(rows["check"].dropna())
         worst = [c for c in ("failed", "flagged", "ok") if c in checks]
         out.append(
             {
-                "store": store,
-                "id": id_,
-                "machine": first["machine"],
-                **{c: first[c] for c in (*CONFIG, *SCENARIO)},
+                **{c: first[c] for c in (*POINT, *CONFIG, *SCENARIO, *SETTINGS)},
+                "warmup": first["warmup"],
+                "fits": first["fits"],
                 "processes": len(rows),
-                "fits": sum(map(len, rows["samples_s"])),
+                "failed": len(every) - len(rows),
                 "median_s": medians.median(),
                 "least_s": medians.min(),
                 "most_s": medians.max(),

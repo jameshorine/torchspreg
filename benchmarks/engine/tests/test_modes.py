@@ -7,13 +7,14 @@ import pandas as pd
 import pytest
 
 from .. import run as engine
+from .. import store as records
 from .. import system
 from ..__main__ import main
 from ..design import DesignError, load_design
 from ..fit import fit, timed_fit
 from ..report import status, summary
 from ..run import CheckFailed, run
-from ..store import Store, _two_stage, load, reach, timings
+from ..store import Store, _two_stage, accuracy, load, reach, timings
 from .test_run import design, holds_memory, lines, needs_memory, needs_spreg, quiet
 
 LAG = [{"estimator": "ML_Lag", "method": ["cheb", "full"]}]
@@ -100,7 +101,7 @@ def test_timings_one_row_per_point(timed):
     assert set(table["method"]) == {"cheb", "full"}
     for _, row in table.iterrows():
         medians = fits.loc[fits["id"] == row["id"], "median_s"]
-        assert (row["processes"], row["fits"]) == (2, 6)
+        assert (row["processes"], row["failed"], row["fits"]) == (2, 0, 3)
         assert row["median_s"] == pytest.approx(medians.median())
         assert (row["least_s"], row["most_s"]) == (medians.min(), medians.max())
         assert row["low_s"] <= row["median_s"] <= row["high_s"]
@@ -130,6 +131,61 @@ def test_a_far_approximation_is_flagged(tmp_path):
     path = run(timing(cheb), tmp_path / "s", fit=far_off, progress=seen.append)
     assert load(path).set_index("method").loc["cheb", "check"] == "flagged"
     assert any(text.startswith("check flagged: ML_Lag cheb") for text in seen)
+
+
+def not_finite(config, data, seeds, stage, **options):
+    out = timed_fit(config, data, seeds, stage, **options)
+    if config.method != "lu":
+        out["outcome"], out["se_spatial"] = "not finite", float("nan")
+    return out
+
+
+def test_a_result_that_is_not_finite_fails_the_check(tmp_path):
+    with pytest.raises(CheckFailed, match="or not finite: ML_Lag full"):
+        run(timing(), tmp_path / "s", fit=not_finite, progress=quiet)
+    table = load(tmp_path / "s").set_index("method")
+    assert table.loc["cheb", "check"] == "flagged"
+
+
+def test_lambda_without_a_standard_error_is_not_called_ok():
+    row = {"mode": "timing", "outcome": "ok", "method": None, "dtype": "float32"}
+    for beta, spatial, check in (
+        ([0.1], None, None),
+        ([0.3], None, "flagged"),
+        ([0.1], 0.3, "flagged"),
+        ([0.1], 0.1, "ok"),
+    ):
+        deltas = {"reference": "x", "delta_beta": beta, "delta_spatial": spatial}
+        assert records._check(row, {}, deltas) == check
+
+
+def fails_in_new_processes(config, data, seeds, stage, **options):
+    """``full`` always fails; the others never do."""
+    if config.method == "full":
+        raise ValueError("no")
+    return timed_fit(config, data, seeds, stage, **options)
+
+
+def test_failed_processes_are_in_the_table(tmp_path):
+    path = tmp_path / "s"
+    run(timing(processes=2), path, fit=fails_in_new_processes, progress=quiet)
+    table = timings(load(path)).set_index("method")
+    assert list(table.loc["full", ["processes", "failed"]]) == [0, 2]
+    assert np.isnan(table.loc["full", "median_s"])
+    assert list(table.loc["cheb", ["processes", "failed"]]) == [2, 0]
+    assert "ML_Lag full" in summary(path)
+
+
+def test_tables_do_not_pool_stores_machines_or_modes(tmp_path, timed):
+    paths = [tmp_path / name / "same" for name in "ab"]
+    for path in paths:
+        run(design(reps=2), path, progress=quiet)
+    table = load(*paths, timed)
+    assert list(accuracy(table)["fits"]) == [2, 2]
+    assert len(timings(table)) == 2
+    assert reach(table).empty
+    two = pd.concat([table, table.assign(machine="other")])
+    assert len(timings(two)) == 4
 
 
 @needs_spreg
@@ -241,6 +297,88 @@ def test_data_that_do_not_fit_on_the_disk(tmp_path, monkeypatch):
     assert table["message"].str.contains("of disk").all()
 
 
+def record(n, outcome, **more):
+    """A row of a load() table in reach mode."""
+    row = {
+        **{"mode": "reach", "machine": "m", "store": "s", "series": ["A"], "seed": 0},
+        **{"model": "lag", "k": 2, "rho": 0.5, "w": "rook", "mask": "full", "x": "iid"},
+        **{"memory_gib": 8.0, "fit_seconds": np.nan, "stage": None, "message": None},
+    }
+    return {**row, "n": n, "outcome": outcome, **more}
+
+
+@pytest.mark.parametrize(
+    ("outcomes", "largest", "failed"),
+    [
+        (["ok", "memory cap", "not tried"], 1000, (10_000, "memory cap")),
+        # a rule at a small n, or an estimate that is not finite, hides nothing
+        (["cannot run", "out of memory", "not tried"], None, (10_000, "out of memory")),
+        (["not finite", "error", "not tried"], 1000, (10_000, "error")),
+        (["ok", "ok", "cannot run"], 10_000, (100_000, "cannot run")),
+        (["cannot run", "ok", "ok"], 100_000, None),
+    ],
+)
+def test_the_first_failure_that_counts(outcomes, largest, failed):
+    sizes = (1000, 10_000, 100_000)
+    rows = [record(n, o) for n, o in zip(sizes, outcomes, strict=True)]
+    (row,) = reach(pd.DataFrame(rows)).to_dict("records")
+    assert (None if pd.isna(row["largest_n"]) else row["largest_n"]) == largest
+    if failed is None:
+        assert pd.isna(row["failed_n"])
+    else:
+        assert (row["failed_n"], row["outcome"]) == failed
+
+
+def test_time_caps_and_seeds_have_their_own_rows():
+    rows = [record(1000, "time cap", fit_seconds=1.0), record(1000, "out of memory")]
+    rows.append(record(1000, "ok", seed=1))
+    table = reach(pd.DataFrame(rows))
+    assert list(table["outcome"].fillna("")) == ["time cap", "out of memory", ""]
+
+
+def series_of(vm_traces, n=(1000, 10_000)):
+    cheb = {"estimator": "ML_Lag", "method": "cheb", "vm_traces": vm_traces}
+    return reaching([cheb], n=n)
+
+
+def test_a_configuration_keeps_its_name_over_n():
+    """auto is dense at n = 1,000 and stochastic at 10,000."""
+    for traces in ("auto", "dense", "stochastic"):
+        d = load_design(series_of(traces))
+        (name,) = {name for p in d.points for name in p.series}
+        assert ("vm_traces" in name) == (traces != "auto")
+    d = load_design(series_of(["auto", "dense", "stochastic"]))
+    assert [len(p.series) for p in d.points] == [2, 1, 2, 1]
+
+
+def dense_fails(config, data, seeds, stage):
+    if config.vm_traces == "dense":
+        raise ValueError("no")
+    return fit(config, data, seeds, stage)
+
+
+def test_traces_that_change_with_n_do_not_mix_series(tmp_path):
+    d = series_of(["dense", "stochastic"])
+    path = run(d, tmp_path / "s", fit=dense_fails, progress=quiet)
+    by = load(path).set_index(["vm_traces", "n"])["outcome"]
+    assert by["dense", 1000] == "error"
+    assert by["dense", 10_000] == "not tried"
+    assert by["stochastic", 1000] == by["stochastic", 10_000] == "ok"
+    table = reach(load(path)).set_index("label")
+    assert len(table) == 2
+    (good,) = [i for i in table.index if "stochastic" in i]
+    assert table.loc[good, "largest_n"] == 10_000
+
+
+def test_a_retried_failure_frees_the_larger_n(tmp_path):
+    d = reaching(GMM[:1], n=(1000, 10_000))
+    path = run(d, tmp_path / "s", fit=raises, progress=quiet)
+    assert set(load(path)["outcome"]) == {"error", "not tried"}
+    run(d, path, progress=quiet, n=1000, retry_failed=True)
+    run(d, path, progress=quiet)
+    assert set(load(path)["outcome"]) == {"ok"}
+
+
 # -- auto ---------------------------------------------------------------------
 def measured(peaks, outcome="ok"):
     return lambda _p, n, _cap: {"outcome": outcome, **peaks[n]}
@@ -253,9 +391,11 @@ def test_auto_leaves_out_what_cannot_fit(monkeypatch):
     # 0.9 GiB for 90,000 more cells: 1 + 9 GiB at 10^6, about 100 at 10^7
     grows = {10**4: {"peak_gib": 0.1}, 10**5: {"peak_gib": 1.0}}
     monkeypatch.setattr(engine, "_probe", measured(grows))
-    out = engine.too_large(points, 50.0, None, quiet)
+    # the line can be too high: 100 GiB is left out at 4 times the cap, not below
+    assert engine.too_large(points, 26.0, None, quiet) == {}
+    out = engine.too_large(points, 24.0, None, quiet)
     assert out == {
-        p.id: "predicted to need at least 100.0 GiB; cap 50.0 GiB"
+        p.id: "predicted to need about 100.0 GiB; cap 24.0 GiB"
         for p in points
         if p.scenario.n == 10**7
     }
@@ -264,9 +404,9 @@ def test_auto_leaves_out_what_cannot_fit(monkeypatch):
     assert engine.too_large(points, 0.1, None, quiet) == {}  # unknown: try it
     gpu = {n: {"peak_gib": 0.1, "cuda_peak_gib": n / 10**5} for n in grows}
     monkeypatch.setattr(engine, "_probe", measured(gpu))
-    out = engine.too_large(points, 50.0, 8.0, quiet)
+    out = engine.too_large(points, 50.0, 2.0, quiet)
     assert len(out) == 4
-    assert all("GiB on the GPU; cap 8.0 GiB" in text for text in out.values())
+    assert all("GiB on the GPU; cap 2.0 GiB" in text for text in out.values())
 
 
 @needs_memory
@@ -279,7 +419,7 @@ def test_auto_records_the_reason(tmp_path, monkeypatch):
     table = load(path).set_index("n")
     assert set(table.loc[1000, "outcome"]) == {"ok"}
     assert table.loc[10**7, "outcome"] == "cannot run"
-    assert table.loc[10**7, "message"].startswith("predicted to need at least 1000.0")
+    assert table.loc[10**7, "message"].startswith("predicted to need about 1000.0")
     assert lines(path / "runs.jsonl")[0]["auto"]
 
 

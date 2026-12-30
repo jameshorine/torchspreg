@@ -237,10 +237,27 @@ class _IsolatedRunner(_Runner):
         return None if out["outcome"] == "ok" else out
 
 
-def _series(p: Point) -> tuple:
-    """Names what reach mode follows over n: a configuration on one kind of data."""
+def _series(p: Point) -> list[tuple]:
+    """What reach mode follows over n: configurations on one kind of data."""
     data = {**asdict(p.scenario), "n": None}
-    return p.label, *data.values()
+    return [(name, *data.values()) for name in p.series]
+
+
+def _failure_below(p: Point, failed: dict) -> tuple | None:
+    """The ``(n, outcome)`` that ended every series of a point, if they all did."""
+    ends = [failed.get(s, (math.inf, None)) for s in _series(p)]
+    last = max(ends, key=lambda end: end[0])
+    return last if last[0] < p.scenario.n else None
+
+
+def _first_failures(design: Design, outcomes: dict) -> dict[tuple, tuple]:
+    """``{series: (n, outcome)}`` of the first recorded failure of each."""
+    failed = {}
+    for p in sorted(design.points, key=lambda p: p.scenario.n):
+        if outcomes.get(p.id) in STOPS:
+            for s in _series(p):
+                failed.setdefault(s, (p.scenario.n, outcomes[p.id]))
+    return failed
 
 
 class _ReachRunner(_IsolatedRunner):
@@ -260,14 +277,14 @@ class _ReachRunner(_IsolatedRunner):
     def _note(self, p: Point, unit: Unit, result: dict) -> None:
         self._keep(p, unit, result)
         if result["outcome"] in STOPS:
-            self.failed.setdefault(_series(p), (p.scenario.n, result["outcome"]))
+            for s in _series(p):
+                self.failed.setdefault(s, (p.scenario.n, result["outcome"]))
 
     def skip(self, unit: Unit) -> dict | None:
-        p = unit.points[0]
-        n, outcome = self.failed.get(_series(p), (math.inf, None))
-        if p.scenario.n <= n:
+        end = _failure_below(unit.points[0], self.failed)
+        if end is None:
             return None
-        return {"outcome": "not tried", "message": f"{outcome} at n = {n:,}"}
+        return {"outcome": "not tried", "message": f"{end[1]} at n = {end[0]:,}"}
 
 
 def run_alone(job: Job, fit, memory_cap=None, check_data=None) -> dict:
@@ -415,6 +432,15 @@ def _run(design, store, here, *, done, differs, fit, auto, progress) -> None:
     caps["memory_gib"] = caps["memory_gib"] or safe
     data_cap = safe if design.mode == "reach" else caps["memory_gib"]
     blocked = _blocked(design, caps["memory_gib"] or math.inf, data_cap or math.inf)
+    if design.mode == "reach":
+        settled = {id_: store.outcomes[id_, r] for id_, r in done if r == 0}
+        failed = _first_failures(design, settled)
+        # a failure that was retried and fitted no longer keeps larger n from it
+        done = done - {
+            (p.id, 0)
+            for p in design.points
+            if settled.get(p.id) == "not tried" and not _failure_below(p, failed)
+        }
     if auto:
         left = [
             p for u in _without(make_units(design, done), blocked) for p in u.points
@@ -457,6 +483,7 @@ def _run(design, store, here, *, done, differs, fit, auto, progress) -> None:
                 "run_order": unit.order if unit else None,
                 "machine": here["machine"],
                 "label": p.label,
+                "series": p.series,
                 "role": p.role,
                 **asdict(p.scenario),
                 **asdict(p.config),
@@ -489,11 +516,6 @@ def _run(design, store, here, *, done, differs, fit, auto, progress) -> None:
             end = {"outcome": "cannot run", "message": blocked[p.id]}
             record(p, None, end)
     if design.mode == "reach":
-        failed = {}
-        for p in sorted(design.points, key=lambda p: p.scenario.n):
-            outcome = store.outcomes.get((p.id, 0))
-            if outcome in STOPS and (p.id, 0) in done:
-                failed.setdefault(_series(p), (p.scenario.n, outcome))
         runner = _ReachRunner(record, check_data, caps, fit, data_cap, failed)
     else:
         runner = _IsolatedRunner if design.mode == "timing" else _Runner
@@ -530,7 +552,7 @@ def _check(path: Path, progress) -> None:
     if len(failed):
         raise CheckFailed(
             f"{len(failed)} processes with an exact method outside 1e-6 of the "
-            f"reference: {', '.join(sorted(set(failed['label'])))}"
+            f"reference or not finite: {', '.join(sorted(set(failed['label'])))}"
         )
 
 
@@ -544,19 +566,22 @@ def _without(units: list[Unit], blocked) -> list[Unit]:
 
 
 PROBES = (10**4, 10**5)  # sizes at which auto measures the memory of a fit
+MARGIN = 4  # auto leaves a point out if it is predicted to need this many caps
 
 
 def too_large(points, cap, gpu_cap, progress) -> dict[str, str]:
     """Why points above the probe sizes cannot fit in memory, by their ID.
 
-    Fits at the two probe sizes give the memory per cell. No method's memory
-    grows slower than n, so the straight line through them is a lower bound: a
-    point is left out only if even that is over the cap.
+    A straight line through the peaks at the two probe sizes predicts the
+    memory of a fit. It can be too high: work in blocks of a fixed size stops
+    growing (about 3 times too high for GM_Error_Hom with kNN weights). So a
+    point is left out only if the line is ``MARGIN`` times over the cap; the
+    cap itself stops the others.
     """
     series, out = {}, {}
     for p in points:
         if p.scenario.n > PROBES[1]:
-            series.setdefault((_series(p), p.config), {})[p.id] = p
+            series.setdefault((replace(p.scenario, n=1000), p.config), {})[p.id] = p
     for i, some in enumerate(series.values(), 1):
         p = next(iter(some.values()))
         progress(
@@ -573,9 +598,9 @@ def too_large(points, cap, gpu_cap, progress) -> dict[str, str]:
             per_cell = max(high - low, 0.0) / (PROBES[1] - PROBES[0])
             for id_, p in some.items():
                 need = high + per_cell * (p.scenario.n - PROBES[1])
-                if need > limit:
+                if need > MARGIN * limit:
                     out[id_] = (
-                        f"predicted to need at least {need:.1f} GiB{where}; "
+                        f"predicted to need about {need:.1f} GiB{where}; "
                         f"cap {limit:.1f} GiB"
                     )
     return out
