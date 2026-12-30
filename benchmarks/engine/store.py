@@ -375,6 +375,92 @@ def coefficients(table):
     return pd.DataFrame(out)
 
 
+# what names a configuration in the tables below
+CONFIG = ("label", "library", "estimator", "method", "device", "dtype", "w_repr")
+
+
+def accuracy(table):
+    """One row per inference point of a :func:`load` table: its spatial parameter.
+
+    ``bias``, ``sd`` and ``coverage`` (of the 95% interval) are over the
+    replications that were fitted; ``failed`` counts the others. ``delta_*``
+    is the distance to the reference in its standard errors.
+    """
+    import pandas as pd
+
+    out = []
+    tried = table[table["r"].notna()]
+    for (store, id_), rows in tried.groupby(["store", "id"], sort=False):
+        first, ok = rows.iloc[0], rows[rows["outcome"] == "ok"]
+        covered = ok["spatial_low"].le(ok["rho"]) & ok["spatial_high"].ge(ok["rho"])
+        has_se = ok["se_spatial"].notna().any()  # GM_Error has none
+        out.append(
+            {
+                "store": store,
+                "id": id_,
+                "machine": first["machine"],
+                **{c: first[c] for c in (*CONFIG, *SCENARIO)},
+                "fits": len(ok),
+                "failed": len(rows) - len(ok),
+                "bias": (ok["spatial"] - ok["rho"]).mean(),
+                "sd": ok["spatial"].std(),
+                "mean_se": ok["se_spatial"].mean(),
+                "coverage": covered.mean() if has_se else np.nan,
+                "delta_median": ok["delta_spatial"].median(),
+                "delta_max": ok["delta_spatial"].max(),
+            }
+        )
+    return pd.DataFrame(out)
+
+
+def reach(table):
+    """One row per machine, cap, configuration and data but n: how far it got.
+
+    ``largest_n`` is the largest n that was fitted; ``failed_n`` the first one
+    above it that was not, with its ``outcome``, ``stage`` and ``message``. A stop at
+    the cap (``memory cap``) is not a failure of the hardware (``out of memory``).
+    ``peak_gib`` is that of the largest fit and ``failed_gib`` that of the failure.
+    """
+    import pandas as pd
+
+    data = [c for c in SCENARIO if c != "n"]
+    by = ["machine", "memory_gib", "label", *data, "seed"]
+    out = []
+    for key, rows in table.groupby(by, sort=False, dropna=False):
+        ok = rows[rows["outcome"] == "ok"].sort_values("n")
+        best = ok.iloc[-1] if len(ok) else None
+        largest = 0 if best is None else best["n"]
+        bad = rows[~rows["outcome"].isin(["ok", "not tried"]) & (rows["n"] > largest)]
+        bad = None if bad.empty else bad.sort_values("n").iloc[0]
+        first, named = rows.iloc[0], dict(zip(by, key, strict=True))
+        named["cap_gib"] = named.pop("memory_gib")
+
+        def of(row, name):
+            return None if row is None else row.get(name)
+
+        out.append(
+            {
+                **named,
+                "ram_gib": first.get("ram_gib"),
+                "gpu": first.get("gpu"),
+                "largest_n": of(best, "n"),
+                "fit_s": of(best, "fit_s"),
+                "peak_gib": of(best, "peak_gib"),
+                "cuda_peak_gib": of(best, "cuda_peak_gib"),
+                "failed_n": of(bad, "n"),
+                "outcome": of(bad, "outcome"),
+                "stage": of(bad, "stage"),
+                "message": of(bad, "message"),
+                "failed_gib": of(bad, "peak_gib"),
+            }
+        )
+    out = pd.DataFrame(out)
+    for name in ("largest_n", "failed_n"):
+        if name in out:
+            out[name] = out[name].astype("Int64")  # missing: none
+    return out
+
+
 RESAMPLES = 10_000
 
 
@@ -407,7 +493,6 @@ def timings(table):
     """
     import pandas as pd
 
-    names = ("label", "library", "estimator", "method", "device", "dtype", "w_repr")
     out = []
     timed = table[table["median_s"].notna()]
     for (store, id_), rows in timed.groupby(["store", "id"], sort=False):
@@ -420,7 +505,7 @@ def timings(table):
                 "store": store,
                 "id": id_,
                 "machine": first["machine"],
-                **{c: first[c] for c in (*names, *SCENARIO)},
+                **{c: first[c] for c in (*CONFIG, *SCENARIO)},
                 "processes": len(rows),
                 "fits": sum(map(len, rows["samples_s"])),
                 "median_s": medians.median(),

@@ -29,7 +29,7 @@ from .data import (
     save_dataset,
 )
 from .design import Config
-from .system import memory_gib, peak_gib, reset_peak
+from .system import GIB, memory_gib, peak_gib, reset_peak
 
 SIMULATING = "simulating data"
 LOADING = "loading data"
@@ -108,6 +108,14 @@ def _start_measuring(device: str) -> float | None:
     return memory_gib(os.getpid())
 
 
+def _cuda_now(device: str) -> float | None:
+    if device != "cuda":
+        return None
+    import torch
+
+    return torch.cuda.memory_allocated() / GIB
+
+
 def _serve(conn, fit) -> None:
     signal.signal(signal.SIGINT, signal.SIG_IGN)  # Ctrl-C: the parent decides
     conn.send(("ready", None))
@@ -152,6 +160,7 @@ def _work(conn, job: Job, geometry, fit) -> None:
         except Exception as e:  # noqa: BLE001
             out = failure(e)
             out["cuda_peak_gib"] = cuda_peak_gib(config.device)
+            out["cuda_last_gib"] = _cuda_now(config.device)
         conn.send(("done", {"start_gib": start, "peak_gib": peak_gib(), **out}))
 
 

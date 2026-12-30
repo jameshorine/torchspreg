@@ -28,10 +28,13 @@ from .worker import OUT_OF_MEMORY, Job, Worker, can_measure_memory
 POLL = 0.1  # seconds between two readings of a worker's memory
 SAFETY = 0.9  # share of the machine's memory a fit may hold if the design has no cap
 FULL = (OUT_OF_MEMORY, "memory cap")
+DISK = 0.9  # share of the free disk space that one dataset may take
+STOPS = (*FULL, "time cap", "error", "crashed")  # reach mode goes no further in n
 REPORT = 10.0  # seconds between two progress lines
 TIMES = {
     "inference": "not benchmark timings: fits share a process, without warm-up",
     "timing": "one cold fit, warm-up fits, then timed fits, in new processes",
+    "reach": "not benchmark timings: one fit per process, without warm-up",
 }
 
 
@@ -39,7 +42,10 @@ TIMES = {
 # memory, before anything runs
 # ---------------------------------------------------------------------------
 def data_gib(n: int, k: int) -> float:
-    """What simulating a dataset holds at least: the regressors twice."""
+    """What simulating a dataset holds at least: the regressors twice.
+
+    A fit holds them at least once.
+    """
     return 2 * 8 * n * (k + 1) / GIB
 
 
@@ -57,16 +63,24 @@ class Unit:
     def job(self, **more) -> Job:
         p = self.points[0]
         seed = dict(p.fixed)["seed"]
-        r = self.r if p.fits is None else 0  # timing: always the first dataset
+        r = self.r if dict(p.fixed)["mode"] == "inference" else 0
         return Job(p.scenario, seed, r, tuple(p.config for p in self.points), **more)
 
 
 def make_units(design: Design, done=frozenset()) -> list[Unit]:
-    """The work left in shuffled order: a unit per dataset, or per timed process.
+    """The work left: a unit per dataset (inference) or per process.
 
-    The order is drawn for the whole design before finished fits are taken
-    out, so a resumed run keeps the order of the first.
+    The order is shuffled, for the whole design before finished fits are taken
+    out, so a resumed run keeps the order of the first. Reach mode goes up in
+    n instead, one dataset after another.
     """
+    if design.mode == "reach":
+        places = {p.scenario: i for i, p in enumerate(design.points)}
+        points = sorted(
+            design.runnable, key=lambda p: (p.scenario.n, places[p.scenario])
+        )
+        units = [Unit(i, 0, (p,)) for i, p in enumerate(points)]
+        return [u for u in units if (u.points[0].id, 0) not in done]
     rng = np.random.default_rng(design.order_seed)
     datasets: dict[tuple, list[Point]] = {}
     for p in design.runnable:
@@ -170,12 +184,19 @@ class _Runner:
                 return points[at:]
 
 
-class _TimingRunner(_Runner):
-    """Runs each unit, one configuration, in a process of its own.
+class _IsolatedRunner(_Runner):
+    """Runs each unit, one configuration, in a process of its own (timing).
 
     Another process simulates each dataset and writes it to a temporary
     directory, so that simulating is not in the memory of a fit.
     """
+
+    @property
+    def data_cap(self) -> float | None:
+        return self.caps[0]
+
+    def skip(self, unit: Unit) -> dict | None:
+        """The outcome of a unit that is not worth running."""
 
     def run(self, units: Iterable[Unit]) -> None:
         units = list(units)
@@ -184,40 +205,91 @@ class _TimingRunner(_Runner):
         with TemporaryDirectory(prefix="benchmark-engine-") as tmp:
             for unit in units:
                 s = unit.points[0].scenario
-                if s not in self.paths:
+                out = self.skip(unit)
+                if out is None and s not in self.paths:
                     self.paths[s] = Path(tmp) / str(len(self.paths))
                     failed[s] = self._simulate(unit)
-                if failed[s]:
-                    self.record(unit.points[0], unit, {**self.free(), **failed[s]})
+                out = out or failed[s]
+                if out:
+                    self.record(unit.points[0], unit, {**self.free(), **out})
                 else:
                     super().run([unit])  # stops the process at its end
                 left[s] -= 1
-                if not left[s]:
+                if not left[s] and s in self.paths:
                     shutil.rmtree(self.paths[s], ignore_errors=True)
 
     def _job(self, unit: Unit) -> Job:
         p = unit.points[0]
-        options = {"warmup": p.warmup, "fits": p.fits}
+        options = {} if p.fits is None else {"warmup": p.warmup, "fits": p.fits}
         return unit.job(options=options, path=self.paths[p.scenario])
 
     def _simulate(self, unit: Unit) -> dict | None:
         """Write the unit's dataset; the outcome if that fails."""
-        w = Worker(self.fit)
-        try:
-            w.send(replace(self._job(unit), configs=()))
-            while True:
-                w.check(self.caps[0], None)
-                if not w.ready(POLL):
-                    continue
-                kind, value = w.receive() or ("died", w.death())
-                if kind == "data":
-                    self.check_data(unit, value["data_hash"])
-                elif kind == "idle":
-                    return None
-                elif kind in ("no data", "died"):
-                    return {**value, "stage": w.stage, "elapsed_s": w.elapsed}
-        finally:
-            w.close()
+        job = replace(self._job(unit), configs=())
+        need = data_gib(job.scenario.n, job.scenario.k) / 2
+        free = shutil.disk_usage(job.path.parent).free / GIB
+        if need > DISK * free:
+            message = f"the data need {need:.1f} GiB of disk; {free:.1f} GiB are free"
+            return {"outcome": "cannot run", "message": message}
+        out = run_alone(
+            job, self.fit, self.data_cap, lambda h: self.check_data(unit, h)
+        )
+        return None if out["outcome"] == "ok" else out
+
+
+def _series(p: Point) -> tuple:
+    """Names what reach mode follows over n: a configuration on one kind of data."""
+    data = {**asdict(p.scenario), "n": None}
+    return p.label, *data.values()
+
+
+class _ReachRunner(_IsolatedRunner):
+    """Goes up in n and leaves a configuration at its first failure.
+
+    The cap is on fits. The data are simulated under the machine's, so that
+    simulating them never decides what a fit can reach below it.
+    """
+
+    data_cap = None
+
+    def __init__(self, record, check_data, caps, fit, data_cap, failed):
+        super().__init__(self._note, check_data, caps, fit)
+        self._keep, self.data_cap = record, data_cap
+        self.failed = failed  # series -> (n, outcome) of its first failure
+
+    def _note(self, p: Point, unit: Unit, result: dict) -> None:
+        self._keep(p, unit, result)
+        if result["outcome"] in STOPS:
+            self.failed.setdefault(_series(p), (p.scenario.n, result["outcome"]))
+
+    def skip(self, unit: Unit) -> dict | None:
+        p = unit.points[0]
+        n, outcome = self.failed.get(_series(p), (math.inf, None))
+        if p.scenario.n <= n:
+            return None
+        return {"outcome": "not tried", "message": f"{outcome} at n = {n:,}"}
+
+
+def run_alone(job: Job, fit, memory_cap=None, check_data=None) -> dict:
+    """Run a job of at most one fit in a new process; return its outcome."""
+    w, out = Worker(fit), {"outcome": "ok"}
+    try:
+        w.send(job)
+        while True:
+            w.check(memory_cap, None)
+            if not w.ready(POLL):
+                continue
+            kind, value = w.receive() or ("died", w.death())
+            if kind == "data" and check_data:
+                check_data(value["data_hash"])
+            elif kind == "done":
+                out = value
+            elif kind == "idle":
+                return out
+            elif kind in ("no data", "died"):
+                return {**value, "stage": w.stage, "elapsed_s": w.elapsed}
+    finally:
+        w.close()
 
 
 # ---------------------------------------------------------------------------
@@ -245,8 +317,11 @@ def _copy_design(store: Store, source, design: Design) -> None:
     path.write_bytes(text)
 
 
-def _blocked(design: Design, cap: float) -> dict[str, str]:
-    """Why each point that cannot run here cannot, by its ID."""
+def _blocked(design: Design, cap: float, data_cap: float) -> dict[str, str]:
+    """Why each point that cannot run here cannot, by its ID.
+
+    ``cap`` is the memory a fit may hold and ``data_cap`` that of simulating.
+    """
     missing = available_devices()
     no_spreg = None if has_spreg() else "spreg is not installed"
     out = {}
@@ -255,8 +330,10 @@ def _blocked(design: Design, cap: float) -> dict[str, str]:
         reason = p.reason or missing[p.config.device]
         if p.config.library == "spreg":
             reason = reason or no_spreg
-        if not reason and need > cap:
-            reason = f"the data alone need {need:.1f} GiB; cap {cap:.1f} GiB"
+        if not reason and need > data_cap:
+            reason = f"simulating the data needs {need:.1f} GiB; cap {data_cap:.1f} GiB"
+        if not reason and need / 2 > cap:
+            reason = f"the data alone need {need / 2:.1f} GiB; cap {cap:.1f} GiB"
         if reason:
             out[p.id] = reason
     return out
@@ -269,11 +346,12 @@ def run(
     *,
     retry_failed: bool = False,
     allow_mixed: bool = False,
+    auto: bool = False,
     fit=None,
     progress=print,
     **overrides,
 ) -> Path:
-    """Run an inference or timing design; return the directory of its records.
+    """Run a design; return the directory of its records.
 
     ``source`` is a design file (or the same settings as a dict) and
     ``overrides`` replace its settings, as in ``load_design``. Fits already
@@ -291,10 +369,16 @@ def run(
     Timing mode times every configuration in new processes, in shuffled order.
     At the end, an exact method that does not reproduce its reference raises
     :class:`CheckFailed`; everything is recorded before.
+
+    Reach mode fits every configuration once per n, each in a new process, from
+    the smallest n up. After its first failure, larger n are ``not tried``.
+
+    ``auto`` measures the memory of each configuration at small n first and
+    leaves out the points that cannot fit on this machine, with the reason.
     """
     design = load_design(source, **overrides)
-    if design.mode == "reach":
-        raise DesignError(f"{design.mode} mode is not built yet; only its plan is")
+    if auto and design.mode == "reach":
+        raise DesignError("reach mode finds what fits by trying; leave out auto")
     if design.limits["memory_gib"] and not can_measure_memory():
         raise DesignError("memory_gib cannot be enforced on this system")
     here = system()
@@ -313,7 +397,8 @@ def run(
             here,
             done=store.done(retry_failed),
             differs=differs,
-            fit=fit or (fit_one if design.mode == "inference" else timed_fit),
+            fit=fit or (timed_fit if design.mode == "timing" else fit_one),
+            auto=auto,
             progress=progress,
         )
         if design.mode == "timing":
@@ -323,12 +408,19 @@ def run(
     return store.path
 
 
-def _run(design, store, here, *, done, differs, fit, progress) -> None:
+def _run(design, store, here, *, done, differs, fit, auto, progress) -> None:
     ram = here["memory_gib"] or math.inf
     caps = {name: design.limits[name] for name in CAPS}
-    if caps["memory_gib"] is None and math.isfinite(ram) and can_measure_memory():
-        caps["memory_gib"] = SAFETY * ram
-    blocked = _blocked(design, caps["memory_gib"] or math.inf)
+    safe = SAFETY * ram if math.isfinite(ram) and can_measure_memory() else None
+    caps["memory_gib"] = caps["memory_gib"] or safe
+    data_cap = safe if design.mode == "reach" else caps["memory_gib"]
+    blocked = _blocked(design, caps["memory_gib"] or math.inf, data_cap or math.inf)
+    if auto:
+        left = [
+            p for u in _without(make_units(design, done), blocked) for p in u.points
+        ]
+        gpu = {g["device"]: g["memory_gib"] for g in here["gpus"]}.get("cuda")
+        blocked |= too_large(left, caps["memory_gib"], gpu, progress)
     units = _without(make_units(design, done), blocked)
     total = sum(len(u.points) for u in units)
     run_id, counts = uuid.uuid4().hex[:8], Counter()
@@ -346,6 +438,7 @@ def _run(design, store, here, *, done, differs, fit, progress) -> None:
             "limits": design.limits,
             "caps": caps,
             "times": TIMES[design.mode],
+            "auto": auto,
             "fits_planned": total,
             "differs": differs,
             "torchspreg": _version(),
@@ -374,7 +467,7 @@ def _run(design, store, here, *, done, differs, fit, progress) -> None:
         if unit is None:
             return
         counts[result["outcome"]] += 1
-        if result["outcome"] != "ok":
+        if result["outcome"] not in ("ok", "not tried"):
             where = f"{p.label}, {p.scenario.w}, n = {p.scenario.n:,}, r = {unit.r}"
             why = result.get("message") or "an estimate or standard error"
             progress(f"{result['outcome']}: {where}: {why}")
@@ -395,8 +488,16 @@ def _run(design, store, here, *, done, differs, fit, progress) -> None:
         if p.id in blocked and store.outcomes.get((p.id, None)) is None:
             end = {"outcome": "cannot run", "message": blocked[p.id]}
             record(p, None, end)
-    runner = _TimingRunner if design.mode == "timing" else _Runner
-    runner = runner(record, check_data, caps, fit)
+    if design.mode == "reach":
+        failed = {}
+        for p in sorted(design.points, key=lambda p: p.scenario.n):
+            outcome = store.outcomes.get((p.id, 0))
+            if outcome in STOPS and (p.id, 0) in done:
+                failed.setdefault(_series(p), (p.scenario.n, outcome))
+        runner = _ReachRunner(record, check_data, caps, fit, data_cap, failed)
+    else:
+        runner = _IsolatedRunner if design.mode == "timing" else _Runner
+        runner = runner(record, check_data, caps, fit)
     status = "failed"
     progress(f"{total:,} fits to run, {len(done):,} recorded before; {store.path}")
     try:
@@ -440,6 +541,53 @@ def _without(units: list[Unit], blocked) -> list[Unit]:
         for u in units
     )
     return [u for u in kept if u.points]
+
+
+PROBES = (10**4, 10**5)  # sizes at which auto measures the memory of a fit
+
+
+def too_large(points, cap, gpu_cap, progress) -> dict[str, str]:
+    """Why points above the probe sizes cannot fit in memory, by their ID.
+
+    Fits at the two probe sizes give the memory per cell. No method's memory
+    grows slower than n, so the straight line through them is a lower bound: a
+    point is left out only if even that is over the cap.
+    """
+    series, out = {}, {}
+    for p in points:
+        if p.scenario.n > PROBES[1]:
+            series.setdefault((_series(p), p.config), {})[p.id] = p
+    for i, some in enumerate(series.values(), 1):
+        p = next(iter(some.values()))
+        progress(
+            f"measuring memory {i} of {len(series)}: {p.label}, k = {p.scenario.k}"
+        )
+        fits = [_probe(p, n, cap) for n in PROBES]
+        for name, limit, where in (
+            ("peak_gib", cap, ""),
+            ("cuda_peak_gib", gpu_cap, " on the GPU"),
+        ):
+            low, high = (f.get(name) if f["outcome"] == "ok" else None for f in fits)
+            if not limit or low is None or high is None:
+                continue
+            per_cell = max(high - low, 0.0) / (PROBES[1] - PROBES[0])
+            for id_, p in some.items():
+                need = high + per_cell * (p.scenario.n - PROBES[1])
+                if need > limit:
+                    out[id_] = (
+                        f"predicted to need at least {need:.1f} GiB{where}; "
+                        f"cap {limit:.1f} GiB"
+                    )
+    return out
+
+
+def _probe(p: Point, n: int, cap) -> dict:
+    """Fit a point's configuration once at another n, in a new process."""
+    job = Unit(0, 0, (replace(p, scenario=replace(p.scenario, n=n)),)).job()
+    with TemporaryDirectory(prefix="benchmark-engine-") as tmp:
+        job = replace(job, path=Path(tmp) / "data")
+        out = run_alone(replace(job, configs=()), fit_one, cap)
+        return run_alone(job, fit_one, cap) if out["outcome"] == "ok" else out
 
 
 def _version() -> str:

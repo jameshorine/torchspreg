@@ -45,12 +45,16 @@ def _status(pid: int, field: str) -> float | None:
 
 
 def memory_gib(pid: int) -> float | None:
-    """Memory a process holds now: macOS footprint (MPS included), Linux RSS."""
+    """Memory a process holds now, in RAM or swapped out.
+
+    macOS: its footprint, MPS included. Linux: resident and swapped pages.
+    """
     if sys.platform == "darwin":
         info = _rusage(pid)
         return info.ri_phys_footprint / GIB if info else None
     if sys.platform.startswith("linux"):
-        return _status(pid, "VmRSS")
+        resident = _status(pid, "VmRSS")
+        return resident and resident + (_status(pid, "VmSwap") or 0.0)
     return None
 
 
