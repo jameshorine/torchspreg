@@ -133,6 +133,9 @@ dedicated hardware, not by CI.
   tests. Run them on dedicated hardware (protocol #2) before a release and
   when operators, log-determinant methods or solvers change; post the results
   on the release issue. GitHub CI never runs them.
+- The benchmark engine has unit tests at n ≤ 10⁴
+  (`pytest benchmarks/engine/tests`); CI runs them. They check the engine's
+  code and are not benchmarks.
 - Accelerator tests are marked `mps` or `cuda` and skip without the hardware.
   GitHub-hosted runners have no usable MPS or CUDA device, so run
   `pytest -m "mps or cuda"` locally before submitting device-specific changes.
