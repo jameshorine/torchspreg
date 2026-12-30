@@ -129,6 +129,12 @@ ML
   Estimates parameters by maximizing the likelihood of the data under the
   model, here with normal errors. See {term}`concentrated likelihood`.
 
+MESS
+matrix exponential spatial specification
+  $e^{\alpha W} y = X\beta + \varepsilon$: like the {term}`spatial lag
+  model`, with a matrix exponential in place of $I - \rho W$. Its
+  {term}`log-determinant` is zero.
+
 MLP
   Multilayer perceptron: a basic neural network of weighted sums, each
   followed by a nonlinearity such as tanh. "2 → 32 → 32 → 1" means 2 inputs,

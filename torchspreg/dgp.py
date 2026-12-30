@@ -154,21 +154,39 @@ def _errproc(op, u, lam, model, imethod):
     raise ValueError(f"model must be 'sar' or 'ma', got {model!r}")
 
 
-def _expm_action(op: WeightsOperator, t: float, B: torch.Tensor) -> torch.Tensor:
+def _inf_norm(op: WeightsOperator) -> float:
+    """Largest absolute row sum of ``W`` (1 when row-standardized)."""
+    if op.row_standardized:
+        return 1.0
+    return float(abs(op.to_scipy()).sum(axis=1).max())
+
+
+def _taylor_order(h: float, dtype: torch.dtype) -> int:
+    r"""Terms after which :math:`e^h h^{m+1}/(m+1)! \le \epsilon / 2`."""
+    tol = float(torch.finfo(dtype).eps) / 2
+    m, bound = 0, math.exp(h) * h
+    while bound > tol:
+        m += 1
+        bound *= h / (m + 1)
+    return m
+
+
+def _expm_action(
+    op: WeightsOperator, t: float | torch.Tensor, B: torch.Tensor
+) -> torch.Tensor:
     r"""Return :math:`e^{tW} B` with only products by ``W``.
 
     The step is split into ``s`` pieces with :math:`|t| \|W\|_\infty / s \le 1`,
     each a Taylor polynomial truncated at the a priori bound
     :math:`e^h h^{m+1}/(m+1)! \le \epsilon` (Al-Mohy & Higham 2011).
+    Differentiable in ``B`` and, for a scalar tensor on ``op``'s device, ``t``.
     """
-    rowsum = 1.0 if op.row_standardized else abs(op.to_scipy()).sum(axis=1).max()
-    s = max(1, math.ceil(abs(t) * rowsum))
-    h = abs(t) * rowsum / s
-    tol = float(torch.finfo(op.dtype).eps) / 2
-    m, bound = 0, math.exp(h) * h
-    while bound > tol:
-        m += 1
-        bound *= h / (m + 1)
+    diff = isinstance(t, torch.Tensor)
+    size = abs(float(t.detach() if diff else t)) * _inf_norm(op)
+    s = max(1, math.ceil(size))
+    m = _taylor_order(size / s, op.dtype)
+    if diff:  # the j-th derivative of the polynomial is j terms shorter
+        m += 2
     for _ in range(s):
         term = out = B
         for k in range(1, m + 1):

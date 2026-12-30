@@ -132,6 +132,7 @@ reproduces spreg with `spreg_compat=True`.
 |---|---|
 | OLS and diagnostics | `OLS` (LM tests, Moran's I, White and HAC), `LMtests`, `MoranRes` |
 | ML lag and error | `ML_Lag`, `ML_Error`; SLX and spatial Durbin via `slx_lags`; impacts |
+| Matrix exponential (MESS) | `ML_MESS`, `SpatialMESS`; not in spreg |
 | GMM | `GM_Lag`, `GM_Error`, `GM_Endog_Error`, `GM_Combo` (KP98, `_Het`, `_Hom`), `GMM_Error`, `TSLS` |
 | Regimes | `OLS_Regimes`, `TSLS_Regimes`, `GM_Lag_Regimes`, `ML_Lag_Regimes`, `ML_Error_Regimes`, the GM error regimes (KP98, `_Het`, `_Hom`), `GMM_Error_Regimes` |
 | Endogenous regimes | `Skater_reg`, `OLS_Endog_Regimes`, `TSLS_Endog_Regimes`, `GM_Lag_Endog_Regimes` |
