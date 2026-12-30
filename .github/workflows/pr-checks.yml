@@ -15,7 +15,7 @@ jobs:
   pr-title:
     name: PR title ends with its issue
     # promotions into main and Dependabot's PRs have no issue of their own
-    if: github.base_ref == 'dev' && github.event.pull_request.user.login != 'dependabot[bot]'
+    if: contains(fromJSON('["dev", "work"]'), github.base_ref) && github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - name: check the title
