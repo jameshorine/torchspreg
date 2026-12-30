@@ -50,6 +50,7 @@ import numpy as np
 from _common import (
     EQUIVALENCE_RULES,
     OPTIMIZER,
+    beta_for,
     check_equivalence,
     command_line,
     environment,
@@ -65,14 +66,9 @@ from _common import (
     threads_suffix,
     write_json,
 )
-from raster_scale import BETA, fit_spreg, fit_torchspreg, simulate
+from raster_scale import fit_spreg, fit_torchspreg, simulate
 
 SPREG = "spreg LU"
-
-
-def beta_for(k: int) -> np.ndarray:
-    """(1, 2, -1, 2, -1, ...): the intercept, then k slopes."""
-    return np.concatenate([[1.0], np.resize(BETA[1:], k)])
 
 
 def simulate_k(side: int, rho: float, model: str, k: int, seed: int = 0):

@@ -47,6 +47,7 @@ from contextlib import redirect_stdout
 
 import numpy as np
 from _common import (
+    BETA,
     EQUIVALENCE_RULES,
     OPTIMIZER,
     add_timing_args,
@@ -75,7 +76,6 @@ from _common import (
 # torch and torchspreg are imported inside the functions: every fit process
 # re-imports this module, and the spreg fits should not load them
 
-BETA = np.array([1.0, 2.0, -1.0])
 # largest n for which --reference auto fits the exact "lu" reference
 LU_AUTO_MAX_N = 10**5
 
