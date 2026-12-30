@@ -1,8 +1,10 @@
 """Runs, records and resuming (#273): n = 1,000, a few replications."""
 
 import json
+import mmap
 import os
 import signal
+import subprocess
 import sys
 import time
 from types import SimpleNamespace
@@ -13,14 +15,16 @@ from filelock import FileLock
 
 from .. import run as engine
 from .. import store as records
+from .. import system, worker
 from ..__main__ import main
 from ..data import Scenario, build_geometry, make_dataset, probe_seeds
 from ..design import DesignError, load_design
 from ..fit import fit
 from ..run import run
 from ..store import Store, StoreError, coefficients, load
-from ..worker import Worker
+from ..worker import Worker, failure
 
+needs_spreg = pytest.mark.skipif(not system.has_spreg(), reason="needs spreg")
 needs_memory = pytest.mark.skipif(
     not engine.can_measure_memory(), reason="process memory is not read here"
 )
@@ -102,6 +106,8 @@ def full(tmp_path_factory, worker_id):
 
     The test processes share one run.
     """
+    if not system.has_spreg():
+        pytest.skip("needs spreg")
     base = tmp_path_factory.getbasetemp()
     base = (base if worker_id == "master" else base.parent) / "engine-full"
     d = design(ALL, w=["rook", "knn"], reference_first=2)
@@ -214,7 +220,7 @@ def test_a_fit_equals_a_direct_fit(full):
 
 # -- records ----------------------------------------------------------------
 def test_records_say_what_ran_and_where(tmp_path):
-    d = design(GM, reference_first=1)
+    d = design(GM)
     path = run(d, tmp_path / "s", progress=quiet, seed=5)
     start, end = lines(path / "runs.jsonl")
     assert (start["event"], end["event"], end["status"]) == ("start", "end", "complete")
@@ -248,6 +254,7 @@ def test_records_say_what_ran_and_where(tmp_path):
         assert row["available_gib"] > 0
 
 
+@needs_spreg
 def test_more_replications_add_to_the_records(tmp_path):
     path = run(design(reps=1), tmp_path / "s", progress=quiet)
     first = (path / "fits.jsonl").read_text()
@@ -299,6 +306,7 @@ def test_other_conditions_are_refused(tmp_path, monkeypatch):
     assert "scipy" in lines(path / "runs.jsonl")[-2]["differs"][0]
 
 
+@needs_spreg
 def test_a_mixed_store_resumes_only_as_mixed(tmp_path, monkeypatch):
     """Another CPU may round the data differently: its hashes are its own."""
     path = run(design(reps=2), tmp_path / "s", progress=quiet)
@@ -320,6 +328,7 @@ def test_a_mixed_store_resumes_only_as_mixed(tmp_path, monkeypatch):
     assert table["delta_spatial"].isna().all()
 
 
+@needs_spreg
 def test_changed_data_are_refused(tmp_path):
     path = run(design(reps=1), tmp_path / "s", progress=quiet)
     row = json.loads((path / "fits.jsonl").read_text())
@@ -359,6 +368,7 @@ def test_a_cap_is_not_the_memory_of_the_machine(tmp_path):
     assert set(table["ram_gib"]) == {engine.system()["memory_gib"]}
 
 
+@needs_spreg
 def test_a_point_has_one_role(tmp_path):
     path = run(design(reps=3, reference_first=1), tmp_path / "s", progress=quiet)
     more = [{"estimator": "GM_Lag", "library": ["torchspreg", "spreg"]}]
@@ -417,7 +427,7 @@ def test_order_is_seeded_and_references_come_first():
 
 # -- failures -----------------------------------------------------------------
 def test_a_crash_loses_only_its_fit(tmp_path):
-    d = design(GM, reference_first=2)
+    d = design(GM)
     path = run(d, tmp_path / "s", fit=crash_on_gm_error, progress=quiet)
     table = load(path)
     bad = table[table["outcome"] != "ok"]
@@ -449,7 +459,7 @@ def test_an_exception_is_recorded(tmp_path):
 @pytest.mark.skipif(sys.platform == "win32", reason="no SIGKILL")
 def test_killed_by_the_system_is_out_of_memory(tmp_path):
     path = run(
-        design(GM, reps=1, reference_first=1),
+        design(GM, reps=1),
         tmp_path / "s",
         fit=killed_on_gm_error,
         progress=quiet,
@@ -584,6 +594,15 @@ def test_a_missing_device_cannot_run(tmp_path, monkeypatch):
     assert rows["cuda"]["message"] == "no CUDA device here"
 
 
+def test_without_spreg_its_fits_cannot_run(tmp_path, monkeypatch):
+    monkeypatch.setattr(engine, "has_spreg", lambda: False)
+    table = load(run(design(reps=1, reference_first=1), tmp_path, progress=quiet))
+    by = table.set_index("library")
+    assert by.loc["torchspreg", "outcome"] == "ok"
+    assert by.loc["spreg", "outcome"] == "cannot run"
+    assert by.loc["spreg", "message"] == "spreg is not installed"
+
+
 def test_a_raised_limit_replaces_cannot_run(tmp_path):
     d = design([{"estimator": "ML_Lag", "method": "ord"}], reps=1)
     path = run({**d, "limits": {"ord": 100}}, tmp_path / "s", progress=quiet)
@@ -609,6 +628,100 @@ def test_ctrl_c_ends_the_run_and_it_resumes(tmp_path):
     assert len(table) == 4
 
 
+def test_a_script_without_a_main_guard_is_told_so(tmp_path):
+    """Its workers would run the script again; no fit is blamed for it."""
+    script = tmp_path / "script.py"
+    script.write_text(
+        "from benchmarks.engine.run import run\n"
+        f"run({design(reps=1)!r}, {str(tmp_path / 's')!r})\n"
+    )
+    root = str(engine.Path(engine.__file__).parents[2])
+    env = {**os.environ, "PYTHONPATH": root}
+    done = subprocess.run(
+        [sys.executable, str(script)], capture_output=True, text=True, env=env
+    )
+    assert done.returncode
+    assert "the fit process did not start" in done.stderr
+    assert not (tmp_path / "s" / "fits.jsonl").read_text()
+    assert load(tmp_path / "s").empty
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "CUDA out of memory. Tried to allocate 2.00 GiB",
+        "Invalid buffer size: 32.00 GiB",
+        "DefaultCPUAllocator: not enough memory: you tried to allocate 8 bytes.",
+        "DefaultCPUAllocator: can't allocate memory: you tried to allocate 8 bytes",
+    ],
+)
+def test_memory_errors_are_recognized(text):
+    assert failure(RuntimeError(text))["outcome"] == "out of memory"
+    assert failure(RuntimeError("singular matrix"))["outcome"] == "error"
+
+
+@pytest.mark.parametrize("home", ["/Users/jane", r"C:\Users\jane"])
+def test_messages_do_not_name_the_user(monkeypatch, home):
+    monkeypatch.setattr(worker.Path, "home", lambda: home)
+    for e in (
+        FileNotFoundError(2, "No such file", home + "/data"),
+        ValueError("a" * 490 + home + "/data"),  # cut inside the path
+    ):
+        assert "Users" not in failure(e)["message"]
+
+
+def test_a_process_keeps_apart_what_it_reuses():
+    kept = worker._Geometries()
+    a = kept(Scenario("lag", 1000, 2, 0.5, mask="holes"), 0)
+    assert kept(Scenario("error", 1000, 8, 0.1, mask="holes"), 0) is a
+    for other in (
+        (Scenario("lag", 1000, 2, 0.5, mask="full"), 0),
+        (Scenario("lag", 1000, 2, 0.5, w="queen"), 0),
+        (Scenario("lag", 1000, 2, 0.5), 1),
+    ):
+        assert kept(*other) is not a
+
+
+@needs_memory
+def test_the_peak_restarts():
+    system.reset_peak()
+    with mmap.mmap(-1, 2**28) as big:  # 0.25 GiB, given back at once
+        big.write(b"1" * 2**28)
+        high = system.peak_gib()
+    system.reset_peak()
+    assert system.peak_gib() < high - 0.2
+
+
+def test_a_worker_keeps_its_highest_memory(monkeypatch):
+    w = Worker.__new__(Worker)
+    w.stopped = w.current = None
+    w.process = SimpleNamespace(pid=0, kill=lambda: None)
+    w._begin("fitting")
+    for now in (1.0, 3.0, 2.0):
+        monkeypatch.setattr(worker, "memory_gib", lambda _, now=now: now)
+        w.check(None, None)
+    assert (w.peak_gib, w.last_gib) == (3.0, 2.0)
+    assert w.stopped is None
+    w.check(1.5, None)
+    assert w.stopped[0] == "memory cap"
+
+
+@needs_memory
+def test_without_a_cap_the_machine_sets_one(tmp_path):
+    path = run(design(reps=1), tmp_path / "s", progress=quiet)
+    start = lines(path / "runs.jsonl")[0]
+    assert start["limits"]["memory_gib"] is None
+    assert start["caps"]["memory_gib"] == pytest.approx(0.9 * start["memory_gib"])
+
+
+def test_a_store_holds_one_mode(tmp_path):
+    path = run(design(reps=1), tmp_path / "s", progress=quiet)
+    store = Store(path)
+    with pytest.raises(StoreError, match="records of inference mode, not timing"):
+        store.check_same(engine.system(), "timing")
+    store.close()
+
+
 # -- interfaces ---------------------------------------------------------------
 @pytest.mark.parametrize("mode", ["timing", "reach"])
 def test_other_modes_are_not_built(tmp_path, mode):
@@ -619,9 +732,9 @@ def test_other_modes_are_not_built(tmp_path, mode):
 
 
 def test_the_environment_keeps_its_threads(tmp_path, monkeypatch):
-    monkeypatch.setenv("OMP_NUM_THREADS", "3")
+    monkeypatch.setenv("OMP_NUM_THREADS", "1")  # torch caps it at the cores
     path = run(design(reps=2), tmp_path / "s", progress=quiet)
-    assert set(load(path)["torch_threads"]) == {3}
+    assert set(load(path)["torch_threads"]) == {1}
 
 
 def test_command_line(tmp_path, capsys):

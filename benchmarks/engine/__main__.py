@@ -17,6 +17,7 @@ import tomllib
 from .design import DesignError, format_plan, load_design
 from .run import run
 from .store import StoreError
+from .worker import StartError
 
 
 def _override(text: str) -> tuple[str, object]:
@@ -70,7 +71,7 @@ def main(argv=None) -> None:
             allow_mixed=args.allow_mixed,
             **overrides,
         )
-    except (DesignError, StoreError, OSError, ValueError) as e:
+    except (DesignError, StartError, StoreError, OSError, ValueError) as e:
         sys.exit(f"error: {e}")
     except KeyboardInterrupt:
         sys.exit("interrupted; the same command resumes the run")
