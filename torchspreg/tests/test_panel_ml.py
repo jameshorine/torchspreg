@@ -208,6 +208,10 @@ def _assert_same_lag_fit(m, ref):
     np.testing.assert_allclose(m.vm, ref.vm, rtol=ITER_RTOL, atol=atol)
     np.testing.assert_allclose(m.u, ref.u, rtol=ITER_RTOL, atol=1e-6)
     np.testing.assert_allclose(m.predy_e, ref.predy_e, rtol=ITER_RTOL)
+    np.testing.assert_allclose(m.e_pred, m.y - m.predy_e, atol=1e-12)
+    # the inverse of the information matrix without sigma^2
+    info = np.linalg.inv(m.vm1)
+    np.testing.assert_allclose(m.varb, np.linalg.inv(info[:-1, :-1]), rtol=1e-6)
     assert m.sig2.item() == pytest.approx(ref.sig2, rel=ITER_RTOL)
     for name in ("logll", "aic", "schwarz"):
         assert getattr(m, name) == pytest.approx(getattr(ref, name), rel=LOGLL[0])
@@ -290,6 +294,38 @@ def test_pooled_lag_summary_and_names(cpanel):
     assert "WITH TIME EFFECTS" in plain.title and "IMPACTS" not in plain.summary
     with pytest.raises(ValueError, match="unsupported method"):
         PM.ML_LagPooled(cpanel["y"], cpanel["x"], cpanel["graph"], method="eig")
+
+
+def test_pooled_lag_passes_its_options_on(cpanel):
+    args = (cpanel["y"], cpanel["x"], cpanel["graph"])
+    m = PM.ML_LagPooled(
+        *args,
+        name_ds="data",
+        name_w="weights",
+        epsilon=1e-3,
+        vm_traces="stochastic",
+        impacts_kw={"draws": 20},
+    )
+    head = m.summary.splitlines()
+    assert "Data set            :        data" in head
+    assert "Weights matrix      :     weights" in head
+    assert m.epsilon == 1e-3 and m.torch_fit.traces.how == "stochastic"
+    ref = PM.ML_LagPooled(*args)
+    assert m.torch_fit.nfev < ref.torch_fit.nfev
+    assert set(m.impacts["simple"].se) == {"direct", "indirect", "total"}
+    latex = _quiet(lambda: PM.ML_LagPooled(*args, latex=True)).summary
+    assert "tabular" in latex and "tabular" not in ref.summary
+
+
+def test_pooled_lag_searches_the_whole_interval():
+    """rho = 0.97: beyond a narrower search interval."""
+    op = torchspreg.RasterWeights(np.ones((15, 15), bool), "rook")
+    rng = np.random.default_rng(0)
+    x = rng.normal(size=(4 * op.n, 1))
+    e = torch.from_numpy(1 + 2 * x + rng.normal(size=x.shape))
+    y = torchspreg.resolvent(PanelOperator(op, 4), 0.97, e).numpy()
+    m = PM.ML_LagPooled(y, x, op, spat_impacts=None)
+    assert abs(m.rho - 0.97) < 4 * m.std_err[-1] < 0.03
 
 
 def test_pooled_lag_recovers_simulated_values():

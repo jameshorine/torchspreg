@@ -230,8 +230,8 @@ figstyle.fixed(pd.DataFrame(
 | `ML_LagPooled` | the regressors account for the lasting differences between units, or as the model without unit effects to compare with `ML_LagFE` |
 
 The robust test {func}`~torchspreg.panel_rLMlag` can mislead the choice between
-lag and error when units or periods differ strongly; demeaning the data first
-restores it {cite:p}`millo2025`.
+lag and error when units or periods differ strongly, or with spatial lags of
+$x$ {cite:p}`millo2025`.
 
 ## Random effects by ML
 

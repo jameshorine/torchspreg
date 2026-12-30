@@ -30,8 +30,8 @@ tutorial answers both with four decades of county homicide rates:
 | {term}`GM <GMM>` alternatives to {term}`ML <maximum likelihood>` | {class}`~torchspreg.GM_ErrorPooled`, {class}`~torchspreg.GM_ErrorRE` |
 | Fixed or random effects | {func}`~torchspreg.panel_Hausman` |
 
-Every fit is checked against spreg at the end. Neither package has a pooled
-spatial lag model.
+Every fit is checked against spreg at the end. The pooled spatial lag model,
+{class}`~torchspreg.ML_LagPooled`, is not in spreg; see {doc}`panels`.
 
 ## Data
 

@@ -686,8 +686,8 @@ class ML_ErrorFE(_PanelMLFacade):
 @attributes(
     (
         "device dtype epsilon k mean_y method n name_ds name_w name_x name_y "
-        "other_top output sig2n sig2n_k slx_lags slx_vars std_y t title utu varb "
-        "warning x y"
+        "other_top output sig2n sig2n_k slx_lags slx_vars std_y t title utu warning "
+        "x y"
     ),
 )
 class ML_LagPooled(_PanelMLFacade):
@@ -717,11 +717,12 @@ class ML_LagPooled(_PanelMLFacade):
         Coefficients (constant first), rho last.
     rho : float
     u, predy, predy_e, e_pred : ndarray, shape (N T, 1)
-        Residuals, and predictions given ``W y`` and from the reduced form.
+        Residuals, predicted values, reduced-form predictions and their errors.
     sig2 : ndarray, shape (1, 1)
         ``u'u / (N T)``.
-    vm, vm1 : ndarray
-        As :class:`~torchspreg.ML_Lag`.
+    vm, vm1, varb : ndarray
+        Covariance of ``betas``, with sigma^2, and the inverse information
+        block of ``(beta, rho)``.
     logll, aic, schwarz, pr2, pr2_e, std_err, z_stat
         Fit statistics, as :class:`~torchspreg.ML_Lag`.
     sp_multipliers, impacts : dict
