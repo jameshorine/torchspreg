@@ -135,7 +135,7 @@ reproduces spreg with `spreg_compat=True`.
 | GMM | `GM_Lag`, `GM_Error`, `GM_Endog_Error`, `GM_Combo` (KP98, `_Het`, `_Hom`), `GMM_Error`, `TSLS` |
 | Regimes | `OLS_Regimes`, `TSLS_Regimes`, `GM_Lag_Regimes`, `ML_Lag_Regimes`, `ML_Error_Regimes`, the GM error regimes (KP98, `_Het`, `_Hom`), `GMM_Error_Regimes` |
 | Endogenous regimes | `Skater_reg`, `OLS_Endog_Regimes`, `TSLS_Endog_Regimes`, `GM_Lag_Endog_Regimes` |
-| Panels | `PooledOLS`, `PanelFE`, `PanelRE`; ML: `ML_LagFE`, `ML_ErrorFE`, `ML_ErrorPooled`, `ML_LagRE`, `ML_ErrorRE`; GM: `GM_ErrorPooled`, `GM_ErrorRE`; `BSK_tests`, `panel_Hausman` |
+| Panels | `PooledOLS`, `PanelFE`, `PanelRE`; ML: `ML_LagFE`, `ML_ErrorFE`, `ML_LagPooled` (beyond spreg), `ML_ErrorPooled`, `ML_LagRE`, `ML_ErrorRE`; GM: `GM_ErrorPooled`, `GM_ErrorRE`; `BSK_tests`, `panel_Hausman` |
 | Systems | `SUR`, `ThreeSLS`, with spatial LM tests; spatial SUR: `SURerrorGM`, `SURerrorML`, `SURlagIV` |
 | Limited dependent | `Probit`, with spatial tests on its residuals |
 | Nonlinear SLX | `NSLX` |
