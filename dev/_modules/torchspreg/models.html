@@ -17,7 +17,7 @@
     
     
       
-        <title>torchspreg.models - torchspreg 0.2.1.dev9</title>
+        <title>torchspreg.models - torchspreg 0.2.1.dev24</title>
       
     
     
@@ -77,7 +77,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../../index.html" title="torchspreg 0.2.1.dev9" class="md-header__button md-logo" aria-label="torchspreg 0.2.1.dev9" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.2.1.dev24" class="md-header__button md-logo" aria-label="torchspreg 0.2.1.dev24" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -90,7 +90,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.2.1.dev9
+            torchspreg 0.2.1.dev24
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -290,12 +290,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../../index.html" title="torchspreg 0.2.1.dev9" class="md-nav__button md-logo" aria-label="torchspreg 0.2.1.dev9" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.2.1.dev24" class="md-nav__button md-logo" aria-label="torchspreg 0.2.1.dev24" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.2.1.dev9
+    torchspreg 0.2.1.dev24
   </label>
   
     <div class="md-nav__source">
@@ -1163,6 +1163,8 @@
         <span class="n">vm_traces</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"auto"</span><span class="p">,</span>
         <span class="n">tr3</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"exact"</span><span class="p">,</span>
         <span class="n">trace_probes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">32</span><span class="p">,</span>
+        <span class="n">trace_probe_batch</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">16</span><span class="p">,</span>
+        <span class="n">trace_seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
         <span class="o">**</span><span class="n">logdet_kw</span><span class="p">,</span>
     <span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">op</span><span class="p">:</span> <span class="n">WeightsOperator</span> <span class="o">=</span> <span class="n">as_operator</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">)</span>
@@ -1173,6 +1175,8 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">vm_traces</span> <span class="o">=</span> <span class="n">vm_traces</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">tr3</span> <span class="o">=</span> <span class="n">tr3</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">trace_probes</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">trace_probes</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">trace_probe_batch</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">trace_probe_batch</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">trace_seed</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">trace_seed</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_prepare</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">X</span><span class="p">):</span>
         <span class="n">y_t</span> <span class="o">=</span> <span class="n">_as_column_tensor</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">)</span>
@@ -1198,6 +1202,8 @@
             <span class="n">logdet</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">logdet</span><span class="p">,</span>
             <span class="n">how</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">vm_traces</span><span class="p">,</span>
             <span class="n">probes</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">trace_probes</span><span class="p">,</span>
+            <span class="n">probe_batch</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">trace_probe_batch</span><span class="p">,</span>
+            <span class="n">seed</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">trace_seed</span><span class="p">,</span>
             <span class="n">tr3</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">tr3</span><span class="p">,</span>
         <span class="p">)</span>
 
@@ -1210,7 +1216,8 @@
 <div class="viewcode-block" id="SpatialLag">
 <a class="viewcode-back" href="../../generated/torchspreg.SpatialLag.html#torchspreg.SpatialLag">[docs]</a>
 <span class="nd">@attributes</span><span class="p">(</span>
-    <span class="s2">"device dtype epsilon method model op tr3 trace_probes vm_traces"</span><span class="p">,</span>
+    <span class="s2">"device dtype epsilon method model op tr3 trace_probe_batch trace_probes "</span>
+    <span class="s2">"trace_seed vm_traces"</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">SpatialLag</span><span class="p">(</span><span class="n">_SpatialML</span><span class="p">):</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""Maximum-likelihood spatial lag model.</span>
@@ -1235,6 +1242,12 @@
 <span class="sd">        See :func:`torchspreg.info_traces`.</span>
 <span class="sd">    trace_probes : int</span>
 <span class="sd">        Hutchinson probes for stochastic traces.</span>
+<span class="sd">    trace_probe_batch : int</span>
+<span class="sd">        Probes solved at once: fewer need less memory. Another batch size</span>
+<span class="sd">        draws other probes from the same seed.</span>
+<span class="sd">    trace_seed : int</span>
+<span class="sd">        Seed of the CPU generator that draws the trace probes. The probes of</span>
+<span class="sd">        the log-determinant have their own ``seed``.</span>
 <span class="sd">    **logdet_kw</span>
 <span class="sd">        Options for matrix-free log-determinants (``order``, ``probes``, ...).</span>
 
@@ -1384,7 +1397,8 @@
 <div class="viewcode-block" id="SpatialError">
 <a class="viewcode-back" href="../../generated/torchspreg.SpatialError.html#torchspreg.SpatialError">[docs]</a>
 <span class="nd">@attributes</span><span class="p">(</span>
-    <span class="s2">"device dtype epsilon method model op tr3 trace_probes vm_traces"</span><span class="p">,</span>
+    <span class="s2">"device dtype epsilon method model op tr3 trace_probe_batch trace_probes "</span>
+    <span class="s2">"trace_seed vm_traces"</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">SpatialError</span><span class="p">(</span><span class="n">_SpatialML</span><span class="p">):</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""Maximum-likelihood spatial error model</span>
