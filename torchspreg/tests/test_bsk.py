@@ -273,7 +273,7 @@ def test_lmc_re_identities_ncovr(ncovr, ours):
 def test_lmc_re_identities_binary(lam):
     """Non-symmetric, non-row-standardized weights (W'W != WW')."""
     rng = np.random.default_rng(1)
-    W = sp.random_array((60, 60), density=0.08, random_state=rng, format="csr")
+    W = sp.csr_array(rng.random((60, 60)) * (rng.random((60, 60)) < 0.08))
     W.setdiag(0)
     W.eliminate_zeros()
     W = sp.csr_array(W / 3.0)  # spectral radius < 1/|lam|
