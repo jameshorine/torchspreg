@@ -22,7 +22,7 @@ from .design import CAPS, Design, DesignError, Point, load_design
 from .fit import fit as fit_one
 from .fit import timed_fit
 from .store import Store, StoreError, dataset_key, load
-from .system import GIB, FreeMemory, available_devices, system
+from .system import GIB, FreeMemory, available_devices, has_spreg, system
 from .worker import OUT_OF_MEMORY, Job, Worker, can_measure_memory
 
 POLL = 0.1  # seconds between two readings of a worker's memory
@@ -248,10 +248,13 @@ def _copy_design(store: Store, source, design: Design) -> None:
 def _blocked(design: Design, cap: float) -> dict[str, str]:
     """Why each point that cannot run here cannot, by its ID."""
     missing = available_devices()
+    no_spreg = None if has_spreg() else "spreg is not installed"
     out = {}
     for p in design.points:
         need = data_gib(p.scenario.n, p.scenario.k)
         reason = p.reason or missing[p.config.device]
+        if p.config.library == "spreg":
+            reason = reason or no_spreg
         if not reason and need > cap:
             reason = f"the data alone need {need:.1f} GiB; cap {cap:.1f} GiB"
         if reason:
@@ -442,4 +445,4 @@ def _without(units: list[Unit], blocked) -> list[Unit]:
 def _version() -> str:
     import torchspreg
 
-    return torchspreg.__version__
+    return getattr(torchspreg, "__version__", None)  # none if not installed

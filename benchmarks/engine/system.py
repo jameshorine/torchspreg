@@ -12,6 +12,7 @@ import sys
 import time
 from contextlib import suppress
 from functools import lru_cache
+from importlib import metadata
 from pathlib import Path
 
 from .._common import _RusageInfoV4, environment, machine_slug
@@ -167,6 +168,14 @@ def available_devices() -> dict[str, str | None]:
         "cuda": None if torch.cuda.is_available() else "no CUDA device here",
         "mps": None if torch.backends.mps.is_available() else "no MPS device here",
     }
+
+
+def has_spreg() -> bool:
+    """Whether spreg, which is optional, is installed."""
+    try:
+        return bool(metadata.version("spreg"))
+    except metadata.PackageNotFoundError:
+        return False
 
 
 def code_fingerprint() -> str:

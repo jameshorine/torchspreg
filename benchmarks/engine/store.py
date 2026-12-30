@@ -128,7 +128,7 @@ class Store:
         for old in self.runs:  # a mixed store differs from some of its runs
             if old["mode"] != mode:
                 raise StoreError(
-                    f"{self.path} holds a {old['mode']} design, not {mode}"
+                    f"{self.path} holds records of {old['mode']} mode, not {mode}"
                 )
             for name, words in SAME:
                 was, now = old[name], system[name]
@@ -328,6 +328,8 @@ def load(*paths):
                 }
             )
     table = pd.DataFrame(out)
+    if table.empty:  # stopped before its first fit
+        return table
     table["r"] = table["r"].astype("Int64")  # missing if the point cannot run
     numbers = ("spatial", "se_spatial", "spatial_low", "spatial_high")
     for name in (*numbers, "delta_spatial"):
