@@ -513,7 +513,7 @@ figstyle.fixed(by_card)
 ## Timings, 10³ to 10⁷ cells
 
 The page does not time large rasters. `benchmarks/tutorial_raster.py`
-times each backend in a fresh process ({ref}`protocol <tutorial-raster-protocol>`);
+times each {term}`combination` in a fresh process ({ref}`protocol <tutorial-raster-protocol>`);
 its small configuration (10³ to 10⁵ cells, CPU and MPS) is recorded in
 [`tutorial-raster-small-apple-m2.json`](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/results/tutorial-raster-small-apple-m2.json).
 First, the recorded rasters are this page's:
@@ -652,7 +652,7 @@ dist.map("{:.1e}".format).rename_axis(["valid cells", "model"])
 (tutorial-raster-protocol)=
 ### Protocol
 
-* Each backend (method, device) runs in a fresh process: one cold fit, then
+* Each {term}`combination` (estimation method, device) runs in a fresh process: one cold fit, then
   warm-up fits, then the timed fits. The device is synchronized before each
   timer starts and stops.
 * The data are simulated untimed; building `RasterWeights` and the
