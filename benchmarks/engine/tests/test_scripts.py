@@ -1,4 +1,4 @@
-"""The design files of ``scaling.py`` and ``raster_scale.py`` (#273): n <= 10^4."""
+"""``scaling.py`` and ``raster_scale.py`` as one design file (#273): n <= 10^4."""
 
 import importlib
 from pathlib import Path
@@ -78,9 +78,7 @@ def test_scaling_fits_are_reproduced(monkeypatch, script, model, method, n):
         np.testing.assert_allclose(ours[a], theirs[b], rtol=SAME, err_msg=a)
 
 
-def test_raster_scale_design_is_part_of_scaling():
-    small, large = (
-        {p.id: p.reason for p in load_design(DESIGNS / f"{name}.toml").points}
-        for name in ("raster_scale", "scaling")
-    )
-    assert small.items() <= large.items()
+def test_scaling_design_has_the_points_of_raster_scale():
+    """--n 10000 1000000 keeps the script's two sizes, all at k = 2."""
+    points = load_design(DESIGNS / "scaling.toml", n=[10_000, 1_000_000]).points
+    assert {(p.scenario.n, p.scenario.k) for p in points} == {(10**4, 2), (10**6, 2)}

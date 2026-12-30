@@ -24,7 +24,6 @@ python -m benchmarks.engine summary benchmarks/results/engine/smoke
 |---|---|---|
 | [`smoke.toml`](designs/smoke.toml) | inference | every estimator, n ≤ 10⁴; about a minute |
 | [`scaling.toml`](designs/scaling.toml) | timing | n = 10³ to 10⁸ and k = 2 to 128; hours |
-| [`raster_scale.toml`](designs/raster_scale.toml) | timing | n = 10⁴ and 10⁶, k = 2 |
 | [`reach.toml`](designs/reach.toml) | reach | n = 10³ to 10⁸ under an 8 GiB cap; hours |
 
 ### Designs of the benchmark scripts
@@ -32,7 +31,7 @@ python -m benchmarks.engine summary benchmarks/results/engine/smoke
 | Script | Design | Differences |
 |---|---|---|
 | `scaling.py` | `scaling.toml` | adds n = 10⁸; the same data-generating process, other draws and probe seeds |
-| `raster_scale.py` | `raster_scale.toml` | as above, without n = 10⁸; sides 100 and 1000 only, `cheb` only |
+| `raster_scale.py` | `scaling.toml` with `--n 10000 1000000` | other draws and probe seeds; `cheb` and `lu`, no `mc` |
 | `tutorial_raster.py` | none | its mask (land, islets, lake, gaps) and its regressors (one smooth, one iid) are not data settings |
 
 * On the script's data and probe seeds, `scaling.toml`'s configurations give the
