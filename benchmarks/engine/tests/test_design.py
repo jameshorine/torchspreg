@@ -1,0 +1,643 @@
+"""Design files of the benchmark engine (#273): nothing here simulates or fits
+more than the package checks at n = 1,000 need."""
+
+import hashlib
+import inspect
+import json
+import subprocess
+import sys
+from collections import Counter
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+import torchspreg
+from torchspreg import logdet, solve
+
+from .. import design as dz
+from ..__main__ import main
+from ..data import WEIGHTS, build_geometry
+from ..design import DesignError, format_plan, load_design
+
+DESIGNS = Path(dz.__file__).parent / "designs"
+DATA = {"n": [1000, 10_000], "k": 2, "rho": 0.7}
+CHEB = {"estimator": "ML_Lag", "method": "cheb"}
+MC = {"estimator": "ML_Lag", "method": "mc"}
+
+
+def make(mode="inference", data=DATA, config=CHEB, limits=None, **per_n):
+    if mode == "inference":
+        per_n = {"replications": 100, **per_n}
+    return {
+        "name": "test",
+        "mode": mode,
+        "per_n": per_n,
+        "limits": limits or ({"memory_gib": 8} if mode == "reach" else {}),
+        "data": data if isinstance(data, list) else [data],
+        "config": config if isinstance(config, list) else [config],
+    }
+
+
+def load(*args, **kwargs):
+    return load_design(make(*args, **kwargs))
+
+
+def reasons(design):
+    return {
+        (p.scenario.n, p.scenario.w, p.config.method, p.config.device): p.reason
+        for p in design.points
+        if p.role != "reference"
+    }
+
+
+# -- crosses ---------------------------------------------------------------
+def test_lists_are_crossed_and_the_estimator_sets_the_model():
+    d = load(
+        data=DATA | {"k": [2, 8], "w": ["rook", "queen"], "rho": [0.3, 0.7]},
+        config={"estimator": ["ML_Lag", "GM_Error"], "method": "mc"},
+    )
+    assert len(d.points) == 2 * 2 * 2 * 2 * 2
+    assert {(p.config.estimator, p.scenario.model) for p in d.points} == {
+        ("ML_Lag", "lag"),
+        ("GM_Error", "error"),
+    }
+    assert d.n_fits == 32 * 100
+    assert d.n_datasets == 32 * 100  # lag and error data are separate
+
+
+def test_unused_settings_are_dropped_and_equal_points_merged():
+    config = CHEB | {"method": ["lu", "cheb"], "order": [60, 120]}
+    d = load(data=DATA | {"n": 1000}, config=config)
+    assert Counter(p.config.method for p in d.points) == {"cheb": 2, "lu": 1}
+    lu = next(p.config for p in d.points if p.config.method == "lu")
+    assert lu.settings == {
+        "estimator": "ML_Lag",
+        "library": "torchspreg",
+        "method": "lu",
+        "vm_traces": "dense",
+        "w_repr": "raster",
+        "device": "cpu",
+        "dtype": "float64",
+    }
+    # spreg uses neither device nor W form; two overlapping blocks are one
+    spreg = {"estimator": "GM_Lag", "library": "spreg", "device": ["cpu", "mps"]}
+    assert len(load(config=spreg).points) == 2
+    assert len(load(data=[DATA, DATA]).points) == 2
+
+
+def test_auto_settings():
+    config = CHEB | {"method": "mc", "device": ["cpu", "mps"]}
+    d = load(data=DATA | {"w": ["rook", "knn"]}, config=config)
+    for p in d.points:
+        c, big = p.config, p.scenario.n > dz.DENSE_TRACES_MAX_N
+        assert c.dtype == {"cpu": "float64", "mps": "float32"}[c.device]
+        assert c.w_repr == {"rook": "raster", "knn": "sparse"}[p.scenario.w]
+        assert c.vm_traces == ("stochastic" if big else "dense")
+        assert (c.trace_probes, c.trace_probe_batch) == (
+            (32, 16) if big else (None, None)
+        )
+        assert (c.order, c.probes) == (100, 32)
+
+
+# -- what cannot run -------------------------------------------------------
+def test_points_that_cannot_run_are_kept_with_their_reason():
+    d = load(
+        data=DATA | {"w": ["rook", "knn"]},
+        config=[
+            CHEB | {"method": list(dz.METHODS), "device": ["cpu", "mps"]},
+            CHEB | {"dtype": "float64", "device": ["cpu", "cuda", "mps"]},
+            CHEB | {"method": "mc", "w_repr": "raster"},
+        ],
+    )
+    why = reasons(d)
+    assert "real spectrum" in why[1000, "knn", "cheb", "cpu"]
+    assert "on the CPU" in why[1000, "rook", "lu", "mps"]
+    assert why[1000, "rook", "cheb", "cuda"] is None
+    assert Counter(p.reason for p in d.points)["MPS has no float64"] == 2
+    assert Counter(p.reason for p in d.points)["kNN weights have no raster form"] == 2
+    assert all(p.n_fits == 0 for p in d.points if p.reason)
+
+
+@pytest.mark.parametrize("w", WEIGHTS)
+def test_the_rules_are_the_packages(w):
+    """``_never`` refuses a method on a W exactly when torchspreg does."""
+    op = build_geometry(1000, w, "holes", 0).op
+    for method in dz.METHODS:
+        raw = dz.CONFIG_DEFAULTS | CHEB | {"method": method}
+        try:
+            torchspreg.SpatialLag(op, method=method)
+            refused = False
+        except ValueError:
+            refused = True
+        assert (dz._never(dz._resolve(raw, 1000, w), w) is not None) == refused
+
+
+def test_the_defaults_are_the_packages():
+    for method, cls in (("cheb", logdet.ChebLogDet), ("mc", logdet.TaylorLogDet)):
+        params = inspect.signature(cls.__init__).parameters
+        assert params["order"].default == dz.ORDER[method]
+        assert params["probes"].default == dz.CONFIG_DEFAULTS["probes"]
+    params = inspect.signature(solve.info_traces).parameters
+    assert params["probes"].default == dz.CONFIG_DEFAULTS["trace_probes"]
+    assert params["probe_batch"].default == dz.CONFIG_DEFAULTS["trace_probe_batch"]
+    assert dz.DENSE_TRACES_MAX_N == solve._DENSE_TRACE_MAX_N
+    assert all(hasattr(torchspreg, e) for e in dz.ESTIMATORS)
+
+
+@pytest.mark.parametrize(
+    ("mode", "largest"),
+    [
+        ("inference", {"lu": 10**6, "ord": 10**4, "full": 10**4, "cheb": 10**8}),
+        ("timing", {"lu": 10**5, "ord": 10**4, "full": 10**4, "cheb": 10**8}),
+        ("reach", dict.fromkeys(["lu", "ord", "full", "cheb"], 10**8)),
+    ],
+)
+def test_size_limits(mode, largest):
+    grid = {"n": list(dz.SIZES), "k": [2, 8, 32, 128], "rho": 0.7}
+    d = load(mode, data=grid, config=CHEB | {"method": list(largest)})
+    for method, n in largest.items():
+        ran = [p for p in d.runnable if p.config.method == method]
+        assert max(p.scenario.n for p in ran) == n
+        skipped = [p for p in d.points if p.config.method == method and p.reason]
+        assert len(skipped) == 4 * sum(size > n for size in dz.SIZES)
+        assert all(f"over the {method} limit" in p.reason for p in skipped)
+
+
+def test_limits_can_be_changed_and_spreg_ml_has_its_own():
+    config = {"estimator": "ML_Lag", "library": ["torchspreg", "spreg"], "method": "lu"}
+    grid = DATA | {"n": [10_000, 100_000, 10**6]}
+    why = {
+        (p.config.library, p.scenario.n): p.reason
+        for p in load("timing", data=grid, config=config).points
+    }
+    assert why["spreg", 100_000] == "over the spreg_ml limit (n <= 10,000)"
+    assert why["spreg", 10**6] == why["spreg", 100_000]
+    assert why["torchspreg", 100_000] is None
+    raised = load("timing", data=grid, config=config, limits={"spreg_ml": 100_000})
+    assert not any(p.reason for p in raised.points if p.scenario.n <= 100_000)
+
+
+ML_LAG = {"estimator": "ML_Lag", "library": "torchspreg", "method": "lu"}
+
+
+@pytest.mark.parametrize(
+    ("config", "w", "reason"),
+    [
+        *[
+            ({"method": m, "device": d}, "rook", f"{m} computes")
+            for m in dz.EXACT
+            for d in ("cuda", "mps")
+        ],
+        ({"method": "cheb"}, "knn", "real spectrum"),
+        ({"method": "mc", "w_repr": "raster"}, "knn", "no raster form"),
+        ({"method": "mc", "device": "mps", "dtype": "float64"}, "rook", "MPS has"),
+        ({"estimator": "GM_Lag", "device": "mps", "dtype": "float64"}, "rook", "MPS"),
+        ({"library": "spreg", "method": "cheb"}, "rook", "spreg has no cheb"),
+        ({"library": "spreg", "method": "mc"}, "rook", "spreg has no mc"),
+        ({"library": "spreg", "estimator": "SpatialLag"}, "rook", "no SpatialLag"),
+        ({"library": "spreg", "estimator": "SpatialError"}, "rook", "no SpatialError"),
+        ({"method": "mc", "device": "cuda"}, "knn", None),
+        ({"method": "cheb", "device": "mps"}, "queen", None),
+        ({"estimator": "GM_Error_Hom", "device": "mps"}, "knn", None),
+        ({"library": "spreg", "method": "full"}, "knn", None),
+    ],
+)
+def test_each_rule(config, w, reason):
+    raw = dz.CONFIG_DEFAULTS | ML_LAG | config
+    got = dz._never(dz._resolve(raw, 1000, w), w)
+    assert (got is None) if reason is None else (reason in got)
+
+
+def test_the_models_of_the_estimators():
+    lag = {"ML_Lag", "SpatialLag", "GM_Lag"}
+    assert {e for e, model in dz.ESTIMATORS.items() if model == "lag"} == lag
+
+
+@pytest.mark.parametrize("mode", ["inference", "timing"])
+@pytest.mark.parametrize(
+    ("config", "limit"),
+    [
+        ({"library": "spreg", "method": "lu"}, "spreg_ml"),
+        ({"method": "cheb", "vm_traces": "dense"}, "dense_traces"),
+    ],
+)
+def test_the_limits_of_dense_matrices(mode, config, limit):
+    grid = DATA | {"n": [10_000, 100_000]}
+    d = load(mode, data=grid, config=ML_LAG | config)
+    why = {p.scenario.n: p.reason for p in d.points if p.role == "measured"}
+    assert why == {10_000: None, 100_000: f"over the {limit} limit (n <= 10,000)"}
+
+
+def test_k_must_be_well_below_n():
+    """At k >= n a fit would be perfect, and meaningless."""
+    d = load(data=DATA | {"k": [128, 449, 450, 1200]})
+    small = {p.scenario.k: p.reason for p in d.points if p.scenario.n == 1000}
+    assert small[128] is None
+    assert small[449] is None
+    assert "k is too large" in small[450]
+    assert "k is too large" in small[1200]
+    assert not any(p.reason for p in d.points if p.scenario.n == 10_000)
+
+
+def test_datasets_are_counted_once():
+    d = load("timing", config=[CHEB, CHEB | {"method": "mc"}])
+    assert d.n_datasets == 2
+    knn = load(data=DATA | {"w": ["rook", "knn"]})  # cheb skips kNN
+    assert knn.n_datasets == 2 * 100
+
+
+def test_dense_traces_are_limited():
+    grid = DATA | {"n": [10_000, 100_000]}
+    d = load(data=grid, config=CHEB | {"vm_traces": "dense"})
+    assert [p.reason for p in d.points] == [
+        None,
+        "over the dense_traces limit (n <= 10,000)",
+    ]
+
+
+# -- replications and references -------------------------------------------
+def test_ord_runs_on_the_first_replications_only():
+    config = CHEB | {"method": ["cheb", "ord"]}
+    runs = {
+        (p.config.method, p.scenario.n): (p.runs, p.reason)
+        for p in load(config=config, ord_first={"10_000": 0}).points
+    }
+    assert runs["cheb", 1000] == (100, None)
+    assert runs["ord", 1000] == (20, None)
+    assert runs["ord", 10_000] == (0, "ord_first is 0 at this n")
+    spreg = {"estimator": "ML_Lag", "library": "spreg", "method": "ord"}
+    assert {p.runs for p in load(config=spreg).points} == {20}
+    few = load(config=config, replications=5)
+    assert {p.runs for p in few.points} == {5}
+
+
+def test_references_are_points_of_their_own():
+    config = [
+        CHEB | {"method": ["cheb", "mc"]},
+        {"estimator": ["GM_Lag", "GM_Error", "GM_Error_Hom"]},
+    ]
+    assert not [p for p in load(config=config).points if p.role != "measured"]
+    d = load(config=config, reference_first={"1000": 30})
+    refs = [p for p in d.points if p.role == "reference"]
+    assert {(p.config.library, p.config.estimator, p.config.method) for p in refs} == {
+        ("torchspreg", "ML_Lag", "lu"),
+        ("spreg", "GM_Lag", None),
+        ("spreg", "GM_Error", None),
+        ("spreg", "GM_Error_Hom", None),
+    }
+    assert {(p.scenario.n, p.runs) for p in refs} == {(1000, 30)}
+
+
+def test_gm_error_brings_the_reference_with_a_standard_error():
+    d = load(config={"estimator": "GM_Error"}, reference_first=10)
+    refs = {p.config.estimator for p in d.points if p.role == "reference"}
+    assert refs == {"GM_Error", "GM_Error_Hom"}
+
+
+@pytest.mark.parametrize("estimator", dz.ML)
+def test_the_reference_of_ml_is_its_own_lu(estimator):
+    configs = [
+        {"estimator": estimator, "method": "lu", "dtype": "float32"},
+        {"estimator": estimator, "method": "mc", "device": "cuda"},
+    ]
+    d = load(config=configs, data=DATA | {"n": 1000}, reference_first=500)
+    (ref,) = (p for p in d.points if p.role == "reference")
+    assert ref.config.settings == {
+        "estimator": estimator,
+        "library": "torchspreg",
+        "method": "lu",
+        "vm_traces": "dense",
+        "w_repr": "raster",
+        "device": "cpu",
+        "dtype": "float64",
+    }
+    assert ref.runs == 100  # no more than the replications
+
+
+def test_points_that_cannot_run_bring_no_reference():
+    d = load(data=DATA | {"n": 1000, "w": ["rook", "knn"]}, reference_first=5)
+    assert {p.scenario.w for p in d.points if p.role == "reference"} == {"rook"}
+
+
+def test_a_measured_reference_is_fitted_once():
+    config = CHEB | {"method": ["cheb", "lu"]}
+    d = load(config=config, reference_first=10)
+    roles = {(p.config.method, p.scenario.n): (p.role, p.runs) for p in d.points}
+    assert roles == {
+        ("cheb", 1000): ("measured", 100),
+        ("cheb", 10_000): ("measured", 100),
+        ("lu", 1000): ("both", 100),
+        ("lu", 10_000): ("both", 100),
+    }
+    # a reference needs none itself
+    alone = {"estimator": "GM_Error", "library": "spreg"}
+    assert len(load(config=alone, reference_first=10).points) == 2
+
+
+def test_reference_traces():
+    d = load(reference_first=5, reference_traces={"10_000": "dense"})
+    refs = {p.scenario.n: p.config for p in d.points if p.role == "reference"}
+    assert refs[10_000].vm_traces == "dense"
+    assert refs[10_000].trace_probes is None
+
+
+# -- timing and reach ------------------------------------------------------
+def test_timing_protocol():
+    """Protocol #2: 5 x 6 fits to 10^6 (5 x 3 for spreg), one process above."""
+    grid = DATA | {"n": list(dz.SIZES)}
+    config = [CHEB, {"estimator": "ML_Lag", "library": "spreg", "method": "lu"}]
+    d = load("timing", data=grid, config=config)
+    plan = {
+        (p.config.library, p.scenario.n): (p.runs, p.warmup, p.fits)
+        for p in d.runnable
+        if p.role == "measured"
+    }
+    assert [plan["torchspreg", n] for n in dz.SIZES] == [
+        *[(5, 2, 6)] * 4,
+        (1, 2, 10),
+        (1, 2, 5),
+    ]
+    assert plan["spreg", 10_000] == (5, 2, 3)
+    p = next(p for p in d.points if p.role == "measured")
+    assert p.n_fits == 5 * (1 + 2 + 6)
+    refs = [p for p in d.runnable if p.role == "reference"]
+    assert {(p.scenario.n, p.n_fits) for p in refs} == {
+        (10**3, 1),
+        (10**4, 1),
+        (10**5, 1),
+    }
+
+
+@pytest.mark.parametrize("mode", ["inference", "timing"])
+def test_gm_has_no_size_limit_in_either_library(mode):
+    """spreg's GM and GMM classes reach 10^8, as fits and as references."""
+    grid = DATA | {"n": list(dz.SIZES)}
+    gm = ["GM_Lag", "GM_Error", "GM_Error_Hom"]
+    first = {"reference_first": 1} if mode == "inference" else {}
+    for library in ("torchspreg", "spreg"):
+        config = {"estimator": gm, "library": library}
+        d = load(mode, data=grid, config=config, **first)
+        assert not any(p.reason for p in d.points)
+        spreg = {
+            (p.config.estimator, p.scenario.n)
+            for p in d.points
+            if p.config.library == "spreg"
+        }
+        assert spreg == {(e, n) for e in gm for n in dz.SIZES}
+
+
+def test_the_reference_limit_can_be_set():
+    grid = DATA | {"n": [10**5, 10**6]}
+    config = {"estimator": "GM_Lag"}
+    d = load("timing", data=grid, config=config, limits={"reference": 10**5})
+    why = {p.scenario.n: p.reason for p in d.points if p.role == "reference"}
+    assert why == {10**5: None, 10**6: "over the reference limit (n <= 100,000)"}
+
+
+def test_reach_needs_a_memory_cap():
+    d = load("reach")
+    assert d.limits["memory_gib"] == 8.0
+    assert {p.n_fits for p in d.points} == {1}
+    raw = make("reach")
+    raw["limits"] = {}
+    with pytest.raises(DesignError, match="memory_gib is missing"):
+        load_design(raw)
+
+
+# -- IDs -------------------------------------------------------------------
+def ids(design):
+    return {p.id for p in design.points}
+
+
+def test_ids_change_with_every_setting_but_the_number_of_runs():
+    base = ids(load(replications=10))
+    assert len(base) == 2
+    assert ids(load(replications=500)) == base
+    assert ids(load_design(make(), order_seed=9, name="other")) == base
+    for other in (
+        load_design(make(), seed=1),
+        load(data=DATA | {"rho": 0.3}),
+        load(data=DATA | {"x": "iid"}),
+        load(config=CHEB | {"order": 60}),
+        load(config=CHEB | {"probes": 64}),
+        load(config=CHEB | {"w_repr": "sparse"}),
+        load(config=CHEB | {"dtype": "float32"}),
+        load("timing"),
+        load(limits={"memory_gib": 8}),
+        load(limits={"fit_seconds": 60}),
+    ):
+        assert not base & ids(other)
+    timing = ids(load("timing"))
+    assert ids(load("timing", processes=9)) == timing
+    for change in ({"fits": 7}, {"warmup": 0}):
+        changed = load("timing", **change)
+        assert not {p.id for p in changed.points if p.fits} & timing
+    caps = [{"memory_gib": 8}, {"memory_gib": 8.0}, {"memory_gib": 9}]
+    a, b, c = (ids(load("reach", limits=x)) for x in caps)
+    assert a == b
+    assert not a & c
+
+
+def test_ids_are_pinned():
+    """Stored records are found by their ID: do not change it."""
+    d = load(data=DATA | {"n": 1000})
+    assert [p.id for p in d.points] == [PINNED]
+
+
+PINNED = "5651d5007ebd3867"
+
+
+# -- errors ----------------------------------------------------------------
+@pytest.mark.parametrize(
+    ("change", "match"),
+    [
+        ({"data": DATA | {"kk": 2}}, r"\[\[data\]\] 1: unknown setting 'kk'"),
+        ({"data": DATA | {"model": "lag"}}, "the estimator sets the model"),
+        ({"data": DATA | {"n": 5000}}, "power of ten"),
+        ({"data": DATA | {"n": "1000"}}, "integer"),
+        ({"data": DATA | {"k": 0}}, "k must"),
+        ({"data": DATA | {"k": [2, True]}}, "k must"),
+        ({"data": DATA | {"k": []}}, "empty list"),
+        ({"data": DATA | {"rho": 1}}, "rho must"),
+        ({"data": DATA | {"rho": [[0.5]]}}, "rho must"),
+        ({"data": DATA | {"w": "bishop"}}, "w must be one of"),
+        ({"data": DATA | {"w": "knn", "rho": 0.9999}, "config": MC}, "kNN"),
+        ({"data": {"n": 1000, "k": 2}}, "rho is missing"),
+        ({"config": {"estimator": "GMM_Lag"}}, "estimator must"),
+        ({"config": {"estimator": "ML_Lag"}}, "needs a method"),
+        ({"config": CHEB | {"seed": 3}}, "design's seed"),
+        ({"config": CHEB | {"order": float("nan")}}, "order must"),
+        ({"config": CHEB | {"order": 2}}, "order must be an integer >= 3"),
+        ({"data": DATA | {"rho": -1.0}}, "rho must"),
+        ({"per_n": {"replications": {"1000": 5, "1_000": 6, "10000": 1}}}, "twice"),
+        ({"limits": {"memory_gib": 10**400}}, "memory_gib must"),
+        ({"name": 2026}, "name must be a non-empty string, not 2026"),
+        ({"config": CHEB | {"method": "LU"}}, "method must"),
+        ({"per_n": {"replications": {"1000": 5}}}, "missing for n = 10,000"),
+        ({"per_n": {}}, "replications is missing"),
+        ({"per_n": {"replications": {"100000": 5}}}, "no data block has n = 100,000"),
+        ({"per_n": {"replications": {"many": 5}}}, "not an n"),
+        ({"per_n": {"replications": 0}}, "replications must"),
+        ({"per_n": {"replications": 5, "warmup": 1}}, "belongs to timing mode"),
+        ({"limits": {"cheb": 10}}, "unknown setting 'cheb'"),
+        ({"limits": {"fit_seconds": -1}}, "fit_seconds must"),
+        ({"mode": "speed"}, "mode must"),
+        ({"name": ""}, "name must"),
+        ({"seed": -1}, "seed must"),
+        ({"data": []}, "no .*data"),
+        ({"extra": 1}, "unknown setting 'extra'"),
+    ],
+)  # fmt: skip
+def test_mistakes_are_errors(change, match):
+    raw = make() | {
+        k: [v] if k in ("data", "config") and v else v for k, v in change.items()
+    }
+    with pytest.raises(DesignError, match=match):
+        load_design(raw)
+
+
+@pytest.mark.parametrize(
+    ("data", "config", "match"),
+    [
+        (DATA | {"w": "knn"}, CHEB, r"data\]\] 1 .*real spectrum"),
+        ([DATA, DATA | {"w": "knn"}], CHEB, r"data\]\] 2"),
+        (DATA, [CHEB, CHEB | {"method": "lu", "device": "cuda"}], r"config\]\] 2"),
+        (DATA, CHEB | {"library": "spreg"}, "spreg has no cheb"),
+        (
+            DATA,
+            {"estimator": "SpatialLag", "library": "spreg", "method": "lu"},
+            "spreg has no SpatialLag",
+        ),
+    ],
+)
+def test_blocks_that_can_never_run_are_errors(data, config, match):
+    with pytest.raises(DesignError, match=match):
+        load(data=data, config=config)
+
+
+# -- overrides, plan, command line -----------------------------------------
+def test_overrides():
+    raw = make(replications={"1000": 100, "10_000": 50})
+    d = load_design(raw, n=1000, replications={1000: 7}, seed=3, lu=10)
+    assert {(p.scenario.n, p.runs) for p in d.points} == {(1000, 7)}
+    assert (d.seed, d.limits["lu"]) == (3, 10)
+    assert d.overrides["replications"] == {"1000": 7}  # as in a file
+    assert d.hash == load_design(raw).hash  # the file's, not the overrides'
+    assert load_design(raw, order_seed=4).order_seed == 4
+    same = load_design(raw, n=np.array([1000]), replications={np.int64(1000): 7})
+    assert ids(same) == ids(load_design(raw, n=1000))
+    assert "overrides" in format_plan(same)
+    with pytest.raises(DesignError, match="empty list"):
+        load_design(raw, n=[])
+    with pytest.raises(DesignError, match="cannot override 'source'"):
+        load_design(raw, source=1)
+    with pytest.raises(DesignError, match="cannot override 'k'"):
+        load_design(raw, k=8)
+    with pytest.raises(DesignError, match="no data block has it"):
+        load_design(raw, n=10**6)
+    assert raw == make(replications={"1000": 100, "10_000": 50})
+
+
+def test_the_order_of_the_blocks_does_not_matter():
+    data = [DATA, DATA | {"w": ["queen", "knn"]}]
+    config = [
+        CHEB | {"vm_traces": "dense"},
+        CHEB,
+        CHEB | {"method": "mc", "trace_probes": [16, 32]},
+        CHEB | {"method": ["lu", "ord"]},
+        {"estimator": "GM_Error", "library": ["torchspreg", "spreg"]},
+    ]
+
+    def rows(data, config):
+        points = load(data=data, config=config, reference_first=3).points
+        return {(p.id, p.label, p.role, p.runs, p.reason) for p in points}
+
+    assert rows(data, config) == rows(data[::-1], config[::-1])
+
+
+def test_labels_name_what_is_fitted():
+    config = [
+        CHEB | {"trace_probes": [16, 32], "trace_probe_batch": 8, "order": 60},
+        {"estimator": "ML_Error", "method": "lu", "vm_traces": "stochastic"},
+        CHEB | {"device": "mps", "w_repr": ["raster", "sparse"]},
+        {"estimator": "ML_Lag", "library": "spreg", "method": "ord"},
+        {"estimator": "GM_Lag", "dtype": "float32"},
+    ]
+    labels = {n: set() for n in (1000, 10_000)}
+    for p in load(config=config).points:
+        labels[p.scenario.n].add(p.label)
+    everywhere = {
+        "ML_Lag cheb 120x32 mps float32",
+        "ML_Lag cheb 120x32 mps float32 w_repr=sparse",
+        "spreg ML_Lag ord",
+        "GM_Lag cpu float32",
+    }
+    assert labels[1000] == everywhere | {
+        "ML_Lag cheb 60x32 cpu float64",
+        "ML_Error lu cpu float64 vm_traces=stochastic",
+    }
+    assert labels[10_000] == everywhere | {
+        "ML_Lag cheb 60x32 cpu float64 trace_probes=16 trace_probe_batch=8",
+        "ML_Lag cheb 60x32 cpu float64 trace_probe_batch=8",
+        "ML_Error lu cpu float64",
+    }
+
+
+def test_unused_settings_are_noted():
+    config = {"estimator": "GM_Lag", "order": 60, "device": "cpu"}
+    assert load(config=config).notes == ("[[config]] 1: no fit uses order",)
+    spreg = {"estimator": "GM_Lag", "library": "spreg", "device": "cuda"}
+    assert load(config=spreg).notes == ("[[config]] 1: no fit uses device",)
+
+
+def test_plan_counts_match_the_design():
+    d = load_design(DESIGNS / "smoke.toml")
+    lines = format_plan(d).splitlines()
+    start = lines.index("") + 2
+    end = next(i for i, ln in enumerate(lines) if ln.startswith("(-: cannot run"))
+    rows = [ln.split() for ln in lines[start:end]]
+    counts = [int(v) for row in rows for v in row[-2:] if v != "-"]
+    assert sum(counts) == d.n_fits
+    assert f"{d.n_fits:,} fits" in lines[1]
+    everything = format_plan(d, points=True)
+    assert all(p.id in everything for p in d.points)
+
+
+def test_command_line(capsys):
+    path = str(DESIGNS / "smoke.toml")
+    main(["plan", path, "--n", "1000", "--set", "replications=2"])
+    out = capsys.readouterr().out
+    assert "10,000" not in out
+    assert json.dumps({"replications": 2, "n": [1000]}) in out
+    with pytest.raises(SystemExit, match="error: cannot override 'x'"):
+        main(["plan", path, "--set", "x=iid"])
+    with pytest.raises(SystemExit, match="error: .*missing.toml"):
+        main(["plan", "missing.toml"])
+
+
+def test_invalid_toml_is_a_design_error(tmp_path):
+    path = tmp_path / "bad.toml"
+    path.write_text("mode = ")
+    with pytest.raises(DesignError, match="bad.toml is not valid TOML"):
+        load_design(path)
+
+
+def test_the_hash_is_the_files(tmp_path):
+    text = (DESIGNS / "smoke.toml").read_bytes()
+    assert load_design(DESIGNS / "smoke.toml").hash == hashlib.sha256(text).hexdigest()
+    (tmp_path / "copy.toml").write_bytes(text + b"\n")
+    copy = load_design(tmp_path / "copy.toml")
+    assert copy.hash != hashlib.sha256(text).hexdigest()
+
+
+def test_plan_runs_nothing():
+    """A 10^8 design is planned without loading torch, let alone fitting."""
+    code = (
+        "import sys; from benchmarks.engine.design import load_design, format_plan\n"
+        "c = {'estimator': 'ML_Lag', 'method': 'cheb'}\n"
+        "format_plan(load_design({'name': 'big', 'mode': 'timing', 'config': [c],"
+        " 'data': [{'n': 10**8, 'k': 128, 'rho': 0.7}]}))\n"
+        "assert 'torch' not in sys.modules and 'spreg' not in sys.modules"
+    )
+    subprocess.run([sys.executable, "-c", code], check=True, cwd=DESIGNS.parents[2])
