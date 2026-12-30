@@ -37,6 +37,7 @@ EXPECTED = {
     "user-guide/regimes.html": 1,
     "user-guide/results.html": 1,
     "user-guide/simulation.html": 2,
+    "user-guide/spatial-did.html": 2,
     "user-guide/spsearch.html": 1,
     "user-guide/sur.html": 2,
     "user-guide/sur_error.html": 1,
