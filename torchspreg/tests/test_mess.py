@@ -375,6 +375,22 @@ def test_stochastic_impacts_within_their_standard_error():
     assert est.ati == pytest.approx(math.exp(2.0))
 
 
+def test_stochastic_impacts_with_one_way_links():
+    """On a one-way ring tr(W^2) = 0 but tr(W'W) = n."""
+    W = np.roll(np.eye(200), 1, 1)
+    est = mess_impacts(sp.csr_array(W), -2.0, [1.0], how="stochastic", probes=64)
+    direct, _ = dense_impacts(W, -2.0, np.ones(1), np.zeros((0, 1)))
+    assert abs(est.direct[0] - direct[0]) < 4 * est.multipliers.adi_se < 0.1
+
+
+def test_standard_error_of_each_lag():
+    """At alpha = 0 lag j needs tr(W^j) only: exact for j <= 2, probes for 3."""
+    op, _, _ = raster(-1.0, 20)
+    m = mess_impacts(op, 0.0, [1.0], np.ones((3, 1)), how="stochastic").multipliers
+    assert m.adi_se == m.durbin_se[0] == m.durbin_se[1] == 0.0
+    assert m.durbin_se[2] > 0
+
+
 def test_simulated_standard_errors():
     """The total impact b e^-a against the delta method, small variances."""
     op, _, _ = raster(-1.0, 20)
@@ -403,6 +419,11 @@ def test_facade(columbus):
     assert m.schwarz == pytest.approx(-2 * m.logll + 4 * math.log(49))
     assert m.pr2_e == pytest.approx(np.corrcoef(y[:, 0], m.predy_e[:, 0])[0, 1] ** 2)
     np.testing.assert_allclose(m.e_pred, y - m.predy_e)
+    np.testing.assert_allclose(m.predy, y - m.u)
+    assert m.pr2 == pytest.approx(np.corrcoef(y[:, 0], m.predy[:, 0])[0, 1] ** 2)
+    S = sl.expm(-m.alpha * w.sparse.toarray())
+    adi, ati = np.trace(S) / 49, S.sum() / 49
+    assert m.sp_multipliers["full"] == pytest.approx((adi, ati - adi, ati))
     np.testing.assert_allclose(m.output["std_err"].astype(float), fit.std_err)
     assert m.name_x == ["CONSTANT", "INC", "CRIME", "alpha"]
     text = m.summary
@@ -413,6 +434,9 @@ def test_facade(columbus):
         "MESS MODEL IMPACTS",
     ):
         assert part in text
+    for name, b in zip(["INC", "CRIME"], m.betas[1:3, 0], strict=True):
+        row = [name, *(f"{b * k:.4f}" for k in (adi, ati - adi, ati))]
+        assert row in [line.split() for line in text.splitlines()]
     assert "MESS MODEL IMPACTS" not in ML_MESS(y, x, w, spat_impacts=None).summary
 
 
@@ -432,7 +456,13 @@ def test_facade_slx_and_impacts(columbus, slx_vars):
     np.testing.assert_allclose(imp.direct, direct, rtol=1e-8)
     np.testing.assert_allclose(imp.total, total, rtol=1e-8)
     assert imp.names == ["INC", "CRIME"]
-    assert set(imp.se) == {"direct", "indirect", "total"}
+    # the same draws from the covariance of (beta, theta, alpha), zeros included
+    at = [0, 1, *(2 + i for i in keep), *(4 + i for i in keep), 6]
+    cov = np.zeros((7, 7))
+    cov[np.ix_(at, at)] = m.vm[1:, 1:]
+    ref = mess_impacts(w, m.alpha, m.betas[1:3, 0], theta, cov=cov, draws=50)
+    for key in ("direct", "indirect", "total"):
+        np.testing.assert_allclose(imp.se[key], ref.se[key], rtol=1e-6)
     assert "WITH SLX" in m.title
 
 

@@ -13,8 +13,9 @@ same row sums at :math:`\rho = 1 - e^{\alpha}`, so a negative
 Its log-determinant is :math:`\log|e^{\alpha W}| = \alpha\,\mathrm{tr}(W) = 0`
 for weights with a zero diagonal. The likelihood therefore needs no
 log-determinant and its information matrix only :math:`\mathrm{tr}(W^2)` and
-:math:`\mathrm{tr}(W'W)`, which the weights operators compute exactly: nothing
-in the fit is stochastic or ``n x n``, at any ``n``.
+:math:`\mathrm{tr}(W'W)`, which are exact for sparse and raster weights: nothing
+in the fit is then stochastic or ``n x n``, at any ``n``. A custom operator that
+defines only products gets them from random probes.
 """
 
 from __future__ import annotations
@@ -167,7 +168,7 @@ class SpatialMESS:
             method="bounded",
             options={"xatol": self.epsilon * g},
         )
-        return (at + float(res.x)) / g, nfev + int(res.nfev)
+        return float((at + res.x) / g), nfev + int(res.nfev)
 
     def fit(self, y, X) -> MLFit:
         r"""Fit the model.
