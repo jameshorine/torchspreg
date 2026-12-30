@@ -1,15 +1,17 @@
 # Benchmark engine
 
 Under construction ([#273](https://github.com/jameshorine/torchspreg/issues/273)):
-so far it simulates data and plans designs; it does not fit yet.
+it plans every design and runs those in inference mode; timing and reach follow.
 
 ```bash
 python -m benchmarks.engine plan benchmarks/engine/designs/smoke.toml
 python -m benchmarks.engine plan DESIGN.toml --n 1000 10000 --set replications=5 --points
+python -m benchmarks.engine run benchmarks/engine/designs/smoke.toml
 ```
 
 `plan` checks a design file, counts its fits and lists what cannot run and why.
-It simulates and fits nothing. Run it from the repository root.
+It simulates and fits nothing. `run` fits the design and records every fit.
+Run them from the repository root.
 
 ## Design file
 
@@ -38,7 +40,6 @@ Lists are crossed within a block, and every `[[data]]` block with every
 
 The estimator sets the model of the data. Settings a fit does not use are
 dropped; spreg always fits in float64 on the CPU, with its own W.
-`trace_probe_batch` needs a package option that the ML models do not have yet.
 
 `[per_n]` settings take one value, or one per n: `{ 1000 = 200, 10_000 = 50 }`.
 
@@ -73,3 +74,57 @@ Fits under different caps are different points.
 
 Inference mode adds references for the first `reference_first` replications;
 timing mode adds one untimed fit where the design does not time the reference.
+
+## Running
+
+| `run` option | Meaning |
+|---|---|
+| `--out DIR` | where the records go; default `benchmarks/results/engine/<name>` (not in git) |
+| `--retry-failed` | repeat recorded failures |
+| `--allow-mixed` | add to records from another machine, code or package version |
+
+* The same command resumes a run. More `replications` add to what is recorded.
+* Fits run one at a time in a separate process, so a crash loses one fit.
+* The engine sets no thread counts; each fit records torch's.
+* Every configuration of a replication fits the same dataset with the same
+  probe seeds. The order of the datasets is shuffled with `order_seed`.
+* Times are not benchmark timings: fits share a process, without warm-up.
+* `peak_gib` is the process's peak during the fit. It includes `start_gib`, what
+  the process already held, so it is an upper bound for the fit.
+
+| Outcome | Meaning |
+|---|---|
+| `ok` | fitted |
+| `not finite` | fitted, but an estimate or standard error is NaN or infinite |
+| `error` | an exception; `message` says which and where |
+| `out of memory` | refused an allocation, or killed by the system (SIGKILL) |
+| `memory cap`, `time cap` | stopped by the engine at `memory_gib` or `fit_seconds` |
+| `crashed` | the process ended; `message` has the signal or exit code |
+| `cannot run` | not tried; `message` has the reason |
+
+Failures also record the `stage`: simulating data, building W, fitting or
+standard errors. Without `memory_gib` a fit is stopped at 90% of the machine's
+memory. A fit that runs out of memory in a process that has fitted before is
+repeated in a new one before it is recorded.
+
+## Records
+
+```python
+from benchmarks.engine.run import run
+from benchmarks.engine.store import coefficients, load
+
+path = run("benchmarks/engine/designs/smoke.toml", "out", n=1000)
+fits = load(path)  # one row per fit; load(a, b) joins several stores
+params = coefficients(fits)  # one row per coefficient
+```
+
+| File | Content |
+|---|---|
+| `fits.jsonl` | one line per fit, written when it ends |
+| `runs.jsonl` | per run: system, versions, commit, settings, overrides, outcomes |
+| `design-<hash>.toml` | each design that was run |
+
+`load` adds the true coefficients, 95% intervals (estimate ± 1.96 SE) and
+`delta_spatial` and `delta_beta`: the distance to the reference on the same
+dataset, in the reference's standard errors. A reference fitted later also
+serves earlier fits.

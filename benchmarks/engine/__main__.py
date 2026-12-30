@@ -2,9 +2,10 @@
 
     python -m benchmarks.engine plan DESIGN.toml
     python -m benchmarks.engine plan DESIGN.toml --n 1000 --set replications=5
+    python -m benchmarks.engine run DESIGN.toml
 
 ``plan`` checks a design and lists its points and fits. It simulates and fits
-nothing.
+nothing. ``run`` fits an inference design, or what is left of it.
 """
 
 from __future__ import annotations
@@ -14,6 +15,8 @@ import sys
 import tomllib
 
 from .design import DesignError, format_plan, load_design
+from .run import run
+from .store import StoreError
 
 
 def _override(text: str) -> tuple[str, object]:
@@ -30,26 +33,47 @@ def main(argv=None) -> None:
     ap = argparse.ArgumentParser(prog="python -m benchmarks.engine")
     commands = ap.add_subparsers(dest="command", required=True)
     plan = commands.add_parser("plan", help="list a design's points; runs nothing")
-    plan.add_argument("design", help="design file (TOML)")
-    plan.add_argument("--n", type=int, nargs="+", help="keep only these sizes")
-    plan.add_argument(
-        "--set",
-        type=_override,
-        action="append",
-        default=[],
-        metavar="NAME=VALUE",
-        help="override a setting, as in the file: replications=5, lu=1000000",
-    )
     plan.add_argument("--points", action="store_true", help="also list every point")
+    go = commands.add_parser("run", help="run an inference design, or resume it")
+    go.add_argument("--out", help="directory of the records")
+    go.add_argument(
+        "--retry-failed", action="store_true", help="repeat recorded failures"
+    )
+    go.add_argument(
+        "--allow-mixed",
+        action="store_true",
+        help="add to records from another machine, code or package version",
+    )
+    for command in (plan, go):
+        command.add_argument("design", help="design file (TOML)")
+        command.add_argument("--n", type=int, nargs="+", help="keep only these sizes")
+        command.add_argument(
+            "--set",
+            type=_override,
+            action="append",
+            default=[],
+            metavar="NAME=VALUE",
+            help="override a setting, as in the file: replications=5, lu=1000000",
+        )
     args = ap.parse_args(argv)
     overrides = dict(args.set)
     if args.n:
         overrides["n"] = args.n
     try:
-        design = load_design(args.design, **overrides)
-    except (DesignError, OSError) as e:
+        if args.command == "plan":
+            print(format_plan(load_design(args.design, **overrides), args.points))
+            return
+        run(
+            args.design,
+            args.out,
+            retry_failed=args.retry_failed,
+            allow_mixed=args.allow_mixed,
+            **overrides,
+        )
+    except (DesignError, StoreError, OSError, ValueError) as e:
         sys.exit(f"error: {e}")
-    print(format_plan(design, points=args.points))
+    except KeyboardInterrupt:
+        sys.exit("interrupted; the same command resumes the run")
 
 
 if __name__ == "__main__":
