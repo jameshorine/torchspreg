@@ -13,14 +13,19 @@
 from __future__ import annotations
 
 import json
-from collections import Counter
 from collections.abc import Iterator
 from pathlib import Path
 
 import numpy as np
 
-from .._common import _jsonable, beta_for
-from .design import CONFIG_DEFAULTS, ESTIMATORS, ML
+from .._common import (
+    APPROX_SE,
+    EXACT_REL,
+    EXACT_SPATIAL_ABS,
+    _jsonable,
+    beta_for,
+)
+from .design import CONFIG_DEFAULTS, ESTIMATORS, ML, ORDER
 
 Z = 1.959963984540054  # 97.5% point of the standard normal
 FITTED = ("ok", "not finite")  # outcomes that --retry-failed does not repeat
@@ -158,7 +163,10 @@ class Store:
 
 
 def dataset_key(row: dict) -> tuple:
-    return (*(row[name] for name in SCENARIO), row["seed"], row["r"])
+    """Names the dataset of a fit. In timing mode ``r`` counts processes, which
+    all fit the first one."""
+    r = row["r"] if row["mode"] == "inference" else 0
+    return (*(row[name] for name in SCENARIO), row["seed"], r)
 
 
 # ---------------------------------------------------------------------------
@@ -253,6 +261,31 @@ def _deltas(row: dict, refs: dict) -> dict:
     }
 
 
+def _check(row: dict, refs: dict, deltas: dict) -> str | None:
+    """Whether a timed fit reproduces its reference; None without one.
+
+    An exact method in float64 must be within 1e-6: the spatial parameter
+    absolute, the betas and the log-likelihood relative; else it ``failed``.
+    Any other fit is ``flagged`` beyond 0.25 standard errors.
+    """
+    if row["mode"] != "timing" or deltas["reference"] is None:
+        return None
+    ref = refs[dataset_key(row), row["estimator"]]
+    if row["method"] in ORDER or row["dtype"] != "float64":
+        furthest = max(deltas["delta_spatial"] or 0.0, *deltas["delta_beta"])
+        return "ok" if furthest <= APPROX_SE else "flagged"
+
+    def relative(name):
+        a, b = np.asarray(row[name], float), np.asarray(ref[name], float)
+        return np.max(np.abs(a - b) / np.maximum(np.abs(b), np.finfo(float).tiny))
+
+    ok = abs(row["spatial"] - ref["spatial"]) <= EXACT_SPATIAL_ABS
+    ok &= relative("beta") <= EXACT_REL
+    if row["logll"] is not None and ref["logll"] is not None:
+        ok &= relative("logll") <= EXACT_REL
+    return "ok" if ok else "failed"
+
+
 def _interval(estimate, se) -> tuple:
     if estimate is None or se is None:
         return None, None
@@ -290,6 +323,8 @@ def load(*paths):
                     "spatial_high": shigh,
                     **deltas,
                     "delta_beta_max": max(deltas["delta_beta"] or [np.nan]),
+                    "check": _check(row, refs, deltas),
+                    "median_s": np.median(row.get("samples_s") or [np.nan]),
                 }
             )
     table = pd.DataFrame(out)
@@ -338,5 +373,62 @@ def coefficients(table):
     return pd.DataFrame(out)
 
 
-def count_outcomes(rows) -> dict[str, int]:
-    return dict(Counter(row["outcome"] for row in rows).most_common())
+RESAMPLES = 10_000
+
+
+def _two_stage(samples: list[list[float]]) -> tuple[float, float]:
+    """95% bootstrap interval of the median of process medians.
+
+    It resamples processes, then fits within each: fits of one process are not
+    independent. One process says nothing about the variation between
+    processes, so it has no interval.
+    """
+    if len(samples) < 2:
+        return np.nan, np.nan
+    rng = np.random.default_rng(0)
+    medians = np.empty((RESAMPLES, len(samples)))
+    picked = rng.integers(0, len(samples), medians.shape)
+    for i, x in enumerate(samples):  # RESAMPLES draws of each process's median
+        draws = rng.integers(0, len(x), (RESAMPLES, len(samples), len(x)))
+        chosen = np.median(np.asarray(x)[draws], axis=2)
+        medians = np.where(picked == i, chosen, medians)
+    low, high = np.percentile(np.median(medians, axis=1), [2.5, 97.5])
+    return float(low), float(high)
+
+
+def timings(table):
+    """One row per timed point of a :func:`load` table, in seconds.
+
+    ``median_s`` is the median of the process medians, ``least_s`` and
+    ``most_s`` their range, ``low_s`` and ``high_s`` a 95% interval from a
+    two-stage bootstrap (missing with one process).
+    """
+    import pandas as pd
+
+    names = ("label", "library", "estimator", "method", "device", "dtype", "w_repr")
+    out = []
+    timed = table[table["median_s"].notna()]
+    for (store, id_), rows in timed.groupby(["store", "id"], sort=False):
+        first, medians = rows.iloc[0], rows["median_s"]
+        low, high = _two_stage(list(rows["samples_s"]))
+        checks = set(rows["check"].dropna())
+        worst = [c for c in ("failed", "flagged", "ok") if c in checks]
+        out.append(
+            {
+                "store": store,
+                "id": id_,
+                "machine": first["machine"],
+                **{c: first[c] for c in (*names, *SCENARIO)},
+                "processes": len(rows),
+                "fits": sum(map(len, rows["samples_s"])),
+                "median_s": medians.median(),
+                "least_s": medians.min(),
+                "most_s": medians.max(),
+                "low_s": low,
+                "high_s": high,
+                "cold_s": rows["cold_s"].median(),
+                "peak_gib": rows["peak_gib"].max(),
+                "check": worst[0] if worst else None,
+            }
+        )
+    return pd.DataFrame(out)

@@ -5,12 +5,14 @@ from __future__ import annotations
 import json
 import math
 import re
+import shutil
 import uuid
 from collections import Counter
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from time import monotonic
 
 import numpy as np
@@ -18,7 +20,8 @@ import numpy as np
 from .._common import RESULTS_DIR, _jsonable
 from .design import CAPS, Design, DesignError, Point, load_design
 from .fit import fit as fit_one
-from .store import Store, StoreError, dataset_key
+from .fit import timed_fit
+from .store import Store, StoreError, dataset_key, load
 from .system import GIB, FreeMemory, available_devices, system
 from .worker import OUT_OF_MEMORY, Job, Worker, can_measure_memory
 
@@ -26,6 +29,10 @@ POLL = 0.1  # seconds between two readings of a worker's memory
 SAFETY = 0.9  # share of the machine's memory a fit may hold if the design has no cap
 FULL = (OUT_OF_MEMORY, "memory cap")
 REPORT = 10.0  # seconds between two progress lines
+TIMES = {
+    "inference": "not benchmark timings: fits share a process, without warm-up",
+    "timing": "one cold fit, warm-up fits, then timed fits, in new processes",
+}
 
 
 # ---------------------------------------------------------------------------
@@ -47,15 +54,15 @@ class Unit:
     r: int
     points: tuple[Point, ...]
 
-    @property
-    def job(self) -> Job:
+    def job(self, **more) -> Job:
         p = self.points[0]
         seed = dict(p.fixed)["seed"]
-        return Job(p.scenario, seed, self.r, tuple(p.config for p in self.points))
+        r = self.r if p.fits is None else 0  # timing: always the first dataset
+        return Job(p.scenario, seed, r, tuple(p.config for p in self.points), **more)
 
 
 def make_units(design: Design, done=frozenset()) -> list[Unit]:
-    """The work left, one unit per dataset, in shuffled order.
+    """The work left in shuffled order: a unit per dataset, or per timed process.
 
     The order is drawn for the whole design before finished fits are taken
     out, so a resumed run keeps the order of the first.
@@ -64,8 +71,9 @@ def make_units(design: Design, done=frozenset()) -> list[Unit]:
     datasets: dict[tuple, list[Point]] = {}
     for p in design.runnable:
         for r in range(p.runs):
-            datasets.setdefault((p.scenario, r), []).append(p)
-    groups = [(r, points) for (_, r), points in datasets.items()]
+            own = p.id if design.mode == "timing" else None
+            datasets.setdefault((p.scenario, r, own), []).append(p)
+    groups = [(r, points) for (_, r, _), points in datasets.items()]
     units = []
     for order, i in enumerate(rng.permutation(len(groups))):
         r, points = groups[i]
@@ -98,6 +106,9 @@ class _Runner:
         finally:
             self._stop()
 
+    def _job(self, unit: Unit) -> Job:
+        return unit.job()
+
     def _stop(self) -> None:
         if self.worker is not None:
             self.worker.close()
@@ -129,7 +140,7 @@ class _Runner:
                     },
                 )
 
-        w.send(unit.job)
+        w.send(self._job(unit))
         while True:
             w.check(*self.caps)
             if not w.ready(POLL):
@@ -159,9 +170,63 @@ class _Runner:
                 return points[at:]
 
 
+class _TimingRunner(_Runner):
+    """Runs each unit, one configuration, in a process of its own.
+
+    Another process simulates each dataset and writes it to a temporary
+    directory, so that simulating is not in the memory of a fit.
+    """
+
+    def run(self, units: Iterable[Unit]) -> None:
+        units = list(units)
+        left = Counter(u.points[0].scenario for u in units)
+        self.paths, failed = {}, {}
+        with TemporaryDirectory(prefix="benchmark-engine-") as tmp:
+            for unit in units:
+                s = unit.points[0].scenario
+                if s not in self.paths:
+                    self.paths[s] = Path(tmp) / str(len(self.paths))
+                    failed[s] = self._simulate(unit)
+                if failed[s]:
+                    self.record(unit.points[0], unit, {**self.free(), **failed[s]})
+                else:
+                    super().run([unit])  # stops the process at its end
+                left[s] -= 1
+                if not left[s]:
+                    shutil.rmtree(self.paths[s], ignore_errors=True)
+
+    def _job(self, unit: Unit) -> Job:
+        p = unit.points[0]
+        options = {"warmup": p.warmup, "fits": p.fits}
+        return unit.job(options=options, path=self.paths[p.scenario])
+
+    def _simulate(self, unit: Unit) -> dict | None:
+        """Write the unit's dataset; the outcome if that fails."""
+        w = Worker(self.fit)
+        try:
+            w.send(replace(self._job(unit), configs=()))
+            while True:
+                w.check(self.caps[0], None)
+                if not w.ready(POLL):
+                    continue
+                kind, value = w.receive() or ("died", w.death())
+                if kind == "data":
+                    self.check_data(unit, value["data_hash"])
+                elif kind == "idle":
+                    return None
+                elif kind in ("no data", "died"):
+                    return {**value, "stage": w.stage, "elapsed_s": w.elapsed}
+        finally:
+            w.close()
+
+
 # ---------------------------------------------------------------------------
 # run
 # ---------------------------------------------------------------------------
+class CheckFailed(RuntimeError):  # noqa: N818 - says what happened
+    """A timed exact method does not reproduce its reference."""
+
+
 def default_store(name: str) -> Path:
     return RESULTS_DIR / "engine" / (re.sub(r"[^\w.-]+", "-", name).strip("-.") or "x")
 
@@ -201,11 +266,11 @@ def run(
     *,
     retry_failed: bool = False,
     allow_mixed: bool = False,
-    fit=fit_one,
+    fit=None,
     progress=print,
     **overrides,
 ) -> Path:
-    """Run an inference design and return the directory of its records.
+    """Run an inference or timing design; return the directory of its records.
 
     ``source`` is a design file (or the same settings as a dict) and
     ``overrides`` replace its settings, as in ``load_design``. Fits already
@@ -219,9 +284,13 @@ def run(
     A failure is recorded and the run goes on; ``retry_failed`` repeats
     recorded failures. A run is refused if the machine, code or package
     versions differ from the recorded ones, unless ``allow_mixed``.
+
+    Timing mode times every configuration in new processes, in shuffled order.
+    At the end, an exact method that does not reproduce its reference raises
+    :class:`CheckFailed`; everything is recorded before.
     """
     design = load_design(source, **overrides)
-    if design.mode != "inference":
+    if design.mode == "reach":
         raise DesignError(f"{design.mode} mode is not built yet; only its plan is")
     if design.limits["memory_gib"] and not can_measure_memory():
         raise DesignError("memory_gib cannot be enforced on this system")
@@ -241,9 +310,11 @@ def run(
             here,
             done=store.done(retry_failed),
             differs=differs,
-            fit=fit,
+            fit=fit or (fit_one if design.mode == "inference" else timed_fit),
             progress=progress,
         )
+        if design.mode == "timing":
+            _check(store.path, progress)
     finally:
         store.close()
     return store.path
@@ -271,7 +342,7 @@ def _run(design, store, here, *, done, differs, fit, progress) -> None:
             "overrides": design.overrides,
             "limits": design.limits,
             "caps": caps,
-            "times": "not benchmark timings: fits share a process, without warm-up",
+            "times": TIMES[design.mode],
             "fits_planned": total,
             "differs": differs,
             "torchspreg": _version(),
@@ -321,7 +392,8 @@ def _run(design, store, here, *, done, differs, fit, progress) -> None:
         if p.id in blocked and store.outcomes.get((p.id, None)) is None:
             end = {"outcome": "cannot run", "message": blocked[p.id]}
             record(p, None, end)
-    runner = _Runner(record, check_data, caps, fit)
+    runner = _TimingRunner if design.mode == "timing" else _Runner
+    runner = runner(record, check_data, caps, fit)
     status = "failed"
     progress(f"{total:,} fits to run, {len(done):,} recorded before; {store.path}")
     try:
@@ -342,6 +414,20 @@ def _run(design, store, here, *, done, differs, fit, progress) -> None:
         )
         listed = ", ".join(f"{c:,} {o}" for o, c in counts.most_common())
         progress(f"{status}: {listed or 'nothing to run'}")
+
+
+def _check(path: Path, progress) -> None:
+    """Report the timed fits that are not close enough to their reference."""
+    table = load(path)
+    for outcome in ("flagged", "failed"):
+        for row in table[table["check"] == outcome].to_dict("records"):
+            progress(f"check {outcome}: {row['label']}, {row['w']}, n = {row['n']:,}")
+    failed = table[table["check"] == "failed"]
+    if len(failed):
+        raise CheckFailed(
+            f"{len(failed)} processes with an exact method outside 1e-6 of the "
+            f"reference: {', '.join(sorted(set(failed['label'])))}"
+        )
 
 
 def _without(units: list[Unit], blocked) -> list[Unit]:

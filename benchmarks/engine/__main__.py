@@ -5,7 +5,8 @@
     python -m benchmarks.engine run DESIGN.toml
 
 ``plan`` checks a design and lists its points and fits. It simulates and fits
-nothing. ``run`` fits an inference design, or what is left of it.
+nothing. ``run`` runs an inference or timing design, or what is left
+of it.
 """
 
 from __future__ import annotations
@@ -15,7 +16,7 @@ import sys
 import tomllib
 
 from .design import DesignError, format_plan, load_design
-from .run import run
+from .run import CheckFailed, run
 from .store import StoreError
 
 
@@ -34,7 +35,7 @@ def main(argv=None) -> None:
     commands = ap.add_subparsers(dest="command", required=True)
     plan = commands.add_parser("plan", help="list a design's points; runs nothing")
     plan.add_argument("--points", action="store_true", help="also list every point")
-    go = commands.add_parser("run", help="run an inference design, or resume it")
+    go = commands.add_parser("run", help="run a design, or resume it")
     go.add_argument("--out", help="directory of the records")
     go.add_argument(
         "--retry-failed", action="store_true", help="repeat recorded failures"
@@ -70,7 +71,7 @@ def main(argv=None) -> None:
             allow_mixed=args.allow_mixed,
             **overrides,
         )
-    except (DesignError, StoreError, OSError, ValueError) as e:
+    except (CheckFailed, DesignError, StoreError, OSError, ValueError) as e:
         sys.exit(f"error: {e}")
     except KeyboardInterrupt:
         sys.exit("interrupted; the same command resumes the run")
