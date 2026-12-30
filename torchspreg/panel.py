@@ -1058,6 +1058,20 @@ class PanelFE(_PanelFacade):
     >>> m = PanelFE(y, x, W)
     >>> np.round(m.betas.ravel(), 1)
     array([2.])
+
+    Difference-in-differences with spatial spillovers: ``slx_lags`` adds the
+    exposure :math:`W D_t` to a two-way model (true effects 1.0 and 0.6).
+
+    >>> W = sp.csr_array(W / W.sum(1)[:, None])
+    >>> d = np.outer(np.arange(T) >= 2, rng.random(N) < 0.4).astype(float)
+    >>> y = mu.reshape(T, N) + 1.0 * d + 0.6 * d @ W.T
+    >>> y = y.reshape(-1, 1) + rng.normal(scale=0.01, size=(N * T, 1))
+    >>> m = PanelFE(
+    ...     y, d.reshape(-1, 1), W, slx_lags=1, time_effects=True, name_x=["D"]
+    ... )
+    >>> effects = dict(zip(m.name_x, m.betas.ravel().round(1).tolist()))
+    >>> effects["D"], effects["W_D"]
+    (1.0, 0.6)
     """
 
     def __init__(
