@@ -1,0 +1,26 @@
+# The two sizes of raster_scale.py: a small raster with spreg, a large one without.
+# Its points are also in scaling.toml. The large size is for dedicated hardware.
+name = "raster_scale"
+mode = "timing"
+seed = 0
+
+[[data]]
+n = [10_000, 1_000_000]
+k = 2
+rho = 0.7
+mask = "full"
+x = "iid"
+
+[[config]]
+estimator = ["SpatialLag", "SpatialError"]
+method = "cheb"
+device = ["cpu", "cuda", "mps"]
+
+[[config]]
+estimator = ["SpatialLag", "SpatialError"]
+method = "lu"
+
+[[config]]
+library = "spreg"
+estimator = ["ML_Lag", "ML_Error"]
+method = "lu"

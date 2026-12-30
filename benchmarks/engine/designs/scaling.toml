@@ -1,5 +1,6 @@
 # Time against n (k = 2) and against k (n = 10^5) on a full rook raster.
-# The data are simulated as in scaling.py, with other draws. Hours, on dedicated hardware.
+# scaling.py's sweeps and n = 10^8. The data are simulated as there, with other draws.
+# Hours, on dedicated hardware.
 name = "scaling"
 mode = "timing"
 seed = 0
