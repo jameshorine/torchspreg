@@ -1,0 +1,22 @@
+# Smoke design: every estimator and weights type at small n, minutes in all.
+name = "smoke"
+mode = "inference"
+seed = 0
+
+[per_n]
+replications = 3
+reference_first = { 1000 = 3, 10_000 = 1 }
+ord_first = { 1000 = 3, 10_000 = 0 }  # minutes per fit on kNN at 10^4
+
+[[data]]
+n = [1000, 10_000]
+k = 2
+w = ["rook", "queen", "knn"]
+rho = 0.7
+
+[[config]]
+estimator = ["ML_Lag", "ML_Error"]
+method = ["cheb", "mc", "ord"]
+
+[[config]]
+estimator = ["GM_Lag", "GM_Error", "GM_Error_Hom"]

@@ -17,7 +17,7 @@ This file lists the scripts and how to run them.
 | [`tutorial_raster.py`](tutorial_raster.py) | `tutorial-raster-<config>[-<t>thread]-<machine>.json` |
 | [`panel_ncovr.py`](panel_ncovr.py) | `panel-ncovr-<machine>.json` |
 | [`spatial_ml_devices.py`](spatial_ml_devices.py) | `spatial-ml-devices-<machine>.json` |
-| [`engine/`](engine/) | under construction ([#273](https://github.com/jameshorine/torchspreg/issues/273)): one code path for simulated data, fits and records |
+| [`engine/`](engine/) | under construction ([#273](https://github.com/jameshorine/torchspreg/issues/273)): one code path for simulated data, fits and records; see its [README](engine/README.md) |
 | [`scale/`](scale/) | nothing: pass or fail, posted on the release issue |
 | [`_common.py`](_common.py) | shared isolation, timing, statistics, checks and JSON output |
 
