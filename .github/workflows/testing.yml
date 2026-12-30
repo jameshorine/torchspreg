@@ -84,7 +84,11 @@ jobs:
 
       # unit tests of the benchmark engine (#273), not benchmarks
       - name: run benchmark engine tests
-        run: pytest benchmarks/engine/tests --numprocesses logical --color yes
+        timeout-minutes: 15
+        # a test over 5 minutes prints where it is stuck
+        run: >
+          pytest benchmarks/engine/tests --numprocesses logical --color yes
+          -o faulthandler_timeout=300
 
       - name: run doctests
         if: contains(matrix.environment-file, 'latest') && contains(matrix.os, 'ubuntu')

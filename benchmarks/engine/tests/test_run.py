@@ -651,6 +651,14 @@ def test_ctrl_c_ends_the_run_and_it_resumes(tmp_path):
     assert len(table) == 4
 
 
+def test_a_process_that_dies_at_once_is_noticed():
+    """Also if its end of the pipe stays open, as on Windows."""
+    w = Worker.__new__(Worker)
+    w.process = SimpleNamespace(is_alive=lambda: False)
+    w.conn = SimpleNamespace(poll=lambda _: False)
+    assert not w._starts()
+
+
 def test_a_script_without_a_main_guard_is_told_so(tmp_path):
     """Its workers would run the script again; no fit is blamed for it."""
     script = tmp_path / "script.py"
@@ -661,7 +669,11 @@ def test_a_script_without_a_main_guard_is_told_so(tmp_path):
     root = str(engine.Path(engine.__file__).parents[2])
     env = {**os.environ, "PYTHONPATH": root}
     done = subprocess.run(
-        [sys.executable, str(script)], capture_output=True, text=True, env=env
+        [sys.executable, str(script)],
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=120,
     )
     assert done.returncode
     assert "the fit process did not start" in done.stderr

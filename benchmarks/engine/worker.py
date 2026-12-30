@@ -185,16 +185,27 @@ class Worker:
         self.current = None  # position of the running fit in the job
         self._begin(SIMULATING)
         try:
-            started = self.receive()
+            started = self._starts()
         except BaseException:  # Ctrl-C
             self.close()
             raise
-        if started is None:
+        if not started:
             self.process.join(10)
             raise StartError(
                 f"the fit process did not start (exit code {self.process.exitcode}); "
                 'a script that calls run() needs `if __name__ == "__main__":`'
             )
+
+    def _starts(self) -> bool:
+        """Wait until the process is ready, or has ended.
+
+        On Windows the pipe has no end if the process dies before it opens it:
+        a copy of its handle stays open here.
+        """
+        while not self.ready(0.1):
+            if not self.process.is_alive() and not self.ready(0):
+                return False
+        return self.receive() is not None
 
     def _begin(self, stage: str) -> None:
         self.stage, self.since = stage, monotonic()
