@@ -115,9 +115,11 @@ figstyle.fixed(mess.impacts["full"].to_frame(), decimals=3)
 ## Without a log-determinant
 
 The likelihood is maximal where the sum of squared residuals of
-$e^{\alpha W}y$ on $X$ is minimal. Expanded around a centre, that sum is a
-polynomial in $\alpha$: one pass over the data gives its coefficients, and the
-search then costs nothing that depends on $n$. The {term}`standard errors <standard error>`
+$e^{\alpha W}y$ on $X$ is minimal. Around a given $\alpha$, that sum is a
+polynomial whose coefficients take a few products with $W$. The likelihood can
+have two maxima when $X$ includes $WX$, so the search covers
+$-5 \le \alpha \le 5$ before it refines the best point, and goes further if
+that lies at the edge. The {term}`standard errors <standard error>`
 {cite:p}`debarsy2015` need only $\operatorname{tr}(W^2)$ and
 $\operatorname{tr}(W'W)$, which are exact for sparse and {term}`raster`
 weights. So the whole fit is {term}`matrix-free` with nothing approximated by

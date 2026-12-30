@@ -33,7 +33,7 @@ import numpy as np
 import torch
 
 from ._config import resolve_device_dtype, to_device
-from .operators import WeightsOperator, as_operator
+from .operators import RasterWeights, WeightsOperator, as_operator
 from .solve import resolvent
 
 __all__ = [
@@ -154,21 +154,43 @@ def _errproc(op, u, lam, model, imethod):
     raise ValueError(f"model must be 'sar' or 'ma', got {model!r}")
 
 
-def _inf_norm(op: WeightsOperator) -> float:
-    """Largest absolute row sum of ``W`` (1 when row-standardized)."""
-    if op.row_standardized:
+def _growth(op: WeightsOperator) -> float:
+    r"""A ``g`` with :math:`\|W^k\|_\infty \le g^k` for every ``k >= 6``.
+
+    ``max(d_3, d_4)``, :math:`d_p = \| |W|^p \|_\infty^{1/p}` (Al-Mohy & Higham
+    2011): 1 for non-negative row-standardized weights, and close to the
+    spectral radius where a few units have very many neighbours and
+    :math:`\|W\|_\infty` is far above it.
+    """
+    if isinstance(op, RasterWeights):
         return 1.0
-    return float(abs(op.to_scipy()).sum(axis=1).max())
+    if "_growth" not in op.__dict__:
+        try:
+            W = abs(op.to_scipy())
+        except NotImplementedError:
+            if op.row_standardized:  # only products: taken as non-negative
+                return 1.0
+            raise
+        v, norms = np.ones(op.n), []
+        for _ in range(4):
+            v = W @ v
+            norms.append(float(v.max(initial=0.0)))
+        g = max(norms[2] ** (1 / 3), norms[3] ** (1 / 4))
+        op.__dict__["_growth"] = g or 1.0  # W^3 = 0: any g is a bound
+    return op.__dict__["_growth"]
 
 
 def _taylor_order(h: float, dtype: torch.dtype) -> int:
-    r"""Terms after which :math:`e^h h^{m+1}/(m+1)! \le \epsilon / 2`."""
+    r"""Terms after which :math:`e^h h^{m+1}/(m+1)! \le \epsilon / 2`.
+
+    At least 5, so that the terms left out are those :func:`_growth` bounds.
+    """
     tol = float(torch.finfo(dtype).eps) / 2
     m, bound = 0, math.exp(h) * h
     while bound > tol:
         m += 1
         bound *= h / (m + 1)
-    return m
+    return max(m, 5)
 
 
 def _expm_action(
@@ -176,13 +198,14 @@ def _expm_action(
 ) -> torch.Tensor:
     r"""Return :math:`e^{tW} B` with only products by ``W``.
 
-    The step is split into ``s`` pieces with :math:`|t| \|W\|_\infty / s \le 1`,
+    The step is split into ``s`` pieces with :math:`|t|\,g / s \le 1` (``g`` from
+    :func:`_growth`),
     each a Taylor polynomial truncated at the a priori bound
     :math:`e^h h^{m+1}/(m+1)! \le \epsilon` (Al-Mohy & Higham 2011).
     Differentiable in ``B`` and, for a scalar tensor on ``op``'s device, ``t``.
     """
     diff = isinstance(t, torch.Tensor)
-    size = abs(float(t.detach() if diff else t)) * _inf_norm(op)
+    size = abs(float(t.detach() if diff else t)) * _growth(op)
     s = max(1, math.ceil(size))
     m = _taylor_order(size / s, op.dtype)
     if diff:  # the j-th derivative of the polynomial is j terms shorter
@@ -714,7 +737,7 @@ def dgp_mess(u, xb, w, rho=0.5):
         As in :func:`dgp_ols`.
     w
         As in :func:`dgp_errproc`. A ``W`` that is not row-standardized is
-        allowed (its infinity norm sets the number of scaling steps).
+        allowed (the size of its powers sets the number of scaling steps).
     rho : float
         Spatial parameter, ``rho < 1``.
 

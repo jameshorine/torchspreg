@@ -81,6 +81,110 @@ def test_estimates_equal_the_dense_likelihood(alpha, isolates):
     np.testing.assert_allclose(fit.extra["predy_e"][:, 0], np.linalg.solve(S, X @ b))
 
 
+def dense_profile(W, X, y, alphas):
+    """Concentrated log-likelihood at each alpha, dense."""
+    n, Q = len(y), np.linalg.qr(X)[0]
+    out = []
+    for a in alphas:
+        e = sl.expm(a * W) @ y
+        e = e - Q @ (Q.T @ e)
+        out.append(-0.5 * n * (math.log(2 * math.pi * e @ e / n) + 1))
+    return np.array(out)
+
+
+@pytest.mark.parametrize("alpha", [-3.0, -1.6, -0.4, 0.6])
+def test_finds_the_higher_of_two_maxima(alpha):
+    """With W X in X, another (alpha, theta) can nearly match the model."""
+    side = 12
+    W = RasterWeights(np.ones((side, side), bool), "rook").to_scipy().toarray()
+    rng = np.random.default_rng(1)
+    x = rng.normal(size=side**2)
+    X = np.column_stack([np.ones(side**2), x, W @ x])
+    y = sl.expm(-alpha * W) @ (X @ [1.0, 20.0, -10.0] + rng.normal(size=side**2))
+    grid = np.linspace(-6, 5, 221)
+    ll = dense_profile(W, X, y, grid)
+    peaks = np.flatnonzero((ll[1:-1] > ll[:-2]) & (ll[1:-1] > ll[2:])) + 1
+    assert alpha > -1 or len(peaks) > 1  # the case this test is about
+    fit = SpatialMESS(sp.csr_array(W)).fit(y, X)
+    assert fit.logll >= ll.max()
+    assert abs(fit.spatial - alpha) < 4 * fit.std_err[-1] < 0.4  # peaks are 0.9 apart
+
+
+def hub_weights(kind, n=300):
+    """A ring and one unit linked to every other: a few very large row sums."""
+    W = np.zeros((n, n))
+    i = np.arange(1, n)
+    W[i, np.roll(i, 1)] = W[np.roll(i, 1), i] = 1.0
+    W[0, 1:] = 1.0
+    if kind != "one way":
+        W[1:, 0] = 1.0
+    return W / W.sum(0).clip(1.0) if kind == "column" else W
+
+
+@pytest.mark.parametrize("kind", ["wheel", "one way", "column"])
+def test_uneven_weights(kind):
+    """Row sums far above the spectral radius: still the dense maximum."""
+    W = hub_weights(kind)
+    a = -2.0 / np.abs(np.linalg.eigvals(W)).max()
+    y, X = simulate(W, a)
+    fit = SpatialMESS(sp.csr_array(W), epsilon=1e-10).fit(y, X)
+    near = fit.spatial * np.linspace(0.5, 1.5, 41)
+    ll = dense_profile(W, X, y, near)
+    assert int(np.argmax(ll)) == 20
+    assert fit.logll == pytest.approx(ll[20], abs=1e-6)
+    imp = mess_impacts(sp.csr_array(W), a, [1.0])
+    direct, total = dense_impacts(W, a, np.ones(1), np.zeros((0, 1)))
+    np.testing.assert_allclose([imp.direct, imp.total], [direct, total], rtol=1e-8)
+
+
+def test_signed_weights_whose_rows_sum_to_one():
+    n = 60
+    W = 6.0 * np.roll(np.eye(n), 1, 1) - 5.0 * np.roll(np.eye(n), 2, 1)
+    op = torchspreg.as_operator(sp.csr_array(W))
+    assert op.row_standardized  # by its row sums, although ||W|| is 11
+    B = np.random.default_rng(0).normal(size=(n, 2))
+    got = dgp._expm_action(op, -0.7, torch.from_numpy(B)).numpy()
+    np.testing.assert_allclose(got, sl.expm(-0.7 * W) @ B, rtol=1e-9)
+    y, X = simulate(W, -0.3)
+    fit = SpatialMESS(op).fit(y, X)
+    assert fit.logll == pytest.approx(
+        dense_profile(W, X, y, [fit.spatial])[0], rel=1e-9
+    )
+
+
+def test_a_likelihood_without_a_maximum():
+    """A constant y off X: e^{alpha W} y = e^alpha y vanishes at -infinity."""
+    n = 20
+    W = sp.csr_array(np.roll(np.eye(n), 1, 1))
+    with pytest.raises(ValueError, match="no maximum of the likelihood"):
+        SpatialMESS(W).fit(np.ones(n), (-1.0) ** np.arange(n)[:, None])
+
+
+def test_weights_without_a_cycle():
+    """W^2 = 0, so e^{alpha W} = I + alpha W."""
+    W = np.zeros((3, 3))
+    W[0, 1] = 1.0
+    # ||(1 + alpha, 1, 2) - X b||^2 with X = (0, 1, 0)' is (1 + alpha)^2 + 4
+    fit = SpatialMESS(sp.csr_array(W)).fit([1.0, 1.0, 2.0], [[0.0], [1.0], [0.0]])
+    assert fit.spatial == pytest.approx(-1.0, abs=1e-6)
+    assert fit.sig2 == pytest.approx(4 / 3)
+    imp = mess_impacts(sp.csr_array(W), 0.5, [1.0])
+    assert (imp.direct[0], imp.total[0]) == pytest.approx((1.0, 1 - 0.5 / 3))
+
+
+def test_float32_impacts_do_not_overflow():
+    """W^p of a binary distance band leaves the range of float32."""
+    xy = np.random.default_rng(0).uniform(size=(300, 2))
+    d = np.linalg.norm(xy[:, None] - xy[None], axis=2)
+    W = ((d < 0.4) & (d > 0)).astype(float)
+    a = -1.5 / np.linalg.eigvalsh(W).max()
+    direct, total = dense_impacts(W, a, np.ones(1), np.ones((1, 1)))
+    op = torchspreg.SparseWeights(sp.csr_array(W), dtype=torch.float32)
+    for kw in ({"how": "dense"}, {"how": "stochastic", "probes": "exact"}):
+        imp = mess_impacts(op, a, [1.0], [[1.0]], **kw)
+        np.testing.assert_allclose([imp.direct, imp.total], [direct, total], rtol=1e-4)
+
+
 def test_weights_of_any_scale():
     """W and c W are one model: alpha scales by 1 / c, nothing else changes."""
     W = random_w(row_standardize=False)
@@ -96,9 +200,10 @@ def test_weights_of_any_scale():
 def test_facade_warns_once_about_the_scale(columbus):
     """rho = 1 - e^alpha needs row-standardized weights."""
     W = sp.csr_array(columbus["w"].sparse) * 2.0
-    with pytest.warns(UserWarning, match="not row-standardized") as record:
+    with pytest.warns(UserWarning, match="not row-standardized, so rho") as record:
         m = ML_MESS(columbus["y"], columbus["x"], W)
     assert sum("not row-standardized" in str(r.message) for r in record) == 1
+    assert not any("search interval" in str(r.message) for r in record)
     assert m.alpha == pytest.approx(-0.2001 / 2, abs=1e-4)
 
 

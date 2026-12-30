@@ -19,6 +19,7 @@ in the fit is stochastic or ``n x n``, at any ``n``.
 
 from __future__ import annotations
 
+import contextlib
 import math
 import warnings
 
@@ -32,7 +33,7 @@ from ._facade import SpregFacade
 from ._output import pr2_spatial
 from ._probes import probe_batches
 from ._spreg_compat import _impact_selection
-from .dgp import _expm_action, _inf_norm, _taylor_order
+from .dgp import _expm_action, _growth, _taylor_order
 from .impacts import Impacts, Multipliers
 from .logdet import EigLogDet
 from .models import _LN2PI, MLFit, _Columns, _gram, _SpatialML, _sum_sq
@@ -41,17 +42,24 @@ from .solve import _DENSE_TRACE_MAX_N, Traces
 
 __all__ = ["ML_MESS", "SpatialMESS", "mess_impacts"]
 
-#: grid on [-1, 1] that brackets the minimum before the bounded search
+#: grid on [-1, 1] around each centre; brackets the minimum
 _GRID = np.linspace(-1.0, 1.0, 81)
-#: largest |alpha| times the largest row sum of W that is searched
-_MAX_ALPHA = 30.0
+#: centres 0, 2, ..., _SCAN on both sides are always searched, further ones up
+#: to _MAX_CENTRE while the best point is at the edge (alpha times _growth(W))
+_SCAN, _MAX_CENTRE = 4, 30
 
 
-def _operator(w, device=None, dtype=None) -> WeightsOperator:
-    """``as_operator`` without its warning: alpha has no search interval that
+@contextlib.contextmanager
+def _any_scale():
+    """Drop ``as_operator``'s warning: alpha has no search interval that
     assumes row-standardized weights."""
     with warnings.catch_warnings():
         warnings.filterwarnings("ignore", "The weights are not row-standardized")
+        yield
+
+
+def _operator(w, device=None, dtype=None) -> WeightsOperator:
+    with _any_scale():
         return as_operator(w, device=device, dtype=dtype)
 
 
@@ -81,9 +89,13 @@ class SpatialMESS:
     centre :math:`c`, :math:`e^{\alpha W} y = \sum_j (\alpha - c)^j\, W^j
     (e^{cW} y) / j!`, so the sum of squares is a polynomial in
     :math:`\alpha - c` whose coefficients are one Gram matrix: products with
-    ``W`` are needed per centre (about 18 in float64), not per evaluation. The
-    search starts at :math:`c = 0` and moves the centre until the minimum is
-    inside the unit interval around it.
+    ``W`` are needed per centre, not per evaluation.
+
+    The likelihood can have more than one maximum, in particular with spatial
+    lags of the regressors in ``X``. The search therefore covers
+    :math:`|\alpha| \le 5` (for row-standardized weights) on a fine grid, and
+    goes further while the best point is at the edge, before it refines the
+    best one.
 
     Examples
     --------
@@ -105,14 +117,14 @@ class SpatialMESS:
         self.device, self.dtype = self.op.device, self.op.dtype
         self.epsilon = float(epsilon)
 
-    def _sum_of_squares(self, z, cols, XtX, norm):
-        """``t -> ||M e^{(t / norm) W} z||^2`` for ``|t| <= 1``."""
+    def _sum_of_squares(self, z, cols, XtX, g):
+        """``t -> ||M e^{(t / g) W} z||^2`` for ``|t| <= 1``."""
         q, k = _taylor_order(1.0, self.dtype), cols.k
         E = torch.empty(z.shape[0], q + 1, device=self.device, dtype=self.dtype)
         v = z
         for j in range(q + 1):  # M W^j z / j!, one column at a time
             if j:
-                v = self.op.matmat(v) / (j * norm)
+                v = self.op.matmat(v) / (j * g)
             b = np.linalg.solve(XtX, cols.gram(v)[:k, k])
             E[:, j : j + 1] = v - cols.predict(b)
         G = _gram(E)
@@ -127,26 +139,35 @@ class SpatialMESS:
         """The alpha that minimizes the sum of squares, and evaluations used."""
         if self.op.trace_wtw == 0.0:
             raise ValueError("the weights have no links, so alpha is not identified")
-        norm = _inf_norm(self.op)
-        centre, z, nfev = 0.0, y, 0
-        while abs(centre) <= _MAX_ALPHA:
-            sse = self._sum_of_squares(z, cols, XtX, norm)
-            i = int(np.argmin(sse(_GRID)))
-            nfev += _GRID.size
-            if 0 < i < _GRID.size - 1:
-                res = minimize_scalar(
-                    lambda t, f=sse: math.log(f(t)),
-                    bounds=(_GRID[i - 1], _GRID[i + 1]),
-                    method="bounded",
-                    options={"xatol": self.epsilon * norm},
-                )
-                return (centre + float(res.x)) / norm, nfev + int(res.nfev)
-            centre += _GRID[i]
-            z = _expm_action(self.op, _GRID[i] / norm, z)
-        raise ValueError(
-            f"the likelihood still increases at alpha = {centre / norm:.3g}: "
-            "no maximum was found"
+        g, nfev = _growth(self.op), 0
+        best, at = math.inf, 0.0  # smallest sum of squares and its alpha * g
+        for side in (-1, 1):
+            z, centre = y, 0
+            while abs(centre) <= _SCAN or at == centre - side:
+                if abs(centre) > _MAX_CENTRE:
+                    raise ValueError(
+                        "no maximum of the likelihood was found for |alpha| up to "
+                        f"{_MAX_CENTRE / g:.3g}"
+                    )
+                if centre:
+                    z = _expm_action(self.op, 2 * side / g, z)
+                if centre or side < 0:  # the window around 0 is searched once
+                    f = self._sum_of_squares(z, cols, XtX, g)(_GRID)
+                    nfev += _GRID.size
+                    i = int(np.argmin(f))
+                    if f[i] < best:
+                        best, at = float(f[i]), centre + _GRID[i]
+                centre += 2 * side
+        # expand again at the best grid point, for accuracy
+        sse = self._sum_of_squares(_expm_action(self.op, at / g, y), cols, XtX, g)
+        step = _GRID[1] - _GRID[0]
+        res = minimize_scalar(
+            lambda t: math.log(sse(t)),
+            bounds=(-step, step),
+            method="bounded",
+            options={"xatol": self.epsilon * g},
         )
+        return (at + float(res.x)) / g, nfev + int(res.nfev)
 
     def fit(self, y, X) -> MLFit:
         r"""Fit the model.
@@ -253,20 +274,20 @@ class SpatialMESS:
 
 
 # -- impacts ---------------------------------------------------------------------
-def _row_sum_moments(op, P: int) -> np.ndarray:
-    """``1'W^p 1 / n`` for ``p = 0, ..., P``."""
+def _row_sum_moments(op, P: int, g: float) -> np.ndarray:
+    """``1'(W/g)^p 1 / n`` for ``p = 0, ..., P``."""
     v = torch.ones(op.n, 1, device=op.device, dtype=op.dtype)
     out = [1.0]
     for _ in range(P):
-        v = op.matmat(v)
+        v = op.matmat(v) / g
         out.append(float(as_cpu64(v).mean()))
     return np.array(out)
 
 
-def _trace_moments(op, P: int, how: str, probes, probe_batch, seed):
-    """``tr(W^p) / n`` for ``p = 0, ..., P``, and the per-probe values if any."""
+def _trace_moments(op, P: int, g: float, how: str, probes, probe_batch, seed):
+    """``tr((W/g)^p) / n`` for ``p = 0, ..., P``, and the values by probe if any."""
     if how == "dense":
-        lam = np.asarray(EigLogDet(op).eigenvalues)
+        lam = np.asarray(EigLogDet(op).eigenvalues) / g
         return np.array([(lam**p).real.mean() for p in range(P + 1)]), None
     per, exact = [], False
     for Z, exact in probe_batches(  # noqa: B007 (exact is the same for all blocks)
@@ -274,13 +295,13 @@ def _trace_moments(op, P: int, how: str, probes, probe_batch, seed):
     ):
         R, rows = Z, [as_cpu64((Z * Z).sum(0))]
         for _ in range(P):
-            R = op.matmat(R)
+            R = op.matmat(R) / g
             rows.append(as_cpu64((Z * R).sum(0)))
         per.append(np.stack(rows))
     per = np.concatenate(per, axis=1) / op.n
     if exact:
         return per.sum(1), None
-    per[:3] = np.array([1.0, 0.0, op.trace_w2 / op.n])[:, None]  # known exactly
+    per[:3] = np.array([1.0, 0.0, op.trace_w2 / op.n / g**2])[:, None]  # known exactly
     return per.mean(1), per
 
 
@@ -376,17 +397,18 @@ def mess_impacts(
         sim = rng.multivariate_normal(params[0], cov, size=int(draws), method="eigh")
         params = np.vstack([params, sim])
 
-    a = params[:, -1]
-    size = float(np.abs(a).max()) * _inf_norm(op)
-    P = max(3, _taylor_order(size, torch.float64))
-    tr, per = _trace_moments(op, P + lags, how, probes, probe_batch, seed)
-    rs = _row_sum_moments(op, P + lags)
+    # powers of W / g, which stay in the range of float32
+    g = _growth(op)
+    a = params[:, -1] * g
+    P = _taylor_order(float(np.abs(a).max()), torch.float64)
+    tr, per = _trace_moments(op, P + lags, g, how, probes, probe_batch, seed)
+    rs = _row_sum_moments(op, P + lags, g)
     # (-a)^p / p!, one row per parameter vector
     c = np.cumprod(
         np.hstack([np.ones((a.size, 1)), -a[:, None] / np.arange(1, P + 1)]), axis=1
     )
-    direct_m = np.stack([c @ tr[j : j + P + 1] for j in range(lags + 1)])
-    total_m = np.stack([c @ rs[j : j + P + 1] for j in range(lags + 1)])
+    direct_m = np.stack([g**j * (c @ tr[j : j + P + 1]) for j in range(lags + 1)])
+    total_m = np.stack([g**j * (c @ rs[j : j + P + 1]) for j in range(lags + 1)])
     coefs = params[:, :-1].reshape(-1, lags + 1, k)
     direct = np.einsum("jd,djk->dk", direct_m, coefs)
     total = np.einsum("jd,djk->dk", total_m, coefs)
@@ -395,7 +417,7 @@ def mess_impacts(
     adi_se = [0.0] * (lags + 1)
     if per is not None and per.shape[1] > 1:
         for j in range(lags + 1):
-            v = c[0] @ per[j : j + P + 1]
+            v = g**j * (c[0] @ per[j : j + P + 1])
             adi_se[j] = float(v.std(ddof=1) / math.sqrt(v.size))
     adi, ati = float(direct_m[0, 0]), float(total_m[0, 0])
     sims = {key: v[1:] for key, v in effects.items()} if draws else None
@@ -548,7 +570,15 @@ class ML_MESS(SpregFacade):
         y, x, _, _ = self._check_data(
             y, x, name_y=name_y, name_x=name_x, name_ds=name_ds
         )
-        op = self._set_weights(w, name_w, device=device, dtype=dtype)
+        with _any_scale():
+            op = self._set_weights(w, name_w, device=device, dtype=dtype)
+        if not op.row_standardized:
+            warnings.warn(
+                "The weights are not row-standardized, so rho = 1 - exp(alpha) is "
+                "not comparable with the coefficient of a spatial lag model.",
+                UserWarning,
+                stacklevel=2,
+            )
         kx = len(self.name_x)
         X, x, k_lagged = self._slx(op, x, slx_lags, slx_vars)
         fit = SpatialMESS(op, epsilon=epsilon).fit(y, X)
