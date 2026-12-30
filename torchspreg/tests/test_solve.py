@@ -77,6 +77,13 @@ def test_info_traces_stochastic_random(op):
     assert abs(t.t3 - ref[2]) < 5 * t.t3_se
 
 
+def test_a_probe_batch_below_one_is_an_error(op):
+    with pytest.raises(ValueError, match="at least 1"):
+        info_traces(op, 0.5, how="stochastic", probe_batch=0)
+    with pytest.raises(ValueError, match="at least 1"):
+        ChebLogDet(op, probe_batch=0)
+
+
 def test_info_traces_symmetrized(op):
     t = info_traces(op, 0.4, how="dense", tr3="symmetrized")
     assert t.t3 == t.t2

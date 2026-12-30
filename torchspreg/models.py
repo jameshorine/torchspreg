@@ -393,6 +393,8 @@ class _SpatialML:
         vm_traces: str = "auto",
         tr3: str = "exact",
         trace_probes: int = 32,
+        trace_probe_batch: int = 16,
+        trace_seed: int = 1,
         **logdet_kw,
     ):
         self.op: WeightsOperator = as_operator(w, device=device, dtype=dtype)
@@ -403,6 +405,8 @@ class _SpatialML:
         self.vm_traces = vm_traces
         self.tr3 = tr3
         self.trace_probes = int(trace_probes)
+        self.trace_probe_batch = int(trace_probe_batch)
+        self.trace_seed = int(trace_seed)
 
     def _prepare(self, y, X):
         y_t = _as_column_tensor(y, self.device, self.dtype, "y")
@@ -428,6 +432,8 @@ class _SpatialML:
             logdet=self.logdet,
             how=self.vm_traces,
             probes=self.trace_probes,
+            probe_batch=self.trace_probe_batch,
+            seed=self.trace_seed,
             tr3=self.tr3,
         )
 
@@ -438,7 +444,8 @@ class _SpatialML:
 
 
 @attributes(
-    "device dtype epsilon method model op tr3 trace_probes vm_traces",
+    "device dtype epsilon method model op tr3 trace_probe_batch trace_probes "
+    "trace_seed vm_traces",
 )
 class SpatialLag(_SpatialML):
     r"""Maximum-likelihood spatial lag model.
@@ -463,6 +470,12 @@ class SpatialLag(_SpatialML):
         See :func:`torchspreg.info_traces`.
     trace_probes : int
         Hutchinson probes for stochastic traces.
+    trace_probe_batch : int
+        Probes solved at once: fewer need less memory. Another batch size
+        draws other probes from the same seed.
+    trace_seed : int
+        Seed of the CPU generator that draws the trace probes. The probes of
+        the log-determinant have their own ``seed``.
     **logdet_kw
         Options for matrix-free log-determinants (``order``, ``probes``, ...).
 
@@ -603,7 +616,8 @@ class SpatialLag(_SpatialML):
 
 
 @attributes(
-    "device dtype epsilon method model op tr3 trace_probes vm_traces",
+    "device dtype epsilon method model op tr3 trace_probe_batch trace_probes "
+    "trace_seed vm_traces",
 )
 class SpatialError(_SpatialML):
     r"""Maximum-likelihood spatial error model
