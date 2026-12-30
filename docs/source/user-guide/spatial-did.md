@@ -45,7 +45,7 @@ neighbours in $W$ and stop there.
 | Parallel trends at every exposure | with no treatment anywhere, the expected change in $y$ given $X$ is the same whatever a unit's $D$ *and* its exposure | $\hat\tau$ and $\hat\delta$ absorb the difference in trends |
 | Spillovers only through $W$ | other units' treatment matters only through $(W D_t)_i$, linearly, with the same $\delta$ for treated and untreated units | the rest of the spillover can bias $\hat\tau$ and $\hat\delta$ |
 | No anticipation | before treatment starts, outcomes do not respond to a unit's own or its neighbours' future treatment | the pre-treatment periods are not a clean baseline |
-| Exposure varies | within at least one treatment group, units differ in exposure | $D$, $W D$ and the period effects are collinear: huge {term}`standard errors <standard error>` or a singular matrix error |
+| Exposure varies | within at least one treatment group, units differ in exposure | $D$, $W D$ and the period effects are collinear: huge or missing (NaN, blank in the report) {term}`standard errors <standard error>`, or a singular matrix error |
 
 The first and third extend the usual DiD assumptions to exposure
 {cite:p}`butts2021`. The first three cannot be proved from the data; the fourth
@@ -328,10 +328,13 @@ figstyle.fixed(share, decimals=2).rename_axis("share of draws with p < 0.05")
   in space. Here $\alpha_i$ does both, and with $WD$ the test rejects in every
   draw although the errors are independent.
 
-If the tests on contrasts reject in real data, exposure may reach further than
-$W$, or the errors may be spatially correlated:
-{class}`~torchspreg.ML_ErrorFE` takes the same arguments and adds a
-{term}`spatial error <spatial error model>` ({doc}`panels`).
+If the tests on contrasts reject in real data, there are three usual reasons:
+
+| Reason | What to do |
+|---|---|
+| Exposure reaches further than $W$ | Compare several $W$. |
+| Errors correlated across space | {class}`~torchspreg.ML_ErrorFE` takes the same arguments and adds a {term}`spatial error <spatial error model>` ({doc}`panels`). Its standard errors do not count the $N$ unit effects: multiply them by $\sqrt{T/(T-1)}$ (1.41 at $T = 2$, 1.05 at $T = 10$). |
+| Errors correlated over time | These tests then reject too often even without spatial correlation, and `ML_ErrorFE` does not correct for it. |
 
 ## Limits
 
