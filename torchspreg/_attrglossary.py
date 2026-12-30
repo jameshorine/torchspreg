@@ -376,6 +376,8 @@ GLOSSARY: dict[str, tuple[str, str]] = {
         "How the trace of M'M is computed: ``'exact'`` or ``'symmetrized'``.",
     ),
     "trace_probes": ("int", "Number of Hutchinson probes for stochastic traces."),
+    "trace_probe_batch": ("int", "Trace probes solved at once."),
+    "trace_seed": ("int", "Seed of the trace probes."),
     "vm_traces": (
         "str",
         "How the information-matrix traces are computed: ``'dense'`` or "

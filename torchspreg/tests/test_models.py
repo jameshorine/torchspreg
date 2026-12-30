@@ -6,10 +6,13 @@ import torch
 from _utils import ACCEL, DEVICES
 
 from torchspreg import (
+    ML_Error,
+    ML_Lag,
     RasterWeights,
     SpatialError,
     SpatialLag,
     as_operator,
+    info_traces,
     resolvent,
 )
 
@@ -161,3 +164,48 @@ def test_raster_recovery_cheb_vs_lu(model, rho):
     truth = np.r_[beta, rho]
     assert np.all(np.abs(lu.betas[:, 0] - truth) < 4 * se)
     assert cheb.traces.how == "stochastic" and cheb.logdet_error_bound < 1e-6
+
+
+@pytest.mark.parametrize("model", ["lag", "error"])
+def test_trace_probe_options(model):
+    """They reach info_traces, move the standard errors only, and default to
+    the values the models always used."""
+    op, X, y, _ = _raster_dgp((20, 25), 0.6, model)
+    core = SpatialLag if model == "lag" else SpatialError
+    facade = ML_Lag if model == "lag" else ML_Error
+
+    def fit(**kw):
+        return core(op, method="lu", vm_traces="stochastic", **kw).fit(y, X)
+
+    default = fit()
+    for kw in ({}, {"trace_seed": 7}, {"trace_probe_batch": 5}):
+        got = fit(**kw)
+        want = info_traces(
+            op,
+            got.spatial,
+            how="stochastic",
+            seed=kw.get("trace_seed", 1),
+            probe_batch=kw.get("trace_probe_batch", 16),
+        )
+        assert (got.traces.t1, got.traces.t3) == (want.t1, want.t3)
+        np.testing.assert_array_equal(got.betas, default.betas)
+        assert (got.traces.t3 != default.traces.t3) == bool(kw)
+        # the facade passes them on
+        m = facade(y[:, None], X[:, 1:], op, method="lu", vm_traces="stochastic", **kw)
+        np.testing.assert_allclose(m.std_err, got.std_err, rtol=1e-12)
+
+
+def test_trace_seeds_average_out():
+    """Over seeds the stochastic trace varies around the exact one."""
+    op, X, y, _ = _raster_dgp((20, 25), 0.6, "error")
+    exact = SpatialError(op, method="lu", vm_traces="dense").fit(y, X).traces.t3
+    t3 = np.array(
+        [
+            SpatialError(op, method="lu", vm_traces="stochastic", trace_seed=s)
+            .fit(y, X)
+            .traces.t3
+            for s in range(40)
+        ]
+    )
+    assert len(set(t3)) == 40
+    assert abs(t3.mean() - exact) < 4 * t3.std(ddof=1) / np.sqrt(40)

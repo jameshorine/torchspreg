@@ -1,0 +1,263 @@
+"""The process that simulates datasets and fits configurations to them.
+
+It sends a message at every step, so the parent always knows which fit is
+running and at what stage. If it dies, or is stopped at a cap, only that fit
+is lost. It runs one fit at a time and leaves thread counts alone.
+"""
+
+from __future__ import annotations
+
+import gc
+import multiprocessing as mp
+import os
+import signal
+import sys
+import traceback
+from collections import OrderedDict
+from contextlib import suppress
+from dataclasses import dataclass
+from pathlib import Path
+from time import monotonic
+
+from .._common import _scrub, cuda_peak_gib
+from .data import Scenario, build_geometry, make_dataset, probe_seeds
+from .design import Config
+from .system import memory_gib, peak_gib, reset_peak
+
+SIMULATING = "simulating data"
+OUT_OF_MEMORY = "out of memory"
+
+
+@dataclass(frozen=True)
+class Job:
+    """One dataset and the configurations to fit to it, in order."""
+
+    scenario: Scenario
+    base: int
+    r: int
+    configs: tuple[Config, ...]
+
+
+# ---------------------------------------------------------------------------
+# in the worker process
+# ---------------------------------------------------------------------------
+# how torch (CPU, CUDA, MPS), NumPy and SciPy say that memory ran out
+NO_MEMORY = (
+    "out of memory",
+    "not enough memory",
+    "unable to allocate",
+    "can't allocate",
+    "cannot allocate",
+    "invalid buffer size",
+)
+
+
+def _private(text: str) -> str:
+    """The text without the home directory, which names the user."""
+    escaped = str(Path.home()).replace("\\", "\\\\")  # Windows, in a repr
+    return _scrub(text.replace(escaped, "~"))
+
+
+def failure(e: BaseException) -> dict:
+    """The outcome and message of a fit that raised."""
+    text = str(e).lower()
+    memory = isinstance(e, MemoryError) or any(s in text for s in NO_MEMORY)
+    frames = traceback.extract_tb(e.__traceback__)
+    at = f" ({Path(frames[-1].filename).name}:{frames[-1].lineno})" if frames else ""
+    first = _private((str(e).strip() or "no message").splitlines()[0])[:500]
+    return {
+        "outcome": OUT_OF_MEMORY if memory else "error",
+        "message": f"{type(e).__name__}: {first}{at}",
+    }
+
+
+class _Geometries:
+    """The last few rasters and weights; only one of them if they are large."""
+
+    def __init__(self):
+        self._kept = OrderedDict()
+
+    def __call__(self, s: Scenario, base: int):
+        key = (s.n, s.w, s.mask, base)
+        if key not in self._kept:
+            while self._kept and (s.n > 10**5 or len(self._kept) >= 6):
+                self._kept.popitem(last=False)
+            self._kept[key] = build_geometry(s.n, s.w, s.mask, base)
+        self._kept.move_to_end(key)
+        return self._kept[key]
+
+
+def _start_measuring(device: str) -> float | None:
+    gc.collect()
+    if device == "cuda":
+        import torch
+
+        torch.cuda.empty_cache()
+        torch.cuda.reset_peak_memory_stats()
+    reset_peak()
+    return memory_gib(os.getpid())
+
+
+def _serve(conn, fit) -> None:
+    signal.signal(signal.SIGINT, signal.SIG_IGN)  # Ctrl-C: the parent decides
+    conn.send(("ready", None))
+    geometry = _Geometries()
+    while True:
+        try:
+            job = conn.recv()
+            _work(conn, job, geometry, fit)
+            conn.send(("idle", None))
+        except (EOFError, ConnectionError):
+            return  # the parent is gone
+
+
+def _work(conn, job: Job, geometry, fit) -> None:
+    """Simulate the job's dataset and fit each configuration to it."""
+    import torch
+
+    def stage(name: str) -> None:
+        conn.send(("stage", name))
+
+    gc.collect()  # the last dataset, before simulating the next
+    try:
+        data = make_dataset(
+            job.scenario, job.base, job.r, geometry(job.scenario, job.base)
+        )
+    except Exception as e:  # noqa: BLE001 - every failure is a result
+        conn.send(("no data", failure(e)))
+        return
+    facts = {"data_hash": data.hash, "torch_threads": torch.get_num_threads()}
+    conn.send(("data", facts | data.geometry.record))
+    seeds = probe_seeds(job.scenario, job.base, job.r)
+    for i, config in enumerate(job.configs):
+        start = _start_measuring(config.device)
+        conn.send(("started", i))
+        try:
+            out = fit(config, data, seeds, stage)
+        except Exception as e:  # noqa: BLE001
+            out = failure(e)
+            out["cuda_peak_gib"] = cuda_peak_gib(config.device)
+        conn.send(("done", {"start_gib": start, "peak_gib": peak_gib(), **out}))
+
+
+# ---------------------------------------------------------------------------
+# in the parent
+# ---------------------------------------------------------------------------
+class StartError(RuntimeError):
+    """The fit process ended before it could take a dataset."""
+
+
+class Worker:
+    """A worker process and what it is doing."""
+
+    def __init__(self, fit):
+        ctx = mp.get_context("spawn")
+        self.conn, theirs = ctx.Pipe()
+        self.process = ctx.Process(target=_serve, args=(theirs, fit), daemon=True)
+        self.process.start()
+        theirs.close()  # so that its death ends our reads
+        self.n_started = 0  # fits started in this process
+        self.stopped = None  # (outcome, message) when a cap stopped it
+        self.current = None  # position of the running fit in the job
+        self._begin(SIMULATING)
+        try:
+            started = self._starts()
+        except BaseException:  # Ctrl-C
+            self.close()
+            raise
+        if not started:
+            self.process.join(10)
+            raise StartError(
+                f"the fit process did not start (exit code {self.process.exitcode}); "
+                'a script that calls run() needs `if __name__ == "__main__":`'
+            )
+
+    def _starts(self) -> bool:
+        """Wait until the process is ready, or has ended.
+
+        On Windows the pipe has no end if the process dies before it opens it:
+        a copy of its handle stays open here.
+        """
+        while not self.ready(0.1):
+            if not self.process.is_alive() and not self.ready(0):
+                return False
+        return self.receive() is not None
+
+    def _begin(self, stage: str) -> None:
+        self.stage, self.since = stage, monotonic()
+        self.last_gib = self.peak_gib = None
+
+    def send(self, job: Job) -> None:
+        self.current = None
+        self._begin(SIMULATING)
+        with suppress(OSError):  # already dead: the next read says so
+            self.conn.send(job)
+
+    def ready(self, seconds: float) -> bool:
+        """Whether there is a message, or an end, to receive."""
+        try:
+            return self.conn.poll(seconds)
+        except OSError:  # Windows: the process is gone
+            return True
+
+    def receive(self):
+        """The next message, or None if the process died."""
+        try:
+            kind, value = self.conn.recv()
+        except (EOFError, OSError):
+            return None
+        if kind == "stage":
+            self.stage = value
+        elif kind == "started":
+            self.current = value
+            self.n_started += 1
+            self._begin("starting")
+        return kind, value
+
+    @property
+    def elapsed(self) -> float:
+        return monotonic() - self.since
+
+    def check(self, memory_cap: float | None, time_cap: float | None) -> None:
+        """Read the process's memory; stop it if it is over a cap."""
+        if self.stopped:
+            return
+        now = memory_gib(self.process.pid)
+        if now is not None:
+            self.last_gib = now
+            self.peak_gib = max(now, self.peak_gib or 0.0)
+        if memory_cap and now is not None and now > memory_cap:
+            self.stopped = ("memory cap", f"held {now:.2f} GiB; cap {memory_cap:g} GiB")
+        elif time_cap and self.current is not None and self.elapsed > time_cap:
+            self.stopped = ("time cap", f"over {time_cap:g} s")
+        if self.stopped:
+            self.process.kill()
+
+    def death(self) -> dict:
+        """Why the process died, as the outcome of what it was doing."""
+        self.process.join(10)
+        code = self.process.exitcode
+        if self.stopped:
+            outcome, message = self.stopped
+        elif code is not None and code == -getattr(signal, "SIGKILL", 9):
+            outcome = OUT_OF_MEMORY
+            message = "killed by the system (SIGKILL), as it does when memory runs out"
+        elif code is not None and code < 0:
+            outcome, message = "crashed", f"signal {signal.Signals(-code).name}"
+        else:
+            outcome, message = "crashed", f"exit code {code}"
+        return {
+            "outcome": outcome,
+            "message": message,
+            "last_gib": self.last_gib,
+            "peak_gib": self.peak_gib,
+        }
+
+    def close(self) -> None:
+        self.process.kill()
+        self.process.join(10)
+        self.conn.close()
+
+
+def can_measure_memory() -> bool:
+    return sys.platform == "darwin" or sys.platform.startswith("linux")

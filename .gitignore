@@ -43,4 +43,5 @@ jupyter_execute/
 .claude/worktrees/
 .claude/settings.local.json
 _audit/
+benchmarks/results/engine/
 .env

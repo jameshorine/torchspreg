@@ -22,6 +22,8 @@ def probe_batches(
     drawn from a seeded CPU generator, so every device sees the same probes and
     ``mean(z' A z)`` is an unbiased estimate of ``tr(A)``.
     """
+    if batch < 1:
+        raise ValueError("the probe batch must be at least 1")
     if probes == "exact":
         for start in range(0, n, batch):
             stop = min(start + batch, n)
