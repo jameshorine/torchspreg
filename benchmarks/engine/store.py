@@ -423,7 +423,7 @@ def accuracy(table):
                 "sd": ok["spatial"].std(),
                 "mean_se": ok["se_spatial"].mean(),
                 "coverage": covered.mean() if has_se else np.nan,
-                "delta_median": ok["delta_spatial"].median(),
+                "delta_median": ok["delta_spatial"].dropna().median(),
                 "delta_max": ok["delta_spatial"].max(),
             }
         )
@@ -543,7 +543,7 @@ def timings(table):
                 "most_s": medians.max(),
                 "low_s": low,
                 "high_s": high,
-                "cold_s": rows["cold_s"].median(),
+                "cold_s": rows["cold_s"].dropna().median(),
                 "peak_gib": rows["peak_gib"].max(),
                 "check": worst[0] if worst else None,
             }

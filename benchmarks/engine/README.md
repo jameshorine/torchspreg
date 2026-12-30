@@ -75,7 +75,8 @@ dropped; spreg always fits in float64 on the CPU, with its own W.
 
 GM and GMM have no size limit in either library, as fits or as references.
 `memory_gib` and `fit_seconds` in `[limits]` cap one fit (in timing mode, one process
-with all its fits); `reach` needs `memory_gib`.
+with all its fits); `reach` needs `memory_gib`, which Windows cannot enforce, so reach
+mode does not run there.
 Fits under different caps are different points.
 
 ## References

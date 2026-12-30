@@ -221,6 +221,7 @@ def test_reach_goes_up_in_n():
     assert engine.make_units(load_design(reaching(GMM)), done) == units[1:]
 
 
+@needs_memory
 def test_a_failure_ends_only_its_configuration(tmp_path):
     d = reaching(GMM, n=(1000, 10_000))
     path = run(d, tmp_path / "s", fit=gm_error_fails, progress=quiet)
@@ -245,6 +246,7 @@ def test_a_failure_ends_only_its_configuration(tmp_path):
     assert set(load(path)["outcome"]) == {"ok"}
 
 
+@needs_memory
 def test_a_failure_recorded_before_still_ends_it(tmp_path):
     """A larger n added later is not tried after a recorded failure."""
     d = reaching(GMM[:1], n=(1000,))
@@ -267,6 +269,7 @@ def test_the_cap_is_not_a_failure_of_the_hardware(tmp_path):
     assert row["ram_gib"] == engine.system()["memory_gib"]
 
 
+@needs_memory
 def test_machines_and_caps_have_their_own_rows(tmp_path):
     a = run(reaching(GMM, n=(1000,)), tmp_path / "a", progress=quiet)
     b = tmp_path / "b"
@@ -289,6 +292,7 @@ def test_data_over_the_cap_cannot_run(tmp_path):
     assert (row["failed_n"], row["outcome"]) == (10**8, "cannot run")
 
 
+@needs_memory
 def test_data_that_do_not_fit_on_the_disk(tmp_path, monkeypatch):
     monkeypatch.setattr(engine, "DISK", 0.0)
     path = run(reaching(GMM, n=(1000,)), tmp_path / "s", progress=quiet)
@@ -357,6 +361,7 @@ def dense_fails(config, data, seeds, stage):
     return fit(config, data, seeds, stage)
 
 
+@needs_memory
 def test_traces_that_change_with_n_do_not_mix_series(tmp_path):
     d = series_of(["dense", "stochastic"])
     path = run(d, tmp_path / "s", fit=dense_fails, progress=quiet)
@@ -370,6 +375,7 @@ def test_traces_that_change_with_n_do_not_mix_series(tmp_path):
     assert table.loc[good, "largest_n"] == 10_000
 
 
+@needs_memory
 def test_a_retried_failure_frees_the_larger_n(tmp_path):
     d = reaching(GMM[:1], n=(1000, 10_000))
     path = run(d, tmp_path / "s", fit=raises, progress=quiet)
@@ -465,6 +471,7 @@ def test_status_counts_points_that_cannot_run(tmp_path, monkeypatch):
     assert "2 ok, 2 cannot run" in text
 
 
+@needs_memory
 def test_summary_of_each_mode(tmp_path, timed):
     a = run(design(reps=3), tmp_path / "a", progress=quiet)
     b = run(reaching(GMM, n=(1000,)), tmp_path / "b", progress=quiet)
