@@ -56,7 +56,7 @@ def test_no_spreg_at_run_time():
         import torchspreg
         rng = np.random.default_rng(0)
         n = 49
-        A = sp.random(n, n, density=0.1, random_state=1, format="csr")
+        A = sp.csr_matrix(rng.random((n, n)) * (rng.random((n, n)) < 0.1))
         A = A + A.T
         A.setdiag(0)
         A.eliminate_zeros()
