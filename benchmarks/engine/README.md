@@ -26,6 +26,21 @@ python -m benchmarks.engine summary benchmarks/results/engine/smoke
 | [`scaling.toml`](designs/scaling.toml) | timing | n = 10³ to 10⁸ and k = 2 to 128; hours |
 | [`reach.toml`](designs/reach.toml) | reach | n = 10³ to 10⁸ under an 8 GiB cap; hours |
 
+### Designs of the benchmark scripts
+
+| Script | Design | Differences |
+|---|---|---|
+| `scaling.py` | `scaling.toml` | adds n = 10⁸; the same data-generating process, other draws and probe seeds |
+| `raster_scale.py` | `scaling.toml` with `--n 10000 1000000` | other draws and probe seeds; `cheb` and `lu`, no `mc` |
+| `tutorial_raster.py` | none | its mask (land, islets, lake, gaps) and its regressors (one smooth, one iid) are not data settings |
+
+* On the script's data and probe seeds, `scaling.toml`'s configurations give the
+  script's estimates ([test](tests/test_scripts.py)).
+* The scripts set the thread count of every library; the engine sets none, so
+  their times are comparable only at equal thread counts.
+* Compare totals, not setup and fit: the scripts build the estimator, with `cheb`'s
+  traces, in the setup; the engine builds it in the fit.
+
 ## Design file
 
 Lists are crossed within a block, and every `[[data]]` block with every
