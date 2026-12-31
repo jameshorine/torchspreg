@@ -48,6 +48,7 @@ _FILTERS = (
     # spreg.sputils.spinv passes CSR to splu / spsolve
     "ignore:splu converted its input to CSC format:Warning",
     "ignore:spsolve is more efficient when sparse b is in the CSC:Warning",
+    "ignore:spsolve requires A be CSC format:Warning",  # scipy >= 2.0
 )
 
 
