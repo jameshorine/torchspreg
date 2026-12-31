@@ -8,7 +8,7 @@ import torch
 from _utils import ACCEL, device_dtype
 
 import torchspreg
-from torchspreg import ChebLogDet, RasterWeights, resolvent
+from torchspreg import ChebLogDet, RasterWeights, dgp, resolvent
 from torchspreg.impacts import spmultiplier
 from torchspreg.models import spatial_lags
 
@@ -72,3 +72,22 @@ class TestImpacts:
         ref = _scale_reference()
         assert m.how == "stochastic" and m.adi_se > 0
         assert abs(m.adi - ref.adi) < 3 * np.hypot(m.adi_se, ref.adi_se)
+
+
+class TestMess:
+    """Matrix exponential spatial specification (#245)."""
+
+    @pytest.mark.parametrize("device", ["cpu", *ACCEL])
+    def test_mess_raster(self, device):
+        """The fit and its impacts recover the truth at n = 10^6."""
+        op = RasterWeights(
+            np.ones((1000, 1000), bool), "queen", device, device_dtype(device)
+        )
+        x = dgp.make_x(0, op.n, mu=[0, 0], varu=[1, 1], method="normal")
+        y = dgp.dgp_mess(dgp.make_error(1, op.n), dgp.make_xb(x, [1, 2, -1]), op, 0.7)
+        m = torchspreg.ML_MESS(_np(y).astype(float), _np(x), op)
+        z = (m.betas[:, 0] - [1.0, 2.0, -1.0, np.log(0.3)]) / m.std_err
+        assert np.abs(z).max() < 4
+        total = m.impacts["full"].total
+        np.testing.assert_allclose(total, np.array([2.0, -1.0]) / 0.3, rtol=0.01)
+        assert m.device.type == device

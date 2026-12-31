@@ -17,6 +17,7 @@ This file lists the scripts and how to run them.
 | [`tutorial_raster.py`](tutorial_raster.py) | `tutorial-raster-<config>[-<t>thread]-<machine>.json` |
 | [`panel_ncovr.py`](panel_ncovr.py) | `panel-ncovr-<machine>.json` |
 | [`spatial_ml_devices.py`](spatial_ml_devices.py) | `spatial-ml-devices-<machine>.json` |
+| [`engine/`](engine/) | `engine/<design>/` (not in git): accuracy, time or reach of any configuration, from a design file; see its [README](engine/README.md) |
 | [`scale/`](scale/) | nothing: pass or fail, posted on the release issue |
 | [`_common.py`](_common.py) | shared isolation, timing, statistics, checks and JSON output |
 
@@ -37,6 +38,14 @@ python benchmarks/tutorial_raster.py --config full --devices cpu cuda
 python benchmarks/panel_ncovr.py
 python benchmarks/spatial_ml_devices.py --devices cpu mps
 ```
+
+## Engine tests
+
+```bash
+pytest benchmarks/engine/tests
+```
+
+Unit tests at n ≤ 10⁴, run by CI; they time nothing.
 
 ## Scale checks
 

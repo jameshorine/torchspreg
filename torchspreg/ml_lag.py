@@ -78,7 +78,9 @@ class ML_Lag(SpregFacade):
         ``spreg``.
     **logdet_kw
         Options for ``"cheb"``/``"mc"`` (``order``, ``probes``, ``probe_batch``,
-        ``seed``).
+        ``seed``), and for stochastic traces with any method (``trace_probes``,
+        ``trace_probe_batch``, ``trace_seed``; see
+        :class:`torchspreg.SpatialLag`).
 
     Attributes
     ----------

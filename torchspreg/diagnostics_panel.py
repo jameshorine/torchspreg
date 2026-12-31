@@ -203,6 +203,7 @@ def _doc(summary: str, name: str) -> str:
     See Also
     --------
     panel_lm_tests : all four tests from one fit, with the formulas.
+    ML_LagPooled, ML_ErrorPooled : the pooled spatial lag and error models.
     """
 
 

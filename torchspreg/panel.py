@@ -562,10 +562,21 @@ def prepare_panel(
     """
     warn = []
     C.USER.check_arrays(y, x)
-    x_c, name_x, w0 = C.USER.check_constant(x, name_x, just_rem=True)
-    warn.append(w0)
     cross = _cross_section(w, device, dtype)
-    bigy, bigx, name_y, name_x, T, w1 = check_panel(y, x_c, cross.n, name_y, name_x)
+    periods = np.shape(y)[1] if np.ndim(y) == 2 else 1
+    w0 = None
+    if np.ndim(x) == 2 and np.shape(x)[1] % periods:  # wide, with a constant column
+        x, name_x, w0 = C.USER.check_constant(x, name_x, just_rem=True)
+        if x.shape[1] % periods:
+            raise ValueError(
+                f"wide x needs {periods} columns per variable, as y, but has "
+                f"{x.shape[1]} columns that are not constant."
+            )
+    bigy, bigx, name_y, name_x, T, w1 = check_panel(y, x, cross.n, name_y, name_x)
+    # after the conversion to long: a wide column is one period of a regressor,
+    # which may be constant there only (spreg removes the column, #289)
+    bigx, name_x, w2 = C.USER.check_constant(bigx, name_x, just_rem=True)
+    warn.append(w0 or w2)
     if bigy.shape[0] != cross.n * T:  # spreg's check_weights(time=True)
         raise ValueError(
             f"y has {bigy.shape[0]} observations, not N * T = {cross.n} * {T}."
@@ -1058,6 +1069,20 @@ class PanelFE(_PanelFacade):
     >>> m = PanelFE(y, x, W)
     >>> np.round(m.betas.ravel(), 1)
     array([2.])
+
+    Difference-in-differences with spatial spillovers: ``slx_lags`` adds the
+    exposure :math:`W D_t` to a two-way model (true effects 1.0 and 0.6).
+
+    >>> W = sp.csr_array(W / W.sum(1)[:, None])
+    >>> d = np.outer(np.arange(T) >= 2, rng.random(N) < 0.4).astype(float)
+    >>> y = mu.reshape(T, N) + 1.0 * d + 0.6 * d @ W.T
+    >>> y = y.reshape(-1, 1) + rng.normal(scale=0.01, size=(N * T, 1))
+    >>> m = PanelFE(
+    ...     y, d.reshape(-1, 1), W, slx_lags=1, time_effects=True, name_x=["D"]
+    ... )
+    >>> effects = dict(zip(m.name_x, m.betas.ravel().round(1).tolist()))
+    >>> effects["D"], effects["W_D"]
+    (1.0, 0.6)
     """
 
     def __init__(

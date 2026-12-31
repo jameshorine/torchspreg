@@ -151,11 +151,8 @@ def test_unstandardized_weights_with_diagonal():
     """spreg's tests take any W; tr(WW) and tr(W'W) count the diagonal."""
     rng = np.random.default_rng(3)
     n = 40
-    # a csr_matrix, as spreg takes; scipy 2.0 (dev) deprecates sparse.random and
-    # attributes the warning to scipy._lib, outside conftest's test_ filter
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", DeprecationWarning)
-        W = sp.random(n, n, density=0.15, random_state=4, format="csr")
+    # a csr_matrix, as spreg takes
+    W = sp.csr_matrix(rng.random((n, n)) * (rng.random((n, n)) < 0.15))
     u, s2 = rng.standard_normal((n, 1)), rng.uniform(0.1, 0.25, (n, 1))
     np.testing.assert_allclose(PD.moran_KP(W, u, s2), SPD.moran_KP(W, u, s2), rtol=RTOL)
     xb = rng.standard_normal((n, 1))

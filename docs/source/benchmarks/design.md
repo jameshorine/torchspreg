@@ -7,7 +7,7 @@ What they found: {doc}`results`.
 
 | Benchmark | Data | Measures | Results |
 |---|---|---|---|
-| [`scaling.py`](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/scaling.py) | simulated {term}`rook <rook contiguity>` {term}`raster`, n = 10³ … 10⁷, k = 2 … 128 | time and memory against n and k, per backend | {ref}`Scaling <results-scaling>` |
+| [`scaling.py`](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/scaling.py) | simulated {term}`rook <rook contiguity>` {term}`raster`, n = 10³ … 10⁷, k = 2 … 128 | time and memory against n and k, per {term}`combination` | {ref}`Scaling <results-scaling>` |
 | [`california.py`](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/california.py) | California housing {cite:p}`pace1999data`, n = 20,640 | spreg against torchspreg on real data; reproduces {cite:t}`pace1997` | {ref}`California housing <results-california>` |
 | [`raster_scale.py`](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/raster_scale.py) | simulated rook raster, n = 10⁴ and 10⁶ | lag and error fits, CPU against {term}`MPS`; recovery of ρ | {ref}`Raster scale <results-raster>` |
 | [`tutorial_raster.py`](https://github.com/jameshorine/torchspreg/blob/main/benchmarks/tutorial_raster.py) | the {doc}`raster tutorial's <../user-guide/tutorial-raster>` masked raster (nodata, islets), n ≈ 10³ … 10⁷ | every {term}`log-determinant` method on the CPU, `"cheb"` on each device, spreg `"LU"` on the CPU | {ref}`Raster tutorial <results-tutorial-raster>` |
@@ -20,16 +20,16 @@ What they found: {doc}`results`.
 ## Scaling design
 
 `scaling.py` times {term}`ML <maximum likelihood>` {term}`spatial lag <spatial lag model>` and {term}`spatial error <spatial error model>` fits as the problem grows.
-For each model it is a three-factor design, n × k × backend:
+For each model it is a three-factor design, n × k × {term}`combination` (estimation method and device):
 
 | Factor | Levels |
 |---|---|
 | n (raster cells) | 10³, 10⁴, 10⁵, 10⁶, 10⁷ (raster sides 32, 100, 316, 1000, 3162) |
 | k (slopes besides the constant) | 2, 8, 32, 128 |
-| backend | spreg `"LU"`; torchspreg `"lu"` on CPU; `"cheb"` on CPU, MPS and {term}`CUDA` |
+| combination | `"lu"` on CPU; `"cheb"` on CPU, MPS and {term}`CUDA`; spreg `"LU"` on CPU as the baseline |
 
 ```{image} ../_static/benchmark-design.png
-:alt: The n × k × backend design as five stacked layers, one per backend. Each layer samples a cross: n from 10³ to 10⁷ at k = 2, and k from 2 to 128 at n ≈ 10⁵. spreg is not run above n = 2·10⁴ and "lu" not above 10⁵.
+:alt: The n × k × combination design as five stacked layers, one per combination and one for spreg. Each layer samples a cross: n from 10³ to 10⁷ at k = 2, and k from 2 to 128 at n ≈ 10⁵. spreg is not run above n = 2·10⁴ and "lu" not above 10⁵.
 :width: 100%
 ```
 
@@ -47,6 +47,25 @@ For each model it is a three-factor design, n × k × backend:
 * spreg cells above its limit are recorded as skipped, with the reason;
   `"lu"` cells above its limit are not run and leave no record. That leaves
   32 of the 40 cells run per model.
+
+## Benchmark engine
+
+[`benchmarks/engine`](https://github.com/jameshorine/torchspreg/tree/main/benchmarks/engine)
+runs any such design from a file, one design point at a time, with one way to
+simulate, fit and record:
+
+| Mode | Question | How |
+|---|---|---|
+| inference | How accurate are the estimates and standard errors? | many datasets, one fit each; every combination fits the same datasets |
+| timing | How long does a fit take? | one dataset; 5 new processes with 6 timed fits each (to n = 10⁶), in shuffled order |
+| reach | What is the largest n that fits in memory, and why not more? | one fit per n, going up until the first failure |
+
+* Timing mode reports the median of the process medians, with an interval that
+  resamples processes and then fits: `scaling.py` runs one process per design
+  point, so its interval covers the variation within that process only.
+* A failure is a result: its outcome, stage, message and memory are recorded.
+
+How to run it: {ref}`setup-engine`.
 
 ## Data-generating process
 
@@ -151,6 +170,6 @@ and β, and the log-likelihood difference.
 
 Rules from [#2](https://github.com/jameshorine/torchspreg/issues/2):
 
-* Every backend gets the same data, weights, thread count and precision.
+* Every combination, and spreg, gets the same data, weights, thread count and precision.
 * {term}`float32 <dtype>` where the device forces it (MPS has no float64);
   `spatial_ml_devices.py` also times CPU float32 on purpose.

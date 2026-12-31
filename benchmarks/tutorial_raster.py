@@ -15,9 +15,10 @@ its nodata mask and the data are the page's, at each size:
   lag:   y = (I - 0.7 W)^{-1} (X beta + e)
   error: y = X beta + (I - 0.7 W)^{-1} e
 
-Backends, each while its limit allows (``limits``): the exact "full" and
-"ord" (n <= 5,000) and "lu" (CPU); the matrix-free "cheb" on every device
-and "mc" on the CPU; spreg.ML_Lag / ML_Error (method="LU") at small n.
+Combinations of method and device, each while its limit allows (``limits``):
+the exact "full" and "ord" (n <= 5,000) and "lu" (CPU); the matrix-free
+"cheb" on every device and "mc" on the CPU;
+spreg.ML_Lag / ML_Error (method="LU") at small n.
 
 Measurement (see _common.py and #2): each configuration runs in a fresh
 process, which times one cold fit, discards --warmup fits and times --repeat
@@ -98,7 +99,7 @@ CONFIGS = {
     "small": {"sizes": (3, 4, 5), "warmup": 1, "repeat": 5, "repeat_spreg": 3},
     "full": {"sizes": (3, 4, 5, 6, 7), "warmup": 2, "repeat": 30, "repeat_spreg": 15},
 }
-# largest n for each backend: dense n x n work, sparse LU fill-in, spreg's
+# largest n for each method: dense n x n work, sparse LU fill-in, spreg's
 # dense inverse for the standard errors
 LIMITS = {"full": 5_000, "ord": 5_000, "lu": 2 * 10**5, "spreg": 2 * 10**4}
 SPREG_SMALL_MAX = 2_000  # spreg in the small configuration (seconds, not minutes)
@@ -285,7 +286,7 @@ def fit_spreg(model, mask, y, X, warmup, repeat):
 # ---------------------------------------------------------------------------
 # driver
 # ---------------------------------------------------------------------------
-def backends(n, devices, config):
+def combinations(n, devices, config):
     """(label, method, device) to run at n, and the skipped ones with why."""
     run, skipped = [], []
     for method in ("full", "ord", "lu"):
@@ -381,14 +382,14 @@ def main():
         side = SIDES[k]
         mask = masks[k]
         n = int(mask.sum())
-        run, skipped = backends(n, args.devices, args.config)
+        run, skipped = combinations(n, args.devices, args.config)
         for model in args.models:
             y, X = simulate(mask, model)
             print(
                 f"\n{model.upper()} model, {side}x{side} grid, n = {n:,} valid "
                 f"cells; truth rho = {RHO}, beta = {BETA}; cold and median [IQR] "
                 f"of {cfg['repeat']} after {cfg['warmup']} warm-up; threads "
-                f"{args.threads}\n  {'backend':10s} {'dtype':8s} {'cold':>9s} "
+                f"{args.threads}\n  {'method':10s} {'dtype':8s} {'cold':>9s} "
                 f"{'median [IQR]':>18s}  {'spatial':>8s} {'se':>8s} {'truth':>6s}"
             )
             ref, rows = None, []

@@ -62,11 +62,12 @@ class MLFit:
     Attributes
     ----------
     model : str
-        ``"lag"`` or ``"error"``.
+        ``"lag"``, ``"error"`` or ``"mess"``.
     betas : ndarray, shape (k + 1, 1)
         Regression coefficients followed by the spatial parameter.
     spatial : float
-        :math:`\hat\rho` (lag) or :math:`\hat\lambda` (error).
+        :math:`\hat\rho` (lag), :math:`\hat\lambda` (error) or
+        :math:`\hat\alpha` (MESS).
     sig2 : float
         ML residual variance.
     logll : float
@@ -78,13 +79,13 @@ class MLFit:
     vm : ndarray
         Variance-covariance matrix of ``betas``.
     vm1 : ndarray
-        Variance-covariance matrix including ``sigma^2`` (lag: (k+2, k+2);
+        Variance-covariance matrix including ``sigma^2`` (lag, MESS: (k+2, k+2);
         error: the 2 x 2 block of (lambda, sigma^2), as in ``spreg``).
     traces : Traces
         Traces used in the information matrix.
     extra : dict
-        Model-specific arrays: ``predy_e`` and ``e_pred`` (lag), ``e_filtered``
-        (error).
+        Model-specific arrays: ``predy_e`` and ``e_pred`` (lag, MESS),
+        ``e_filtered`` (error).
     method : str
         Log-determinant method.
     n : int
@@ -393,6 +394,8 @@ class _SpatialML:
         vm_traces: str = "auto",
         tr3: str = "exact",
         trace_probes: int = 32,
+        trace_probe_batch: int = 16,
+        trace_seed: int = 1,
         **logdet_kw,
     ):
         self.op: WeightsOperator = as_operator(w, device=device, dtype=dtype)
@@ -403,6 +406,8 @@ class _SpatialML:
         self.vm_traces = vm_traces
         self.tr3 = tr3
         self.trace_probes = int(trace_probes)
+        self.trace_probe_batch = int(trace_probe_batch)
+        self.trace_seed = int(trace_seed)
 
     def _prepare(self, y, X):
         y_t = _as_column_tensor(y, self.device, self.dtype, "y")
@@ -428,6 +433,8 @@ class _SpatialML:
             logdet=self.logdet,
             how=self.vm_traces,
             probes=self.trace_probes,
+            probe_batch=self.trace_probe_batch,
+            seed=self.trace_seed,
             tr3=self.tr3,
         )
 
@@ -438,7 +445,8 @@ class _SpatialML:
 
 
 @attributes(
-    "device dtype epsilon method model op tr3 trace_probes vm_traces",
+    "device dtype epsilon method model op tr3 trace_probe_batch trace_probes "
+    "trace_seed vm_traces",
 )
 class SpatialLag(_SpatialML):
     r"""Maximum-likelihood spatial lag model.
@@ -463,6 +471,12 @@ class SpatialLag(_SpatialML):
         See :func:`torchspreg.info_traces`.
     trace_probes : int
         Hutchinson probes for stochastic traces.
+    trace_probe_batch : int
+        Probes solved at once: fewer need less memory. Another batch size
+        draws other probes from the same seed.
+    trace_seed : int
+        Seed of the CPU generator that draws the trace probes. The probes of
+        the log-determinant have their own ``seed``.
     **logdet_kw
         Options for matrix-free log-determinants (``order``, ``probes``, ...).
 
@@ -603,7 +617,8 @@ class SpatialLag(_SpatialML):
 
 
 @attributes(
-    "device dtype epsilon method model op tr3 trace_probes vm_traces",
+    "device dtype epsilon method model op tr3 trace_probe_batch trace_probes "
+    "trace_seed vm_traces",
 )
 class SpatialError(_SpatialML):
     r"""Maximum-likelihood spatial error model

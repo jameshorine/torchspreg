@@ -151,6 +151,25 @@ class TestPanelMl:
         assert np.all(np.isfinite(err.std_err))
 
 
+class TestPooledLag:
+    """#286."""
+
+    @pytest.mark.parametrize("device", ["cpu", *ACCEL])
+    def test_scale_pooled_lag(self, device, quiet_precision):
+        """N = 10^6 raster cells, T = 3, method='cheb', no unit effects."""
+        N, T = 10**6, 3
+        rng = np.random.default_rng(0)
+        x = rng.normal(size=(N * T, 2))
+        e = torch.from_numpy(1 + x @ [[2.0], [-1.0]] + rng.normal(size=(N * T, 1)))
+        mask = np.ones((1000, 1000), bool)
+        y = resolvent(PanelOperator(RasterWeights(mask, "queen"), T), 0.5, e).numpy()
+        w = RasterWeights(mask, "queen", device, device_dtype(device))
+        m = PM.ML_LagPooled(y, x, w, method="cheb")
+        assert m.n == N * T and m.device.type == device
+        np.testing.assert_allclose(m.betas.ravel(), [1.0, 2.0, -1.0, 0.5], atol=0.02)
+        assert np.all(np.isfinite(m.std_err)) and m.std_err[-1] < 0.01
+
+
 class TestPanelReMl:
     """From torchspreg/tests/test_panel_re_ml.py."""
 

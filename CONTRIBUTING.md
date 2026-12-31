@@ -28,16 +28,20 @@ pre-commit install
    - add or update numpydoc docstrings for public functions and classes.
 4. Do not merge your own pull request; a maintainer reviews and merges it.
 5. End the PR title with its issue numbers, e.g. `Docs: glossary (#186)` (checked
-   on PRs into `dev`).
+   on PRs into `dev` and `work`).
 
 ### Branches
 
 | Branch | Role | Gate |
 |---|---|---|
 | `feat/N-slug`, `fix/N-slug`, `docs/N-slug`, `ci/N-slug`, `chore/N-slug` | Work on issue N; deleted by hand after merge | Test suite locally |
+| `work` | Collects small PRs, cut from `dev`; one larger PR takes them into `dev` | PR title and workflow checks only; run the test suite and pre-commit locally |
 | `dev` | Integration | PR, branch up to date, required checks: ruff-clean code, the test suite on 6 CI jobs, the docs build |
 | `main` | Releases; promoted from `dev` by a merge commit (never squash) | Same checks; merge commits only |
 | `gh-pages` | Built docs | Written by the docs workflow |
+
+The full CI (test matrix and docs build) runs for PRs into `dev` and `main`, not
+into `work`. After `work` is merged into `dev`, merge `dev` back into `work`.
 
 ### Docs site
 
@@ -133,6 +137,9 @@ dedicated hardware, not by CI.
   tests. Run them on dedicated hardware (protocol #2) before a release and
   when operators, log-determinant methods or solvers change; post the results
   on the release issue. GitHub CI never runs them.
+- The benchmark engine has unit tests at n ≤ 10⁴
+  (`pytest benchmarks/engine/tests`); CI runs them. They check the engine's
+  code and are not benchmarks.
 - Accelerator tests are marked `mps` or `cuda` and skip without the hardware.
   GitHub-hosted runners have no usable MPS or CUDA device, so run
   `pytest -m "mps or cuda"` locally before submitting device-specific changes.

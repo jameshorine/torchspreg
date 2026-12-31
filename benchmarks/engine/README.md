@@ -1,0 +1,197 @@
+# Benchmark engine
+
+Runs a design file: simulates its data, fits every configuration to them and
+records every fit, failures included ([#273](https://github.com/jameshorine/torchspreg/issues/273)).
+
+| Mode | Question | How |
+|---|---|---|
+| `inference` | How accurate are the estimates and standard errors? | many datasets, one fit each |
+| `timing` | How long does a fit take? | one dataset; new processes, warm-up, repeated fits |
+| `reach` | What is the largest n that fits in memory, and why not more? | one fit per n, going up until it fails |
+
+The engine is not in the PyPI package. Run it from a clone at the release's tag:
+
+```bash
+git clone --branch v0.3.0 https://github.com/jameshorine/torchspreg && cd torchspreg
+pip install -e ".[spreg]"      # without the extra, spreg fits are recorded as "cannot run"
+python -m benchmarks.engine plan benchmarks/engine/designs/smoke.toml     # runs nothing
+python -m benchmarks.engine run benchmarks/engine/designs/smoke.toml      # about a minute
+python -m benchmarks.engine status benchmarks/engine/designs/smoke.toml
+python -m benchmarks.engine summary benchmarks/results/engine/smoke
+```
+
+| Design | Mode | Size |
+|---|---|---|
+| [`smoke.toml`](designs/smoke.toml) | inference | every estimator, n ≤ 10⁴; about a minute |
+| [`scaling.toml`](designs/scaling.toml) | timing | n = 10³ to 10⁸ and k = 2 to 128; hours |
+| [`reach.toml`](designs/reach.toml) | reach | n = 10³ to 10⁸ under an 8 GiB cap; hours |
+
+### Designs of the benchmark scripts
+
+| Script | Design | Differences |
+|---|---|---|
+| `scaling.py` | `scaling.toml` | adds n = 10⁸; the same data-generating process, other draws and probe seeds |
+| `raster_scale.py` | `scaling.toml` with `--n 10000 1000000` | other draws and probe seeds; `cheb` and `lu`, no `mc` |
+| `tutorial_raster.py` | none | its mask (land, islets, lake, gaps) and its regressors (one smooth, one iid) are not data settings |
+
+* On the script's data and probe seeds, `scaling.toml`'s configurations give the
+  script's estimates ([test](tests/test_scripts.py)).
+* The scripts set the thread count of every library; the engine sets none, so
+  their times are comparable only at equal thread counts.
+* Compare totals, not setup and fit: the scripts build the estimator, with `cheb`'s
+  traces, in the setup; the engine builds it in the fit.
+
+## Design file
+
+Lists are crossed within a block, and every `[[data]]` block with every
+`[[config]]` block. A setting can be one value or a list.
+
+| `[[data]]` | Values | Default |
+|---|---|---|
+| `n` | 1000, 10_000, … 10^8 (nominal) | required |
+| `k` | regressors besides the constant | required |
+| `rho` | inside (−1, 1), for `knn` within ±0.999: ρ (lag) or λ (error) | required |
+| `w` | `rook`, `queen`, `knn` | `rook` |
+| `mask` | `holes` (about 19% nodata), `full` | `holes` |
+| `x` | `smooth`, `iid` | `smooth` |
+
+| `[[config]]` | Values | Default |
+|---|---|---|
+| `estimator` | ML: `ML_Lag`, `ML_Error`, or their core classes `SpatialLag`, `SpatialError`; GM: `GM_Lag`, `GM_Error`; GMM: `GM_Error_Hom` | required |
+| `library` | `torchspreg`, `spreg` | `torchspreg` |
+| `method` | `lu`, `ord`, `full`, `cheb`, `mc` | required for ML |
+| `order` (3 or more), `probes` | `cheb` and `mc` only | 120 (`cheb`) or 100 (`mc`), 32 |
+| `vm_traces` | `auto` (dense to n = 5,000), `dense`, `stochastic` | `auto` |
+| `trace_probes`, `trace_probe_batch` | stochastic traces only | 32, 16 |
+| `w_repr` | `auto` (raster; sparse for kNN), `raster`, `sparse` | `auto` |
+| `device`, `dtype` | `cpu`, `cuda`, `mps`; `auto`, `float64`, `float32` | `cpu`, `auto` (float32 on MPS) |
+
+The estimator sets the model of the data. Settings a fit does not use are
+dropped; spreg always fits in float64 on the CPU, with its own W.
+
+`[per_n]` settings take one value, or one per n: `{ 1000 = 200, 10_000 = 50 }`.
+
+| Mode | `[per_n]` | Default |
+|---|---|---|
+| inference | `replications` | required |
+| inference | `reference_first`: replications that also fit the reference | 0 |
+| inference | `ord_first`: replications that `ord` fits | 20 |
+| timing | `processes` | 5 to 10^6, 1 above |
+| timing | `fits`: timed fits per process | 6 to 10^6, 10 at 10^7, 5 at 10^8 |
+| timing | `spreg_fits`: the same for spreg | 3 to 10^6, 5 above |
+| timing | `warmup`: untimed fits after the cold one | 2 |
+| inference, timing | `reference_traces`: `vm_traces` of the ML reference | `auto` |
+
+| `[limits]`: largest n | inference | timing | reach |
+|---|---|---|---|
+| `lu` | 10^6 | 10^5 | none |
+| `ord`, `full`, `spreg_ml`, `dense_traces` | 10^4 | 10^4 | none |
+| `reference` | none | none | – |
+
+GM and GMM have no size limit in either library, as fits or as references.
+`memory_gib` and `fit_seconds` in `[limits]` cap one fit (in timing mode, one process
+with all its fits); `reach` needs `memory_gib`, which Windows cannot enforce, so reach
+mode does not run there.
+Fits under different caps are different points.
+
+## References
+
+| Estimators | Reference |
+|---|---|
+| ML | the same estimator with `lu`, float64, on the CPU |
+| GM, GMM | the same spreg class |
+| λ of `GM_Error` | has no standard error, so spreg's `GM_Error_Hom` is fitted too |
+
+Inference mode adds references for the first `reference_first` replications;
+timing mode adds one untimed fit where the design does not time the reference.
+
+## Running
+
+| `run` option | Meaning |
+|---|---|
+| `--out DIR` | where the records go; default `benchmarks/results/engine/<name>` (not in git) |
+| `--auto` | first measure the memory of each configuration, then leave out what cannot fit |
+| `--retry-failed` | repeat recorded failures |
+| `--allow-mixed` | add to records from another machine, code or package version |
+
+* The same command resumes a run. More `replications` add to what is recorded.
+* Fits run one at a time in a separate process, so a crash loses one fit.
+* The engine sets no thread counts; each fit records torch's.
+* Every configuration of a replication fits the same dataset with the same
+  probe seeds. The order of the datasets is shuffled with `order_seed`.
+* In inference and reach mode, times are not benchmark timings: there is no warm-up.
+* `peak_gib` is the process's peak during the fit. It includes `start_gib`, what
+  the process already held, so it is an upper bound for the fit.
+
+| Outcome | Meaning |
+|---|---|
+| `ok` | fitted |
+| `not finite` | fitted, but an estimate or standard error is NaN or infinite |
+| `error` | an exception; `message` says which and where |
+| `out of memory` | refused an allocation, or killed by the system (SIGKILL) |
+| `memory cap`, `time cap` | stopped by the engine at `memory_gib` or `fit_seconds` |
+| `crashed` | the process ended; `message` has the signal or exit code |
+| `cannot run` | not tried: a rule, a limit or this machine; `message` has the reason |
+| `not tried` | reach mode: the same configuration failed at a smaller n |
+
+Failures also record the `stage`: simulating data, building W, fitting or
+standard errors. Without `memory_gib` a fit is stopped at 90% of the machine's
+memory. A fit that runs out of memory in a process that has fitted before is
+repeated in a new one before it is recorded.
+
+### Timing
+
+* Every process is new: one cold fit, `warmup` fits, then `fits` timed ones. The
+  data are simulated once, in another process. Configurations are shuffled.
+* A torchspreg sample is building the weights operator plus the fit. A spreg
+  sample is the fit; its weights object is built before, untimed.
+* `timings(load(path))` gives the median of the process medians, their range and
+  a 95% interval from a bootstrap of processes, then of fits within each. Use 5
+  processes or more: with 2 the interval covers only about 60%.
+* Every process is checked against the reference. An exact method in float64 that
+  is off by more than 1e-6 fails the run (`check` = `failed`); any other method
+  is `flagged` beyond 0.25 standard errors. A result that is not finite counts as off.
+
+### Reach
+
+* `[limits] memory_gib` is required: the engine stops a fit that holds more. Set it
+  below the machine's memory. macOS and Linux only.
+* Each configuration goes up in n, in a new process per fit, until its first
+  failure. The data are simulated in another process and pass through the disk.
+* `reach(load(a, b))` has a row per machine, cap, configuration and k: the largest n
+  that fitted, the first that did not, and its outcome, stage and message.
+* `memory cap` is the engine's stop; `out of memory` is the system or the GPU refusing.
+* Fits on MPS count in the process's memory. On CUDA, `cuda_peak_gib` and
+  `cuda_last_gib` give the GPU's; the cap does not apply to it.
+
+### `--auto`
+
+For designs in inference or timing mode with n above 10⁵. It fits each such
+configuration once at n = 10⁴ and 10⁵ and draws a straight line through the two
+peaks. The line is an estimate, and can be about 3 times too high for work done in
+blocks. So only a point predicted to need 4 times the cap is left out, recorded as
+`cannot run`; the cap stops the others. Without `--auto` every point is tried.
+
+## Records
+
+```python
+from benchmarks.engine.run import run
+from benchmarks.engine.store import accuracy, coefficients, load, reach, timings
+
+path = run("benchmarks/engine/designs/smoke.toml", "out", n=1000)
+fits = load(path)  # one row per fit; load(a, b) joins several stores
+params = coefficients(fits)  # one row per coefficient
+accuracy(fits)  # inference: bias, SD, mean SE and coverage per point
+# timings(fits) and reach(fits) for the other modes
+```
+
+| File | Content |
+|---|---|
+| `fits.jsonl` | one line per fit, written when it ends |
+| `runs.jsonl` | per run: system, versions, commit, settings, overrides, outcomes |
+| `design-<hash>.toml` | each design that was run |
+
+`load` adds the true coefficients, 95% intervals (estimate ± 1.96 SE) and
+`delta_spatial` and `delta_beta`: the distance to the reference on the same
+dataset, in the reference's standard errors. A reference fitted later also
+serves earlier fits.

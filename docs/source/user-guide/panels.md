@@ -30,6 +30,7 @@ blocks without forming the {term}`Kronecker product`.
 | {class}`~torchspreg.PanelRE` | {term}`random effects` GLS {cite:p}`swamy1972` and the Hausman test {cite:p}`hausman1978` | `spreg.PanelRE` |
 | {class}`~torchspreg.ML_LagFE` | {term}`fixed-effects <fixed effects>` {term}`spatial lag <spatial lag model>` by {term}`ML <maximum likelihood>` {cite:p}`elhorst2003` | `spreg.ML_LagFE` |
 | {class}`~torchspreg.ML_ErrorFE` | fixed-effects {term}`spatial error <spatial error model>` by ML {cite:p}`elhorst2003` | `spreg.ML_ErrorFE` |
+| {class}`~torchspreg.ML_LagPooled` | pooled spatial lag by ML {cite:p}`anselin2008panel` | none |
 | {class}`~torchspreg.ML_ErrorPooled` | pooled spatial error by ML | `spreg.ML_ErrorPooled` |
 | {class}`~torchspreg.ML_LagRE` | random-effects spatial lag by ML {cite:p}`elhorst2003` | `spreg.ML_LagRE` |
 | {class}`~torchspreg.ML_ErrorRE` | random-effects spatial error by ML {cite:p}`elhorst2003` | `spreg.ML_ErrorRE` |
@@ -186,6 +187,51 @@ print(lag.summary)
 | degrees of freedom | $NT - k$ (the $N$ effects are not counted) |
 | `mu_i` | $\bar y_i - \bar x_i'\beta - \rho (W\bar y)_i$ (lag), $\bar y_i - \bar x_i'\beta$ (error) |
 | `Panel_FE_Lag`, `Panel_FE_Error` | deprecated: `logll` lower by $(NT/2)\log(NT)$, legacy summary |
+
+## Pooled spatial lag
+
+{class}`~torchspreg.ML_LagPooled` fits one spatial lag model to all periods,
+with a common constant and no unit effects {cite:p}`anselin2008panel`:
+
+$$y_t = \rho W y_t + X_t \beta + \varepsilon_t, \qquad t = 1, \dots, T.$$
+
+It is {class}`~torchspreg.ML_Lag` with the weights $I_T \otimes W$.
+{func}`~torchspreg.panel_LMlag` tests {class}`~torchspreg.PooledOLS` against it:
+
+```{code-cell} ipython3
+stat, p = torchspreg.panel_LMlag(y, x, w)
+print(f"LM lag = {stat:.1f} (p-value {p:.4f})")
+pooled_lag = torchspreg.ML_LagPooled(y, x, w, name_ds="NCOVR east", name_w="queen")
+print(pooled_lag.summary)
+```
+
+Differences between units that last over time and are missing from $X$ stay in
+the error. They can bias $\beta$ and $\rho$, and the standard errors are then
+wrong. In this simulated panel the unit effects are spatially smooth and
+correlated with $x$:
+
+```{code-cell} ipython3
+raster = RasterWeights(np.ones((30, 30), dtype=bool), contiguity="queen")
+rng = np.random.default_rng(0)
+A = np.eye(raster.n) - 0.4 * raster.to_scipy().toarray()
+effect = np.linalg.solve(A, rng.normal(size=raster.n))
+x_sim = rng.normal(size=(5, raster.n)) + 0.5 * effect
+y_sim = np.linalg.solve(A, (1 + 2 * x_sim + effect + rng.normal(size=x_sim.shape)).T)
+fits = [cls(y_sim.T.reshape(-1, 1), x_sim.reshape(-1, 1), raster, spat_impacts=None)
+        for cls in (torchspreg.ML_LagPooled, torchspreg.ML_LagFE)]
+figstyle.fixed(pd.DataFrame(
+    {"true": [2, 0.4], **{type(m).__name__: m.betas[-2:, 0] for m in fits}},
+    index=["x", "rho"]), decimals=3)
+```
+
+| Use | When |
+|---|---|
+| `ML_LagFE` | the same units are observed in every period: the safer default |
+| `ML_LagPooled` | the regressors account for the lasting differences between units, or as the model without unit effects to compare with `ML_LagFE` |
+
+The robust test {func}`~torchspreg.panel_rLMlag` can mislead the choice between
+lag and error when units or periods differ strongly, or with spatial lags of
+$x$ {cite:p}`millo2025`.
 
 ## Random effects by ML
 
