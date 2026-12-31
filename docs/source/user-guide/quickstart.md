@@ -12,6 +12,7 @@ kernelspec:
 
 :::{note}
 This page also runs spreg, which is optional: `pip install "torchspreg[spreg]"` ({doc}`../installation`).
+A shorter version without spreg [runs in Colab](https://colab.research.google.com/github/jameshorine/torchspreg/blob/main/notebooks/quickstart.ipynb).
 :::
 
 `torchspreg.ML_Lag` and `torchspreg.ML_Error` take the same arguments as their
