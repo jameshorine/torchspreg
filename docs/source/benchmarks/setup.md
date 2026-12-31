@@ -13,7 +13,7 @@ Full runs on dedicated hardware only, never on CI or laptops
 | CPU box | spreg `"LU"` and every torchspreg method on CPU | full [#2](https://github.com/jameshorine/torchspreg/issues/2) run pending |
 | Apple silicon | `"cheb"` and `"mc"` on {term}`MPS` | preliminary runs on an Apple M2 laptop ({doc}`results`) |
 | {term}`CUDA` box | `"cheb"` on CUDA | pending ([#48](https://github.com/jameshorine/torchspreg/issues/48)) |
-| Colab GPU (T4, L4, A100) | data gathering only, not a benchmark machine: tests, scale checks, precision and memory on CUDA; no timing | [validation notebook](https://colab.research.google.com/github/jameshorine/torchspreg/blob/dev/notebooks/colab_cuda_validation.ipynb) ([#228](https://github.com/jameshorine/torchspreg/issues/228)) |
+| Colab GPU (T4, L4, A100) | data gathering only, not a benchmark machine: tests, scale checks, precision, memory and the {ref}`engine <setup-engine>` on CUDA; no timing | [validation notebook](https://colab.research.google.com/github/jameshorine/torchspreg/blob/dev/notebooks/colab_cuda_validation.ipynb) ([#228](https://github.com/jameshorine/torchspreg/issues/228)), [engine notebook](https://colab.research.google.com/github/jameshorine/torchspreg/blob/dev/notebooks/colab_engine_cuda.ipynb) ([#48](https://github.com/jameshorine/torchspreg/issues/48)) |
 
 (setup-scale-checks)=
 ## Scale checks
