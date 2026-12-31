@@ -117,7 +117,7 @@ torchspreg give the same estimates.
 ¹ Data: Pace (1999). Model: equation (8) of Pace & Barry (1997), with their
 4-nearest-neighbour weights.
 
-On a Colab T4: [GPU checks and preliminary fit times](https://colab.research.google.com/github/jameshorine/torchspreg/blob/main/notebooks/colab_engine_cuda.ipynb).
+On a Colab GPU: [checks and preliminary fit times](https://colab.research.google.com/github/jameshorine/torchspreg/blob/main/notebooks/colab_engine_cuda.ipynb).
 
 ## Validation
 
