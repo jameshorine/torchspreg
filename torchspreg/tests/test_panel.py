@@ -13,6 +13,7 @@ from _parity import CLOSED_RTOL, assert_attribute_parity, assert_summary_close
 from _utils import ACCEL, ncovr_path
 from libpysal.graph import Graph
 
+import torchspreg
 import torchspreg.panel as TP  # noqa: N812
 from torchspreg import RasterWeights, SparseWeights, WeightsOperator, as_operator
 from torchspreg.models import spatial_lags
@@ -520,3 +521,68 @@ def test_float32_devices(cpanel, model, device):
     np.testing.assert_allclose(m.vm, ref.vm, rtol=1e-3, atol=1e-6)
     if model == "PanelRE":
         assert m.hausman_stat == pytest.approx(ref.hausman_stat, rel=1e-3)
+
+
+# ---------------------------------------------------------------------------
+# regressors that are constant in one period (#289)
+# ---------------------------------------------------------------------------
+def _treated_panel(T=4, N=60):
+    """x and two treatment dummies, both 0 for every unit in the first period."""
+    rng = np.random.default_rng(0)
+    i = np.arange(N - 1)
+    W = sp.csr_array((np.ones(N - 1), (i, i + 1)), shape=(N, N))
+    W = W + W.T
+    W = sp.csr_array(W / W.sum(1)[:, None])
+    x = rng.normal(size=(N, T))
+    d1, d2 = (rng.random((2, N, T)) < 0.5) * 1.0
+    d1[:, 0] = d2[:, 0] = 0.0
+    y = 1 + 2 * x + 3 * d1 - d2 + rng.normal(size=(N, T))
+    return y, {"x": x, "d": d1, "e": d2}, W
+
+
+@pytest.mark.parametrize("names", [None, "k", "kT"])
+@pytest.mark.parametrize("order", ["xde", "dxe"])
+@pytest.mark.parametrize("T", [2, 4])
+@pytest.mark.parametrize("model", ["PooledOLS", "PanelFE", "ML_LagFE", "ML_LagPooled"])
+def test_regressor_constant_in_one_period(model, T, order, names):
+    """Wide and long input give the same fit."""
+    y, x, W = _treated_panel(T)
+    cls = getattr(torchspreg, model)
+    big = np.column_stack([x[v].ravel("F") for v in order])
+    long = cls(y.reshape(-1, 1, order="F"), big, W, name_x=list(order))
+    name_x = {"k": list(order), "kT": [f"{v}{t}" for v in order for t in range(T)]}
+    wide = cls(y, np.hstack([x[v] for v in order]), W, name_x=name_x.get(names))
+    np.testing.assert_allclose(wide.betas, long.betas, rtol=1e-10)
+    np.testing.assert_allclose(wide.vm, long.vm, rtol=1e-10)
+    assert "removed for being constant" not in wide.warning
+    if names:
+        assert wide.name_x == long.name_x
+
+
+def test_wide_x_with_a_column_of_ones():
+    """One constant column is dropped; other columns that do not fit fail."""
+    y, x, W = _treated_panel()
+    X = np.hstack([x["x"], x["d"] + (np.arange(4) == 0) * x["e"][:, 1:2]])
+    ref = torchspreg.PooledOLS(y, X, W)
+    m = torchspreg.PooledOLS(y, np.column_stack([np.ones(60), X]), W)
+    np.testing.assert_array_equal(m.betas, ref.betas)
+    assert "removed for being constant" in m.warning
+    # with a period of d constant as well, the columns can't be told apart
+    X = np.column_stack([np.ones(60), x["x"], x["d"]])
+    with pytest.raises(ValueError, match="wide x needs 4 columns per variable"):
+        torchspreg.PooledOLS(y, X, W)
+    with pytest.raises(ValueError, match="wide x needs 4 columns per variable"):
+        torchspreg.PooledOLS(y, x["x"][:, :3], W)
+
+
+@pytest.mark.parametrize("wide", [True, False])
+def test_regressor_constant_in_every_period_is_removed(wide):
+    y, x, W = _treated_panel()
+    x["d"] = np.full_like(y, 5.0)
+    if wide:
+        m = torchspreg.PooledOLS(y, np.hstack([*x.values()]), W, name_x=list(x))
+    else:
+        big = np.column_stack([v.ravel("F") for v in x.values()])
+        m = torchspreg.PooledOLS(y.reshape(-1, 1, order="F"), big, W, name_x=list(x))
+    assert m.name_x == ["CONSTANT", "x", "e"]
+    assert "removed for being constant" in m.warning
