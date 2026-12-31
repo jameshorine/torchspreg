@@ -125,7 +125,7 @@ Every estimator that spreg has is tested against it on libpysal example data
 matrix-free methods are checked against the exact ones within their error
 bounds, `RasterWeights` against libpysal, and each model at n = 10⁶ on CPU,
 MPS and CUDA (a T4, [#228](https://github.com/jameshorine/torchspreg/issues/228);
-MESS not yet on CUDA, `ML_LagPooled` not yet at this size). Where spreg has a known defect, torchspreg corrects it by default and
+MESS and `ML_LagPooled` not yet on CUDA). Where spreg has a known defect, torchspreg corrects it by default and
 reproduces spreg with `spreg_compat=True`.
 
 ## Scope
