@@ -1,0 +1,8 @@
+﻿torchspreg.ML\_LagPooled
+========================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: ML_LagPooled
+   :members:
+   :show-inheritance:

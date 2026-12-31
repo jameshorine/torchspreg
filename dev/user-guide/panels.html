@@ -14,14 +14,14 @@
         <link rel="prev" href="sur_lag.html">
       
       
-        <link rel="next" href="raster.html">
+        <link rel="next" href="spatial-did.html">
       
       
       <link rel="icon" href="">
     
     
       
-        <title>Spatial panels - torchspreg 0.2.1.dev36</title>
+        <title>Spatial panels - torchspreg 0.2.1.dev65</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.2.1.dev36" class="md-header__button md-logo" aria-label="torchspreg 0.2.1.dev36" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.2.1.dev65" class="md-header__button md-logo" aria-label="torchspreg 0.2.1.dev65" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.2.1.dev36
+            torchspreg 0.2.1.dev65
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.2.1.dev36" class="md-nav__button md-logo" aria-label="torchspreg 0.2.1.dev36" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.2.1.dev65" class="md-nav__button md-logo" aria-label="torchspreg 0.2.1.dev65" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.2.1.dev36
+    torchspreg 0.2.1.dev65
   </label>
   
     <div class="md-nav__source">
@@ -644,6 +644,30 @@
   
   
     <li class="md-nav__item">
+      <a href="mess.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Matrix exponential spatial specification</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="nslx.html" class="md-nav__link">
         
   
@@ -899,6 +923,16 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#pooled-spatial-lag" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Pooled spatial lag</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#random-effects-by-ml" class="md-nav__link">
     
     <span class="md-ellipsis">
@@ -942,6 +976,30 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="spatial-did.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Difference-<wbr>in-<wbr>differences with spatial spillovers</span>
+    
+  </span>
+  
+
+      </a>
     </li>
   
 
@@ -1294,6 +1352,16 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#pooled-spatial-lag" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Pooled spatial lag</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#random-effects-by-ml" class="md-nav__link">
     
     <span class="md-ellipsis">
@@ -1378,35 +1446,39 @@ blocks without forming the <a class="reference internal" href="../glossary.html#
 <td><p><code class="docutils literal notranslate"><span class="pre">spreg.PanelFE</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../generated/torchspreg.PanelRE.html#torchspreg.PanelRE" title="torchspreg.PanelRE (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">PanelRE</span></code></a></p></td>
-<td><p><a class="reference internal" href="../glossary.html#term-random-effects" title="random effects (glossary term)"><span class="xref std std-term">random effects</span></a> GLS <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../references.html#id40" title="P. A. V. B. Swamy and S. S. Arora. The exact finite sample properties of the estimators of coefficients in the error components regression models. Econometrica, 40(2):261–275, 1972. doi:10.2307/1909405.">Swamy and Arora, 1972</a>]</span> and the Hausman test <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../references.html#id22" title="Jerry A. Hausman. Specification tests in econometrics. Econometrica, 46(6):1251–1271, 1978. doi:10.2307/1913827.">Hausman, 1978</a>]</span></p></td>
+<td><p><a class="reference internal" href="../glossary.html#term-random-effects" title="random effects (glossary term)"><span class="xref std std-term">random effects</span></a> GLS <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../references.html#id45" title="P. A. V. B. Swamy and S. S. Arora. The exact finite sample properties of the estimators of coefficients in the error components regression models. Econometrica, 40(2):261–275, 1972. doi:10.2307/1909405.">Swamy and Arora, 1972</a>]</span> and the Hausman test <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../references.html#id26" title="Jerry A. Hausman. Specification tests in econometrics. Econometrica, 46(6):1251–1271, 1978. doi:10.2307/1913827.">Hausman, 1978</a>]</span></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">spreg.PanelRE</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/torchspreg.ML_LagFE.html#torchspreg.ML_LagFE" title="torchspreg.ML_LagFE (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">ML_LagFE</span></code></a></p></td>
-<td><p><a class="reference internal" href="../glossary.html#term-fixed-effects" title="fixed effects (glossary term)"><span class="xref std std-term">fixed-effects</span></a> <a class="reference internal" href="../glossary.html#term-spatial-lag-model" title="spatial lag model (glossary term)"><span class="xref std std-term">spatial lag</span></a> by <a class="reference internal" href="../glossary.html#term-maximum-likelihood" title="maximum likelihood (glossary term)"><span class="xref std std-term">ML</span></a> <span class="bibtex-citation" id="id3">[<a class="reference internal" href="../references.html#id17" title="J. Paul Elhorst. Specification and estimation of spatial panel data models. International Regional Science Review, 26(3):244–268, 2003. doi:10.1177/0160017603253791.">Elhorst, 2003</a>]</span></p></td>
+<td><p><a class="reference internal" href="../glossary.html#term-fixed-effects" title="fixed effects (glossary term)"><span class="xref std std-term">fixed-effects</span></a> <a class="reference internal" href="../glossary.html#term-spatial-lag-model" title="spatial lag model (glossary term)"><span class="xref std std-term">spatial lag</span></a> by <a class="reference internal" href="../glossary.html#term-maximum-likelihood" title="maximum likelihood (glossary term)"><span class="xref std std-term">ML</span></a> <span class="bibtex-citation" id="id3">[<a class="reference internal" href="../references.html#id21" title="J. Paul Elhorst. Specification and estimation of spatial panel data models. International Regional Science Review, 26(3):244–268, 2003. doi:10.1177/0160017603253791.">Elhorst, 2003</a>]</span></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">spreg.ML_LagFE</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../generated/torchspreg.ML_ErrorFE.html#torchspreg.ML_ErrorFE" title="torchspreg.ML_ErrorFE (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">ML_ErrorFE</span></code></a></p></td>
-<td><p>fixed-effects <a class="reference internal" href="../glossary.html#term-spatial-error-model" title="spatial error model (glossary term)"><span class="xref std std-term">spatial error</span></a> by ML <span class="bibtex-citation" id="id4">[<a class="reference internal" href="../references.html#id17" title="J. Paul Elhorst. Specification and estimation of spatial panel data models. International Regional Science Review, 26(3):244–268, 2003. doi:10.1177/0160017603253791.">Elhorst, 2003</a>]</span></p></td>
+<td><p>fixed-effects <a class="reference internal" href="../glossary.html#term-spatial-error-model" title="spatial error model (glossary term)"><span class="xref std std-term">spatial error</span></a> by ML <span class="bibtex-citation" id="id4">[<a class="reference internal" href="../references.html#id21" title="J. Paul Elhorst. Specification and estimation of spatial panel data models. International Regional Science Review, 26(3):244–268, 2003. doi:10.1177/0160017603253791.">Elhorst, 2003</a>]</span></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">spreg.ML_ErrorFE</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/torchspreg.ML_ErrorPooled.html#torchspreg.ML_ErrorPooled" title="torchspreg.ML_ErrorPooled (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">ML_ErrorPooled</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/torchspreg.ML_LagPooled.html#torchspreg.ML_LagPooled" title="torchspreg.ML_LagPooled (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">ML_LagPooled</span></code></a></p></td>
+<td><p>pooled spatial lag by ML <span class="bibtex-citation" id="id5">[<a class="reference internal" href="../references.html#id6" title="Luc Anselin, Julie Le Gallo, and Hubert Jayet. Spatial panel econometrics. In László Mátyás and Patrick Sevestre, editors, The Econometrics of Panel Data, pages 625–660. Springer, Berlin, 2008. doi:10.1007/978-3-540-75892-1_19.">Anselin <em>et al.</em>, 2008</a>]</span></p></td>
+<td><p>none</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/torchspreg.ML_ErrorPooled.html#torchspreg.ML_ErrorPooled" title="torchspreg.ML_ErrorPooled (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">ML_ErrorPooled</span></code></a></p></td>
 <td><p>pooled spatial error by ML</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">spreg.ML_ErrorPooled</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/torchspreg.ML_LagRE.html#torchspreg.ML_LagRE" title="torchspreg.ML_LagRE (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">ML_LagRE</span></code></a></p></td>
-<td><p>random-effects spatial lag by ML <span class="bibtex-citation" id="id5">[<a class="reference internal" href="../references.html#id17" title="J. Paul Elhorst. Specification and estimation of spatial panel data models. International Regional Science Review, 26(3):244–268, 2003. doi:10.1177/0160017603253791.">Elhorst, 2003</a>]</span></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/torchspreg.ML_LagRE.html#torchspreg.ML_LagRE" title="torchspreg.ML_LagRE (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">ML_LagRE</span></code></a></p></td>
+<td><p>random-effects spatial lag by ML <span class="bibtex-citation" id="id6">[<a class="reference internal" href="../references.html#id21" title="J. Paul Elhorst. Specification and estimation of spatial panel data models. International Regional Science Review, 26(3):244–268, 2003. doi:10.1177/0160017603253791.">Elhorst, 2003</a>]</span></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">spreg.ML_LagRE</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/torchspreg.ML_ErrorRE.html#torchspreg.ML_ErrorRE" title="torchspreg.ML_ErrorRE (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">ML_ErrorRE</span></code></a></p></td>
-<td><p>random-effects spatial error by ML <span class="bibtex-citation" id="id6">[<a class="reference internal" href="../references.html#id17" title="J. Paul Elhorst. Specification and estimation of spatial panel data models. International Regional Science Review, 26(3):244–268, 2003. doi:10.1177/0160017603253791.">Elhorst, 2003</a>]</span></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/torchspreg.ML_ErrorRE.html#torchspreg.ML_ErrorRE" title="torchspreg.ML_ErrorRE (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">ML_ErrorRE</span></code></a></p></td>
+<td><p>random-effects spatial error by ML <span class="bibtex-citation" id="id7">[<a class="reference internal" href="../references.html#id21" title="J. Paul Elhorst. Specification and estimation of spatial panel data models. International Regional Science Review, 26(3):244–268, 2003. doi:10.1177/0160017603253791.">Elhorst, 2003</a>]</span></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">spreg.ML_ErrorRE</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/torchspreg.GM_ErrorPooled.html#torchspreg.GM_ErrorPooled" title="torchspreg.GM_ErrorPooled (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">GM_ErrorPooled</span></code></a></p></td>
-<td><p>pooled spatial error by <a class="reference internal" href="../glossary.html#term-heteroskedasticity" title="heteroskedasticity (glossary term)"><span class="xref std std-term">heteroskedastic</span></a> <a class="reference internal" href="../glossary.html#term-GMM" title="GMM (glossary term)"><span class="xref std std-term">GM</span></a> <span class="bibtex-citation" id="id7">[<a class="reference internal" href="../references.html#id9" title="Irani Arraiz, David M. Drukker, Harry H. Kelejian, and Ingmar R. Prucha. A spatial Cliff-Ord-type model with heteroskedastic innovations: small and large sample results. Journal of Regional Science, 50(2):592–614, 2010. doi:10.1111/j.1467-9787.2009.00618.x.">Arraiz <em>et al.</em>, 2010</a>]</span></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/torchspreg.GM_ErrorPooled.html#torchspreg.GM_ErrorPooled" title="torchspreg.GM_ErrorPooled (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">GM_ErrorPooled</span></code></a></p></td>
+<td><p>pooled spatial error by <a class="reference internal" href="../glossary.html#term-heteroskedasticity" title="heteroskedasticity (glossary term)"><span class="xref std std-term">heteroskedastic</span></a> <a class="reference internal" href="../glossary.html#term-GMM" title="GMM (glossary term)"><span class="xref std std-term">GM</span></a> <span class="bibtex-citation" id="id8">[<a class="reference internal" href="../references.html#id10" title="Irani Arraiz, David M. Drukker, Harry H. Kelejian, and Ingmar R. Prucha. A spatial Cliff-Ord-type model with heteroskedastic innovations: small and large sample results. Journal of Regional Science, 50(2):592–614, 2010. doi:10.1111/j.1467-9787.2009.00618.x.">Arraiz <em>et al.</em>, 2010</a>]</span></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">spreg.GM_ErrorPooled</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/torchspreg.GM_ErrorRE.html#torchspreg.GM_ErrorRE" title="torchspreg.GM_ErrorRE (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">GM_ErrorRE</span></code></a></p></td>
-<td><p>random-effects spatial error by GM <span class="bibtex-citation" id="id8">[<a class="reference internal" href="../references.html#id24" title="Mudit Kapoor, Harry H. Kelejian, and Ingmar R. Prucha. Panel data models with spatially correlated error components. Journal of Econometrics, 140(1):97–130, 2007. doi:10.1016/j.jeconom.2006.09.004.">Kapoor <em>et al.</em>, 2007</a>]</span></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/torchspreg.GM_ErrorRE.html#torchspreg.GM_ErrorRE" title="torchspreg.GM_ErrorRE (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">GM_ErrorRE</span></code></a></p></td>
+<td><p>random-effects spatial error by GM <span class="bibtex-citation" id="id9">[<a class="reference internal" href="../references.html#id28" title="Mudit Kapoor, Harry H. Kelejian, and Ingmar R. Prucha. Panel data models with spatially correlated error components. Journal of Econometrics, 140(1):97–130, 2007. doi:10.1016/j.jeconom.2006.09.004.">Kapoor <em>et al.</em>, 2007</a>]</span></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">spreg.GM_ErrorRE</span></code></p></td>
 </tr>
 </tbody>
@@ -1668,7 +1740,7 @@ autocorrelation.</p>
 lags of <span class="math notranslate nohighlight">\(x\)</span> per period), as do the other two classes for <code class="docutils literal notranslate"><span class="pre">slx_lags</span></code>.</p>
 <h2 id="baltagi-song-koh-tests">Baltagi-Song-Koh tests<a class="headerlink" href="#baltagi-song-koh-tests" title="Link to this heading">¶</a></h2>
 <p><a class="reference internal" href="../generated/torchspreg.BSK_tests.html#torchspreg.BSK_tests" title="torchspreg.BSK_tests (Python function) — Baltagi, Song and Koh (2003) LM tests for random effects and spatial error correlation in a balanced panel (spreg.diagnostics_panel.BSK_tests)."><code class="xref py py-func docutils literal notranslate"><span class="pre">BSK_tests()</span></code></a> tests random effects and spatial error
-correlation <span class="bibtex-citation" id="id9">[<a class="reference internal" href="../references.html#id12" title="Badi H. Baltagi, Seuck Heun Song, and Won Koh. Testing panel data regression models with spatial error correlation. Journal of Econometrics, 117(1):123–150, 2003. doi:10.1016/S0304-4076(03)00120-9.">Baltagi <em>et al.</em>, 2003</a>]</span>. The facades run them as spreg does:</p>
+correlation <span class="bibtex-citation" id="id10">[<a class="reference internal" href="../references.html#id13" title="Badi H. Baltagi, Seuck Heun Song, and Won Koh. Testing panel data regression models with spatial error correlation. Journal of Econometrics, 117(1):123–150, 2003. doi:10.1016/S0304-4076(03)00120-9.">Baltagi <em>et al.</em>, 2003</a>]</span>. The facades run them as spreg does:</p>
 <table class="docutils data align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Test</p></th>
@@ -1779,7 +1851,7 @@ inverse of <span class="math notranslate nohighlight">\(B'B\)</span>. torchspreg
 <h2 id="spatial-panels-by-ml">Spatial panels by ML<a class="headerlink" href="#spatial-panels-by-ml" title="Link to this heading">¶</a></h2>
 <p><a class="reference internal" href="../generated/torchspreg.ML_LagFE.html#torchspreg.ML_LagFE" title="torchspreg.ML_LagFE (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">ML_LagFE</span></code></a> and <a class="reference internal" href="../generated/torchspreg.ML_ErrorFE.html#torchspreg.ML_ErrorFE" title="torchspreg.ML_ErrorFE (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">ML_ErrorFE</span></code></a> demean by
 unit and fit the spatial lag or error model on <span class="math notranslate nohighlight">\(I_T \otimes W\)</span>
-<span class="bibtex-citation" id="id10">[<a class="reference internal" href="../references.html#id18" title="J. Paul Elhorst. Spatial Econometrics: From Cross-Sectional Data to Spatial Panels. Springer, Berlin, 2014. doi:10.1007/978-3-642-40340-8.">Elhorst, 2014</a>]</span>, using
+<span class="bibtex-citation" id="id11">[<a class="reference internal" href="../references.html#id22" title="J. Paul Elhorst. Spatial Econometrics: From Cross-Sectional Data to Spatial Panels. Springer, Berlin, 2014. doi:10.1007/978-3-642-40340-8.">Elhorst, 2014</a>]</span>, using
 <span class="math notranslate nohighlight">\(\log|I_{NT} - \rho (I_T \otimes W)| = T \log|I_N - \rho W|\)</span> and traces <span class="math notranslate nohighlight">\(T\)</span>
 times those of <span class="math notranslate nohighlight">\(W\)</span>. Any <a class="reference internal" href="../glossary.html#term-log-determinant" title="log-determinant (glossary term)"><span class="xref std std-term">log-determinant</span></a> method works (spreg uses LU only).</p>
 <div class="cell docutils container">
@@ -1848,6 +1920,141 @@ Impacts computed using the 'simple' method.
 </tr>
 </tbody>
 </table>
+<h2 id="pooled-spatial-lag">Pooled spatial lag<a class="headerlink" href="#pooled-spatial-lag" title="Link to this heading">¶</a></h2>
+<p><a class="reference internal" href="../generated/torchspreg.ML_LagPooled.html#torchspreg.ML_LagPooled" title="torchspreg.ML_LagPooled (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">ML_LagPooled</span></code></a> fits one spatial lag model to all periods,
+with a common constant and no unit effects <span class="bibtex-citation" id="id12">[<a class="reference internal" href="../references.html#id6" title="Luc Anselin, Julie Le Gallo, and Hubert Jayet. Spatial panel econometrics. In László Mátyás and Patrick Sevestre, editors, The Econometrics of Panel Data, pages 625–660. Springer, Berlin, 2008. doi:10.1007/978-3-540-75892-1_19.">Anselin <em>et al.</em>, 2008</a>]</span>:</p>
+<div class="math notranslate nohighlight">
+\[y_t = \rho W y_t + X_t \beta + \varepsilon_t, \qquad t = 1, \dots, T.\]</div>
+<p>It is <a class="reference internal" href="../generated/torchspreg.ML_Lag.html#torchspreg.ML_Lag" title="torchspreg.ML_Lag (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">ML_Lag</span></code></a> with the weights <span class="math notranslate nohighlight">\(I_T \otimes W\)</span>.
+<a class="reference internal" href="../generated/torchspreg.panel_LMlag.html#torchspreg.panel_LMlag" title="torchspreg.panel_LMlag (Python function) — LM test for a spatial lag in a pooled panel (spreg.panel_LMlag)."><code class="xref py py-func docutils literal notranslate"><span class="pre">panel_LMlag()</span></code></a> tests <a class="reference internal" href="../generated/torchspreg.PooledOLS.html#torchspreg.PooledOLS" title="torchspreg.PooledOLS (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">PooledOLS</span></code></a> against it:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">stat</span><span class="p">,</span> <span class="n">p</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">panel_LMlag</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"LM lag = </span><span class="si">{</span><span class="n">stat</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> (p-value </span><span class="si">{</span><span class="n">p</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+<span class="n">pooled_lag</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">ML_LagPooled</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">name_ds</span><span class="o">=</span><span class="s2">"NCOVR east"</span><span class="p">,</span> <span class="n">name_w</span><span class="o">=</span><span class="s2">"queen"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pooled_lag</span><span class="o">.</span><span class="n">summary</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>LM lag = 351.2 (p-value 0.0000)
+REGRESSION RESULTS
+------------------
+
+SUMMARY OF OUTPUT: ML POOLED SPATIAL LAG MODEL (SAR)
+------------------------------------------------------------------------------------
+Data set            :  NCOVR east
+Weights matrix      :       queen
+Dependent Variable  :          HR                Number of Observations:        2367
+Mean dependent var  :      8.8420                Number of Variables   :           4
+S.D. dependent var  :      7.4372                Degrees of Freedom    :        2363
+Pseudo R-squared    :      0.4529
+Spatial Pseudo R-squared:  0.3658
+Log likelihood      :  -7431.4398
+Sigma-square ML     :     30.2922                Akaike info criterion :   14870.880
+S.E of regression   :      5.5038                Schwarz criterion     :   14893.957
+
+------------------------------------------------------------------------------------
+            Variable     Coefficient       Std.Error     z-Statistic     Probability
+------------------------------------------------------------------------------------
+            CONSTANT         4.24539         0.23358        18.17549         0.00000
+                  RD         3.65751         0.14517        25.19417         0.00000
+                  PS         1.29680         0.14076         9.21295         0.00000
+                W_HR         0.38053         0.02264        16.80579         0.00000
+------------------------------------------------------------------------------------
+Warning: Assuming panel is in wide format.
+y[:, 0] refers to T0, y[:, 1] refers to T1, etc.
+x[:, 0:T] refers to T periods of k1, x[:, T+1:2T] refers to k2, etc.
+
+SPATIAL LAG MODEL IMPACTS
+Impacts computed using the 'simple' method.
+            Variable         Direct        Indirect          Total
+                  RD         3.6575          2.2467          5.9042
+                  PS         1.2968          0.7966          2.0934
+================================ END OF REPORT =====================================
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>Differences between units that last over time and are missing from <span class="math notranslate nohighlight">\(X\)</span> stay in
+the error. They can bias <span class="math notranslate nohighlight">\(\beta\)</span> and <span class="math notranslate nohighlight">\(\rho\)</span>, and the standard errors are then
+wrong. In this simulated panel the unit effects are spatially smooth and
+correlated with <span class="math notranslate nohighlight">\(x\)</span>:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">raster</span> <span class="o">=</span> <span class="n">RasterWeights</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="mi">30</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">),</span> <span class="n">contiguity</span><span class="o">=</span><span class="s2">"queen"</span><span class="p">)</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">A</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">raster</span><span class="o">.</span><span class="n">n</span><span class="p">)</span> <span class="o">-</span> <span class="mf">0.4</span> <span class="o">*</span> <span class="n">raster</span><span class="o">.</span><span class="n">to_scipy</span><span class="p">()</span><span class="o">.</span><span class="n">toarray</span><span class="p">()</span>
+<span class="n">effect</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="n">raster</span><span class="o">.</span><span class="n">n</span><span class="p">))</span>
+<span class="n">x_sim</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="n">raster</span><span class="o">.</span><span class="n">n</span><span class="p">))</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">effect</span>
+<span class="n">y_sim</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">x_sim</span> <span class="o">+</span> <span class="n">effect</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="n">x_sim</span><span class="o">.</span><span class="n">shape</span><span class="p">))</span><span class="o">.</span><span class="n">T</span><span class="p">)</span>
+<span class="n">fits</span> <span class="o">=</span> <span class="p">[</span><span class="bp">cls</span><span class="p">(</span><span class="n">y_sim</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">x_sim</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">raster</span><span class="p">,</span> <span class="n">spat_impacts</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+        <span class="k">for</span> <span class="bp">cls</span> <span class="ow">in</span> <span class="p">(</span><span class="n">torchspreg</span><span class="o">.</span><span class="n">ML_LagPooled</span><span class="p">,</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">ML_LagFE</span><span class="p">)]</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+    <span class="p">{</span><span class="s2">"true"</span><span class="p">:</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">],</span> <span class="o">**</span><span class="p">{</span><span class="nb">type</span><span class="p">(</span><span class="n">m</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">betas</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">:,</span> <span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">fits</span><span class="p">}},</span>
+    <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"rho"</span><span class="p">]),</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>true</th>
+      <th>ML_LagPooled</th>
+      <th>ML_LagFE</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>x</th>
+      <td>2.000</td>
+      <td>2.377</td>
+      <td>1.994</td>
+    </tr>
+    <tr>
+      <th>rho</th>
+      <td>0.400</td>
+      <td>0.512</td>
+      <td>0.397</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<table class="docutils data align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Use</p></th>
+<th class="head"><p>When</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ML_LagFE</span></code></p></td>
+<td><p>the same units are observed in every period: the safer default</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ML_LagPooled</span></code></p></td>
+<td><p>the regressors account for the lasting differences between units, or as the model without unit effects to compare with <code class="docutils literal notranslate"><span class="pre">ML_LagFE</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>The robust test <a class="reference internal" href="../generated/torchspreg.panel_rLMlag.html#torchspreg.panel_rLMlag" title="torchspreg.panel_rLMlag (Python function) — Robust LM lag test in a pooled panel (spreg.panel_rLMlag)."><code class="xref py py-func docutils literal notranslate"><span class="pre">panel_rLMlag()</span></code></a> can mislead the choice between
+lag and error when units or periods differ strongly, or with spatial lags of
+<span class="math notranslate nohighlight">\(x\)</span> <span class="bibtex-citation" id="id13">[<a class="reference internal" href="../references.html#id39" title="Giovanni Millo. Empirical behaviour of Anselin et al.'s locally robust LM tests for spatial dependence in a panel data setting. Regional Science and Urban Economics, 112:104106, 2025. doi:10.1016/j.regsciurbeco.2025.104106.">Millo, 2025</a>]</span>.</p>
 <h2 id="random-effects-by-ml">Random effects by ML<a class="headerlink" href="#random-effects-by-ml" title="Link to this heading">¶</a></h2>
 <p><a class="reference internal" href="../generated/torchspreg.ML_LagRE.html#torchspreg.ML_LagRE" title="torchspreg.ML_LagRE (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">ML_LagRE</span></code></a> alternates searches over <span class="math notranslate nohighlight">\(\rho\)</span> and the
 quasi-demeaning weight <span class="math notranslate nohighlight">\(\phi\)</span>, as spreg, on <span class="math notranslate nohighlight">\((k+2) \times (k+2)\)</span> Gram
@@ -1867,14 +2074,14 @@ matrices. <a class="reference internal" href="../generated/torchspreg.ML_ErrorRE
 <td><p>spreg’s joint L-BFGS-B</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;cheb&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;mc&quot;</span></code></p></td>
-<td><p>Lanczos quadrature on <span class="math notranslate nohighlight">\(BB'\)</span> <span class="bibtex-citation" id="id11">[<a class="reference internal" href="../references.html#id41" title="Shashanka Ubaru, Jie Chen, and Yousef Saad. Fast estimation of $tr(f(a))$ via stochastic Lanczos quadrature. SIAM Journal on Matrix Analysis and Applications, 38(4):1075–1099, 2017. doi:10.1137/16M1104974.">Ubaru <em>et al.</em>, 2017</a>]</span></p></td>
+<td><p>Lanczos quadrature on <span class="math notranslate nohighlight">\(BB'\)</span> <span class="bibtex-citation" id="id14">[<a class="reference internal" href="../references.html#id46" title="Shashanka Ubaru, Jie Chen, and Yousef Saad. Fast estimation of $tr(f(a))$ via stochastic Lanczos quadrature. SIAM Journal on Matrix Analysis and Applications, 38(4):1075–1099, 2017. doi:10.1137/16M1104974.">Ubaru <em>et al.</em>, 2017</a>]</span></p></td>
 <td><p><span class="math notranslate nohighlight">\(\phi\)</span> <a class="reference internal" href="../glossary.html#term-concentrated-likelihood" title="concentrated likelihood (glossary term)"><span class="xref std std-term">profiled out</span></a>, bounded search on <span class="math notranslate nohighlight">\(\lambda\)</span></p></td>
 </tr>
 </tbody>
 </table>
 <p>spreg forms <span class="math notranslate nohighlight">\(W\)</span> densely with Cholesky factors and inverses of size <span class="math notranslate nohighlight">\(N\)</span>.
 <code class="xref py py-func docutils literal notranslate"><span class="pre">panel_Hausman()</span></code> tests random against fixed effects
-<span class="bibtex-citation" id="id12">[<a class="reference internal" href="../references.html#id18" title="J. Paul Elhorst. Spatial Econometrics: From Cross-Sectional Data to Spatial Panels. Springer, Berlin, 2014. doi:10.1007/978-3-642-40340-8.">Elhorst, 2014</a>]</span>:</p>
+<span class="bibtex-citation" id="id15">[<a class="reference internal" href="../references.html#id22" title="J. Paul Elhorst. Spatial Econometrics: From Cross-Sectional Data to Spatial Panels. Springer, Berlin, 2014. doi:10.1007/978-3-642-40340-8.">Elhorst, 2014</a>]</span>:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">re_lag</span> <span class="o">=</span> <span class="n">torchspreg</span><span class="o">.</span><span class="n">ML_LagRE</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">spat_impacts</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
@@ -2038,9 +2245,9 @@ spreg’s <code class="docutils literal notranslate"><span class="pre">Panel_RE_
 reports those of its likelihood.</p>
 <h2 id="spatial-error-panels-by-gm">Spatial error panels by GM<a class="headerlink" href="#spatial-error-panels-by-gm" title="Link to this heading">¶</a></h2>
 <p><a class="reference internal" href="../generated/torchspreg.GM_ErrorPooled.html#torchspreg.GM_ErrorPooled" title="torchspreg.GM_ErrorPooled (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">GM_ErrorPooled</span></code></a> runs the heteroskedastic GM estimator of
-<a class="reference internal" href="../generated/torchspreg.GM_Error_Het.html#torchspreg.GM_Error_Het" title="torchspreg.GM_Error_Het (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">GM_Error_Het</span></code></a> on the stacked panel <span class="bibtex-citation" id="id13">[<a class="reference internal" href="../references.html#id9" title="Irani Arraiz, David M. Drukker, Harry H. Kelejian, and Ingmar R. Prucha. A spatial Cliff-Ord-type model with heteroskedastic innovations: small and large sample results. Journal of Regional Science, 50(2):592–614, 2010. doi:10.1111/j.1467-9787.2009.00618.x.">Arraiz <em>et al.</em>, 2010</a>]</span>.
+<a class="reference internal" href="../generated/torchspreg.GM_Error_Het.html#torchspreg.GM_Error_Het" title="torchspreg.GM_Error_Het (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">GM_Error_Het</span></code></a> on the stacked panel <span class="bibtex-citation" id="id16">[<a class="reference internal" href="../references.html#id10" title="Irani Arraiz, David M. Drukker, Harry H. Kelejian, and Ingmar R. Prucha. A spatial Cliff-Ord-type model with heteroskedastic innovations: small and large sample results. Journal of Regional Science, 50(2):592–614, 2010. doi:10.1111/j.1467-9787.2009.00618.x.">Arraiz <em>et al.</em>, 2010</a>]</span>.
 <a class="reference internal" href="../generated/torchspreg.GM_ErrorRE.html#torchspreg.GM_ErrorRE" title="torchspreg.GM_ErrorRE (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">GM_ErrorRE</span></code></a> estimates <span class="math notranslate nohighlight">\(\lambda\)</span>, <span class="math notranslate nohighlight">\(\sigma^2_v\)</span> and
-<span class="math notranslate nohighlight">\(\sigma^2_1\)</span> from the moments of <span class="bibtex-citation" id="id14">Kapoor <em>et al.</em> [<a class="reference internal" href="../references.html#id24" title="Mudit Kapoor, Harry H. Kelejian, and Ingmar R. Prucha. Panel data models with spatially correlated error components. Journal of Econometrics, 140(1):97–130, 2007. doi:10.1016/j.jeconom.2006.09.004.">2007</a>]</span>, then fits GLS on the
+<span class="math notranslate nohighlight">\(\sigma^2_1\)</span> from the moments of <span class="bibtex-citation" id="id17">Kapoor <em>et al.</em> [<a class="reference internal" href="../references.html#id28" title="Mudit Kapoor, Harry H. Kelejian, and Ingmar R. Prucha. Panel data models with spatially correlated error components. Journal of Econometrics, 140(1):97–130, 2007. doi:10.1016/j.jeconom.2006.09.004.">2007</a>]</span>, then fits GLS on the
 filtered data. Neither forms <span class="math notranslate nohighlight">\(I_T \otimes W\)</span>; spreg builds it as an
 <span class="math notranslate nohighlight">\(NT \times NT\)</span> sparse matrix.</p>
 <div class="cell docutils container">
@@ -2194,7 +2401,7 @@ observations), with a time-varying regressor correlated with the unit effects
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 2,500,000 in 1.1 s
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 2,500,000 in 1.3 s
 </code></pre></div>
 </div>
 <div class="output text_html"><div>
@@ -2308,7 +2515,7 @@ observations), with a time-varying regressor correlated with the unit effects
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 2,500,000 in 7.3 s
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>n = 2,500,000 in 8.6 s
 </code></pre></div>
 </div>
 <div class="output text_html"><div>
@@ -2407,13 +2614,13 @@ observations), with a time-varying regressor correlated with the unit effects
         
         
           
-          <a href="raster.html" class="md-footer__link md-footer__link--next" aria-label="Next: Raster scale">
+          <a href="spatial-did.html" class="md-footer__link md-footer__link--next" aria-label="Next: Difference-in-differences with spatial spillovers">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Raster scale
+                Difference-in-differences with spatial spillovers
               </div>
             </div>
             <div class="md-footer__button md-icon">

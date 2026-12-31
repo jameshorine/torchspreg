@@ -17,7 +17,7 @@
     
     
       
-        <title>torchspreg.panel_ml - torchspreg 0.2.1.dev36</title>
+        <title>torchspreg.panel_ml - torchspreg 0.2.1.dev65</title>
       
     
     
@@ -77,7 +77,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../../index.html" title="torchspreg 0.2.1.dev36" class="md-header__button md-logo" aria-label="torchspreg 0.2.1.dev36" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.2.1.dev65" class="md-header__button md-logo" aria-label="torchspreg 0.2.1.dev65" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -90,7 +90,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.2.1.dev36
+            torchspreg 0.2.1.dev65
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -290,12 +290,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../../index.html" title="torchspreg 0.2.1.dev36" class="md-nav__button md-logo" aria-label="torchspreg 0.2.1.dev36" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.2.1.dev65" class="md-nav__button md-logo" aria-label="torchspreg 0.2.1.dev65" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.2.1.dev36
+    torchspreg 0.2.1.dev65
   </label>
   
     <div class="md-nav__source">
@@ -763,7 +763,8 @@
 
 <span class="sd">Fixed-effects spatial lag and error models (:class:`ML_LagFE`,</span>
 <span class="sd">:class:`ML_ErrorFE`) and the pooled spatial error model</span>
-<span class="sd">(:class:`ML_ErrorPooled`), as ``spreg.panel``; the deprecated</span>
+<span class="sd">(:class:`ML_ErrorPooled`), as ``spreg.panel``, and the pooled spatial lag</span>
+<span class="sd">model (:class:`ML_LagPooled`), which spreg lacks; the deprecated</span>
 <span class="sd">``spreg.panel_fe`` classes are :class:`Panel_FE_Lag` and</span>
 <span class="sd">:class:`Panel_FE_Error`.</span>
 
@@ -839,6 +840,7 @@
     <span class="s2">"ML_ErrorFE"</span><span class="p">,</span>
     <span class="s2">"ML_ErrorPooled"</span><span class="p">,</span>
     <span class="s2">"ML_LagFE"</span><span class="p">,</span>
+    <span class="s2">"ML_LagPooled"</span><span class="p">,</span>
     <span class="s2">"PanelLogDet"</span><span class="p">,</span>
     <span class="s2">"PanelSpatialError"</span><span class="p">,</span>
     <span class="s2">"PanelSpatialLag"</span><span class="p">,</span>
@@ -1457,6 +1459,141 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">mean_mu_i</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mu_i</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_fe_top</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_summarize</span><span class="p">(</span><span class="n">vm</span><span class="o">=</span><span class="n">vm</span><span class="p">,</span> <span class="n">other_end</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">latex</span><span class="o">=</span><span class="n">latex</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="ML_LagPooled">
+<a class="viewcode-back" href="../../generated/torchspreg.ML_LagPooled.html#torchspreg.ML_LagPooled">[docs]</a>
+<span class="nd">@attributes</span><span class="p">(</span>
+    <span class="p">(</span>
+        <span class="s2">"device dtype epsilon k mean_y method n name_ds name_w name_x name_y "</span>
+        <span class="s2">"other_top output sig2n sig2n_k slx_lags slx_vars std_y t title utu warning "</span>
+        <span class="s2">"x y"</span>
+    <span class="p">),</span>
+<span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ML_LagPooled</span><span class="p">(</span><span class="n">_PanelMLFacade</span><span class="p">):</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""Pooled spatial lag panel model by ML, with spreg's interface.</span>
+
+<span class="sd">    :math:`y_t = \rho W y_t + X_t\beta + \varepsilon_t` with one constant for</span>
+<span class="sd">    all units and periods: the ``T`` periods are stacked and</span>
+<span class="sd">    :class:`PanelSpatialLag` is fitted on :math:`I_T \otimes W` (Anselin, Le</span>
+<span class="sd">    Gallo and Jayet 2008). It is :class:`~torchspreg.ML_Lag` with the weights</span>
+<span class="sd">    :math:`I_T \otimes W`. spreg has no pooled lag class: arguments,</span>
+<span class="sd">    attributes and summary follow :class:`ML_LagFE`.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    y, x, w, slx_lags, slx_vars, time_effects, epsilon</span>
+<span class="sd">        As :class:`ML_LagFE` (a constant is added).</span>
+<span class="sd">    spat_impacts, vm, name_y, name_x, name_w, name_ds, latex</span>
+<span class="sd">        As :class:`ML_LagFE`.</span>
+<span class="sd">    method : {"lu", "full", "ord", "cheb", "mc"}</span>
+<span class="sd">        Cross-sectional log-determinant method, multiplied by ``T``.</span>
+<span class="sd">    device, dtype, vm_traces, impacts_kw, **logdet_kw</span>
+<span class="sd">        As :class:`ML_LagFE`.</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    betas : ndarray, shape (k + 1, 1)</span>
+<span class="sd">        Coefficients (constant first), rho last.</span>
+<span class="sd">    rho : float</span>
+<span class="sd">    u, predy, predy_e, e_pred : ndarray, shape (N T, 1)</span>
+<span class="sd">        Residuals, predicted values, reduced-form predictions and their errors.</span>
+<span class="sd">    sig2 : ndarray, shape (1, 1)</span>
+<span class="sd">        ``u'u / (N T)``.</span>
+<span class="sd">    vm, vm1, varb : ndarray</span>
+<span class="sd">        Covariance of ``betas``, with sigma^2, and the inverse information</span>
+<span class="sd">        block of ``(beta, rho)``.</span>
+<span class="sd">    logll, aic, schwarz, pr2, pr2_e, std_err, z_stat</span>
+<span class="sd">        Fit statistics, as :class:`~torchspreg.ML_Lag`.</span>
+<span class="sd">    sp_multipliers, impacts : dict</span>
+<span class="sd">        Spatial multipliers and :class:`~torchspreg.impacts.Impacts` by</span>
+<span class="sd">        method. Only when ``spat_impacts`` is not None.</span>
+<span class="sd">    summary : str</span>
+<span class="sd">    torch_fit : MLFit</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    The model has no unit effects. Differences between units that last over</span>
+<span class="sd">    time and are missing from ``x`` end up in the error: they can bias</span>
+<span class="sd">    :math:`\beta` and :math:`\rho`, and the standard errors, which assume</span>
+<span class="sd">    independent errors, are then wrong. :class:`ML_LagFE` allows for them.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import numpy as np, scipy.sparse as sp</span>
+<span class="sd">    &gt;&gt;&gt; N, T = 200, 4</span>
+<span class="sd">    &gt;&gt;&gt; W = sp.diags_array([np.ones(N - 1), np.ones(N - 1)], offsets=[-1, 1])</span>
+<span class="sd">    &gt;&gt;&gt; W = sp.csr_array(W / W.sum(1)[:, None])</span>
+<span class="sd">    &gt;&gt;&gt; rng = np.random.default_rng(0)</span>
+<span class="sd">    &gt;&gt;&gt; x = rng.normal(size=(N * T, 1))</span>
+<span class="sd">    &gt;&gt;&gt; e = 1.0 + 2.0 * x + rng.normal(scale=0.5, size=(N * T, 1))</span>
+<span class="sd">    &gt;&gt;&gt; A = np.eye(N) - 0.5 * W</span>
+<span class="sd">    &gt;&gt;&gt; y = np.vstack([np.linalg.solve(A, e[t * N:(t + 1) * N]) for t in range(T)])</span>
+<span class="sd">    &gt;&gt;&gt; m = ML_LagPooled(y, x, W, spat_impacts=None)</span>
+<span class="sd">    &gt;&gt;&gt; np.round(m.betas.ravel(), 1)</span>
+<span class="sd">    array([1. , 2. , 0.5])</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">y</span><span class="p">,</span>
+        <span class="n">x</span><span class="p">,</span>
+        <span class="n">w</span><span class="p">,</span>
+        <span class="n">slx_lags</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+        <span class="n">slx_vars</span><span class="o">=</span><span class="s2">"all"</span><span class="p">,</span>
+        <span class="n">time_effects</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">epsilon</span><span class="o">=</span><span class="mf">0.0000001</span><span class="p">,</span>
+        <span class="n">spat_impacts</span><span class="o">=</span><span class="s2">"simple"</span><span class="p">,</span>
+        <span class="n">vm</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">name_y</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">name_x</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">name_w</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">name_ds</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">latex</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">method</span><span class="o">=</span><span class="s2">"lu"</span><span class="p">,</span>
+        <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">dtype</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">vm_traces</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">,</span>
+        <span class="n">impacts_kw</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="o">**</span><span class="n">logdet_kw</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">method</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">check_method</span><span class="p">(</span><span class="n">method</span><span class="p">)</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_prepare</span><span class="p">(</span>
+            <span class="n">y</span><span class="p">,</span>
+            <span class="n">x</span><span class="p">,</span>
+            <span class="n">w</span><span class="p">,</span>
+            <span class="n">title</span><span class="o">=</span><span class="s2">"ML POOLED SPATIAL LAG MODEL (SAR)"</span><span class="p">,</span>
+            <span class="n">add_constant</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">name_y</span><span class="o">=</span><span class="n">name_y</span><span class="p">,</span>
+            <span class="n">name_x</span><span class="o">=</span><span class="n">name_x</span><span class="p">,</span>
+            <span class="n">slx_lags</span><span class="o">=</span><span class="n">slx_lags</span><span class="p">,</span>
+            <span class="n">slx_vars</span><span class="o">=</span><span class="n">slx_vars</span><span class="p">,</span>
+            <span class="n">time_effects</span><span class="o">=</span><span class="n">time_effects</span><span class="p">,</span>
+            <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">,</span>
+            <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">time_effects</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">title</span> <span class="o">+=</span> <span class="s2">" WITH TIME EFFECTS"</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="n">PanelSpatialLag</span><span class="p">(</span>
+            <span class="n">data</span><span class="o">.</span><span class="n">op</span><span class="p">,</span>
+            <span class="n">method</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">method</span><span class="o">.</span><span class="n">lower</span><span class="p">(),</span>
+            <span class="n">epsilon</span><span class="o">=</span><span class="n">epsilon</span><span class="p">,</span>
+            <span class="n">vm_traces</span><span class="o">=</span><span class="n">vm_traces</span><span class="p">,</span>
+            <span class="o">**</span><span class="n">logdet_kw</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">epsilon</span> <span class="o">=</span> <span class="n">epsilon</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_set_lag</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">Y</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">X</span><span class="p">),</span> <span class="n">data</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">y</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">x</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_names</span><span class="p">(</span><span class="n">name_ds</span><span class="p">,</span> <span class="n">name_w</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">name_x</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">C</span><span class="o">.</span><span class="n">USER</span><span class="o">.</span><span class="n">set_name_yend_sp</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">name_y</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_ml_criteria</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_set_output</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">name_x</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_var_types</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">constant</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"rho"</span><span class="p">])</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">other_top</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_spatial_pr2</span><span class="p">()</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ml_top</span><span class="p">()</span>
+        <span class="n">kw</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"logdet"</span><span class="p">:</span> <span class="n">model</span><span class="o">.</span><span class="n">cross_logdet</span><span class="p">,</span> <span class="o">**</span><span class="p">(</span><span class="n">impacts_kw</span> <span class="ow">or</span> <span class="p">{})}</span>
+        <span class="n">other_end</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_impacts</span><span class="p">(</span>
+            <span class="n">spat_impacts</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">op</span><span class="o">.</span><span class="n">op</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">slx_lags</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">slx_vars</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_summarize</span><span class="p">(</span><span class="n">vm</span><span class="o">=</span><span class="n">vm</span><span class="p">,</span> <span class="n">other_end</span><span class="o">=</span><span class="n">other_end</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">,</span> <span class="n">latex</span><span class="o">=</span><span class="n">latex</span><span class="p">)</span></div>
 
 
 

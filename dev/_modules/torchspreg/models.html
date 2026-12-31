@@ -17,7 +17,7 @@
     
     
       
-        <title>torchspreg.models - torchspreg 0.2.1.dev36</title>
+        <title>torchspreg.models - torchspreg 0.2.1.dev65</title>
       
     
     
@@ -77,7 +77,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../../index.html" title="torchspreg 0.2.1.dev36" class="md-header__button md-logo" aria-label="torchspreg 0.2.1.dev36" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.2.1.dev65" class="md-header__button md-logo" aria-label="torchspreg 0.2.1.dev65" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -90,7 +90,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.2.1.dev36
+            torchspreg 0.2.1.dev65
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -290,12 +290,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../../index.html" title="torchspreg 0.2.1.dev36" class="md-nav__button md-logo" aria-label="torchspreg 0.2.1.dev36" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.2.1.dev65" class="md-nav__button md-logo" aria-label="torchspreg 0.2.1.dev65" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.2.1.dev36
+    torchspreg 0.2.1.dev65
   </label>
   
     <div class="md-nav__source">
@@ -825,11 +825,12 @@
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
 <span class="sd">    model : str</span>
-<span class="sd">        ``"lag"`` or ``"error"``.</span>
+<span class="sd">        ``"lag"``, ``"error"`` or ``"mess"``.</span>
 <span class="sd">    betas : ndarray, shape (k + 1, 1)</span>
 <span class="sd">        Regression coefficients followed by the spatial parameter.</span>
 <span class="sd">    spatial : float</span>
-<span class="sd">        :math:`\hat\rho` (lag) or :math:`\hat\lambda` (error).</span>
+<span class="sd">        :math:`\hat\rho` (lag), :math:`\hat\lambda` (error) or</span>
+<span class="sd">        :math:`\hat\alpha` (MESS).</span>
 <span class="sd">    sig2 : float</span>
 <span class="sd">        ML residual variance.</span>
 <span class="sd">    logll : float</span>
@@ -841,13 +842,13 @@
 <span class="sd">    vm : ndarray</span>
 <span class="sd">        Variance-covariance matrix of ``betas``.</span>
 <span class="sd">    vm1 : ndarray</span>
-<span class="sd">        Variance-covariance matrix including ``sigma^2`` (lag: (k+2, k+2);</span>
+<span class="sd">        Variance-covariance matrix including ``sigma^2`` (lag, MESS: (k+2, k+2);</span>
 <span class="sd">        error: the 2 x 2 block of (lambda, sigma^2), as in ``spreg``).</span>
 <span class="sd">    traces : Traces</span>
 <span class="sd">        Traces used in the information matrix.</span>
 <span class="sd">    extra : dict</span>
-<span class="sd">        Model-specific arrays: ``predy_e`` and ``e_pred`` (lag), ``e_filtered``</span>
-<span class="sd">        (error).</span>
+<span class="sd">        Model-specific arrays: ``predy_e`` and ``e_pred`` (lag, MESS),</span>
+<span class="sd">        ``e_filtered`` (error).</span>
 <span class="sd">    method : str</span>
 <span class="sd">        Log-determinant method.</span>
 <span class="sd">    n : int</span>

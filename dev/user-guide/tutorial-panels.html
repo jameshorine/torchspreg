@@ -21,7 +21,7 @@
     
     
       
-        <title>Tutorial: spatial panels, county homicide 1960-90 - torchspreg 0.2.1.dev36</title>
+        <title>Tutorial: spatial panels, county homicide 1960-90 - torchspreg 0.2.1.dev65</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.2.1.dev36" class="md-header__button md-logo" aria-label="torchspreg 0.2.1.dev36" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.2.1.dev65" class="md-header__button md-logo" aria-label="torchspreg 0.2.1.dev65" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.2.1.dev36
+            torchspreg 0.2.1.dev65
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.2.1.dev36" class="md-nav__button md-logo" aria-label="torchspreg 0.2.1.dev36" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.2.1.dev65" class="md-nav__button md-logo" aria-label="torchspreg 0.2.1.dev65" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.2.1.dev36
+    torchspreg 0.2.1.dev65
   </label>
   
     <div class="md-nav__source">
@@ -1191,10 +1191,10 @@ tutorial answers both with four decades of county homicide rates:</p>
 </tr>
 </tbody>
 </table>
-<p>Every fit is checked against spreg at the end. Neither package has a pooled
-spatial lag model.</p>
+<p>Every fit is checked against spreg at the end. The pooled spatial lag model,
+<a class="reference internal" href="../generated/torchspreg.ML_LagPooled.html#torchspreg.ML_LagPooled" title="torchspreg.ML_LagPooled (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">ML_LagPooled</span></code></a>, is not in spreg; see <a class="reference internal" href="panels.html"><span class="doc">Spatial panels</span></a>.</p>
 <h2 id="data">Data<a class="headerlink" href="#data" title="Link to this heading">¶</a></h2>
-<p>NCOVR’s <code class="docutils literal notranslate"><span class="pre">NAT.shp</span></code> <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../references.html#id11" title="Robert D. Baller, Luc Anselin, Steven F. Messner, Glenn Deane, and Darnell F. Hawkins. Structural covariates of U.S. county homicide rates: incorporating spatial effects. Criminology, 39(3):561–588, 2001. doi:10.1111/j.1745-9125.2001.tb00933.x.">Baller <em>et al.</em>, 2001</a>]</span> holds the 3,085 counties of the
+<p>NCOVR’s <code class="docutils literal notranslate"><span class="pre">NAT.shp</span></code> <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../references.html#id12" title="Robert D. Baller, Luc Anselin, Steven F. Messner, Glenn Deane, and Darnell F. Hawkins. Structural covariates of U.S. county homicide rates: incorporating spatial effects. Criminology, 39(3):561–588, 2001. doi:10.1111/j.1745-9125.2001.tb00933.x.">Baller <em>et al.</em>, 2001</a>]</span> holds the 3,085 counties of the
 contiguous US, with each variable measured in four decades (suffixes <code class="docutils literal notranslate"><span class="pre">60</span></code>,
 <code class="docutils literal notranslate"><span class="pre">70</span></code>, <code class="docutils literal notranslate"><span class="pre">80</span></code>, <code class="docutils literal notranslate"><span class="pre">90</span></code>). <code class="docutils literal notranslate"><span class="pre">libpysal.examples.load_example</span></code> downloads it on first use:</p>
 <div class="cell docutils container">
@@ -1281,11 +1281,11 @@ every decade, and every model and the spreg reference share it.</p>
 <td><p>rate</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">RD</span></code></p></td>
-<td><p>resource deprivation: principal component of % black, log median family income, Gini of family income, % female-headed families, % families in poverty <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../references.html#id30" title="Kenneth C. Land, Patricia L. McCall, and Lawrence E. Cohen. Structural covariates of homicide rates: are there any invariances across time and social space? American Journal of Sociology, 95(4):922–963, 1990. doi:10.1086/229381.">Land <em>et al.</em>, 1990</a>]</span></p></td>
+<td><p>resource deprivation: principal component of % black, log median family income, Gini of family income, % female-headed families, % families in poverty <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../references.html#id34" title="Kenneth C. Land, Patricia L. McCall, and Lawrence E. Cohen. Structural covariates of homicide rates: are there any invariances across time and social space? American Journal of Sociology, 95(4):922–963, 1990. doi:10.1086/229381.">Land <em>et al.</em>, 1990</a>]</span></p></td>
 <td><p>index, standardized within each decade</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">PS</span></code></p></td>
-<td><p>population structure: principal component of log population and log population density <span class="bibtex-citation" id="id3">[<a class="reference internal" href="../references.html#id30" title="Kenneth C. Land, Patricia L. McCall, and Lawrence E. Cohen. Structural covariates of homicide rates: are there any invariances across time and social space? American Journal of Sociology, 95(4):922–963, 1990. doi:10.1086/229381.">Land <em>et al.</em>, 1990</a>]</span></p></td>
+<td><p>population structure: principal component of log population and log population density <span class="bibtex-citation" id="id3">[<a class="reference internal" href="../references.html#id34" title="Kenneth C. Land, Patricia L. McCall, and Lawrence E. Cohen. Structural covariates of homicide rates: are there any invariances across time and social space? American Journal of Sociology, 95(4):922–963, 1990. doi:10.1086/229381.">Land <em>et al.</em>, 1990</a>]</span></p></td>
 <td><p>index, standardized within each decade</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">UE</span></code></p></td>
@@ -1732,7 +1732,7 @@ LM Joint (LMJ)                   2      1734.0556        0.00000
 </div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">time_2</span></code> to <code class="docutils literal notranslate"><span class="pre">time_4</span></code> are the decade effects (1970-90 against 1960).</p>
-<p>The Baltagi-Song-Koh tests <span class="bibtex-citation" id="id4">[<a class="reference internal" href="../references.html#id12" title="Badi H. Baltagi, Seuck Heun Song, and Won Koh. Testing panel data regression models with spatial error correlation. Journal of Econometrics, 117(1):123–150, 2003. doi:10.1016/S0304-4076(03)00120-9.">Baltagi <em>et al.</em>, 2003</a>]</span> ask whether the pooled
+<p>The Baltagi-Song-Koh tests <span class="bibtex-citation" id="id4">[<a class="reference internal" href="../references.html#id13" title="Badi H. Baltagi, Seuck Heun Song, and Won Koh. Testing panel data regression models with spatial error correlation. Journal of Econometrics, 117(1):123–150, 2003. doi:10.1016/S0304-4076(03)00120-9.">Baltagi <em>et al.</em>, 2003</a>]</span> ask whether the pooled
 residuals hide county effects (random effects), spatial error correlation, or
 both. The conditional tests allow for the other effect:</p>
 <div class="cell docutils container">
@@ -1814,7 +1814,7 @@ misspecified.</p>
 <p>Fixed effects (FE) give each county its own intercept and use only changes
 within counties. Random effects (RE) treat the county intercepts as draws
 uncorrelated with the regressors and use both kinds of variation
-<span class="bibtex-citation" id="id5">[<a class="reference internal" href="../references.html#id17" title="J. Paul Elhorst. Specification and estimation of spatial panel data models. International Regional Science Review, 26(3):244–268, 2003. doi:10.1177/0160017603253791.">Elhorst, 2003</a>, <a class="reference internal" href="../references.html#id18" title="J. Paul Elhorst. Spatial Econometrics: From Cross-Sectional Data to Spatial Panels. Springer, Berlin, 2014. doi:10.1007/978-3-642-40340-8.">Elhorst, 2014</a>]</span>. Both come with a spatial lag
+<span class="bibtex-citation" id="id5">[<a class="reference internal" href="../references.html#id21" title="J. Paul Elhorst. Specification and estimation of spatial panel data models. International Regional Science Review, 26(3):244–268, 2003. doi:10.1177/0160017603253791.">Elhorst, 2003</a>, <a class="reference internal" href="../references.html#id22" title="J. Paul Elhorst. Spatial Econometrics: From Cross-Sectional Data to Spatial Panels. Springer, Berlin, 2014. doi:10.1007/978-3-642-40340-8.">Elhorst, 2014</a>]</span>. Both come with a spatial lag
 (<span class="math notranslate nohighlight">\(\rho W y\)</span>) or a spatial error (<span class="math notranslate nohighlight">\(\lambda W u\)</span>):</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -1870,7 +1870,7 @@ x[:, 0:T] refers to T periods of k1, x[:, T+1:2T] refers to k2, etc.
 </div>
 </div>
 </div>
-<p>The GM models <span class="bibtex-citation" id="id6">[<a class="reference internal" href="../references.html#id9" title="Irani Arraiz, David M. Drukker, Harry H. Kelejian, and Ingmar R. Prucha. A spatial Cliff-Ord-type model with heteroskedastic innovations: small and large sample results. Journal of Regional Science, 50(2):592–614, 2010. doi:10.1111/j.1467-9787.2009.00618.x.">Arraiz <em>et al.</em>, 2010</a>, <a class="reference internal" href="../references.html#id24" title="Mudit Kapoor, Harry H. Kelejian, and Ingmar R. Prucha. Panel data models with spatially correlated error components. Journal of Econometrics, 140(1):97–130, 2007. doi:10.1016/j.jeconom.2006.09.004.">Kapoor <em>et al.</em>, 2007</a>]</span> estimate <span class="math notranslate nohighlight">\(\lambda\)</span> from moment
+<p>The GM models <span class="bibtex-citation" id="id6">[<a class="reference internal" href="../references.html#id10" title="Irani Arraiz, David M. Drukker, Harry H. Kelejian, and Ingmar R. Prucha. A spatial Cliff-Ord-type model with heteroskedastic innovations: small and large sample results. Journal of Regional Science, 50(2):592–614, 2010. doi:10.1111/j.1467-9787.2009.00618.x.">Arraiz <em>et al.</em>, 2010</a>, <a class="reference internal" href="../references.html#id28" title="Mudit Kapoor, Harry H. Kelejian, and Ingmar R. Prucha. Panel data models with spatially correlated error components. Journal of Econometrics, 140(1):97–130, 2007. doi:10.1016/j.jeconom.2006.09.004.">Kapoor <em>et al.</em>, 2007</a>]</span> estimate <span class="math notranslate nohighlight">\(\lambda\)</span> from moment
 conditions instead of the likelihood, so they have no log-likelihood.</p>
 <h2 id="pooled-vs-fixed-vs-random-effects">Pooled vs fixed vs random effects<a class="headerlink" href="#pooled-vs-fixed-vs-random-effects" title="Link to this heading">¶</a></h2>
 <p>Coefficients (<a class="reference internal" href="../glossary.html#term-standard-error" title="standard error (glossary term)"><span class="xref std std-term">standard errors</span></a>) of the five regressors and the spatial
@@ -2117,7 +2117,7 @@ persistent county effects that cluster in space.</p></li>
 <li><p><strong>GM and ML give similar coefficients.</strong> GM’s <span class="math notranslate nohighlight">\(\lambda\)</span> is higher in the
 pooled model and slightly lower in the RE model.</p></li>
 </ul>
-<p>The spatial Hausman test <span class="bibtex-citation" id="id7">[<a class="reference internal" href="../references.html#id18" title="J. Paul Elhorst. Spatial Econometrics: From Cross-Sectional Data to Spatial Panels. Springer, Berlin, 2014. doi:10.1007/978-3-642-40340-8.">Elhorst, 2014</a>, <a class="reference internal" href="../references.html#id22" title="Jerry A. Hausman. Specification tests in econometrics. Econometrica, 46(6):1251–1271, 1978. doi:10.2307/1913827.">Hausman, 1978</a>]</span> asks whether the
+<p>The spatial Hausman test <span class="bibtex-citation" id="id7">[<a class="reference internal" href="../references.html#id22" title="J. Paul Elhorst. Spatial Econometrics: From Cross-Sectional Data to Spatial Panels. Springer, Berlin, 2014. doi:10.1007/978-3-642-40340-8.">Elhorst, 2014</a>, <a class="reference internal" href="../references.html#id26" title="Jerry A. Hausman. Specification tests in econometrics. Econometrica, 46(6):1251–1271, 1978. doi:10.2307/1913827.">Hausman, 1978</a>]</span> asks whether the
 county effects are uncorrelated with the regressors, as RE assumes:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -2268,7 +2268,7 @@ have the same number of parameters:</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>torchspreg, all models and the BSK tests: 12.9 s
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>torchspreg, all models and the BSK tests: 16.6 s
 </code></pre></div>
 </div>
 <div class="output text_html"><div>
@@ -2299,39 +2299,39 @@ have the same number of parameters:</p>
   <tbody>
     <tr>
       <th>PooledOLS</th>
-      <td>0.013</td>
+      <td>0.018</td>
     </tr>
     <tr>
       <th>BSK_tests</th>
-      <td>1.162</td>
+      <td>1.480</td>
     </tr>
     <tr>
       <th>ML_ErrorPooled</th>
-      <td>1.164</td>
+      <td>1.495</td>
     </tr>
     <tr>
       <th>GM_ErrorPooled</th>
-      <td>1.080</td>
+      <td>1.411</td>
     </tr>
     <tr>
       <th>ML_LagFE</th>
-      <td>1.153</td>
+      <td>1.497</td>
     </tr>
     <tr>
       <th>ML_ErrorFE</th>
-      <td>1.140</td>
+      <td>1.467</td>
     </tr>
     <tr>
       <th>ML_LagRE</th>
-      <td>1.675</td>
+      <td>2.181</td>
     </tr>
     <tr>
       <th>ML_ErrorRE</th>
-      <td>5.457</td>
+      <td>7.035</td>
     </tr>
     <tr>
       <th>GM_ErrorRE</th>
-      <td>0.016</td>
+      <td>0.022</td>
     </tr>
   </tbody>
 </table>
@@ -2498,7 +2498,7 @@ estimates recorded by <code class="docutils literal notranslate"><span class="pr
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>spreg, 6 models: 14.7 s
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>spreg, 6 models: 18.4 s
 </code></pre></div>
 </div>
 </div>

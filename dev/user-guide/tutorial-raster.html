@@ -21,7 +21,7 @@
     
     
       
-        <title>Tutorial: a raster from 10³ to 10⁷ cells - torchspreg 0.2.1.dev36</title>
+        <title>Tutorial: a raster from 10³ to 10⁷ cells - torchspreg 0.2.1.dev65</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.2.1.dev36" class="md-header__button md-logo" aria-label="torchspreg 0.2.1.dev36" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.2.1.dev65" class="md-header__button md-logo" aria-label="torchspreg 0.2.1.dev65" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.2.1.dev36
+            torchspreg 0.2.1.dev65
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.2.1.dev36" class="md-nav__button md-logo" aria-label="torchspreg 0.2.1.dev36" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.2.1.dev65" class="md-nav__button md-logo" aria-label="torchspreg 0.2.1.dev65" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.2.1.dev36
+    torchspreg 0.2.1.dev65
   </label>
   
     <div class="md-nav__source">
@@ -1885,11 +1885,11 @@ cheb, mc: estimates within 0.25 s.e. of spreg LU: True
     <tr>
       <th>ord</th>
       <th>ord</th>
-      <td>4.9e-13</td>
-      <td>1.6e-12</td>
+      <td>3.2e-13</td>
+      <td>1.0e-12</td>
       <td>6.3e-10</td>
-      <td>6.3e-16</td>
-      <td>4.0e-11</td>
+      <td>4.7e-16</td>
+      <td>2.6e-11</td>
     </tr>
     <tr>
       <th>lu</th>
@@ -1976,7 +1976,7 @@ cheb, mc: estimates within 0.25 s.e. of spreg LU: True
 at 10⁵ cells the page checks a tighter 0.05.</p></li>
 </ul>
 <p>spreg’s <code class="docutils literal notranslate"><span class="pre">ord</span></code> takes the eigenvalues from the symmetric matrix similar to
-<span class="math notranslate nohighlight">\(W\)</span> <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../references.html#id36" title="Keith Ord. Estimation methods for models of spatial interaction. Journal of the American Statistical Association, 70:120–126, 1975. doi:10.1080/01621459.1975.10480272.">Ord, 1975</a>]</span>, and keeps that matrix for the standard errors. The
+<span class="math notranslate nohighlight">\(W\)</span> <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../references.html#id41" title="Keith Ord. Estimation methods for models of spatial interaction. Journal of the American Statistical Association, 70:120–126, 1975. doi:10.1080/01621459.1975.10480272.">Ord, 1975</a>]</span>, and keeps that matrix for the standard errors. The
 trace <span class="math notranslate nohighlight">\(\operatorname{tr}(M^\top M)\)</span>, <span class="math notranslate nohighlight">\(M = W(I - \rho W)^{-1}\)</span>, changes
 under similarity, so its standard errors differ from its own <code class="docutils literal notranslate"><span class="pre">full</span></code> and
 <code class="docutils literal notranslate"><span class="pre">LU</span></code>. torchspreg’s <code class="docutils literal notranslate"><span class="pre">ord</span></code> keeps spreg’s choice:</p>
@@ -2013,7 +2013,7 @@ error: spreg s.e. of the spatial parameter, ord 0.02918, LU 0.02892 (+0.87%)
 <td><p>a few thousand cells</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ord</span></code></p></td>
-<td><p>eigenvalues of <span class="math notranslate nohighlight">\(W\)</span>, once <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../references.html#id36" title="Keith Ord. Estimation methods for models of spatial interaction. Journal of the American Statistical Association, 70:120–126, 1975. doi:10.1080/01621459.1975.10480272.">Ord, 1975</a>]</span></p></td>
+<td><p>eigenvalues of <span class="math notranslate nohighlight">\(W\)</span>, once <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../references.html#id41" title="Keith Ord. Estimation methods for models of spatial interaction. Journal of the American Statistical Association, 70:120–126, 1975. doi:10.1080/01621459.1975.10480272.">Ord, 1975</a>]</span></p></td>
 <td><p><span class="math notranslate nohighlight">\(8n^2\)</span> bytes</p></td>
 <td><p>a few thousand cells</p></td>
 </tr>
@@ -2023,19 +2023,19 @@ error: spreg s.e. of the spatial parameter, ord 0.02918, LU 0.02892 (+0.87%)
 <td><p>about 10⁵ cells</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cheb</span></code></p></td>
-<td><p>Chebyshev series in traces of <span class="math notranslate nohighlight">\(W\)</span> <span class="bibtex-citation" id="id3">[<a class="reference internal" href="../references.html#id39" title="R. Kelley Pace and James P. LeSage. Chebyshev approximation of log-determinants of spatial weight matrices. Computational Statistics &amp; Data Analysis, 45:179–196, 2004. doi:10.1016/S0167-9473(02)00321-3.">Pace and LeSage, 2004</a>]</span></p></td>
+<td><p>Chebyshev series in traces of <span class="math notranslate nohighlight">\(W\)</span> <span class="bibtex-citation" id="id3">[<a class="reference internal" href="../references.html#id44" title="R. Kelley Pace and James P. LeSage. Chebyshev approximation of log-determinants of spatial weight matrices. Computational Statistics &amp; Data Analysis, 45:179–196, 2004. doi:10.1016/S0167-9473(02)00321-3.">Pace and LeSage, 2004</a>]</span></p></td>
 <td><p>linear in <span class="math notranslate nohighlight">\(n\)</span></p></td>
 <td><p>any size; needs a symmetric pattern, as rook and queen are</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mc</span></code></p></td>
-<td><p>Taylor series in traces of <span class="math notranslate nohighlight">\(W\)</span> <span class="bibtex-citation" id="id4">[<a class="reference internal" href="../references.html#id13" title="Ronald Paul Barry and R. Kelley Pace. Monte Carlo estimates of the log determinant of large sparse matrices. Linear Algebra and its Applications, 289:41–54, 1999. doi:10.1016/S0024-3795(97)10009-X.">Barry and Pace, 1999</a>]</span></p></td>
+<td><p>Taylor series in traces of <span class="math notranslate nohighlight">\(W\)</span> <span class="bibtex-citation" id="id4">[<a class="reference internal" href="../references.html#id14" title="Ronald Paul Barry and R. Kelley Pace. Monte Carlo estimates of the log determinant of large sparse matrices. Linear Algebra and its Applications, 289:41–54, 1999. doi:10.1016/S0024-3795(97)10009-X.">Barry and Pace, 1999</a>]</span></p></td>
 <td><p>linear in <span class="math notranslate nohighlight">\(n\)</span></p></td>
 <td><p>any size; any row-standardized <span class="math notranslate nohighlight">\(W\)</span></p></td>
 </tr>
 </tbody>
 </table>
 <p><code class="docutils literal notranslate"><span class="pre">cheb</span></code> and <code class="docutils literal notranslate"><span class="pre">mc</span></code> estimate the traces from random <a class="reference internal" href="../glossary.html#term-probe" title="probe (glossary term)"><span class="xref std std-term">probes</span></a>
-<span class="bibtex-citation" id="id5">[<a class="reference internal" href="../references.html#id23" title="M. F. Hutchinson. A stochastic estimator of the trace of the influence matrix for Laplacian smoothing splines. Communications in Statistics - Simulation and Computation, 19:433–450, 1990. doi:10.1080/03610919008812866.">Hutchinson, 1990</a>]</span>, once per fit, on the fit’s device. At 10⁵ cells
+<span class="bibtex-citation" id="id5">[<a class="reference internal" href="../references.html#id27" title="M. F. Hutchinson. A stochastic estimator of the trace of the influence matrix for Laplacian smoothing splines. Communications in Statistics - Simulation and Computation, 19:433–450, 1990. doi:10.1080/03610919008812866.">Hutchinson, 1990</a>]</span>, once per fit, on the fit’s device. At 10⁵ cells
 the dense methods would need</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -2363,7 +2363,7 @@ from its neighbours:</p>
 </div>
 <p>A unit change in <code class="docutils literal notranslate"><span class="pre">x1</span></code> in cell <span class="math notranslate nohighlight">\(i\)</span> changes <span class="math notranslate nohighlight">\(y_i\)</span> by
 <span class="math notranslate nohighlight">\(\beta_1 [(I - \rho W)^{-1}]_{ii}\)</span>, the cell’s <strong>direct impact</strong>
-<span class="bibtex-citation" id="id6">[<a class="reference internal" href="../references.html#id32" title="James LeSage and R. Kelley Pace. Introduction to Spatial Econometrics. Chapman &amp; Hall/CRC, 2009. doi:10.1201/9781420064254.">LeSage and Pace, 2009</a>]</span>. <code class="docutils literal notranslate"><span class="pre">i_multipliers</span></code> gets that diagonal without the
+<span class="bibtex-citation" id="id6">[<a class="reference internal" href="../references.html#id36" title="James LeSage and R. Kelley Pace. Introduction to Spatial Econometrics. Chapman &amp; Hall/CRC, 2009. doi:10.1201/9781420064254.">LeSage and Pace, 2009</a>]</span>. <code class="docutils literal notranslate"><span class="pre">i_multipliers</span></code> gets that diagonal without the
 inverse, by probing: solves with vectors whose nonzero cells are more than
 <code class="docutils literal notranslate"><span class="pre">distance</span></code> links apart. On the small grid, distance 8 matches the exact
 diagonal:</p>

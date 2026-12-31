@@ -33,6 +33,7 @@ Spatial panel models by ML (:mod:`torchspreg.panel_ml`, ``spreg.panel`` and
 
    ML_LagFE
    ML_ErrorFE
+   ML_LagPooled
    ML_ErrorPooled
    Panel_FE_Lag
    Panel_FE_Error

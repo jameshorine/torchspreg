@@ -21,7 +21,7 @@
     
     
       
-        <title>Tutorial: the spatial likelihood as a PyTorch loss - torchspreg 0.2.1.dev36</title>
+        <title>Tutorial: the spatial likelihood as a PyTorch loss - torchspreg 0.2.1.dev65</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.2.1.dev36" class="md-header__button md-logo" aria-label="torchspreg 0.2.1.dev36" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.2.1.dev65" class="md-header__button md-logo" aria-label="torchspreg 0.2.1.dev65" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.2.1.dev36
+            torchspreg 0.2.1.dev65
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.2.1.dev36" class="md-nav__button md-logo" aria-label="torchspreg 0.2.1.dev36" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.2.1.dev65" class="md-nav__button md-logo" aria-label="torchspreg 0.2.1.dev65" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.2.1.dev36
+    torchspreg 0.2.1.dev65
   </label>
   
     <div class="md-nav__source">
@@ -1393,7 +1393,7 @@ Substituting it into the likelihood <a class="reference internal" href="../gloss
 <div class="math notranslate nohighlight">
 \[\ell(\rho, f) = \tfrac{n}{2}\left[\log 2\pi + \log\left(\tfrac{1}{n}\lVert y - \rho W y - f(X)\rVert^2\right) + 1\right] - \log\lvert I - \rho W\rvert .\]</div>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">method=&quot;ord&quot;</span></code> computes the eigenvalues of <span class="math notranslate nohighlight">\(W\)</span> once <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../references.html#id36" title="Keith Ord. Estimation methods for models of spatial interaction. Journal of the American Statistical Association, 70:120–126, 1975. doi:10.1080/01621459.1975.10480272.">Ord, 1975</a>]</span>;
+<li><p><code class="docutils literal notranslate"><span class="pre">method=&quot;ord&quot;</span></code> computes the eigenvalues of <span class="math notranslate nohighlight">\(W\)</span> once <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../references.html#id41" title="Keith Ord. Estimation methods for models of spatial interaction. Journal of the American Statistical Association, 70:120–126, 1975. doi:10.1080/01621459.1975.10480272.">Ord, 1975</a>]</span>;
 the <a class="reference internal" href="../glossary.html#term-log-determinant" title="log-determinant (glossary term)"><span class="xref std std-term">log-determinant</span></a> is then exact and cheap at every step.
 <code class="docutils literal notranslate"><span class="pre">method=&quot;cheb&quot;</span></code> is the <a class="reference internal" href="../glossary.html#term-matrix-free" title="matrix-free (glossary term)"><span class="xref std std-term">matrix-free</span></a> choice for large <span class="math notranslate nohighlight">\(n\)</span> (<a class="reference internal" href="raster.html"><span class="doc">Raster scale</span></a>).</p></li>
 <li><p><span class="math notranslate nohighlight">\(\rho\)</span> must stay where <span class="math notranslate nohighlight">\(I - \rho W\)</span> is invertible. For a <a class="reference internal" href="../glossary.html#term-row-standardized" title="row-standardized (glossary term)"><span class="xref std std-term">row-standardized</span></a>
@@ -2300,7 +2300,7 @@ than those of MLP + <span class="math notranslate nohighlight">\(\rho\)</span> (
 <h3 id="id4">Data<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">NAT.shp</span></code> (in <code class="docutils literal notranslate"><span class="pre">libpysal.examples</span></code>) holds the National Consortium on Violence
 Research (NCOVR) county data for the contiguous US, from the homicide atlas
-behind <span class="bibtex-citation" id="id5">Baller <em>et al.</em> [<a class="reference internal" href="../references.html#id11" title="Robert D. Baller, Luc Anselin, Steven F. Messner, Glenn Deane, and Darnell F. Hawkins. Structural covariates of U.S. county homicide rates: incorporating spatial effects. Criminology, 39(3):561–588, 2001. doi:10.1111/j.1745-9125.2001.tb00933.x.">2001</a>]</span>. Specification as in <a class="reference internal" href="tutorial.html"><span class="doc">Tutorial: county homicide rates</span></a>, for all
+behind <span class="bibtex-citation" id="id5">Baller <em>et al.</em> [<a class="reference internal" href="../references.html#id12" title="Robert D. Baller, Luc Anselin, Steven F. Messner, Glenn Deane, and Darnell F. Hawkins. Structural covariates of U.S. county homicide rates: incorporating spatial effects. Criminology, 39(3):561–588, 2001. doi:10.1111/j.1745-9125.2001.tb00933.x.">2001</a>]</span>. Specification as in <a class="reference internal" href="tutorial.html"><span class="doc">Tutorial: county homicide rates</span></a>, for all
 counties:</p>
 <table class="docutils data align-default">
 <thead>
@@ -2926,43 +2926,43 @@ Actions runner), not on the machine of the device results below:</p>
       <th>1. linear, simulated</th>
       <td>900</td>
       <td>600</td>
-      <td>0.23</td>
-      <td>0.38</td>
+      <td>0.30</td>
+      <td>0.50</td>
     </tr>
     <tr>
       <th>2. MLP + rho, simulated</th>
       <td>1,600</td>
       <td>1,500</td>
-      <td>1.81</td>
-      <td>1.20</td>
+      <td>2.40</td>
+      <td>1.60</td>
     </tr>
     <tr>
       <th>2. MLP, no rho, simulated</th>
       <td>1,600</td>
       <td>1,500</td>
-      <td>1.71</td>
-      <td>1.14</td>
+      <td>2.24</td>
+      <td>1.49</td>
     </tr>
     <tr>
       <th>3. linear, NCOVR</th>
       <td>3,085</td>
       <td>1,000</td>
-      <td>0.37</td>
-      <td>0.37</td>
+      <td>0.53</td>
+      <td>0.53</td>
     </tr>
     <tr>
       <th>3. linear error, NCOVR</th>
       <td>3,085</td>
       <td>1,000</td>
-      <td>0.42</td>
-      <td>0.42</td>
+      <td>0.56</td>
+      <td>0.56</td>
     </tr>
     <tr>
       <th>3. MLP + rho, NCOVR</th>
       <td>3,085</td>
       <td>800</td>
-      <td>0.59</td>
-      <td>0.74</td>
+      <td>0.67</td>
+      <td>0.84</td>
     </tr>
   </tbody>
 </table>

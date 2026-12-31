@@ -1,0 +1,6 @@
+﻿torchspreg.mess\_impacts
+========================
+
+.. currentmodule:: torchspreg
+
+.. autofunction:: mess_impacts

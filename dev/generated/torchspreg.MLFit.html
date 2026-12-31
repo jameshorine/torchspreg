@@ -14,14 +14,14 @@
         <link rel="prev" href="torchspreg.SpatialError.html">
       
       
-        <link rel="next" href="../api/spatial-weights.html">
+        <link rel="next" href="../api/mess.html">
       
       
       <link rel="icon" href="">
     
     
       
-        <title>torchspreg.MLFit - torchspreg 0.2.1.dev36</title>
+        <title>torchspreg.MLFit - torchspreg 0.2.1.dev65</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.2.1.dev36" class="md-header__button md-logo" aria-label="torchspreg 0.2.1.dev36" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.2.1.dev65" class="md-header__button md-logo" aria-label="torchspreg 0.2.1.dev65" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.2.1.dev36
+            torchspreg 0.2.1.dev65
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.2.1.dev36" class="md-nav__button md-logo" aria-label="torchspreg 0.2.1.dev36" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.2.1.dev65" class="md-nav__button md-logo" aria-label="torchspreg 0.2.1.dev65" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.2.1.dev36
+    torchspreg 0.2.1.dev65
   </label>
   
     <div class="md-nav__source">
@@ -1025,7 +1025,7 @@
       <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
     
     <span class="md-ellipsis">
-      <span title="torchspreg.MLFit.model (Python attribute) — &#34;lag&#34; or &#34;error&#34;."><span>model</span></span>
+      <span title="torchspreg.MLFit.model (Python attribute) — &#34;lag&#34;, &#34;error&#34; or &#34;mess&#34;."><span>model</span></span>
     </span>
   </a>
   
@@ -1081,7 +1081,7 @@
       <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
     
     <span class="md-ellipsis">
-      <span title="torchspreg.MLFit.spatial (Python attribute) — \hat\rho (lag) or \hat\lambda (error)."><span>spatial</span></span>
+      <span title="torchspreg.MLFit.spatial (Python attribute) — \hat\rho (lag), \hat\lambda (error) or \hat\alpha (MESS)."><span>spatial</span></span>
     </span>
   </a>
   
@@ -1249,7 +1249,7 @@
       <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
     
     <span class="md-ellipsis">
-      <span title="torchspreg.MLFit.vm1 (Python attribute) — Variance-covariance matrix including sigma^2 (lag: (k+2, k+2); error: the 2 x 2 block of (lambda, sigma^2), as in spreg)."><span>vm1</span></span>
+      <span title="torchspreg.MLFit.vm1 (Python attribute) — Variance-covariance matrix including sigma^2 (lag, MESS: (k+2, k+2); error: the 2 x 2 block of (lambda, sigma^2), as in spreg)."><span>vm1</span></span>
     </span>
   </a>
   
@@ -1305,7 +1305,7 @@
       <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
     
     <span class="md-ellipsis">
-      <span title="torchspreg.MLFit.extra (Python attribute) — Model-specific arrays: predy_e and e_pred (lag), e_filtered (error)."><span>extra</span></span>
+      <span title="torchspreg.MLFit.extra (Python attribute) — Model-specific arrays: predy_e and e_pred (lag, MESS), e_filtered (error)."><span>extra</span></span>
     </span>
   </a>
   
@@ -1470,6 +1470,30 @@
       
     </li>
   
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/mess.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Matrix exponential spatial specification</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
   
 
               
@@ -1965,7 +1989,7 @@
       <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
     
     <span class="md-ellipsis">
-      <span title="torchspreg.MLFit.model (Python attribute) — &#34;lag&#34; or &#34;error&#34;."><span>model</span></span>
+      <span title="torchspreg.MLFit.model (Python attribute) — &#34;lag&#34;, &#34;error&#34; or &#34;mess&#34;."><span>model</span></span>
     </span>
   </a>
   
@@ -2021,7 +2045,7 @@
       <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
     
     <span class="md-ellipsis">
-      <span title="torchspreg.MLFit.spatial (Python attribute) — \hat\rho (lag) or \hat\lambda (error)."><span>spatial</span></span>
+      <span title="torchspreg.MLFit.spatial (Python attribute) — \hat\rho (lag), \hat\lambda (error) or \hat\alpha (MESS)."><span>spatial</span></span>
     </span>
   </a>
   
@@ -2189,7 +2213,7 @@
       <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
     
     <span class="md-ellipsis">
-      <span title="torchspreg.MLFit.vm1 (Python attribute) — Variance-covariance matrix including sigma^2 (lag: (k+2, k+2); error: the 2 x 2 block of (lambda, sigma^2), as in spreg)."><span>vm1</span></span>
+      <span title="torchspreg.MLFit.vm1 (Python attribute) — Variance-covariance matrix including sigma^2 (lag, MESS: (k+2, k+2); error: the 2 x 2 block of (lambda, sigma^2), as in spreg)."><span>vm1</span></span>
     </span>
   </a>
   
@@ -2245,7 +2269,7 @@
       <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
     
     <span class="md-ellipsis">
-      <span title="torchspreg.MLFit.extra (Python attribute) — Model-specific arrays: predy_e and e_pred (lag), e_filtered (error)."><span>extra</span></span>
+      <span title="torchspreg.MLFit.extra (Python attribute) — Model-specific arrays: predy_e and e_pred (lag, MESS), e_filtered (error)."><span>extra</span></span>
     </span>
   </a>
   
@@ -2424,7 +2448,7 @@
 <dl class="py attribute objdesc">
 <dt class="sig sig-object highlight py" id="torchspreg.MLFit.model">
 <span class="sig-name descname"><span class="pre">model</span></span><a class="headerlink" href="#torchspreg.MLFit.model" title="Link to this definition">¶</a></dt>
-<dd><p><code class="docutils literal notranslate"><span class="pre">&quot;lag&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;error&quot;</span></code>.</p>
+<dd><p><code class="docutils literal notranslate"><span class="pre">&quot;lag&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;error&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;mess&quot;</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd" id="torchspreg.MLFit.model-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.MLFit.model-type" title="Permalink to this headline">¶</a></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
@@ -2446,7 +2470,8 @@
 <dl class="py attribute objdesc">
 <dt class="sig sig-object highlight py" id="torchspreg.MLFit.spatial">
 <span class="sig-name descname"><span class="pre">spatial</span></span><a class="headerlink" href="#torchspreg.MLFit.spatial" title="Link to this definition">¶</a></dt>
-<dd><p><span class="math notranslate nohighlight">\(\hat\rho\)</span> (lag) or <span class="math notranslate nohighlight">\(\hat\lambda\)</span> (error).</p>
+<dd><p><span class="math notranslate nohighlight">\(\hat\rho\)</span> (lag), <span class="math notranslate nohighlight">\(\hat\lambda\)</span> (error) or
+<span class="math notranslate nohighlight">\(\hat\alpha\)</span> (MESS).</p>
 <dl class="field-list simple">
 <dt class="field-odd" id="torchspreg.MLFit.spatial-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.MLFit.spatial-type" title="Permalink to this headline">¶</a></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
@@ -2512,7 +2537,7 @@
 <dl class="py attribute objdesc">
 <dt class="sig sig-object highlight py" id="torchspreg.MLFit.vm1">
 <span class="sig-name descname"><span class="pre">vm1</span></span><a class="headerlink" href="#torchspreg.MLFit.vm1" title="Link to this definition">¶</a></dt>
-<dd><p>Variance-covariance matrix including <code class="docutils literal notranslate"><span class="pre">sigma^2</span></code> (lag: (k+2, k+2);
+<dd><p>Variance-covariance matrix including <code class="docutils literal notranslate"><span class="pre">sigma^2</span></code> (lag, MESS: (k+2, k+2);
 error: the 2 x 2 block of (lambda, sigma^2), as in <code class="docutils literal notranslate"><span class="pre">spreg</span></code>).</p>
 <dl class="field-list simple">
 <dt class="field-odd" id="torchspreg.MLFit.vm1-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.MLFit.vm1-type" title="Permalink to this headline">¶</a></dt>
@@ -2535,8 +2560,8 @@ error: the 2 x 2 block of (lambda, sigma^2), as in <code class="docutils literal
 <dl class="py attribute objdesc">
 <dt class="sig sig-object highlight py" id="torchspreg.MLFit.extra">
 <span class="sig-name descname"><span class="pre">extra</span></span><a class="headerlink" href="#torchspreg.MLFit.extra" title="Link to this definition">¶</a></dt>
-<dd><p>Model-specific arrays: <code class="docutils literal notranslate"><span class="pre">predy_e</span></code> and <code class="docutils literal notranslate"><span class="pre">e_pred</span></code> (lag), <code class="docutils literal notranslate"><span class="pre">e_filtered</span></code>
-(error).</p>
+<dd><p>Model-specific arrays: <code class="docutils literal notranslate"><span class="pre">predy_e</span></code> and <code class="docutils literal notranslate"><span class="pre">e_pred</span></code> (lag, MESS),
+<code class="docutils literal notranslate"><span class="pre">e_filtered</span></code> (error).</p>
 <dl class="field-list simple">
 <dt class="field-odd" id="torchspreg.MLFit.extra-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.MLFit.extra-type" title="Permalink to this headline">¶</a></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a></p>
@@ -2649,13 +2674,13 @@ error: the 2 x 2 block of (lambda, sigma^2), as in <code class="docutils literal
         
         
           
-          <a href="../api/spatial-weights.html" class="md-footer__link md-footer__link--next" aria-label="Next: Spatial weights">
+          <a href="../api/mess.html" class="md-footer__link md-footer__link--next" aria-label="Next: Matrix exponential spatial specification">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Spatial weights
+                Matrix exponential spatial specification
               </div>
             </div>
             <div class="md-footer__button md-icon">
