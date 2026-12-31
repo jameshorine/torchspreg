@@ -6,7 +6,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24958459.svg)](https://doi.org/10.5281/zenodo.24958459)
 [![SPEC 0 — Minimum Supported Dependencies](https://img.shields.io/badge/SPEC-0-green?labelColor=%23004811&color=%235CA038)](https://scientific-python.org/specs/spec-0000/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
-[![Open in Colab: CUDA validation](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jameshorine/torchspreg/blob/dev/notebooks/colab_cuda_validation.ipynb)
+[![Open in Colab: quick start](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jameshorine/torchspreg/blob/main/notebooks/quickstart.ipynb)
 
 **Matrix-free, differentiable spatial econometrics in PyTorch.**
 
@@ -37,7 +37,7 @@ pip install torchspreg
 
 ## Quick start
 
-A drop-in for spreg:
+[Run it in Colab](https://colab.research.google.com/github/jameshorine/torchspreg/blob/main/notebooks/quickstart.ipynb), or here. A drop-in for spreg:
 
 ```python
 import geopandas as gpd, libpysal, torchspreg
@@ -116,6 +116,8 @@ torchspreg give the same estimates.
 
 ¹ Data: Pace (1999). Model: equation (8) of Pace & Barry (1997), with their
 4-nearest-neighbour weights.
+
+On a Colab GPU: [checks and preliminary fit times](https://colab.research.google.com/github/jameshorine/torchspreg/blob/main/notebooks/colab_engine_cuda.ipynb).
 
 ## Validation
 
