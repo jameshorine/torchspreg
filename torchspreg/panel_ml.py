@@ -2,7 +2,8 @@ r"""Spatial panel models by maximum likelihood (Elhorst 2003, 2014).
 
 Fixed-effects spatial lag and error models (:class:`ML_LagFE`,
 :class:`ML_ErrorFE`) and the pooled spatial error model
-(:class:`ML_ErrorPooled`), as ``spreg.panel``; the deprecated
+(:class:`ML_ErrorPooled`), as ``spreg.panel``, and the pooled spatial lag
+model (:class:`ML_LagPooled`), which spreg lacks; the deprecated
 ``spreg.panel_fe`` classes are :class:`Panel_FE_Lag` and
 :class:`Panel_FE_Error`.
 
@@ -78,6 +79,7 @@ __all__ = [
     "ML_ErrorFE",
     "ML_ErrorPooled",
     "ML_LagFE",
+    "ML_LagPooled",
     "PanelLogDet",
     "PanelSpatialError",
     "PanelSpatialLag",
@@ -679,6 +681,138 @@ class ML_ErrorFE(_PanelMLFacade):
         self.mean_mu_i = self.mu_i.mean()
         self._fe_top()
         self._summarize(vm=vm, other_end=False, latex=latex)
+
+
+@attributes(
+    (
+        "device dtype epsilon k mean_y method n name_ds name_w name_x name_y "
+        "other_top output sig2n sig2n_k slx_lags slx_vars std_y t title utu warning "
+        "x y"
+    ),
+)
+class ML_LagPooled(_PanelMLFacade):
+    r"""Pooled spatial lag panel model by ML, with spreg's interface.
+
+    :math:`y_t = \rho W y_t + X_t\beta + \varepsilon_t` with one constant for
+    all units and periods: the ``T`` periods are stacked and
+    :class:`PanelSpatialLag` is fitted on :math:`I_T \otimes W` (Anselin, Le
+    Gallo and Jayet 2008). It is :class:`~torchspreg.ML_Lag` with the weights
+    :math:`I_T \otimes W`. spreg has no pooled lag class: arguments,
+    attributes and summary follow :class:`ML_LagFE`.
+
+    Parameters
+    ----------
+    y, x, w, slx_lags, slx_vars, time_effects, epsilon
+        As :class:`ML_LagFE` (a constant is added).
+    spat_impacts, vm, name_y, name_x, name_w, name_ds, latex
+        As :class:`ML_LagFE`.
+    method : {"lu", "full", "ord", "cheb", "mc"}
+        Cross-sectional log-determinant method, multiplied by ``T``.
+    device, dtype, vm_traces, impacts_kw, **logdet_kw
+        As :class:`ML_LagFE`.
+
+    Attributes
+    ----------
+    betas : ndarray, shape (k + 1, 1)
+        Coefficients (constant first), rho last.
+    rho : float
+    u, predy, predy_e, e_pred : ndarray, shape (N T, 1)
+        Residuals, predicted values, reduced-form predictions and their errors.
+    sig2 : ndarray, shape (1, 1)
+        ``u'u / (N T)``.
+    vm, vm1, varb : ndarray
+        Covariance of ``betas``, with sigma^2, and the inverse information
+        block of ``(beta, rho)``.
+    logll, aic, schwarz, pr2, pr2_e, std_err, z_stat
+        Fit statistics, as :class:`~torchspreg.ML_Lag`.
+    sp_multipliers, impacts : dict
+        Spatial multipliers and :class:`~torchspreg.impacts.Impacts` by
+        method. Only when ``spat_impacts`` is not None.
+    summary : str
+    torch_fit : MLFit
+
+    Notes
+    -----
+    The model has no unit effects. Differences between units that last over
+    time and are missing from ``x`` end up in the error: they can bias
+    :math:`\beta` and :math:`\rho`, and the standard errors, which assume
+    independent errors, are then wrong. :class:`ML_LagFE` allows for them.
+
+    Examples
+    --------
+    >>> import numpy as np, scipy.sparse as sp
+    >>> N, T = 200, 4
+    >>> W = sp.diags_array([np.ones(N - 1), np.ones(N - 1)], offsets=[-1, 1])
+    >>> W = sp.csr_array(W / W.sum(1)[:, None])
+    >>> rng = np.random.default_rng(0)
+    >>> x = rng.normal(size=(N * T, 1))
+    >>> e = 1.0 + 2.0 * x + rng.normal(scale=0.5, size=(N * T, 1))
+    >>> A = np.eye(N) - 0.5 * W
+    >>> y = np.vstack([np.linalg.solve(A, e[t * N:(t + 1) * N]) for t in range(T)])
+    >>> m = ML_LagPooled(y, x, W, spat_impacts=None)
+    >>> np.round(m.betas.ravel(), 1)
+    array([1. , 2. , 0.5])
+    """
+
+    def __init__(
+        self,
+        y,
+        x,
+        w,
+        slx_lags=0,
+        slx_vars="all",
+        time_effects=False,
+        epsilon=0.0000001,
+        spat_impacts="simple",
+        vm=False,
+        name_y=None,
+        name_x=None,
+        name_w=None,
+        name_ds=None,
+        latex=False,
+        method="lu",
+        device=None,
+        dtype=None,
+        vm_traces="auto",
+        impacts_kw=None,
+        **logdet_kw,
+    ):
+        self.method = C.check_method(method)
+        data = self._prepare(
+            y,
+            x,
+            w,
+            title="ML POOLED SPATIAL LAG MODEL (SAR)",
+            add_constant=True,
+            name_y=name_y,
+            name_x=name_x,
+            slx_lags=slx_lags,
+            slx_vars=slx_vars,
+            time_effects=time_effects,
+            device=device,
+            dtype=dtype,
+        )
+        if time_effects:
+            self.title += " WITH TIME EFFECTS"
+        model = PanelSpatialLag(
+            data.op,
+            method=self.method.lower(),
+            epsilon=epsilon,
+            vm_traces=vm_traces,
+            **logdet_kw,
+        )
+        self.epsilon = epsilon
+        self._set_lag(model.fit(data.Y, data.X), data, data.y, data.x)
+        self._names(name_ds, name_w, w)
+        self.name_x.append(C.USER.set_name_yend_sp(self.name_y))
+        self._ml_criteria()
+        self._set_output(self.name_x, self._var_types(data, constant=True) + ["rho"])
+        self.other_top = self._spatial_pr2() + self._ml_top()
+        kw = {"logdet": model.cross_logdet, **(impacts_kw or {})}
+        other_end = self._impacts(
+            spat_impacts, data.op.op, self.slx_lags, self.slx_vars, **kw
+        )
+        self._summarize(vm=vm, other_end=other_end or "", latex=latex)
 
 
 @attributes(

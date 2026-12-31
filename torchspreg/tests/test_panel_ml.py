@@ -1,6 +1,6 @@
 """Spatial panel ML (issue #33): ML_LagFE, ML_ErrorFE, ML_ErrorPooled and the
 deprecated Panel_FE_Lag / Panel_FE_Error against spreg.panel and
-spreg.panel_fe."""
+spreg.panel_fe; ML_LagPooled (#286) against the same model on I_T kron W."""
 
 import math
 import warnings
@@ -192,9 +192,160 @@ def test_unit_effects(cpanel):
 
 
 # ---------------------------------------------------------------------------
+# pooled spatial lag (#286): not in spreg.panel
+# ---------------------------------------------------------------------------
+def _stacked(panel, T=4):
+    """Long y and x (without a constant) and the sparse I_T kron W."""
+    y = np.asarray(panel["y"]).reshape(-1, 1, order="F")
+    x = np.asarray(panel["x"])
+    X = np.column_stack([x[:, i : i + T].ravel("F") for i in range(0, x.shape[1], T)])
+    return y, X, PanelOperator(as_operator(panel["graph"]), T).to_scipy()
+
+
+def _assert_same_lag_fit(m, ref):
+    np.testing.assert_allclose(m.betas, ref.betas, rtol=ITER_RTOL)
+    atol = 1e-8 * np.abs(ref.vm).max()
+    np.testing.assert_allclose(m.vm, ref.vm, rtol=ITER_RTOL, atol=atol)
+    np.testing.assert_allclose(m.u, ref.u, rtol=ITER_RTOL, atol=1e-6)
+    np.testing.assert_allclose(m.predy_e, ref.predy_e, rtol=ITER_RTOL)
+    np.testing.assert_allclose(m.e_pred, m.y - m.predy_e, atol=1e-12)
+    # the inverse of the information matrix without sigma^2
+    info = np.linalg.inv(m.vm1)
+    np.testing.assert_allclose(m.varb, np.linalg.inv(info[:-1, :-1]), rtol=1e-6)
+    assert m.sig2.item() == pytest.approx(ref.sig2, rel=ITER_RTOL)
+    for name in ("logll", "aic", "schwarz"):
+        assert getattr(m, name) == pytest.approx(getattr(ref, name), rel=LOGLL[0])
+    assert (m.pr2, m.pr2_e) == pytest.approx((ref.pr2, ref.pr2_e), rel=ITER_RTOL)
+    assert (m.n, m.k) == (ref.n, ref.k)
+
+
+@pytest.mark.parametrize("data", ["ncovr", "cpanel"])
+def test_pooled_lag_equals_spreg_on_the_stacked_weights(request, data):
+    """spreg.ML_Lag with the NT x NT weights is the same model."""
+    spreg = pytest.importorskip("spreg")
+    from libpysal.weights import WSP
+
+    panel = request.getfixturevalue(data)
+    y, X, big = _stacked(panel, T=panel["y"].shape[1])
+    w = _quiet(lambda: WSP(sp.csr_matrix(big)).to_W())  # spreg: not a csr_array
+    ref = _quiet(lambda: spreg.ML_Lag(y, X, w, method="LU", spat_impacts="simple"))
+    m = PM.ML_LagPooled(panel["y"], panel["x"], panel["graph"])
+    _assert_same_lag_fit(m, ref)
+    np.testing.assert_allclose(
+        m.sp_multipliers["simple"], ref.sp_multipliers["simple"], rtol=ITER_RTOL
+    )
+
+
+@pytest.mark.parametrize("time_effects", [False, True])
+@pytest.mark.parametrize("slx_vars", [None, "all", [False, True]])
+def test_pooled_lag_equals_ml_lag(cpanel, slx_vars, time_effects):
+    """Spatial lags of x and time dummies: ML_Lag with the columns built here."""
+    y, X, big = _stacked(cpanel)
+    kw = dict(slx_lags=2, slx_vars=slx_vars) if slx_vars else {}
+    m = PM.ML_LagPooled(
+        cpanel["y"], cpanel["x"], cpanel["graph"], time_effects=time_effects,
+        spat_impacts="full", **kw
+    )  # fmt: skip
+    keep = [] if not slx_vars else [0, 1] if slx_vars == "all" else [1]
+    lags = [big @ X[:, keep], big @ (big @ X[:, keep])] if keep else []
+    dummies = np.repeat(np.eye(4)[:, 1:], 49, axis=0) if time_effects else X[:, :0]
+    cols = np.column_stack([X, dummies, *lags])
+    ref = torchspreg.ML_Lag(y, cols, big, method="lu", spat_impacts=None)
+    # the order of the columns is the panel facade's: match them by coefficient
+    at = [np.flatnonzero(np.isclose(ref.betas[:, 0], b, rtol=1e-5)) for b in m.betas]
+    assert [len(i) for i in at] == [1] * m.k == [1] * ref.k
+    at = np.concatenate(at)
+    np.testing.assert_allclose(
+        m.vm, ref.vm[np.ix_(at, at)], rtol=1e-5, atol=1e-8 * np.abs(ref.vm).max()
+    )
+    assert m.logll == pytest.approx(ref.logll, rel=LOGLL[0])
+    # impacts of x: dense (I - rho W)^-1 (beta + W theta_1 + W^2 theta_2)
+    W = cpanel["w"].sparse.toarray()
+    S = np.linalg.inv(np.eye(49) - m.rho * W)
+    names, b = list(m.output["var_names"]), m.betas[:, 0]
+    imp = m.impacts["full"]
+    for name in ("var_1", "var_2"):
+        P = b[names.index(name)] * np.eye(49)
+        for j, lag in enumerate((f"W_{name}", f"W2_{name}")):
+            if lag in names:
+                P = P + b[names.index(lag)] * np.linalg.matrix_power(W, j + 1)
+        total = imp.total[imp.names.index(name)]
+        assert total == pytest.approx((S @ P).sum() / 49, rel=1e-8)
+
+
+def test_pooled_lag_summary_and_names(cpanel):
+    kw = dict(name_y=cpanel["name_y"], name_x=cpanel["name_x"], name_ds="col")
+    m = PM.ML_LagPooled(cpanel["y"], cpanel["x"], cpanel["graph"], vm=True, **kw)
+    assert m.name_x == ["CONSTANT", "A", "B", "W_Y"]
+    assert m.impacts["simple"].names == ["A", "B"]
+    assert m.t == 4 and m.n == 196 and m.rho == m.betas[-1, 0]
+    assert isinstance(m.torch_fit, torchspreg.MLFit)
+    np.testing.assert_allclose(m.u, m.y - m.predy, atol=1e-12)
+    for part in (
+        "ML POOLED SPATIAL LAG MODEL (SAR)",
+        "Spatial Pseudo R-squared",
+        "SPATIAL LAG MODEL IMPACTS",
+        "COEFFICIENTS VARIANCE MATRIX",
+    ):
+        assert part in m.summary
+    plain = PM.ML_LagPooled(
+        cpanel["y"], cpanel["x"], cpanel["graph"], time_effects=True, spat_impacts=None
+    )
+    assert "WITH TIME EFFECTS" in plain.title and "IMPACTS" not in plain.summary
+    with pytest.raises(ValueError, match="unsupported method"):
+        PM.ML_LagPooled(cpanel["y"], cpanel["x"], cpanel["graph"], method="eig")
+
+
+def test_pooled_lag_passes_its_options_on(cpanel):
+    args = (cpanel["y"], cpanel["x"], cpanel["graph"])
+    m = PM.ML_LagPooled(
+        *args,
+        name_ds="data",
+        name_w="weights",
+        epsilon=1e-3,
+        vm_traces="stochastic",
+        impacts_kw={"draws": 20},
+    )
+    head = m.summary.splitlines()
+    assert "Data set            :        data" in head
+    assert "Weights matrix      :     weights" in head
+    assert m.epsilon == 1e-3 and m.torch_fit.traces.how == "stochastic"
+    ref = PM.ML_LagPooled(*args)
+    assert m.torch_fit.nfev < ref.torch_fit.nfev
+    assert set(m.impacts["simple"].se) == {"direct", "indirect", "total"}
+    latex = _quiet(lambda: PM.ML_LagPooled(*args, latex=True)).summary
+    assert "tabular" in latex and "tabular" not in ref.summary
+
+
+def test_pooled_lag_searches_the_whole_interval():
+    """rho = 0.97: beyond a narrower search interval."""
+    op = torchspreg.RasterWeights(np.ones((15, 15), bool), "rook")
+    rng = np.random.default_rng(0)
+    x = rng.normal(size=(4 * op.n, 1))
+    e = torch.from_numpy(1 + 2 * x + rng.normal(size=x.shape))
+    y = torchspreg.resolvent(PanelOperator(op, 4), 0.97, e).numpy()
+    m = PM.ML_LagPooled(y, x, op, spat_impacts=None)
+    assert abs(m.rho - 0.97) < 4 * m.std_err[-1] < 0.03
+
+
+def test_pooled_lag_recovers_simulated_values():
+    """No unit effects: estimates within 3.5 standard errors of the truth."""
+    op = torchspreg.RasterWeights(np.ones((30, 30), bool), "queen")
+    rng = np.random.default_rng(0)
+    x = rng.normal(size=(5 * op.n, 2))
+    e = torch.from_numpy(1 + x @ [[2.0], [-1.0]] + rng.normal(size=(5 * op.n, 1)))
+    y = torchspreg.resolvent(PanelOperator(op, 5), 0.6, e).numpy()
+    m = PM.ML_LagPooled(y, x, op, method="cheb")
+    z = (m.betas.ravel() - [1.0, 2.0, -1.0, 0.6]) / m.std_err
+    assert np.abs(z).max() < 3.5
+
+
+# ---------------------------------------------------------------------------
 # log-determinant methods and the torch core
 # ---------------------------------------------------------------------------
-@pytest.mark.parametrize("model", ["ML_LagFE", "ML_ErrorFE", "ML_ErrorPooled"])
+@pytest.mark.parametrize(
+    "model", ["ML_LagFE", "ML_ErrorFE", "ML_ErrorPooled", "ML_LagPooled"]
+)
 def test_methods_agree(ncovr, model, quiet_precision):
     """'ord' is exact; 'cheb' and 'mc' (exact moments) to truncation."""
     args = (ncovr["y"], ncovr["x"], ncovr["graph"])
@@ -284,7 +435,9 @@ def test_long_format(cpanel):
 # devices
 # ---------------------------------------------------------------------------
 @pytest.mark.parametrize("device", ["cpu", *ACCEL])
-@pytest.mark.parametrize("model", ["ML_LagFE", "ML_ErrorFE", "ML_ErrorPooled"])
+@pytest.mark.parametrize(
+    "model", ["ML_LagFE", "ML_ErrorFE", "ML_ErrorPooled", "ML_LagPooled"]
+)
 def test_float32_devices(cpanel, model, device, quiet_precision):
     args = (cpanel["y"], cpanel["x"], cpanel["graph"])
     cls = getattr(PM, model)

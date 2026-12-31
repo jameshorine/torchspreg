@@ -46,6 +46,12 @@ profile likelihood
 CUDA
   NVIDIA's GPU platform; a PyTorch device (`device="cuda"`).
 
+difference-in-differences
+DiD
+  Estimates a treatment effect as the change in treated units minus the change
+  in untreated units. Rests on parallel trends: without treatment, both would
+  have changed equally on average.
+
 direct impact
 indirect impact
 impacts
@@ -128,6 +134,12 @@ maximum likelihood
 ML
   Estimates parameters by maximizing the likelihood of the data under the
   model, here with normal errors. See {term}`concentrated likelihood`.
+
+MESS
+matrix exponential spatial specification
+  $e^{\alpha W} y = X\beta + \varepsilon$: like the {term}`spatial lag
+  model`, with a matrix exponential in place of $I - \rho W$. Its
+  {term}`log-determinant` is zero.
 
 MLP
   Multilayer perceptron: a basic neural network of weighted sums, each
@@ -216,6 +228,10 @@ SUR
 seemingly unrelated regressions
   Several regression equations whose errors are correlated across
   equations, estimated jointly.
+
+two-way fixed effects
+  Panel model with one intercept per unit and one per period. See
+  {term}`fixed effects`.
 
 weights matrix
 spatial weights

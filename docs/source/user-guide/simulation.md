@@ -32,7 +32,7 @@ matrix, so they work at {term}`raster` scale.
 | Spatial {term}`Durbin <spatial Durbin model>` | $(I - \rho W)^{-1}(X\beta + WX\gamma + u)$ | {func}`~torchspreg.dgp.dgp_spdurbin` |
 | SARAR | $(I - \rho W)^{-1}(X\beta + (I - \lambda W)^{-1} u)$ | {func}`~torchspreg.dgp.dgp_lagerr` |
 | General nesting | $(I - \rho W)^{-1}(X\beta + WX\gamma + (I - \lambda W)^{-1} u)$ | {func}`~torchspreg.dgp.dgp_gns` |
-| MESS {cite:p}`lesage2007` | $e^{-\alpha W}(X\beta + u)$, $\alpha = \ln(1 - \rho)$ | {func}`~torchspreg.dgp.dgp_mess` |
+| {doc}`MESS <mess>` {cite:p}`lesage2007` | $e^{-\alpha W}(X\beta + u)$, $\alpha = \ln(1 - \rho)$ | {func}`~torchspreg.dgp.dgp_mess` |
 
 The error models also take `model="ma"`: $u + \lambda W u$.
 

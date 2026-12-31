@@ -6,7 +6,8 @@ The torch-native core lives in :mod:`torchspreg.models` (``SpatialLag``,
 ``ML_Lag`` and ``ML_Error`` mirror the interface of the corresponding ``spreg``
 classes. Regression diagnostics are in :mod:`torchspreg.diagnostics` and
 :mod:`torchspreg.diagnostics_sp`, robust covariance in :mod:`torchspreg.robust`,
-spatial impacts in :mod:`torchspreg.impacts`, spatial regimes in
+spatial impacts in :mod:`torchspreg.impacts`, the matrix exponential spatial
+specification in :mod:`torchspreg.mess`, spatial regimes in
 :mod:`torchspreg.regimes`, panel models in :mod:`torchspreg.panel` and
 :mod:`torchspreg.panel_ml`, and specification search in
 :mod:`torchspreg.spsearch`. Example data are in :mod:`torchspreg.datasets`.
@@ -27,6 +28,7 @@ from . import (
     error_sp_het,
     error_sp_regimes,
     impacts,
+    mess,
     nn,
     nslx,
     ols,
@@ -108,6 +110,11 @@ from .logdet import (
     TaylorLogDet,
     make_logdet,
 )
+from .mess import (
+    ML_MESS,
+    SpatialMESS,
+    mess_impacts,
+)
 from .ml_error import (
     ML_Error,
     ML_Error_Regimes,
@@ -162,6 +169,7 @@ from .panel_ml import (
     ML_ErrorFE,
     ML_ErrorPooled,
     ML_LagFE,
+    ML_LagPooled,
     Panel_FE_Error,
     Panel_FE_Lag,
 )
@@ -229,6 +237,7 @@ from .twosls_sp_regimes import GM_Lag_Regimes
 
 __all__ = [
     "GM_KKP",
+    "ML_MESS",
     "NSLX",
     "OLS",
     "SUR",
@@ -287,6 +296,7 @@ __all__ = [
     "ML_Error_Regimes",
     "ML_Lag",
     "ML_LagFE",
+    "ML_LagPooled",
     "ML_LagRE",
     "ML_Lag_Regimes",
     "MoranRes",
@@ -315,6 +325,7 @@ __all__ = [
     "SparseWeights",
     "SpatialError",
     "SpatialLag",
+    "SpatialMESS",
     "TSLSFit",
     "TSLS_Endog_Regimes",
     "TSLS_Regimes",
@@ -346,6 +357,8 @@ __all__ = [
     "info_traces",
     "lm_tests",
     "make_logdet",
+    "mess",
+    "mess_impacts",
     "moran_res",
     "nn",
     "nslx",
