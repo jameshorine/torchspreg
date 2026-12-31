@@ -1,0 +1,6 @@
+﻿torchspreg.PrecisionWarning
+===========================
+
+.. currentmodule:: torchspreg
+
+.. autoexception:: PrecisionWarning

@@ -1,0 +1,6 @@
+﻿torchspreg.diagnostics.f\_stat
+==============================
+
+.. currentmodule:: torchspreg.diagnostics
+
+.. autofunction:: f_stat

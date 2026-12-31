@@ -1,0 +1,8 @@
+﻿torchspreg.TSLS\_Regimes
+========================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: TSLS_Regimes
+   :members:
+   :show-inheritance:

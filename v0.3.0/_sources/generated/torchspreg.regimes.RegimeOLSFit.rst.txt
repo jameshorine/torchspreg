@@ -1,0 +1,8 @@
+﻿torchspreg.regimes.RegimeOLSFit
+===============================
+
+.. currentmodule:: torchspreg.regimes
+
+.. autoclass:: RegimeOLSFit
+   :members:
+   :show-inheritance:

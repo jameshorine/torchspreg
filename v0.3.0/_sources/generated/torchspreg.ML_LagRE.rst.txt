@@ -1,0 +1,8 @@
+﻿torchspreg.ML\_LagRE
+====================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: ML_LagRE
+   :members:
+   :show-inheritance:

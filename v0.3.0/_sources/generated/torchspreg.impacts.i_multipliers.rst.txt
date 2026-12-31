@@ -1,0 +1,6 @@
+﻿torchspreg.impacts.i\_multipliers
+=================================
+
+.. currentmodule:: torchspreg.impacts
+
+.. autofunction:: i_multipliers

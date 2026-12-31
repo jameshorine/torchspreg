@@ -1,0 +1,6 @@
+﻿torchspreg.info\_traces
+=======================
+
+.. currentmodule:: torchspreg
+
+.. autofunction:: info_traces

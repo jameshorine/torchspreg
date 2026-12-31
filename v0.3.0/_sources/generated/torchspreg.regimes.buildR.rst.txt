@@ -1,0 +1,6 @@
+﻿torchspreg.regimes.buildR
+=========================
+
+.. currentmodule:: torchspreg.regimes
+
+.. autofunction:: buildR

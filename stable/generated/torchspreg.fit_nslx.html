@@ -21,7 +21,7 @@
     
     
       
-        <title>torchspreg.fit_nslx - torchspreg 0.2.0</title>
+        <title>torchspreg.fit_nslx - torchspreg 0.3.0</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.2.0" class="md-header__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.3.0" class="md-header__button md-logo" aria-label="torchspreg 0.3.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.2.0
+            torchspreg 0.3.0
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.2.0" class="md-nav__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.3.0" class="md-nav__button md-logo" aria-label="torchspreg 0.3.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.2.0
+    torchspreg 0.3.0
   </label>
   
     <div class="md-nav__source">
@@ -1544,6 +1544,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../api/mess.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Matrix exponential spatial specification</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../api/spatial-weights.html" class="md-nav__link">
         
   
@@ -2265,9 +2289,9 @@ squares are below <code class="docutils literal notranslate"><span class="pre">f
 </dd>
 <dt id="torchspreg.fit_nslx.verbose"><span class="sig-name descname">verbose</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></span></span><a class="headerlink" href="#torchspreg.fit_nslx.verbose" title="Permalink to this definition">¶</a></dt><dd><p>Print <code class="docutils literal notranslate"><span class="pre">alpha</span></code> and the sum of squares at each iteration.</p>
 </dd>
-<dt id="torchspreg.fit_nslx.device"><span class="sig-name descname">device</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a> or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device" title="(in PyTorch v2.15)">torch.device</a>, optional</span></span><a class="headerlink" href="#torchspreg.fit_nslx.device" title="Permalink to this definition">¶</a></dt><dd><p>Device of the <code class="docutils literal notranslate"><span class="pre">n</span></code>-length work.</p>
+<dt id="torchspreg.fit_nslx.device"><span class="sig-name descname">device</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a> or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device" title="(in PyTorch v2.16)">torch.device</a>, optional</span></span><a class="headerlink" href="#torchspreg.fit_nslx.device" title="Permalink to this definition">¶</a></dt><dd><p>Device of the <code class="docutils literal notranslate"><span class="pre">n</span></code>-length work.</p>
 </dd>
-<dt id="torchspreg.fit_nslx.dtype"><span class="sig-name descname">dtype</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.dtype" title="(in PyTorch v2.15)">torch.dtype</a>, optional</span></span><a class="headerlink" href="#torchspreg.fit_nslx.dtype" title="Permalink to this definition">¶</a></dt><dd><p>Floating dtype (float64 by default; float32 on MPS).</p>
+<dt id="torchspreg.fit_nslx.dtype"><span class="sig-name descname">dtype</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.dtype" title="(in PyTorch v2.16)">torch.dtype</a>, optional</span></span><a class="headerlink" href="#torchspreg.fit_nslx.dtype" title="Permalink to this definition">¶</a></dt><dd><p>Floating dtype (float64 by default; float32 on MPS).</p>
 </dd>
 </dl>
 </dd>

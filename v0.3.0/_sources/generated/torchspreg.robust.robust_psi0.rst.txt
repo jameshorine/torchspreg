@@ -1,0 +1,6 @@
+﻿torchspreg.robust.robust\_psi0
+==============================
+
+.. currentmodule:: torchspreg.robust
+
+.. autofunction:: robust_psi0

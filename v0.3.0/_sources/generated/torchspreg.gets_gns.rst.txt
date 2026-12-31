@@ -1,0 +1,6 @@
+﻿torchspreg.gets\_gns
+====================
+
+.. currentmodule:: torchspreg
+
+.. autofunction:: gets_gns

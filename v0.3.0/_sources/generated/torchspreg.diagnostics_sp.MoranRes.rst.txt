@@ -1,0 +1,8 @@
+﻿torchspreg.diagnostics\_sp.MoranRes
+===================================
+
+.. currentmodule:: torchspreg.diagnostics_sp
+
+.. autoclass:: MoranRes
+   :members:
+   :show-inheritance:

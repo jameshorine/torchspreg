@@ -1,0 +1,8 @@
+﻿torchspreg.SpatialLag
+=====================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: SpatialLag
+   :members:
+   :show-inheritance:

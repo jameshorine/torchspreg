@@ -1,0 +1,8 @@
+﻿torchspreg.BaseGM\_Lag
+======================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: BaseGM_Lag
+   :members:
+   :show-inheritance:

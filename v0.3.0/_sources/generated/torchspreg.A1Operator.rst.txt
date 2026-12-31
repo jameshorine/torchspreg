@@ -1,0 +1,8 @@
+﻿torchspreg.A1Operator
+=====================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: A1Operator
+   :members:
+   :show-inheritance:

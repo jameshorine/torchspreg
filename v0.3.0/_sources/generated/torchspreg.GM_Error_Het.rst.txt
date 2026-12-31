@@ -1,0 +1,8 @@
+﻿torchspreg.GM\_Error\_Het
+=========================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: GM_Error_Het
+   :members:
+   :show-inheritance:

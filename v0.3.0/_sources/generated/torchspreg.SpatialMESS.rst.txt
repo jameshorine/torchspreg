@@ -1,0 +1,8 @@
+﻿torchspreg.SpatialMESS
+======================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: SpatialMESS
+   :members:
+   :show-inheritance:

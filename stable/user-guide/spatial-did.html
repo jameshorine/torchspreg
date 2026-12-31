@@ -1,0 +1,2271 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="panels.html">
+      
+      
+        <link rel="next" href="raster.html">
+      
+      
+      <link rel="icon" href="">
+    
+    
+      
+        <title>Difference-in-differences with spatial spillovers - torchspreg 0.3.0</title>
+      
+    
+    
+      
+        
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+        <link rel="stylesheet" type="text/css" href="../_static/sphinx_immaterial_theme.6efbe22605a23fcd6.min.css?v=b2ceb110" />
+        <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+        <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+        <link rel="stylesheet" type="text/css" href="../_static/outputs.css?v=e86095d7" />
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#the-model" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../index.html" title="torchspreg 0.3.0" class="md-header__button md-logo" aria-label="torchspreg 0.3.0" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            torchspreg 0.3.0
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Difference-in-differences with spatial spillovers
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/jameshorine/torchspreg" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    torchspreg
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../installation.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Get started</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+    
+  
+  
+    <li class="md-tabs__item md-tabs__item--active">
+      <a href="index.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>User guide</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../benchmarks/index.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Benchmarks</span>
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../api.html" class="md-tabs__link">
+        
+  
+    
+  
+  <span>Reference</span>
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="torchspreg 0.3.0" class="md-nav__button md-logo" aria-label="torchspreg 0.3.0" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+    </a>
+    torchspreg 0.3.0
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/jameshorine/torchspreg" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    torchspreg
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Get started</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Get started</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Installation</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Tutorials</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="quickstart.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Quick start:<wbr> a drop-<wbr>in for spreg</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Working with results</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>User guide</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            <span>User guide</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_1" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    <span>User guide</span>
+    
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_1" id="__nav_2_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_1_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_1">
+            <span class="md-nav__icon md-icon"></span>
+            <span>User guide</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="ols.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>OLS with spatial diagnostics</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="gmm.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>GMM spatial models</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="durbin.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial Durbin and impacts</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="mess.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Matrix exponential spatial specification</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="nslx.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Nonlinear SLX</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="spsearch.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Specification search</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="california.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial error model:<wbr> California housing</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="regimes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial regimes</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="sur.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>SUR</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="sur_error.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial error SUR</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="sur_lag.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial lag SUR</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="panels.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Spatial panels</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    <span>Difference-<wbr>in-<wbr>differences with spatial spillovers</span>
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="#" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Difference-<wbr>in-<wbr>differences with spatial spillovers</span>
+    
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary">
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-model" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>The model</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-identifies-the-effects" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>What identifies the effects</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-goes-wrong-without-the-exposure-term" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>What goes wrong without the exposure term</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#simulated-data" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Simulated data</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fit" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Fit</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#direct-spillover-and-total-effects" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Direct, spillover and total effects</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-bias-depends-on-where-treatment-is" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>The bias depends on where treatment is</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-the-residuals-for-spatial-correlation" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Check the residuals for spatial correlation</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limits" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Limits</span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="raster.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Raster scale</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="simulation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Simulating spatial data</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="differentiable.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Differentiable spatial likelihoods</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Benchmarks</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Benchmarks</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../benchmarks/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Benchmarks</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Reference</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Reference</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>API reference</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Glossary</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../references.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>References</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary">
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-model" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>The model</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-identifies-the-effects" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>What identifies the effects</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-goes-wrong-without-the-exposure-term" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>What goes wrong without the exposure term</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#simulated-data" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Simulated data</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fit" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Fit</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#direct-spillover-and-total-effects" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Direct, spillover and total effects</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-bias-depends-on-where-treatment-is" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>The bias depends on where treatment is</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-the-residuals-for-spatial-correlation" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Check the residuals for spatial correlation</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limits" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Limits</span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset" role="main">
+                
+                
+                  
+
+
+  
+  
+
+<h1 id="difference-in-differences-with-spatial-spillovers">Difference-in-differences with spatial spillovers<a class="headerlink" href="#difference-in-differences-with-spatial-spillovers" title="Link to this heading">¶</a></h1>
+<p><a class="reference internal" href="../glossary.html#term-difference-in-differences"><span class="xref std std-term">Difference-in-differences</span></a> (DiD) compares the change in treated units
+with the change in untreated units. If treatment also affects neighbours, the
+untreated units are no longer a clean comparison. The recipe adds each unit’s
+exposure to treated neighbours to a <a class="reference internal" href="../glossary.html#term-two-way-fixed-effects" title="two-way fixed effects (glossary term)"><span class="xref std std-term">two-way fixed effects</span></a> regression
+<span class="bibtex-citation" id="id1">[<a class="reference internal" href="../references.html#id16" title="Kyle Butts. Difference-in-differences estimation with spatial spillovers. arXiv:2105.03737, 2021. Version 3, 2023. URL: https://arxiv.org/abs/2105.03737.">Butts, 2021</a>, <a class="reference internal" href="../references.html#id19" title="Michael S. Delgado and Raymond J. G. M. Florax. Difference-in-differences techniques for spatial data: local autocorrelation and spatial interaction. Economics Letters, 137:123–126, 2015. doi:10.1016/j.econlet.2015.10.035.">Delgado and Florax, 2015</a>]</span>. <a class="reference internal" href="../generated/torchspreg.PanelFE.html#torchspreg.PanelFE" title="torchspreg.PanelFE (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">PanelFE</span></code></a> fits it; no new
+class is needed.</p>
+<h2 id="the-model">The model<a class="headerlink" href="#the-model" title="Link to this heading">¶</a></h2>
+<div class="math notranslate nohighlight">
+\[y_{it} = \alpha_i + \gamma_t + \tau D_{it} + \delta (W D_t)_i + X_{it}\beta + e_{it}\]</div>
+<table class="docutils data align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Term</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\alpha_i\)</span>, <span class="math notranslate nohighlight">\(\gamma_t\)</span></p></td>
+<td><p>unit and period effects</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(D_{it}\)</span></p></td>
+<td><p>1 if unit <span class="math notranslate nohighlight">\(i\)</span> is treated in period <span class="math notranslate nohighlight">\(t\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\((W D_t)_i\)</span></p></td>
+<td><p>exposure: with <a class="reference internal" href="../glossary.html#term-row-standardized" title="row-standardized (glossary term)"><span class="xref std std-term">row-standardized</span></a> <span class="math notranslate nohighlight">\(W\)</span>, the share of <span class="math notranslate nohighlight">\(i\)</span>’s neighbours that are treated</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\tau\)</span></p></td>
+<td><p>direct effect: the effect of a unit’s own treatment, its exposure held fixed</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\delta\)</span></p></td>
+<td><p>spillover effect: the effect of exposure going from 0 to 1 (all neighbours treated), own treatment held fixed</p></td>
+</tr>
+</tbody>
+</table>
+<p>The model is an <a class="reference internal" href="../glossary.html#term-SLX" title="SLX (glossary term)"><span class="xref std std-term">SLX</span></a> panel: it has no <span class="math notranslate nohighlight">\(\rho W y\)</span>, so effects reach
+neighbours in <span class="math notranslate nohighlight">\(W\)</span> and stop there.</p>
+<h2 id="what-identifies-the-effects">What identifies the effects<a class="headerlink" href="#what-identifies-the-effects" title="Link to this heading">¶</a></h2>
+<table class="docutils data align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Assumption</p></th>
+<th class="head"><p>Requires</p></th>
+<th class="head"><p>If it fails</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Parallel trends at every exposure</p></td>
+<td><p>with no treatment anywhere, the expected change in <span class="math notranslate nohighlight">\(y\)</span> given <span class="math notranslate nohighlight">\(X\)</span> is the same whatever a unit’s <span class="math notranslate nohighlight">\(D\)</span> <em>and</em> its exposure</p></td>
+<td><p><span class="math notranslate nohighlight">\(\hat\tau\)</span> and <span class="math notranslate nohighlight">\(\hat\delta\)</span> absorb the difference in trends</p></td>
+</tr>
+<tr class="row-odd"><td><p>Spillovers only through <span class="math notranslate nohighlight">\(W\)</span></p></td>
+<td><p>other units’ treatment matters only through <span class="math notranslate nohighlight">\((W D_t)_i\)</span>, linearly, with the same <span class="math notranslate nohighlight">\(\delta\)</span> for treated and untreated units</p></td>
+<td><p>the rest of the spillover can bias <span class="math notranslate nohighlight">\(\hat\tau\)</span> and <span class="math notranslate nohighlight">\(\hat\delta\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p>No anticipation</p></td>
+<td><p>before treatment starts, outcomes do not respond to a unit’s own or its neighbours’ future treatment</p></td>
+<td><p>the pre-treatment periods are not a clean baseline</p></td>
+</tr>
+<tr class="row-odd"><td><p>Exposure varies</p></td>
+<td><p>within at least one treatment group, units differ in exposure</p></td>
+<td><p><span class="math notranslate nohighlight">\(D\)</span>, <span class="math notranslate nohighlight">\(W D\)</span> and the period effects are collinear: huge or missing (NaN, blank in the report) <a class="reference internal" href="../glossary.html#term-standard-error" title="standard error (glossary term)"><span class="xref std std-term">standard errors</span></a>, or a singular matrix error</p></td>
+</tr>
+</tbody>
+</table>
+<p>The first and third extend the usual DiD assumptions to exposure
+<span class="bibtex-citation" id="id2">[<a class="reference internal" href="../references.html#id16" title="Kyle Butts. Difference-in-differences estimation with spatial spillovers. arXiv:2105.03737, 2021. Version 3, 2023. URL: https://arxiv.org/abs/2105.03737.">Butts, 2021</a>]</span>. The first three cannot be proved from the data; the fourth
+can be checked.</p>
+<h2 id="what-goes-wrong-without-the-exposure-term">What goes wrong without the exposure term<a class="headerlink" href="#what-goes-wrong-without-the-exposure-term" title="Link to this heading">¶</a></h2>
+<p>Let <span class="math notranslate nohighlight">\(\hat\pi\)</span> be the coefficient of <span class="math notranslate nohighlight">\(D\)</span> when <span class="math notranslate nohighlight">\(WD\)</span> is regressed on <span class="math notranslate nohighlight">\(D\)</span>, <span class="math notranslate nohighlight">\(X\)</span> and
+both sets of effects. By the omitted-variable formula, the regression without
+<span class="math notranslate nohighlight">\(WD\)</span> gives exactly</p>
+<div class="math notranslate nohighlight">
+\[\hat\tau_{\text{omit}} = \hat\tau + \hat\delta\,\hat\pi .\]</div>
+<p>With one treatment date and no <span class="math notranslate nohighlight">\(X\)</span>, <span class="math notranslate nohighlight">\(\hat\pi = \bar h_1 - \bar h_0\)</span>: the mean
+exposure of treated units minus that of untreated units after treatment
+starts. The bias depends on the effect one wants:</p>
+<table class="docutils data align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Target</p></th>
+<th class="head"><p>Value</p></th>
+<th class="head"><p>Bias of <span class="math notranslate nohighlight">\(\hat\tau_{\text{omit}}\)</span></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>direct effect</p></td>
+<td><p><span class="math notranslate nohighlight">\(\tau\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\delta(\bar h_1 - \bar h_0)\)</span>: the sign of <span class="math notranslate nohighlight">\(\delta\)</span> if treated units cluster, the opposite sign if they are spread apart</p></td>
+</tr>
+<tr class="row-odd"><td><p>total effect on the treated</p></td>
+<td><p><span class="math notranslate nohighlight">\(\tau + \delta \bar h_1\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(-\delta \bar h_0\)</span>: the untreated units’ spillover is subtracted <span class="bibtex-citation" id="id3">[<a class="reference internal" href="../references.html#id16" title="Kyle Butts. Difference-in-differences estimation with spatial spillovers. arXiv:2105.03737, 2021. Version 3, 2023. URL: https://arxiv.org/abs/2105.03737.">Butts, 2021</a>]</span></p></td>
+</tr>
+</tbody>
+</table>
+<h2 id="simulated-data">Simulated data<a class="headerlink" href="#simulated-data" title="Link to this heading">¶</a></h2>
+<p>A 30 × 30 <a class="reference internal" href="../glossary.html#term-raster" title="raster (glossary term)"><span class="xref std std-term">raster</span></a> with <a class="reference internal" href="../glossary.html#term-queen-contiguity" title="queen contiguity (glossary term)"><span class="xref std std-term">queen</span></a> neighbours over
+10 periods (9,000 observations). The 30% of cells that score highest on a spatially
+smooth variable are treated from period 6 on. That variable also raises
+<span class="math notranslate nohighlight">\(\alpha_i\)</span>, so treated cells differ in level but not in trend. True values:
+<span class="math notranslate nohighlight">\(\tau = 1\)</span>, <span class="math notranslate nohighlight">\(\delta = 0.6\)</span>, <span class="math notranslate nohighlight">\(\beta = 0.5\)</span>.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">helmert</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">figstyle</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torchspreg</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="n">BSK_tests</span><span class="p">,</span> <span class="n">PanelFE</span><span class="p">,</span> <span class="n">PanelOperator</span><span class="p">,</span> <span class="n">RasterWeights</span><span class="p">,</span> <span class="n">lm_tests</span><span class="p">,</span>
+                        <span class="n">moran_res</span><span class="p">)</span>
+
+<span class="n">figstyle</span><span class="o">.</span><span class="n">use</span><span class="p">()</span>
+
+<span class="n">side</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">start</span> <span class="o">=</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">5</span>
+<span class="n">tau</span><span class="p">,</span> <span class="n">delta</span><span class="p">,</span> <span class="n">beta</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.5</span>
+<span class="n">w</span> <span class="o">=</span> <span class="n">RasterWeights</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="n">side</span><span class="p">,</span> <span class="n">side</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">),</span> <span class="n">contiguity</span><span class="o">=</span><span class="s2">"queen"</span><span class="p">)</span>
+<span class="n">N</span> <span class="o">=</span> <span class="n">w</span><span class="o">.</span><span class="n">n</span>
+<span class="n">post</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">T</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">start</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">246</span><span class="p">)</span>
+<span class="n">smooth</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">from_numpy</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">N</span><span class="p">,</span> <span class="mi">1</span><span class="p">)))</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">6</span><span class="p">):</span>                               <span class="c1"># average over neighbours, six times</span>
+    <span class="n">smooth</span> <span class="o">=</span> <span class="n">w</span> <span class="o">@</span> <span class="n">smooth</span>
+<span class="n">score</span> <span class="o">=</span> <span class="n">smooth</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+<span class="n">score</span> <span class="o">=</span> <span class="n">score</span> <span class="o">/</span> <span class="n">score</span><span class="o">.</span><span class="n">std</span><span class="p">()</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="n">N</span><span class="p">)</span>
+<span class="n">treated</span> <span class="o">=</span> <span class="n">score</span> <span class="o">&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">)</span>
+
+<span class="n">alpha</span> <span class="o">=</span> <span class="n">score</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="n">N</span><span class="p">)</span>               <span class="c1"># unit effects</span>
+<span class="n">gamma</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">T</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">]</span>            <span class="c1"># period effects</span>
+<span class="n">X</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">alpha</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">N</span><span class="p">))</span>
+<span class="n">e</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">N</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">exposure</span><span class="p">(</span><span class="n">treated</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Share of each unit's neighbours that are treated."""</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">w</span> <span class="o">@</span> <span class="n">torch</span><span class="o">.</span><span class="n">from_numpy</span><span class="p">(</span><span class="n">treated</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">))[:,</span> <span class="kc">None</span><span class="p">])</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">simulate</span><span class="p">(</span><span class="n">treated</span><span class="p">,</span> <span class="n">e</span><span class="o">=</span><span class="n">e</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""y and [D, X], stacked period by period."""</span>
+    <span class="n">D</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">treated</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">WD</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">exposure</span><span class="p">(</span><span class="n">treated</span><span class="p">))</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">alpha</span> <span class="o">+</span> <span class="n">gamma</span> <span class="o">+</span> <span class="n">tau</span> <span class="o">*</span> <span class="n">D</span> <span class="o">+</span> <span class="n">delta</span> <span class="o">*</span> <span class="n">WD</span> <span class="o">+</span> <span class="n">beta</span> <span class="o">*</span> <span class="n">X</span> <span class="o">+</span> <span class="n">e</span>
+    <span class="k">return</span> <span class="n">y</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">D</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">X</span><span class="o">.</span><span class="n">ravel</span><span class="p">()])</span>
+
+
+<span class="n">y</span><span class="p">,</span> <span class="n">x</span> <span class="o">=</span> <span class="n">simulate</span><span class="p">(</span><span class="n">treated</span><span class="p">)</span>
+<span class="n">h</span> <span class="o">=</span> <span class="n">exposure</span><span class="p">(</span><span class="n">treated</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"mean exposure: treated </span><span class="si">{</span><span class="n">h</span><span class="p">[</span><span class="n">treated</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, untreated </span><span class="si">{</span><span class="n">h</span><span class="p">[</span><span class="o">~</span><span class="n">treated</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>mean exposure: treated 0.663, untreated 0.145
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>Treated cells cluster, so exposure is high inside the clusters and positive
+for the untreated cells around them:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mf">3.8</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s2">"constrained"</span><span class="p">)</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">raster</span><span class="p">(</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">w</span><span class="o">.</span><span class="n">unflatten</span><span class="p">(</span><span class="n">treated</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)),</span> <span class="n">label</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">colorbar</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+                <span class="n">title</span><span class="o">=</span><span class="s2">"Treated cells (dark)"</span><span class="p">)</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">raster</span><span class="p">(</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">w</span><span class="o">.</span><span class="n">unflatten</span><span class="p">(</span><span class="n">h</span><span class="p">),</span> <span class="n">label</span><span class="o">=</span><span class="s2">"share of neighbours treated"</span><span class="p">,</span>
+                <span class="n">title</span><span class="o">=</span><span class="s2">"Exposure after treatment starts"</span><span class="p">);</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../_images/cfb7b056fcc4c46b922c90905594dde5ffd2b81f321e9fec1dccda99b9b1bd38.png"><img alt="../_images/cfb7b056fcc4c46b922c90905594dde5ffd2b81f321e9fec1dccda99b9b1bd38.png" height="391" src="../_images/cfb7b056fcc4c46b922c90905594dde5ffd2b81f321e9fec1dccda99b9b1bd38.png" width="881" />
+</a>
+</div>
+</div>
+<h2 id="fit">Fit<a class="headerlink" href="#fit" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">slx_lags=1</span></code> adds spatial lags of the regressors, period by period
+(<span class="math notranslate nohighlight">\(I_T \otimes W\)</span>, never formed); <code class="docutils literal notranslate"><span class="pre">slx_vars</span></code> limits them to <span class="math notranslate nohighlight">\(D\)</span>.
+<code class="docutils literal notranslate"><span class="pre">time_effects=True</span></code> adds the period effects.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">names</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">name_y</span><span class="o">=</span><span class="s2">"y"</span><span class="p">,</span> <span class="n">name_x</span><span class="o">=</span><span class="p">[</span><span class="s2">"D"</span><span class="p">,</span> <span class="s2">"X"</span><span class="p">],</span> <span class="n">name_ds</span><span class="o">=</span><span class="s2">"simulated"</span><span class="p">,</span> <span class="n">name_w</span><span class="o">=</span><span class="s2">"queen"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">spillover</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+    <span class="n">slx</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">slx_lags</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">slx_vars</span><span class="o">=</span><span class="p">[</span><span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">])</span> <span class="k">if</span> <span class="n">spillover</span> <span class="k">else</span> <span class="p">{}</span>
+    <span class="k">return</span> <span class="n">PanelFE</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">time_effects</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="o">**</span><span class="n">slx</span><span class="p">,</span> <span class="o">**</span><span class="n">names</span><span class="p">)</span>
+
+
+<span class="n">did</span> <span class="o">=</span> <span class="n">fit</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">did</span><span class="o">.</span><span class="n">summary</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>REGRESSION RESULTS
+------------------
+
+SUMMARY OF OUTPUT: FIXED EFFECTS PANEL  WITH SLX(TWO-WAY)
+------------------------------------------------------------------------------------
+Data set            :   simulated
+Weights matrix      :       queen
+Dependent Variable  :           y                Number of Observations:        9000
+Mean dependent var  :      0.8555                Number of Variables   :          12
+S.D. dependent var  :      2.4587                Degrees of Freedom    :        8988
+Pseudo R-squared    :      0.8507
+Sum squared residual:     8120.31                F-statistic           :   4656.6789
+Sigma-square        :       1.004                Prob(F-statistic)     :           0
+S.E. of regression  :       1.002                Log likelihood        :  -12307.593
+Sigma-square ML     :       0.902                Akaike info criterion :   24639.185
+S.E of regression ML:      0.9499                Schwarz criterion     :   24724.445
+Individual FE mean  :      0.0785
+
+------------------------------------------------------------------------------------
+            Variable     Coefficient       Std.Error     z-Statistic     Probability
+------------------------------------------------------------------------------------
+                   D         1.00659         0.06422        15.67369         0.00000
+                   X         0.50237         0.01101        45.61948         0.00000
+              time_2         0.10915         0.04724         2.31064         0.02085
+              time_3         0.26673         0.04723         5.64687         0.00000
+              time_4         0.39893         0.04723         8.44579         0.00000
+              time_5         0.45172         0.04723         9.56335         0.00000
+              time_6         0.57236         0.05079        11.26814         0.00000
+              time_7         0.71248         0.05079        14.02858         0.00000
+              time_8         0.79623         0.05079        15.67607         0.00000
+              time_9         0.90513         0.05080        17.81909         0.00000
+             time_10         1.01375         0.05079        19.96027         0.00000
+                 W_D         0.54355         0.08637         6.29324         0.00000
+------------------------------------------------------------------------------------
+Warning: Assuming panel is in long format.
+y[0:N] refers to T0, y[N+1:2N] refers to T1, etc.
+x[0:N] refers to T0, x[N+1:2N] refers to T1, etc.
+================================ END OF REPORT =====================================
+</code></pre></div>
+</div>
+</div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">D</span></code> is <span class="math notranslate nohighlight">\(\hat\tau\)</span> and <code class="docutils literal notranslate"><span class="pre">W_D</span></code> is <span class="math notranslate nohighlight">\(\hat\delta\)</span>. The standard errors use
+<code class="docutils literal notranslate"><span class="pre">df_resid</span></code> <span class="math notranslate nohighlight">\(= NT - N - k\)</span>, with the <span class="math notranslate nohighlight">\(T - 1\)</span> period dummies counted in <span class="math notranslate nohighlight">\(k\)</span>, as
+a regression with explicit unit and period dummies does. The report’s
+“Degrees of Freedom” line is <span class="math notranslate nohighlight">\(NT - k\)</span>, as in spreg.</p>
+<p>Next to the truth and the fit without <span class="math notranslate nohighlight">\(WD\)</span>:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">naive</span> <span class="o">=</span> <span class="n">fit</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">spillover</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">estimates</span><span class="p">(</span><span class="n">m</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"estimate"</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">betas</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="s2">"s.e."</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">std_err</span><span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="n">m</span><span class="o">.</span><span class="n">name_x</span><span class="p">)</span>
+
+
+<span class="n">table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">({</span><span class="s2">"with W D"</span><span class="p">:</span> <span class="n">estimates</span><span class="p">(</span><span class="n">did</span><span class="p">),</span> <span class="s2">"without W D"</span><span class="p">:</span> <span class="n">estimates</span><span class="p">(</span><span class="n">naive</span><span class="p">)},</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">table</span> <span class="o">=</span> <span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">table</span><span class="o">.</span><span class="n">loc</span><span class="p">[[</span><span class="s2">"D"</span><span class="p">,</span> <span class="s2">"W_D"</span><span class="p">,</span> <span class="s2">"X"</span><span class="p">]],</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"NaN"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+<span class="n">table</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"truth"</span><span class="p">),</span> <span class="p">[</span><span class="n">tau</span><span class="p">,</span> <span class="n">delta</span><span class="p">,</span> <span class="n">beta</span><span class="p">])</span>
+<span class="n">table</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead tr th {
+        text-align: left;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr>
+      <th></th>
+      <th></th>
+      <th colspan="2" halign="left">with W D</th>
+      <th colspan="2" halign="left">without W D</th>
+    </tr>
+    <tr>
+      <th></th>
+      <th>truth</th>
+      <th>estimate</th>
+      <th>s.e.</th>
+      <th>estimate</th>
+      <th>s.e.</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>D</th>
+      <td>1</td>
+      <td>1.007</td>
+      <td>0.064</td>
+      <td>1.288</td>
+      <td>0.046</td>
+    </tr>
+    <tr>
+      <th>W_D</th>
+      <td>0.6</td>
+      <td>0.544</td>
+      <td>0.086</td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>X</th>
+      <td>0.5</td>
+      <td>0.502</td>
+      <td>0.011</td>
+      <td>0.501</td>
+      <td>0.011</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>With <span class="math notranslate nohighlight">\(WD\)</span>, all three estimates are within one standard error of the truth.
+Without it, <span class="math notranslate nohighlight">\(\hat\tau\)</span> is more than six standard errors too high, and its standard
+error is smaller: the wrong answer looks more precise. The
+omitted-variable formula gives the gap exactly:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">b</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">did</span><span class="o">.</span><span class="n">name_x</span><span class="p">,</span> <span class="n">did</span><span class="o">.</span><span class="n">betas</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+<span class="n">WD</span> <span class="o">=</span> <span class="n">did</span><span class="o">.</span><span class="n">x</span><span class="p">[:,</span> <span class="p">[</span><span class="n">did</span><span class="o">.</span><span class="n">name_x</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s2">"W_D"</span><span class="p">)]]</span>
+<span class="n">pi</span> <span class="o">=</span> <span class="n">PanelFE</span><span class="p">(</span><span class="n">WD</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">time_effects</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">betas</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"pi = </span><span class="si">{</span><span class="n">pi</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, difference in mean exposure = </span><span class="si">{</span><span class="n">h</span><span class="p">[</span><span class="n">treated</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">h</span><span class="p">[</span><span class="o">~</span><span class="n">treated</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"tau + delta * pi = </span><span class="si">{</span><span class="n">b</span><span class="p">[</span><span class="s1">'D'</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="p">[</span><span class="s1">'W_D'</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">pi</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"estimate without W D = </span><span class="si">{</span><span class="n">naive</span><span class="o">.</span><span class="n">betas</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>pi = 0.5177, difference in mean exposure = 0.5178
+tau + delta * pi = 1.287999
+estimate without W D = 1.287999
+</code></pre></div>
+</div>
+</div>
+</div>
+<h2 id="direct-spillover-and-total-effects">Direct, spillover and total effects<a class="headerlink" href="#direct-spillover-and-total-effects" title="Link to this heading">¶</a></h2>
+<p>Each effect is a combination <span class="math notranslate nohighlight">\(a\tau + c\delta\)</span>, so its standard error follows
+from <code class="docutils literal notranslate"><span class="pre">vm</span></code>, the estimates’ covariance matrix:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">i</span><span class="p">,</span> <span class="n">j</span> <span class="o">=</span> <span class="n">did</span><span class="o">.</span><span class="n">name_x</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s2">"D"</span><span class="p">),</span> <span class="n">did</span><span class="o">.</span><span class="n">name_x</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s2">"W_D"</span><span class="p">)</span>
+<span class="n">V</span> <span class="o">=</span> <span class="n">did</span><span class="o">.</span><span class="n">vm</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ix_</span><span class="p">([</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">],</span> <span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">])]</span>
+<span class="n">effects</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"direct effect, exposure fixed"</span><span class="p">:</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
+    <span class="s2">"total effect on the treated"</span><span class="p">:</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">h</span><span class="p">[</span><span class="n">treated</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()),</span>
+    <span class="s2">"spillover on the untreated"</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">h</span><span class="p">[</span><span class="o">~</span><span class="n">treated</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()),</span>
+    <span class="s2">"everyone treated, against no one"</span><span class="p">:</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+<span class="p">}</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">effects</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+    <span class="n">rows</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"estimate"</span><span class="p">:</span> <span class="n">c</span> <span class="o">@</span> <span class="p">[</span><span class="n">b</span><span class="p">[</span><span class="s2">"D"</span><span class="p">],</span> <span class="n">b</span><span class="p">[</span><span class="s2">"W_D"</span><span class="p">]],</span> <span class="s2">"s.e."</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">c</span> <span class="o">@</span> <span class="n">V</span> <span class="o">@</span> <span class="n">c</span><span class="p">),</span>
+                  <span class="s2">"truth"</span><span class="p">:</span> <span class="n">c</span> <span class="o">@</span> <span class="p">[</span><span class="n">tau</span><span class="p">,</span> <span class="n">delta</span><span class="p">]}</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>estimate</th>
+      <th>s.e.</th>
+      <th>truth</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>direct effect, exposure fixed</th>
+      <td>1.007</td>
+      <td>0.064</td>
+      <td>1.000</td>
+    </tr>
+    <tr>
+      <th>total effect on the treated</th>
+      <td>1.367</td>
+      <td>0.048</td>
+      <td>1.398</td>
+    </tr>
+    <tr>
+      <th>spillover on the untreated</th>
+      <td>0.079</td>
+      <td>0.013</td>
+      <td>0.087</td>
+    </tr>
+    <tr>
+      <th>everyone treated, against no one</th>
+      <td>1.550</td>
+      <td>0.062</td>
+      <td>1.600</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<ul class="simple">
+<li><p>Report <span class="math notranslate nohighlight">\(\hat\tau\)</span> as the direct effect, not as the policy’s total effect.</p></li>
+<li><p>The estimate without <span class="math notranslate nohighlight">\(WD\)</span> is neither: here it lies above the direct effect
+and below the total effect on the treated.</p></li>
+<li><p>The last row holds because every row of <span class="math notranslate nohighlight">\(W\)</span> sums to 1 (no <a class="reference internal" href="../glossary.html#term-isolate" title="isolate (glossary term)"><span class="xref std std-term">isolates</span></a>). It extrapolates to exposure 1 for every unit.</p></li>
+</ul>
+<h2 id="the-bias-depends-on-where-treatment-is">The bias depends on where treatment is<a class="headerlink" href="#the-bias-depends-on-where-treatment-is" title="Link to this heading">¶</a></h2>
+<p>Three assignments of treatment with the same true effects, each fitted to 100
+fresh draws of the errors:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">draws</span> <span class="o">=</span> <span class="mi">100</span>
+<span class="n">row</span><span class="p">,</span> <span class="n">col</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">indices</span><span class="p">((</span><span class="n">side</span><span class="p">,</span> <span class="n">side</span><span class="p">))</span>
+<span class="n">layouts</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"clustered"</span><span class="p">:</span> <span class="n">treated</span><span class="p">,</span>
+    <span class="s2">"random"</span><span class="p">:</span> <span class="n">rng</span><span class="o">.</span><span class="n">permutation</span><span class="p">(</span><span class="n">treated</span><span class="p">),</span>
+    <span class="s2">"spread apart"</span><span class="p">:</span> <span class="p">((</span><span class="n">row</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">col</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">))</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span>  <span class="c1"># no two are neighbours</span>
+<span class="p">}</span>
+<span class="n">direct</span><span class="p">,</span> <span class="n">rows</span> <span class="o">=</span> <span class="p">{},</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">layouts</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">((</span><span class="n">draws</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">draws</span><span class="p">):</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">simulate</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">N</span><span class="p">)))</span>
+        <span class="n">t</span><span class="p">[</span><span class="n">r</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">fit</span><span class="p">(</span><span class="o">*</span><span class="n">data</span><span class="p">,</span> <span class="n">spillover</span><span class="o">=</span><span class="n">s</span><span class="p">)</span><span class="o">.</span><span class="n">betas</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">)]</span>
+    <span class="n">direct</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">t</span>
+    <span class="n">h1</span><span class="p">,</span> <span class="n">h0</span> <span class="o">=</span> <span class="n">exposure</span><span class="p">(</span><span class="n">d</span><span class="p">)[</span><span class="n">d</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="n">exposure</span><span class="p">(</span><span class="n">d</span><span class="p">)[</span><span class="o">~</span><span class="n">d</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="n">rows</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"exposure, treated"</span><span class="p">:</span> <span class="n">h1</span><span class="p">,</span> <span class="s2">"exposure, untreated"</span><span class="p">:</span> <span class="n">h0</span><span class="p">,</span>
+                  <span class="s2">"expected bias"</span><span class="p">:</span> <span class="n">delta</span> <span class="o">*</span> <span class="p">(</span><span class="n">h1</span> <span class="o">-</span> <span class="n">h0</span><span class="p">),</span>
+                  <span class="s2">"mean bias with W D"</span><span class="p">:</span> <span class="n">t</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="n">tau</span><span class="p">,</span>
+                  <span class="s2">"mean bias without W D"</span><span class="p">:</span> <span class="n">t</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="n">tau</span><span class="p">}</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">max_decimals</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>exposure, treated</th>
+      <th>exposure, untreated</th>
+      <th>expected bias</th>
+      <th>mean bias with W D</th>
+      <th>mean bias without W D</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>clustered</th>
+      <td>0.663</td>
+      <td>0.145</td>
+      <td>0.311</td>
+      <td>0.012</td>
+      <td>0.321</td>
+    </tr>
+    <tr>
+      <th>random</th>
+      <td>0.314</td>
+      <td>0.291</td>
+      <td>0.013</td>
+      <td>-0.008</td>
+      <td>0.005</td>
+    </tr>
+    <tr>
+      <th>spread apart</th>
+      <td>0.000</td>
+      <td>0.333</td>
+      <td>-0.200</td>
+      <td>0.017</td>
+      <td>-0.200</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">ax</span> <span class="o">=</span> <span class="n">figstyle</span><span class="o">.</span><span class="n">coefficients</span><span class="p">(</span>
+    <span class="p">{</span><span class="n">label</span><span class="p">:</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">t</span><span class="p">[:,</span> <span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">direct</span><span class="o">.</span><span class="n">values</span><span class="p">()]),</span>
+             <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">t</span><span class="p">[:,</span> <span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">std</span><span class="p">()</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">direct</span><span class="o">.</span><span class="n">values</span><span class="p">()]))</span>
+     <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">([</span><span class="s2">"with W D"</span><span class="p">,</span> <span class="s2">"without W D"</span><span class="p">])},</span>
+    <span class="n">names</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">layouts</span><span class="p">),</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Estimated direct effect of treatment"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="sa">f</span><span class="s2">"mean of </span><span class="si">{</span><span class="n">draws</span><span class="si">}</span><span class="s2"> draws ± 1.96 standard deviations"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">tau</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">figstyle</span><span class="o">.</span><span class="n">INK</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">1.2</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">"--"</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">annotate</span><span class="p">(</span><span class="s2">"truth"</span><span class="p">,</span> <span class="p">(</span><span class="n">tau</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">xycoords</span><span class="o">=</span><span class="p">(</span><span class="s2">"data"</span><span class="p">,</span> <span class="s2">"axes fraction"</span><span class="p">),</span> <span class="n">xytext</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span>
+            <span class="n">textcoords</span><span class="o">=</span><span class="s2">"offset points"</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s2">"right"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">9</span><span class="p">);</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../_images/f677b1b1f537c7e4ddde4ba990199768838305b7ddd2026fbcb8574d393723a8.png"><img alt="../_images/f677b1b1f537c7e4ddde4ba990199768838305b7ddd2026fbcb8574d393723a8.png" height="348" src="../_images/f677b1b1f537c7e4ddde4ba990199768838305b7ddd2026fbcb8574d393723a8.png" width="657" />
+</a>
+</div>
+</div>
+<p>With <span class="math notranslate nohighlight">\(\delta &gt; 0\)</span>, the direct effect is overstated when treated cells cluster
+and understated when they are spread apart. Random assignment all but removes
+this bias, but the regression without <span class="math notranslate nohighlight">\(WD\)</span> still misses the spillover, and so
+the total effect.</p>
+<h2 id="check-the-residuals-for-spatial-correlation">Check the residuals for spatial correlation<a class="headerlink" href="#check-the-residuals-for-spatial-correlation" title="Link to this heading">¶</a></h2>
+<p>Within residuals sum to zero for each unit, so they are correlated over time
+even when the errors are not, and tests that treat them as <span class="math notranslate nohighlight">\(NT\)</span> independent
+values reject too often. <span class="math notranslate nohighlight">\(T - 1\)</span> orthonormal contrasts over time (Helmert)
+undo this: they remove <span class="math notranslate nohighlight">\(\alpha_i\)</span> and keep independent errors independent. The
+same regression then has <span class="math notranslate nohighlight">\(N(T-1)\)</span> rows, and <code class="xref py py-func docutils literal notranslate"><span class="pre">moran_res()</span></code>
+(<a class="reference internal" href="../glossary.html#term-Moran-s-I" title="Moran's I (glossary term)"><span class="xref std std-term">Moran’s I</span></a> with its exact mean and variance) and
+<code class="xref py py-func docutils literal notranslate"><span class="pre">lm_tests()</span></code> (<a class="reference internal" href="../glossary.html#term-LM-test" title="LM test (glossary term)"><span class="xref std std-term">LM tests</span></a>) apply:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">F</span> <span class="o">=</span> <span class="n">helmert</span><span class="p">(</span><span class="n">T</span><span class="p">)</span>                                   <span class="c1"># (T-1) x T, orthonormal rows</span>
+<span class="n">P</span> <span class="o">=</span> <span class="n">PanelOperator</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">T</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">contrasts</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">tensordot</span><span class="p">(</span><span class="n">F</span><span class="p">,</span> <span class="n">a</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">N</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">((</span><span class="n">T</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">N</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">spatial_check</span><span class="p">(</span><span class="n">m</span><span class="p">):</span>
+    <span class="n">u</span><span class="p">,</span> <span class="n">yc</span><span class="p">,</span> <span class="n">xc</span> <span class="o">=</span> <span class="n">contrasts</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">u</span><span class="p">),</span> <span class="n">contrasts</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">y</span><span class="p">),</span> <span class="n">contrasts</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">x</span><span class="p">)</span>
+    <span class="n">moran</span><span class="p">,</span> <span class="n">lm</span> <span class="o">=</span> <span class="n">moran_res</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">xc</span><span class="p">,</span> <span class="n">P</span><span class="p">),</span> <span class="n">lm_tests</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">yc</span><span class="p">,</span> <span class="n">xc</span><span class="p">,</span> <span class="n">P</span><span class="p">,</span> <span class="n">tests</span><span class="o">=</span><span class="p">[</span><span class="s2">"lme"</span><span class="p">,</span> <span class="s2">"lml"</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"Moran's I (z)"</span><span class="p">:</span> <span class="p">(</span><span class="n">moran</span><span class="p">[</span><span class="s2">"zI"</span><span class="p">],</span> <span class="n">moran</span><span class="p">[</span><span class="s2">"p_norm"</span><span class="p">]),</span>
+                         <span class="s2">"LM error"</span><span class="p">:</span> <span class="n">lm</span><span class="p">[</span><span class="s2">"lme"</span><span class="p">],</span> <span class="s2">"LM lag"</span><span class="p">:</span> <span class="n">lm</span><span class="p">[</span><span class="s2">"lml"</span><span class="p">]},</span>
+                        <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"statistic"</span><span class="p">,</span> <span class="s2">"p"</span><span class="p">])</span><span class="o">.</span><span class="n">T</span>
+
+
+<span class="n">z</span> <span class="o">=</span> <span class="n">moran_res</span><span class="p">(</span><span class="n">contrasts</span><span class="p">(</span><span class="n">e</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="n">P</span><span class="o">.</span><span class="n">n</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span> <span class="n">P</span><span class="p">)[</span><span class="s2">"zI"</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Moran's I of the simulated errors themselves: z = </span><span class="si">{</span><span class="n">z</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">with_p</span><span class="p">(</span><span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">spatial_check</span><span class="p">(</span><span class="n">did</span><span class="p">),</span> <span class="s2">"statistic"</span><span class="p">,</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>Moran's I of the simulated errors themselves: z = 3.13
+</code></pre></div>
+</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>statistic</th>
+      <th>p</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Moran's I (z)</th>
+      <td>3.21</td>
+      <td>0.001341</td>
+    </tr>
+    <tr>
+      <th>LM error</th>
+      <td>8.92</td>
+      <td>0.002818</td>
+    </tr>
+    <tr>
+      <th>LM lag</th>
+      <td>13.54</td>
+      <td>2.3e-04</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>The tests reject, yet the errors were drawn independently: this draw is a
+false alarm, already present in the errors themselves. Fresh draws show how
+the tests behave. The last row is the conditional spatial test of
+<a class="reference internal" href="../generated/torchspreg.BSK_tests.html#torchspreg.BSK_tests" title="torchspreg.BSK_tests (Python function) — Baltagi, Song and Koh (2003) LM tests for random effects and spatial error correlation in a balanced panel (spreg.diagnostics_panel.BSK_tests)."><code class="xref py py-func docutils literal notranslate"><span class="pre">BSK_tests()</span></code></a>:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">reject</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"with W D"</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">"without W D"</span><span class="p">:</span> <span class="p">[]}</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">draws</span><span class="p">):</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">simulate</span><span class="p">(</span><span class="n">treated</span><span class="p">,</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">N</span><span class="p">)))</span>
+    <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">reject</span><span class="p">,</span> <span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+        <span class="n">m</span> <span class="o">=</span> <span class="n">fit</span><span class="p">(</span><span class="o">*</span><span class="n">data</span><span class="p">,</span> <span class="n">spillover</span><span class="o">=</span><span class="n">s</span><span class="p">)</span>
+        <span class="n">bsk</span> <span class="o">=</span> <span class="n">BSK_tests</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">which</span><span class="o">=</span><span class="s2">"LMC_spatial"</span><span class="p">)[</span><span class="s2">"p-value"</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">reject</span><span class="p">[</span><span class="n">label</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="o">*</span><span class="p">(</span><span class="n">spatial_check</span><span class="p">(</span><span class="n">m</span><span class="p">)[</span><span class="s2">"p"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">0.05</span><span class="p">),</span> <span class="n">bsk</span> <span class="o">&lt;</span> <span class="mf">0.05</span><span class="p">])</span>
+<span class="n">tests</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Moran's I"</span><span class="p">,</span> <span class="s2">"LM error"</span><span class="p">,</span> <span class="s2">"LM lag"</span><span class="p">,</span> <span class="s2">"BSK conditional spatial"</span><span class="p">]</span>
+<span class="n">share</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">reject</span><span class="o">.</span><span class="n">items</span><span class="p">()},</span> <span class="n">index</span><span class="o">=</span><span class="n">tests</span><span class="p">)</span>
+<span class="n">figstyle</span><span class="o">.</span><span class="n">fixed</span><span class="p">(</span><span class="n">share</span><span class="p">,</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"share of draws with p &lt; 0.05"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>with W D</th>
+      <th>without W D</th>
+    </tr>
+    <tr>
+      <th>share of draws with p &lt; 0.05</th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Moran's I</th>
+      <td>0.070</td>
+      <td>0.060</td>
+    </tr>
+    <tr>
+      <th>LM error</th>
+      <td>0.080</td>
+      <td>0.070</td>
+    </tr>
+    <tr>
+      <th>LM lag</th>
+      <td>0.070</td>
+      <td>0.440</td>
+    </tr>
+    <tr>
+      <th>BSK conditional spatial</th>
+      <td>1.000</td>
+      <td>0.110</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<ul class="simple">
+<li><p><strong>With <span class="math notranslate nohighlight">\(WD\)</span></strong>, the tests on contrasts reject in close to 5% of draws, as they
+should (100 draws pin a share down to about ±4 points).</p></li>
+<li><p><strong>Without <span class="math notranslate nohighlight">\(WD\)</span></strong>, only the LM lag test notices, and not in every draw. A
+clean residual check is no evidence against spillovers; look at <span class="math notranslate nohighlight">\(\hat\delta\)</span>
+and its standard error instead.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">BSK_tests</span></code> does not test these residuals.</strong> Given a <code class="docutils literal notranslate"><span class="pre">PanelFE</span></code> fit, it
+refits <a class="reference internal" href="../glossary.html#term-random-effects" title="random effects (glossary term)"><span class="xref std std-term">random effects</span></a> (pooled <a class="reference internal" href="../glossary.html#term-OLS" title="OLS (glossary term)"><span class="xref std std-term">OLS</span></a> for its marginal tests),
+which assume that <span class="math notranslate nohighlight">\(\alpha_i\)</span> is unrelated to treatment and does not cluster
+in space. Here <span class="math notranslate nohighlight">\(\alpha_i\)</span> does both, and with <span class="math notranslate nohighlight">\(WD\)</span> the test rejects in every
+draw although the errors are independent.</p></li>
+</ul>
+<p>If the tests on contrasts reject in real data, there are three usual reasons:</p>
+<table class="docutils data align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Reason</p></th>
+<th class="head"><p>What to do</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Exposure reaches further than <span class="math notranslate nohighlight">\(W\)</span></p></td>
+<td><p>Compare several <span class="math notranslate nohighlight">\(W\)</span>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Errors correlated across space</p></td>
+<td><p><a class="reference internal" href="../generated/torchspreg.ML_ErrorFE.html#torchspreg.ML_ErrorFE" title="torchspreg.ML_ErrorFE (Python class) — Bases: SpregFacade"><code class="xref py py-class docutils literal notranslate"><span class="pre">ML_ErrorFE</span></code></a> takes the same arguments and adds a <a class="reference internal" href="../glossary.html#term-spatial-error-model" title="spatial error model (glossary term)"><span class="xref std std-term">spatial error</span></a> (<a class="reference internal" href="panels.html"><span class="doc">Spatial panels</span></a>). Its standard errors do not count the <span class="math notranslate nohighlight">\(N\)</span> unit effects: multiply them by <span class="math notranslate nohighlight">\(\sqrt{T/(T-1)}\)</span> (1.41 at <span class="math notranslate nohighlight">\(T = 2\)</span>, 1.05 at <span class="math notranslate nohighlight">\(T = 10\)</span>).</p></td>
+</tr>
+<tr class="row-even"><td><p>Errors correlated over time</p></td>
+<td><p>These tests then reject too often even without spatial correlation, and <code class="docutils literal notranslate"><span class="pre">ML_ErrorFE</span></code> does not correct for it.</p></td>
+</tr>
+</tbody>
+</table>
+<h2 id="limits">Limits<a class="headerlink" href="#limits" title="Link to this heading">¶</a></h2>
+<table class="docutils data align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Topic</p></th>
+<th class="head"><p>Note</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>One treatment date</p></td>
+<td><p><span class="math notranslate nohighlight">\(\tau\)</span> and <span class="math notranslate nohighlight">\(\delta\)</span> are constant here. If effects change over time, <span class="math notranslate nohighlight">\(\hat\tau\)</span> and <span class="math notranslate nohighlight">\(\hat\delta\)</span> summarize the post-treatment periods.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Staggered adoption</p></td>
+<td><p>If units start at different dates and effects vary, two-way fixed effects averages many comparisons, some possibly with negative weights, and the spillover bias has no clear sign. <span class="bibtex-citation" id="id4">Butts [<a class="reference internal" href="../references.html#id16" title="Kyle Butts. Difference-in-differences estimation with spatial spillovers. arXiv:2105.03737, 2021. Version 3, 2023. URL: https://arxiv.org/abs/2105.03737.">2021</a>]</span> instead estimates <span class="math notranslate nohighlight">\(\alpha_i\)</span> and <span class="math notranslate nohighlight">\(\gamma_t\)</span> from untreated, unexposed observations only. <code class="docutils literal notranslate"><span class="pre">PanelFE</span></code> does not do this; it needs a balanced panel.</p></td>
+</tr>
+<tr class="row-even"><td><p>Choice of <span class="math notranslate nohighlight">\(W\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(W\)</span> decides who counts as exposed, and its scaling sets the unit of <span class="math notranslate nohighlight">\(\delta\)</span> (binary <span class="math notranslate nohighlight">\(W\)</span>: per treated neighbour). Compare several. <code class="docutils literal notranslate"><span class="pre">slx_lags=2</span></code> adds <span class="math notranslate nohighlight">\(W^2 D\)</span>, which includes a unit’s own treatment, so <code class="docutils literal notranslate"><span class="pre">D</span></code> alone is then no longer the whole own effect.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Different <span class="math notranslate nohighlight">\(\delta\)</span> by treatment status</p></td>
+<td><p>Pass <span class="math notranslate nohighlight">\(D \cdot WD\)</span> as one more column of <code class="docutils literal notranslate"><span class="pre">x</span></code>, left out of <code class="docutils literal notranslate"><span class="pre">slx_vars</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p>Standard errors</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">PanelFE</span></code> assumes independent errors with equal variance; it has no clustered option. Errors positively correlated over time within units make its standard errors too small.</p></td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="panels.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Spatial panels">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Spatial panels
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="raster.html" class="md-footer__link md-footer__link--next" aria-label="Next: Raster scale">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Raster scale
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  
+  
+  <div class="md-footer-meta md-typeset">
+    
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-footer-copyright__highlight">
+        &#169; Copyright 2026, James Horine.
+        
+    </div>
+  
+    Created using
+    <a href="https://www.sphinx-doc.org/" target="_blank" rel="noopener">Sphinx</a>
+    9.2.0.
+     and
+    <a href="https://github.com/jbms/sphinx-immaterial/" target="_blank" rel="noopener">Sphinx-Immaterial</a>
+  
+</div>
+      
+    </div>
+    
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.footer", "toc.follow", "toc.sticky", "search.highlight"], "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+      
+        <script src="../_static/sphinx_immaterial_theme.ce3f826234c1e494c.min.js?v=6917d573"></script>
+        <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../_static/copybutton.js?v=f281be69"></script>
+        <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+        <script id="MathJax-script" src="../_static/mathjax/tex-mml-chtml.js"></script>
+    
+  </body>
+</html>

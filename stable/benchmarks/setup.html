@@ -21,7 +21,7 @@
     
     
       
-        <title>Setup - torchspreg 0.2.0</title>
+        <title>Setup - torchspreg 0.3.0</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.2.0" class="md-header__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.3.0" class="md-header__button md-logo" aria-label="torchspreg 0.3.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.2.0
+            torchspreg 0.3.0
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.2.0" class="md-nav__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.3.0" class="md-nav__button md-logo" aria-label="torchspreg 0.3.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.2.0
+    torchspreg 0.3.0
   </label>
   
     <div class="md-nav__source">
@@ -786,6 +786,16 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#setup-engine" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span title="setup-engine (reference label)"><span>Benchmark engine</span></span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#outputs" class="md-nav__link">
     
     <span class="md-ellipsis">
@@ -1060,6 +1070,16 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#setup-engine" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span title="setup-engine (reference label)"><span>Benchmark engine</span></span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#outputs" class="md-nav__link">
     
     <span class="md-ellipsis">
@@ -1097,7 +1117,7 @@ measure: <a class="reference internal" href="design.html"><span class="doc">Desi
 <table class="docutils data align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Machine</p></th>
-<th class="head"><p>Backends</p></th>
+<th class="head"><p><a class="reference internal" href="../glossary.html#term-combination" title="combination (glossary term)"><span class="xref std std-term">Combinations</span></a></p></th>
 <th class="head"><p>Status</p></th>
 </tr>
 </thead>
@@ -1161,7 +1181,8 @@ epochs in total and each epoch after the first 5.</p></li>
 <h2 id="threads-and-precision">Threads and precision<a class="headerlink" href="#threads-and-precision" title="Link to this heading">¶</a></h2>
 <ul class="simple">
 <li><p>Every math library is pinned to the same thread count before the fit
-processes start; a second run uses 1 thread on the CPU backends.</p></li>
+processes start; a second run uses 1 thread for the fits on the CPU.
+The <a class="reference internal" href="#setup-engine"><span class="std std-ref">engine</span></a> sets no thread counts; it records torch’s.</p></li>
 <li><p>Timed CPU, CUDA and spreg fits run in float64, except
 <code class="docutils literal notranslate"><span class="pre">spatial_ml_devices.py</span></code>, which also times CPU float32. The scale and Colab
 checks also run float32 on CUDA, untimed.</p></li>
@@ -1200,6 +1221,18 @@ python<span class="w"> </span>benchmarks/spatial_ml_devices.py<span class="w"> <
 pytest<span class="w"> </span>benchmarks/scale<span class="w">                                   </span><span class="c1"># scale checks</span>
 </code></pre></div>
 </div>
+<h2 id="setup-engine"><span id="benchmark-engine"></span>Benchmark engine<a class="headerlink" href="#setup-engine" title="Link to this heading">¶</a></h2>
+<p>The benchmarks are not in the PyPI package. Run them from a clone at the
+release’s tag, so that the code is the released one:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>--branch<span class="w"> </span>v0.3.0<span class="w"> </span>https://github.com/jameshorine/torchspreg<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>torchspreg
+pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[spreg]"</span>
+python<span class="w"> </span>-m<span class="w"> </span>benchmarks.engine<span class="w"> </span>plan<span class="w"> </span>benchmarks/engine/designs/scaling.toml<span class="w">   </span><span class="c1"># runs nothing</span>
+python<span class="w"> </span>-m<span class="w"> </span>benchmarks.engine<span class="w"> </span>run<span class="w"> </span>benchmarks/engine/designs/smoke.toml<span class="w">      </span><span class="c1"># about a minute</span>
+python<span class="w"> </span>-m<span class="w"> </span>benchmarks.engine<span class="w"> </span>summary<span class="w"> </span>benchmarks/results/engine/smoke
+</code></pre></div>
+</div>
+<p>Design files, modes, records and options:
+<a class="reference external" href="https://github.com/jameshorine/torchspreg/blob/main/benchmarks/engine/README.md">README</a>.</p>
 <h2 id="outputs">Outputs<a class="headerlink" href="#outputs" title="Link to this heading">¶</a></h2>
 <ul class="simple">
 <li><p>One JSON per run in
@@ -1207,6 +1240,8 @@ pytest<span class="w"> </span>benchmarks/scale<span class="w">                  
 named <code class="docutils literal notranslate"><span class="pre">&lt;benchmark&gt;[-&lt;config&gt;][-&lt;t&gt;thread]-&lt;machine&gt;.json</span></code>; <code class="docutils literal notranslate"><span class="pre">&lt;machine&gt;</span></code> is the
 CPU and GPU model, so machines do not overwrite each other.</p></li>
 <li><p>Figures from <code class="docutils literal notranslate"><span class="pre">plot_scaling.py</span></code> under <code class="docutils literal notranslate"><span class="pre">results/…/figures/</span></code>.</p></li>
+<li><p>The engine writes one directory per design under <code class="docutils literal notranslate"><span class="pre">benchmarks/results/engine/</span></code>
+(not in git).</p></li>
 <li><p>Scale checks write no JSON: pass or fail, posted on the release issue.</p></li>
 </ul>
 

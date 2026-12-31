@@ -1,0 +1,6 @@
+﻿torchspreg.diagnostics.vif
+==========================
+
+.. currentmodule:: torchspreg.diagnostics
+
+.. autofunction:: vif

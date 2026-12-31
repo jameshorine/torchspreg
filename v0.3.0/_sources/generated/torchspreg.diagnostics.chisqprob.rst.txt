@@ -1,0 +1,6 @@
+﻿torchspreg.diagnostics.chisqprob
+================================
+
+.. currentmodule:: torchspreg.diagnostics
+
+.. autofunction:: chisqprob

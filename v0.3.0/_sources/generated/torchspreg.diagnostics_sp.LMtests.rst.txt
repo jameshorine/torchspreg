@@ -1,0 +1,8 @@
+﻿torchspreg.diagnostics\_sp.LMtests
+==================================
+
+.. currentmodule:: torchspreg.diagnostics_sp
+
+.. autoclass:: LMtests
+   :members:
+   :show-inheritance:

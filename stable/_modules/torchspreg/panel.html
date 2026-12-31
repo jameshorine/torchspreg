@@ -17,7 +17,7 @@
     
     
       
-        <title>torchspreg.panel - torchspreg 0.2.0</title>
+        <title>torchspreg.panel - torchspreg 0.3.0</title>
       
     
     
@@ -77,7 +77,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../../index.html" title="torchspreg 0.2.0" class="md-header__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.3.0" class="md-header__button md-logo" aria-label="torchspreg 0.3.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -90,7 +90,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.2.0
+            torchspreg 0.3.0
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -290,12 +290,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../../index.html" title="torchspreg 0.2.0" class="md-nav__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
+    <a href="../../index.html" title="torchspreg 0.3.0" class="md-nav__button md-logo" aria-label="torchspreg 0.3.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.2.0
+    torchspreg 0.3.0
   </label>
   
     <div class="md-nav__source">
@@ -1355,10 +1355,21 @@
 <span class="sd">    """</span>
     <span class="n">warn</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">C</span><span class="o">.</span><span class="n">USER</span><span class="o">.</span><span class="n">check_arrays</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
-    <span class="n">x_c</span><span class="p">,</span> <span class="n">name_x</span><span class="p">,</span> <span class="n">w0</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">USER</span><span class="o">.</span><span class="n">check_constant</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">name_x</span><span class="p">,</span> <span class="n">just_rem</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-    <span class="n">warn</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">w0</span><span class="p">)</span>
     <span class="n">cross</span> <span class="o">=</span> <span class="n">_cross_section</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">device</span><span class="p">,</span> <span class="n">dtype</span><span class="p">)</span>
-    <span class="n">bigy</span><span class="p">,</span> <span class="n">bigx</span><span class="p">,</span> <span class="n">name_y</span><span class="p">,</span> <span class="n">name_x</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">w1</span> <span class="o">=</span> <span class="n">check_panel</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x_c</span><span class="p">,</span> <span class="n">cross</span><span class="o">.</span><span class="n">n</span><span class="p">,</span> <span class="n">name_y</span><span class="p">,</span> <span class="n">name_x</span><span class="p">)</span>
+    <span class="n">periods</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">shape</span><span class="p">(</span><span class="n">y</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">ndim</span><span class="p">(</span><span class="n">y</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span> <span class="k">else</span> <span class="mi">1</span>
+    <span class="n">w0</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">ndim</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">shape</span><span class="p">(</span><span class="n">x</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span> <span class="o">%</span> <span class="n">periods</span><span class="p">:</span>  <span class="c1"># wide, with a constant column</span>
+        <span class="n">x</span><span class="p">,</span> <span class="n">name_x</span><span class="p">,</span> <span class="n">w0</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">USER</span><span class="o">.</span><span class="n">check_constant</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">name_x</span><span class="p">,</span> <span class="n">just_rem</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">%</span> <span class="n">periods</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"wide x needs </span><span class="si">{</span><span class="n">periods</span><span class="si">}</span><span class="s2"> columns per variable, as y, but has "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2"> columns that are not constant."</span>
+            <span class="p">)</span>
+    <span class="n">bigy</span><span class="p">,</span> <span class="n">bigx</span><span class="p">,</span> <span class="n">name_y</span><span class="p">,</span> <span class="n">name_x</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">w1</span> <span class="o">=</span> <span class="n">check_panel</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">cross</span><span class="o">.</span><span class="n">n</span><span class="p">,</span> <span class="n">name_y</span><span class="p">,</span> <span class="n">name_x</span><span class="p">)</span>
+    <span class="c1"># after the conversion to long: a wide column is one period of a regressor,</span>
+    <span class="c1"># which may be constant there only (spreg removes the column, #289)</span>
+    <span class="n">bigx</span><span class="p">,</span> <span class="n">name_x</span><span class="p">,</span> <span class="n">w2</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">USER</span><span class="o">.</span><span class="n">check_constant</span><span class="p">(</span><span class="n">bigx</span><span class="p">,</span> <span class="n">name_x</span><span class="p">,</span> <span class="n">just_rem</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">warn</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">w0</span> <span class="ow">or</span> <span class="n">w2</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">bigy</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="n">cross</span><span class="o">.</span><span class="n">n</span> <span class="o">*</span> <span class="n">T</span><span class="p">:</span>  <span class="c1"># spreg's check_weights(time=True)</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"y has </span><span class="si">{</span><span class="n">bigy</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2"> observations, not N * T = </span><span class="si">{</span><span class="n">cross</span><span class="o">.</span><span class="n">n</span><span class="si">}</span><span class="s2"> * </span><span class="si">{</span><span class="n">T</span><span class="si">}</span><span class="s2">."</span>
@@ -1863,6 +1874,20 @@
 <span class="sd">    &gt;&gt;&gt; m = PanelFE(y, x, W)</span>
 <span class="sd">    &gt;&gt;&gt; np.round(m.betas.ravel(), 1)</span>
 <span class="sd">    array([2.])</span>
+
+<span class="sd">    Difference-in-differences with spatial spillovers: ``slx_lags`` adds the</span>
+<span class="sd">    exposure :math:`W D_t` to a two-way model (true effects 1.0 and 0.6).</span>
+
+<span class="sd">    &gt;&gt;&gt; W = sp.csr_array(W / W.sum(1)[:, None])</span>
+<span class="sd">    &gt;&gt;&gt; d = np.outer(np.arange(T) &gt;= 2, rng.random(N) &lt; 0.4).astype(float)</span>
+<span class="sd">    &gt;&gt;&gt; y = mu.reshape(T, N) + 1.0 * d + 0.6 * d @ W.T</span>
+<span class="sd">    &gt;&gt;&gt; y = y.reshape(-1, 1) + rng.normal(scale=0.01, size=(N * T, 1))</span>
+<span class="sd">    &gt;&gt;&gt; m = PanelFE(</span>
+<span class="sd">    ...     y, d.reshape(-1, 1), W, slx_lags=1, time_effects=True, name_x=["D"]</span>
+<span class="sd">    ... )</span>
+<span class="sd">    &gt;&gt;&gt; effects = dict(zip(m.name_x, m.betas.ravel().round(1).tolist()))</span>
+<span class="sd">    &gt;&gt;&gt; effects["D"], effects["W_D"]</span>
+<span class="sd">    (1.0, 0.6)</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>

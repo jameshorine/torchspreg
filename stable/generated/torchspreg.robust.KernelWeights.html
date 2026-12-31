@@ -21,7 +21,7 @@
     
     
       
-        <title>torchspreg.robust.KernelWeights - torchspreg 0.2.0</title>
+        <title>torchspreg.robust.KernelWeights - torchspreg 0.3.0</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.2.0" class="md-header__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.3.0" class="md-header__button md-logo" aria-label="torchspreg 0.3.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.2.0
+            torchspreg 0.3.0
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.2.0" class="md-nav__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.3.0" class="md-nav__button md-logo" aria-label="torchspreg 0.3.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.2.0
+    torchspreg 0.3.0
   </label>
   
     <div class="md-nav__source">
@@ -886,6 +886,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../api/mess.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Matrix exponential spatial specification</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../api/spatial-weights.html" class="md-nav__link">
         
   
@@ -1090,7 +1114,7 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1_16" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1_17" checked>
         
           
           <div class="md-nav__link md-nav__container">
@@ -1107,14 +1131,14 @@
             </a>
             
               
-              <label class="md-nav__link " for="__nav_4_1_16" id="__nav_4_1_16_label" tabindex="0">
+              <label class="md-nav__link " for="__nav_4_1_17" id="__nav_4_1_17_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_1_16_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_4_1_16">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_1_17_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_1_17">
             <span class="md-nav__icon md-icon"></span>
             <span>Robust covariance</span>
           </label>
@@ -2528,9 +2552,9 @@ self-weights assigned, e.g.
 <code class="docutils literal notranslate"><span class="pre">Graph.build_kernel(pts,</span> <span class="pre">kernel=&quot;triangular&quot;,</span> <span class="pre">k=5,</span>
 <span class="pre">bandwidth=&quot;adaptive&quot;).assign_self_weight(1)</span></code>. The input is copied.</p>
 </dd>
-<dt id="torchspreg.robust.KernelWeights.__init__.device"><span class="sig-name descname">device</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a> or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device" title="(in PyTorch v2.15)">torch.device</a>, optional</span></span><a class="headerlink" href="#torchspreg.robust.KernelWeights.__init__.device" title="Permalink to this definition">¶</a></dt><dd><p>Device for products with <code class="docutils literal notranslate"><span class="pre">K</span></code>. Defaults to CPU.</p>
+<dt id="torchspreg.robust.KernelWeights.__init__.device"><span class="sig-name descname">device</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a> or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device" title="(in PyTorch v2.16)">torch.device</a>, optional</span></span><a class="headerlink" href="#torchspreg.robust.KernelWeights.__init__.device" title="Permalink to this definition">¶</a></dt><dd><p>Device for products with <code class="docutils literal notranslate"><span class="pre">K</span></code>. Defaults to CPU.</p>
 </dd>
-<dt id="torchspreg.robust.KernelWeights.__init__.dtype"><span class="sig-name descname">dtype</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.dtype" title="(in PyTorch v2.15)">torch.dtype</a>, optional</span></span><a class="headerlink" href="#torchspreg.robust.KernelWeights.__init__.dtype" title="Permalink to this definition">¶</a></dt><dd><p>Floating dtype. Defaults to float64 (float32 on MPS).</p>
+<dt id="torchspreg.robust.KernelWeights.__init__.dtype"><span class="sig-name descname">dtype</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.dtype" title="(in PyTorch v2.16)">torch.dtype</a>, optional</span></span><a class="headerlink" href="#torchspreg.robust.KernelWeights.__init__.dtype" title="Permalink to this definition">¶</a></dt><dd><p>Floating dtype. Defaults to float64 (float32 on MPS).</p>
 </dd>
 </dl>
 </dd>
@@ -2552,7 +2576,7 @@ self-weights assigned, e.g.
 <dd><p>Device of products with <code class="docutils literal notranslate"><span class="pre">K</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd" id="torchspreg.robust.KernelWeights.device-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.robust.KernelWeights.device-type" title="Permalink to this headline">¶</a></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device" title="(in PyTorch v2.15)">torch.device</a></p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device" title="(in PyTorch v2.16)">torch.device</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -2563,7 +2587,7 @@ self-weights assigned, e.g.
 <dd><p>Floating dtype of those products.</p>
 <dl class="field-list simple">
 <dt class="field-odd" id="torchspreg.robust.KernelWeights.dtype-type">Type<span class="colon">:</span><a class="headerlink" href="#torchspreg.robust.KernelWeights.dtype-type" title="Permalink to this headline">¶</a></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.dtype" title="(in PyTorch v2.15)">torch.dtype</a></p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.dtype" title="(in PyTorch v2.16)">torch.dtype</a></p>
 </dd>
 </dl>
 </dd></dl>

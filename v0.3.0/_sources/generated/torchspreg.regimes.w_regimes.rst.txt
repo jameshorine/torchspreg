@@ -1,0 +1,6 @@
+﻿torchspreg.regimes.w\_regimes
+=============================
+
+.. currentmodule:: torchspreg.regimes
+
+.. autofunction:: w_regimes

@@ -1,0 +1,6 @@
+﻿torchspreg.diagnostics\_sur.sur\_setp
+=====================================
+
+.. currentmodule:: torchspreg.diagnostics_sur
+
+.. autofunction:: sur_setp

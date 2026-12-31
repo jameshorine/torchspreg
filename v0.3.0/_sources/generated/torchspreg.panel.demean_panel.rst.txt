@@ -1,0 +1,6 @@
+﻿torchspreg.panel.demean\_panel
+==============================
+
+.. currentmodule:: torchspreg.panel
+
+.. autofunction:: demean_panel

@@ -1,0 +1,8 @@
+﻿torchspreg.OLSFit
+=================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: OLSFit
+   :members:
+   :show-inheritance:

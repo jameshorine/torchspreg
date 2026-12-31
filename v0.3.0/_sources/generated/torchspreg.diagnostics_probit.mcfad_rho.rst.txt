@@ -1,0 +1,6 @@
+﻿torchspreg.diagnostics\_probit.mcfad\_rho
+=========================================
+
+.. currentmodule:: torchspreg.diagnostics_probit
+
+.. autofunction:: mcfad_rho

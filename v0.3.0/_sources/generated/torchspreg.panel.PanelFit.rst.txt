@@ -1,0 +1,8 @@
+﻿torchspreg.panel.PanelFit
+=========================
+
+.. currentmodule:: torchspreg.panel
+
+.. autoclass:: PanelFit
+   :members:
+   :show-inheritance:

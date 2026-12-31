@@ -1,0 +1,8 @@
+﻿torchspreg.regimes.Chow
+=======================
+
+.. currentmodule:: torchspreg.regimes
+
+.. autoclass:: Chow
+   :members:
+   :show-inheritance:

@@ -1,0 +1,6 @@
+﻿torchspreg.regimes.check\_reg\_list
+===================================
+
+.. currentmodule:: torchspreg.regimes
+
+.. autofunction:: check_reg_list

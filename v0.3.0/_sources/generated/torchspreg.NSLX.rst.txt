@@ -1,0 +1,8 @@
+﻿torchspreg.NSLX
+===============
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: NSLX
+   :members:
+   :show-inheritance:

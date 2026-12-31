@@ -1,0 +1,8 @@
+﻿torchspreg.SparseWeights
+========================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: SparseWeights
+   :members:
+   :show-inheritance:

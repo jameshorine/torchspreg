@@ -1,0 +1,8 @@
+﻿torchspreg.GM\_ErrorPooled
+==========================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: GM_ErrorPooled
+   :members:
+   :show-inheritance:

@@ -1,0 +1,6 @@
+﻿torchspreg.diagnostics\_sur.sur\_joinrho
+========================================
+
+.. currentmodule:: torchspreg.diagnostics_sur
+
+.. autofunction:: sur_joinrho

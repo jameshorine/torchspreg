@@ -21,7 +21,7 @@
     
     
       
-        <title>torchspreg.BaseTSLS - torchspreg 0.2.0</title>
+        <title>torchspreg.BaseTSLS - torchspreg 0.3.0</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.2.0" class="md-header__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.3.0" class="md-header__button md-logo" aria-label="torchspreg 0.3.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.2.0
+            torchspreg 0.3.0
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.2.0" class="md-nav__button md-logo" aria-label="torchspreg 0.2.0" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.3.0" class="md-nav__button md-logo" aria-label="torchspreg 0.3.0" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.2.0
+    torchspreg 0.3.0
   </label>
   
     <div class="md-nav__source">
@@ -1790,6 +1790,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../api/mess.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Matrix exponential spatial specification</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../api/spatial-weights.html" class="md-nav__link">
         
   
@@ -2730,15 +2754,15 @@ cross products run on <code class="docutils literal notranslate"><span class="pr
 <dl class="field-list simple">
 <dt class="field-odd" id="torchspreg.BaseTSLS-parameters">Parameters<span class="colon">:</span><a class="headerlink" href="#torchspreg.BaseTSLS-parameters" title="Permalink to this headline">¶</a></dt>
 <dd class="field-odd"><dl class="simple api-field highlight">
-<dt id="torchspreg.BaseTSLS.__init__.y"><span class="sig-name descname">y</span><span class="p"> : </span><span class="desctype"><span class="desctype">array or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a>, shape (<a class="reference internal" href="torchspreg.BaseGM_Lag.html#torchspreg.BaseGM_Lag.n" title="torchspreg.BaseGM_Lag.n (Python attribute) — Number of observations.">n</a>, 1)</span></span><a class="headerlink" href="#torchspreg.BaseTSLS.__init__.y" title="Permalink to this definition">¶</a></dt><dd><p>Dependent variable.</p>
+<dt id="torchspreg.BaseTSLS.__init__.y"><span class="sig-name descname">y</span><span class="p"> : </span><span class="desctype"><span class="desctype">array or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a>, shape (<a class="reference internal" href="torchspreg.BaseGM_Lag.html#torchspreg.BaseGM_Lag.n" title="torchspreg.BaseGM_Lag.n (Python attribute) — Number of observations.">n</a>, 1)</span></span><a class="headerlink" href="#torchspreg.BaseTSLS.__init__.y" title="Permalink to this definition">¶</a></dt><dd><p>Dependent variable.</p>
 </dd>
-<dt id="torchspreg.BaseTSLS.__init__.x"><span class="sig-name descname">x</span><span class="p"> : </span><span class="desctype"><span class="desctype">array or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a>, shape (<a class="reference internal" href="torchspreg.BaseGM_Lag.html#torchspreg.BaseGM_Lag.n" title="torchspreg.BaseGM_Lag.n (Python attribute) — Number of observations.">n</a>, <a class="reference internal" href="torchspreg.panel.PanelData.html#torchspreg.panel.PanelData.kx" title="torchspreg.panel.PanelData.kx (Python attribute) — Columns of x before the spatial lags (constant and time dummies included).">kx</a>)</span></span><a class="headerlink" href="#torchspreg.BaseTSLS.__init__.x" title="Permalink to this definition">¶</a></dt><dd><p>Exogenous variables, including the constant.</p>
+<dt id="torchspreg.BaseTSLS.__init__.x"><span class="sig-name descname">x</span><span class="p"> : </span><span class="desctype"><span class="desctype">array or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a>, shape (<a class="reference internal" href="torchspreg.BaseGM_Lag.html#torchspreg.BaseGM_Lag.n" title="torchspreg.BaseGM_Lag.n (Python attribute) — Number of observations.">n</a>, <a class="reference internal" href="torchspreg.panel.PanelData.html#torchspreg.panel.PanelData.kx" title="torchspreg.panel.PanelData.kx (Python attribute) — Columns of x before the spatial lags (constant and time dummies included).">kx</a>)</span></span><a class="headerlink" href="#torchspreg.BaseTSLS.__init__.x" title="Permalink to this definition">¶</a></dt><dd><p>Exogenous variables, including the constant.</p>
 </dd>
-<dt id="torchspreg.BaseTSLS.__init__.yend"><span class="sig-name descname">yend</span><span class="p"> : </span><span class="desctype"><span class="desctype">array or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a>, shape (<a class="reference internal" href="torchspreg.BaseGM_Lag.html#torchspreg.BaseGM_Lag.n" title="torchspreg.BaseGM_Lag.n (Python attribute) — Number of observations.">n</a>, <a class="reference internal" href="torchspreg.BaseGM_Lag.html#torchspreg.BaseGM_Lag.kstar" title="torchspreg.BaseGM_Lag.kstar (Python attribute) — Number of endogenous variables.">kstar</a>)</span></span><a class="headerlink" href="#torchspreg.BaseTSLS.__init__.yend" title="Permalink to this definition">¶</a></dt><dd><p>Endogenous variables.</p>
+<dt id="torchspreg.BaseTSLS.__init__.yend"><span class="sig-name descname">yend</span><span class="p"> : </span><span class="desctype"><span class="desctype">array or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a>, shape (<a class="reference internal" href="torchspreg.BaseGM_Lag.html#torchspreg.BaseGM_Lag.n" title="torchspreg.BaseGM_Lag.n (Python attribute) — Number of observations.">n</a>, <a class="reference internal" href="torchspreg.BaseGM_Lag.html#torchspreg.BaseGM_Lag.kstar" title="torchspreg.BaseGM_Lag.kstar (Python attribute) — Number of endogenous variables.">kstar</a>)</span></span><a class="headerlink" href="#torchspreg.BaseTSLS.__init__.yend" title="Permalink to this definition">¶</a></dt><dd><p>Endogenous variables.</p>
 </dd>
-<dt id="torchspreg.BaseTSLS.__init__.q"><span class="sig-name descname">q</span><span class="p"> : </span><span class="desctype"><span class="desctype">array or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a>, shape (<a class="reference internal" href="torchspreg.BaseGM_Lag.html#torchspreg.BaseGM_Lag.n" title="torchspreg.BaseGM_Lag.n (Python attribute) — Number of observations.">n</a>, kq), optional</span></span><a class="headerlink" href="#torchspreg.BaseTSLS.__init__.q" title="Permalink to this definition">¶</a></dt><dd><p>External instruments (not containing columns of <code class="docutils literal notranslate"><span class="pre">x</span></code>); <code class="docutils literal notranslate"><span class="pre">H</span> <span class="pre">=</span> <span class="pre">[x,</span> <span class="pre">q]</span></code>.</p>
+<dt id="torchspreg.BaseTSLS.__init__.q"><span class="sig-name descname">q</span><span class="p"> : </span><span class="desctype"><span class="desctype">array or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a>, shape (<a class="reference internal" href="torchspreg.BaseGM_Lag.html#torchspreg.BaseGM_Lag.n" title="torchspreg.BaseGM_Lag.n (Python attribute) — Number of observations.">n</a>, kq), optional</span></span><a class="headerlink" href="#torchspreg.BaseTSLS.__init__.q" title="Permalink to this definition">¶</a></dt><dd><p>External instruments (not containing columns of <code class="docutils literal notranslate"><span class="pre">x</span></code>); <code class="docutils literal notranslate"><span class="pre">H</span> <span class="pre">=</span> <span class="pre">[x,</span> <span class="pre">q]</span></code>.</p>
 </dd>
-<dt id="torchspreg.BaseTSLS.__init__.h"><span class="sig-name descname">h</span><span class="p"> : </span><span class="desctype"><span class="desctype">array or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a>, shape (<a class="reference internal" href="torchspreg.BaseGM_Lag.html#torchspreg.BaseGM_Lag.n" title="torchspreg.BaseGM_Lag.n (Python attribute) — Number of observations.">n</a>, l), optional</span></span><a class="headerlink" href="#torchspreg.BaseTSLS.__init__.h" title="Permalink to this definition">¶</a></dt><dd><p>All instruments (may contain columns of <code class="docutils literal notranslate"><span class="pre">x</span></code>). Give <code class="docutils literal notranslate"><span class="pre">q</span></code> or <code class="docutils literal notranslate"><span class="pre">h</span></code>.</p>
+<dt id="torchspreg.BaseTSLS.__init__.h"><span class="sig-name descname">h</span><span class="p"> : </span><span class="desctype"><span class="desctype">array or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a>, shape (<a class="reference internal" href="torchspreg.BaseGM_Lag.html#torchspreg.BaseGM_Lag.n" title="torchspreg.BaseGM_Lag.n (Python attribute) — Number of observations.">n</a>, l), optional</span></span><a class="headerlink" href="#torchspreg.BaseTSLS.__init__.h" title="Permalink to this definition">¶</a></dt><dd><p>All instruments (may contain columns of <code class="docutils literal notranslate"><span class="pre">x</span></code>). Give <code class="docutils literal notranslate"><span class="pre">q</span></code> or <code class="docutils literal notranslate"><span class="pre">h</span></code>.</p>
 </dd>
 <dt id="torchspreg.BaseTSLS.__init__.robust"><span class="sig-name descname">robust</span><span class="p"> : </span><span class="desctype"><span class="desctype">{None, &quot;white&quot;, &quot;hac&quot;, &quot;ogmm&quot;}</span></span><a class="headerlink" href="#torchspreg.BaseTSLS.__init__.robust" title="Permalink to this definition">¶</a></dt><dd><p>Robust covariance. Whenever <code class="docutils literal notranslate"><span class="pre">robust</span></code> is set, <code class="docutils literal notranslate"><span class="pre">gwk</span></code> given means
 HAC and no <code class="docutils literal notranslate"><span class="pre">gwk</span></code> means White, as in spreg (so <code class="docutils literal notranslate"><span class="pre">&quot;ogmm&quot;</span></code> is White
@@ -2749,10 +2773,10 @@ accepts).</p>
 </dd>
 <dt id="torchspreg.BaseTSLS.__init__.sig2n_k"><span class="sig-name descname">sig2n_k</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></span></span><a class="headerlink" href="#torchspreg.BaseTSLS.__init__.sig2n_k" title="Permalink to this definition">¶</a></dt><dd><p>Use <code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">-</span> <span class="pre">k</span></code> instead of <code class="docutils literal notranslate"><span class="pre">n</span></code> in <code class="docutils literal notranslate"><span class="pre">sig2</span></code> (and in White’s estimator).</p>
 </dd>
-<dt id="torchspreg.BaseTSLS.__init__.device"><span class="sig-name descname">device</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a> or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device" title="(in PyTorch v2.15)">torch.device</a>, optional</span></span><a class="headerlink" href="#torchspreg.BaseTSLS.__init__.device" title="Permalink to this definition">¶</a></dt><dd><p>Device of the n-length work. Defaults to that of <code class="docutils literal notranslate"><span class="pre">y</span></code> when it is a
+<dt id="torchspreg.BaseTSLS.__init__.device"><span class="sig-name descname">device</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a> or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device" title="(in PyTorch v2.16)">torch.device</a>, optional</span></span><a class="headerlink" href="#torchspreg.BaseTSLS.__init__.device" title="Permalink to this definition">¶</a></dt><dd><p>Device of the n-length work. Defaults to that of <code class="docutils literal notranslate"><span class="pre">y</span></code> when it is a
 tensor, else the CPU.</p>
 </dd>
-<dt id="torchspreg.BaseTSLS.__init__.dtype"><span class="sig-name descname">dtype</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.dtype" title="(in PyTorch v2.15)">torch.dtype</a>, optional</span></span><a class="headerlink" href="#torchspreg.BaseTSLS.__init__.dtype" title="Permalink to this definition">¶</a></dt><dd><p>Its floating dtype (float64 by default; float32 on MPS).</p>
+<dt id="torchspreg.BaseTSLS.__init__.dtype"><span class="sig-name descname">dtype</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.dtype" title="(in PyTorch v2.16)">torch.dtype</a>, optional</span></span><a class="headerlink" href="#torchspreg.BaseTSLS.__init__.dtype" title="Permalink to this definition">¶</a></dt><dd><p>Its floating dtype (float64 by default; float32 on MPS).</p>
 </dd>
 </dl>
 </dd>
@@ -2796,7 +2820,7 @@ tensor, else the CPU.</p>
 <dd><p>The inputs (<code class="docutils literal notranslate"><span class="pre">q</span></code> is None when <code class="docutils literal notranslate"><span class="pre">h</span></code> was given).</p>
 <dl class="field-list simple">
 <dt class="field-odd" id="type">Type<span class="colon">:</span><a class="headerlink" href="#type" title="Permalink to this headline">¶</a></dt>
-<dd class="field-odd"><p>array or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a></p>
+<dd class="field-odd"><p>array or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -2808,7 +2832,7 @@ tensor, else the CPU.</p>
 the device when the inputs are tensors.</p>
 <dl class="field-list simple">
 <dt class="field-odd" id="type">Type<span class="colon">:</span><a class="headerlink" href="#type" title="Permalink to this headline">¶</a></dt>
-<dd class="field-odd"><p>array or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a></p>
+<dd class="field-odd"><p>array or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
 </dd>
 </dl>
 </dd></dl>

@@ -1,0 +1,8 @@
+﻿torchspreg.TSLS\_Endog\_Regimes
+===============================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: TSLS_Endog_Regimes
+   :members:
+   :show-inheritance:

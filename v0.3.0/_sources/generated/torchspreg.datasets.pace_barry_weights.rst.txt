@@ -1,0 +1,6 @@
+﻿torchspreg.datasets.pace\_barry\_weights
+========================================
+
+.. currentmodule:: torchspreg.datasets
+
+.. autofunction:: pace_barry_weights

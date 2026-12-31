@@ -1,0 +1,6 @@
+﻿torchspreg.diagnostics.log\_likelihood
+======================================
+
+.. currentmodule:: torchspreg.diagnostics
+
+.. autofunction:: log_likelihood

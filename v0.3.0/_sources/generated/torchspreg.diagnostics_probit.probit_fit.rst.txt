@@ -1,0 +1,6 @@
+﻿torchspreg.diagnostics\_probit.probit\_fit
+==========================================
+
+.. currentmodule:: torchspreg.diagnostics_probit
+
+.. autofunction:: probit_fit

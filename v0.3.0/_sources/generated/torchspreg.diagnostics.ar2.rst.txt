@@ -1,0 +1,6 @@
+﻿torchspreg.diagnostics.ar2
+==========================
+
+.. currentmodule:: torchspreg.diagnostics
+
+.. autofunction:: ar2

@@ -1,0 +1,6 @@
+﻿torchspreg.regimes.wald\_test
+=============================
+
+.. currentmodule:: torchspreg.regimes
+
+.. autofunction:: wald_test

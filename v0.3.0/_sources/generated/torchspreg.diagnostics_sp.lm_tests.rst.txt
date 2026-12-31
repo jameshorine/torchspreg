@@ -1,0 +1,6 @@
+﻿torchspreg.diagnostics\_sp.lm\_tests
+====================================
+
+.. currentmodule:: torchspreg.diagnostics_sp
+
+.. autofunction:: lm_tests

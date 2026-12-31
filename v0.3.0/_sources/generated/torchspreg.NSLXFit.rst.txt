@@ -1,0 +1,8 @@
+﻿torchspreg.NSLXFit
+==================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: NSLXFit
+   :members:
+   :show-inheritance:

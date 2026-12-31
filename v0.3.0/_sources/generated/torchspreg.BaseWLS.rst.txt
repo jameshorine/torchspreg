@@ -1,0 +1,8 @@
+﻿torchspreg.BaseWLS
+==================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: BaseWLS
+   :members:
+   :show-inheritance:

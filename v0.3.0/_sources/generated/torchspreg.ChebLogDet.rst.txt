@@ -1,0 +1,8 @@
+﻿torchspreg.ChebLogDet
+=====================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: ChebLogDet
+   :members:
+   :show-inheritance:

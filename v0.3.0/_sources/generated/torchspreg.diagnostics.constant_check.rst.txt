@@ -1,0 +1,6 @@
+﻿torchspreg.diagnostics.constant\_check
+======================================
+
+.. currentmodule:: torchspreg.diagnostics
+
+.. autofunction:: constant_check

@@ -1,0 +1,8 @@
+﻿torchspreg.panel\_ml.PanelSpatialError
+======================================
+
+.. currentmodule:: torchspreg.panel_ml
+
+.. autoclass:: PanelSpatialError
+   :members:
+   :show-inheritance:

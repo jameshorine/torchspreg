@@ -1,0 +1,8 @@
+﻿torchspreg.BaseThreeSLS
+=======================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: BaseThreeSLS
+   :members:
+   :show-inheritance:

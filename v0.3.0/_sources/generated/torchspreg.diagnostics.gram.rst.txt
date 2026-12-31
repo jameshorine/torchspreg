@@ -1,0 +1,6 @@
+﻿torchspreg.diagnostics.gram
+===========================
+
+.. currentmodule:: torchspreg.diagnostics
+
+.. autofunction:: gram

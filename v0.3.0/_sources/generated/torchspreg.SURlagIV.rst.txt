@@ -1,0 +1,8 @@
+﻿torchspreg.SURlagIV
+===================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: SURlagIV
+   :members:
+   :show-inheritance:

@@ -1,0 +1,8 @@
+﻿torchspreg.Panel\_FE\_Error
+===========================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: Panel_FE_Error
+   :members:
+   :show-inheritance:

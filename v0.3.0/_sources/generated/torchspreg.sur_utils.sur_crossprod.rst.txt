@@ -1,0 +1,6 @@
+﻿torchspreg.sur\_utils.sur\_crossprod
+====================================
+
+.. currentmodule:: torchspreg.sur_utils
+
+.. autofunction:: sur_crossprod

@@ -1,0 +1,6 @@
+﻿torchspreg.impacts.spmultiplier
+===============================
+
+.. currentmodule:: torchspreg.impacts
+
+.. autofunction:: spmultiplier
