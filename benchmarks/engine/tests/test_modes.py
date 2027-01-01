@@ -1,6 +1,9 @@
 """Timing and reach modes, auto, status and summary (#273): n = 1,000."""
 
 import json
+from contextlib import nullcontext
+from itertools import groupby
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -15,7 +18,15 @@ from ..fit import fit, timed_fit
 from ..report import status, summary
 from ..run import CheckFailed, run
 from ..store import Store, _two_stage, accuracy, load, reach, timings
-from .test_run import design, holds_memory, lines, needs_memory, needs_spreg, quiet
+from .test_run import (
+    design,
+    holds_memory,
+    lines,
+    needs_memory,
+    needs_spreg,
+    quiet,
+    sleeps,
+)
 
 LAG = [{"estimator": "ML_Lag", "method": ["cheb", "full"]}]
 
@@ -25,9 +36,9 @@ def timing(configs=LAG, processes=1, fits=2, **per_n):
     return {**design(configs), "mode": "timing", "per_n": per_n}
 
 
-def reaching(configs, n=(1000, 10_000, 100_000), **limits):
+def reaching(configs, n=(1000, 10_000, 100_000), data=None, **limits):
     d = {**design(configs), "mode": "reach", "per_n": {}}
-    d["data"][0]["n"] = list(n)
+    d["data"][0] |= {"n": list(n), **(data or {})}
     return {**d, "limits": {"memory_gib": 8, **limits}}
 
 
@@ -58,6 +69,15 @@ def hom_holds_memory(config, data, seeds, stage):
     if config.estimator == "GM_Error_Hom":
         return holds_memory(config, data, seeds, stage)
     return gm_error_fails(config, data, seeds, stage)
+
+
+def fails_from_10_000(config, data, seeds, stage):
+    """Runs out of memory there with set ``a`` or none; no larger k is tried."""
+    s = data.scenario
+    if s.n >= 10_000 and s.beta_set in (None, "a"):
+        assert s.k == 2, "should not be tried"
+        raise MemoryError
+    return fit(config, data, seeds, stage)
 
 
 def dies_on_every_fit(*_):
@@ -267,6 +287,122 @@ def test_a_failure_recorded_before_still_ends_it(tmp_path):
     assert table.loc[("GM_Error", 10_000), "outcome"] == "not tried"
 
 
+def test_reach_goes_up_in_k_first():
+    d = load_design(reaching(GMM, data={"k": [8, 2], "w": ["rook", "knn"]}))
+    units = engine.make_units(d)
+    order = [(u.points[0].scenario.k, u.points[0].scenario.n) for u in units]
+    assert order == sorted(order)
+    assert [u.order for u in units] == list(range(len(units)))
+    # one dataset on the disk at a time
+    datasets = [s for s, _ in groupby(u.points[0].scenario for u in units)]
+    assert len(datasets) == len(set(datasets))
+    assert [u.points[0].id for u in units] == [p.id for p in d.in_order]
+
+
+@needs_memory
+def test_a_failure_ends_larger_k_too(tmp_path):
+    """From its n up, without simulating or fitting anything."""
+    d = reaching([{"estimator": "GM_Error"}], data={"k": [2, 8]})
+    path = run(d, tmp_path / "s", fit=fails_from_10_000, progress=quiet)
+    table = load(path).set_index(["k", "n"])
+    assert table["outcome"].to_dict() == {
+        (2, 1000): "ok",
+        (2, 10_000): "out of memory",
+        (2, 100_000): "not tried",
+        (8, 1000): "ok",
+        (8, 10_000): "not tried",
+        (8, 100_000): "not tried",
+    }
+    assert table.loc[(2, 100_000), "message"] == "out of memory at n = 10,000"
+    for n in (10_000, 100_000):
+        row = table.loc[(8, n)]
+        assert row["message"] == "out of memory at n = 10,000, k = 2"
+        assert row["stopped_by"] == table.loc[(2, 10_000), "id"]
+        assert pd.isna(row["data_hash"])
+    assert table["run_order"].is_monotonic_increasing
+    by = reach(load(path)).set_index("k")
+    assert dict(by["largest_n"]) == {2: 1000, 8: 1000}
+    assert dict(by["failed_n"]) == {2: 10_000, 8: 10_000}
+    assert dict(by["outcome"]) == {2: "out of memory", 8: "not tried"}
+    assert "out of memory at n = 10,000, k = 2" in summary(path)
+    # a resumed run tries nothing again, nor does a design with a larger k
+    before = (path / "fits.jsonl").read_text()
+    run(d, path, fit=dies_on_every_fit, progress=quiet)
+    assert (path / "fits.jsonl").read_text() == before
+    d["data"][0]["k"] = [2, 8, 32]
+    run(d, path, fit=dies_on_every_fit, progress=quiet, n=10_000)
+    new = lines(path / "fits.jsonl")[6:]
+    assert [(x["k"], x["outcome"]) for x in new] == [(32, "not tried")]
+
+
+@needs_memory
+def test_sets_of_coefficients_end_on_their_own(tmp_path):
+    data = {"k": [2, 8], "beta": ["a", "b"]}
+    d = reaching([{"estimator": "GM_Lag"}], n=(10_000,), data=data)
+    d["beta"] = {name: {"2": [1] * 3, "8": [1] * 9} for name in "ab"}
+    path = run(d, tmp_path / "s", fit=fails_from_10_000, progress=quiet)
+    found = load(path).set_index(["beta_set", "k"])["outcome"].to_dict()
+    assert found == {
+        ("a", 2): "out of memory",
+        ("b", 2): "ok",
+        ("a", 8): "not tried",
+        ("b", 8): "ok",
+    }
+
+
+def ended(design, *failures):
+    """``{(k, n, traces): (k, n) of the failure that ends it}`` of a design."""
+    points = {
+        (p.scenario.k, p.scenario.n, p.config.vm_traces): p for p in design.points
+    }
+    failed = {}
+    for key in failures:
+        engine._add_failure(failed, points[key], "error")
+    found = {key: engine._ended_by(p, failed) for key, p in points.items()}
+    return {key: (f.k, f.n) for key, f in found.items() if f}
+
+
+def test_what_a_failure_ends():
+    """auto is dense at n = 1,000, where the two are one fit, and then stochastic."""
+    cheb = {"estimator": "ML_Lag", "method": "cheb", "vm_traces": ["auto", "dense"]}
+    d = load_design(reaching([cheb], n=(1000, 10_000), data={"k": [2, 8, 32]}))
+    both, dense, auto = (1000, "dense"), (10_000, "dense"), (10_000, "stochastic")
+    assert ended(d) == {}
+    # a fit of both ends everything after it
+    after = {(k, *c) for k in (2, 8, 32) for c in (both, dense, auto)} - {(2, *both)}
+    assert ended(d, (2, *both)) == dict.fromkeys(after, (2, 1000))
+    # one of them, where they differ: the other goes on, and so does their common fit
+    assert ended(d, (2, *dense)) == {
+        (8, *dense): (2, 10_000),
+        (32, *dense): (2, 10_000),
+    }
+    # a smaller n at a larger k: the first failure is named, and the nearest
+    found = ended(d, (2, *auto), (8, *both))
+    assert found == {
+        (8, *dense): (8, 1000),
+        (8, *auto): (8, 1000),
+        (32, *both): (8, 1000),
+        (32, *dense): (8, 1000),
+        (32, *auto): (8, 1000),
+    }
+    # a failure at a larger k says nothing about a smaller one
+    assert ended(d, (32, *both)) == {(32, *dense): (32, 1000), (32, *auto): (32, 1000)}
+
+
+@needs_memory
+def test_what_cannot_run_is_not_called_not_tried(tmp_path):
+    lu = [{"estimator": "ML_Lag", "method": "lu"}]
+    d = reaching(lu, n=(1000, 10_000), data={"k": [2, 8]}, lu=1000)
+    path = run(d, tmp_path / "s", fit=raises, progress=quiet)
+    found = load(path).set_index(["k", "n"])["outcome"].to_dict()
+    assert found == {
+        (2, 1000): "error",
+        (2, 10_000): "cannot run",
+        (8, 1000): "not tried",
+        (8, 10_000): "cannot run",
+    }
+
+
 @needs_memory
 def test_the_cap_is_not_a_failure_of_the_hardware(tmp_path):
     configs = [{"estimator": ["GM_Error", "GM_Error_Hom"]}]
@@ -312,6 +448,123 @@ def test_data_that_do_not_fit_on_the_disk(tmp_path, monkeypatch):
     assert table["message"].str.contains("of disk").all()
 
 
+@needs_memory
+def test_data_that_cannot_be_written_are_no_failure(tmp_path, monkeypatch):
+    """A full disk, say: the configuration itself may still fit."""
+    file = tmp_path / "file"
+    file.touch()
+    monkeypatch.setattr(engine, "TemporaryDirectory", lambda **_: nullcontext(file))
+    path = run(reaching(GMM, n=(1000,)), tmp_path / "s", progress=quiet)
+    table = load(path)
+    assert set(table["outcome"]) == {"cannot run"}
+    assert table["message"].str.startswith("the data could not be written").all()
+
+
+def test_nothing_is_left_of_data_that_failed(tmp_path, monkeypatch):
+    def stopped(job, *_):
+        (job.path.with_name(job.path.name + ".part")).mkdir()
+        return {"outcome": "time cap", "message": "m"}
+
+    monkeypatch.setattr(engine, "run_alone", stopped)
+    monkeypatch.setattr(engine, "TemporaryDirectory", lambda **_: nullcontext(tmp_path))
+    got, left = [], []
+
+    def record(_p, _unit, out):
+        got.append(out["outcome"])
+        left.extend(tmp_path.iterdir())
+
+    units = engine.make_units(load_design(reaching(GMM, n=(1000,))))
+    caps = {"memory_gib": 8, "fit_seconds": None}
+    engine._ReachRunner(record, quiet, caps, None, (None, None), {}).run(units)
+    assert got == ["time cap"] * 2
+    assert left == []
+
+
+# -- reach above the machine's memory -----------------------------------------
+@pytest.mark.parametrize(
+    ("cap", "seconds", "data"),
+    [
+        (8, 60, (14.4, None)),  # on fits only: the data may take the machine's
+        (14.4, 60, (14.4, None)),
+        (200, 60, (200, 60)),
+        (200, None, (200, None)),
+        (None, 60, (None, 60)),
+    ],
+)
+def test_the_caps_on_simulating_data(cap, seconds, data):
+    assert engine._data_caps(cap, seconds, 14.4) == data
+    assert engine._data_caps(cap, seconds, None) == (None, seconds)  # unknown memory
+
+
+@needs_memory
+def test_reach_without_a_memory_cap(tmp_path):
+    d = reaching(GMM[:1], n=(1000,), memory_gib="none", fit_seconds=600)
+    path = run(d, tmp_path / "s", progress=quiet)
+    rows = lines(path / "fits.jsonl")
+    assert {row["outcome"] for row in rows} == {"ok"}
+    assert all("memory_gib" not in row and row["fit_seconds"] == 600 for row in rows)
+    assert all(row["peak_gib"] > 0 and row["disk_free_gib"] > 0 for row in rows)
+    start = lines(path / "runs.jsonl")[0]
+    none = {"memory_gib": None, "fit_seconds": 600}
+    assert start["caps"] == start["data_caps"] == none
+    table = reach(load(path))
+    assert table["cap_gib"].isna().all()
+    header, *rest = summary(path).splitlines()[2:]
+    at = header.split().index("cap_gib") + 2  # a label has three words
+    assert {row.split()[at] for row in rest} == {"none"}
+
+
+@needs_memory
+def test_a_cap_above_the_machines_memory_is_also_on_the_data(tmp_path):
+    ram = engine.system()["memory_gib"]
+    d = reaching(GMM[:1], n=(1000,), memory_gib=2 * ram, fit_seconds=600)
+    path = run(d, tmp_path / "s", progress=quiet)
+    run(d, path, progress=quiet, memory_gib=ram / 2)
+    above, _, below, _ = lines(path / "runs.jsonl")
+    assert above["data_caps"] == {"memory_gib": 2 * ram, "fit_seconds": 600}
+    assert below["data_caps"] == {"memory_gib": 0.9 * ram, "fit_seconds": None}
+    assert set(load(path)["outcome"]) == {"ok"}
+
+
+@needs_memory
+def test_simulating_can_run_out_of_time(tmp_path, monkeypatch):
+    """Only where it may go on in swap."""
+    monkeypatch.setattr(engine, "POLL", 0.001)
+    limits = {"memory_gib": "none", "fit_seconds": 0.005}
+    data = {"k": [2, 8], "w": "knn"}
+    d = reaching([{"estimator": "GM_Lag"}], n=(10_000,), data=data, **limits)
+    path = run(d, tmp_path / "s", progress=quiet)
+    first, second = lines(path / "fits.jsonl")
+    assert (first["outcome"], first["stage"]) == ("time cap", "simulating data")
+    assert first["message"] == "over 0.005 s"
+    assert second["message"] == "time cap at n = 10,000, k = 2"
+    # below the machine's memory the limit is on the fit alone
+    run(d, path, fit=sleeps, progress=quiet, memory_gib=1)
+    (first, _) = lines(path / "fits.jsonl")[2:]
+    assert (first["outcome"], first["stage"]) == ("time cap", "fitting")
+
+
+def test_the_peak_of_a_reach_fit_counts_swap():
+    """Linux: what a process reads of its own peak leaves it out."""
+    got = []
+    caps = {"memory_gib": 8, "fit_seconds": None}
+    make = (lambda *a: got.append(a[2]["peak_gib"])), quiet, caps, None, (None, None)
+    runner = engine._ReachRunner(*make, {})
+    unit = engine.make_units(load_design(reaching(GMM, n=(1000,))))[0]
+    for polled, own in ((3.0, 2.0), (1.0, 2.0), (None, 2.0)):
+        runner.worker = SimpleNamespace(peak_gib=polled)
+        runner._note(unit.points[0], unit, {"outcome": "ok", "peak_gib": own})
+    assert got == [3.0, 2.0, 2.0]
+
+
+def test_reach_needs_to_read_memory(tmp_path, monkeypatch):
+    monkeypatch.setattr(engine, "can_measure_memory", lambda: False)
+    for limits in ({"memory_gib": 8}, {"memory_gib": "none", "fit_seconds": 60}):
+        with pytest.raises(DesignError, match="macOS and Linux only"):
+            run(reaching(GMM, **limits), tmp_path / "s")
+    assert not (tmp_path / "s").exists()
+
+
 def record(n, outcome, **more):
     """A row of a load() table in reach mode."""
     row = {
@@ -331,6 +584,11 @@ def record(n, outcome, **more):
         (["not finite", "error", "not tried"], 1000, (10_000, "error")),
         (["ok", "ok", "cannot run"], 10_000, (100_000, "cannot run")),
         (["cannot run", "ok", "ok"], 100_000, None),
+        # nothing failed at this k, but something did at a smaller one
+        (["not tried", "not tried", "not tried"], None, (1000, "not tried")),
+        (["ok", "not tried", "not tried"], 1000, (10_000, "not tried")),
+        (["cannot run", "not tried", "not tried"], None, (10_000, "not tried")),
+        (["ok", "not tried", "cannot run"], 1000, (10_000, "not tried")),
     ],
 )
 def test_the_first_failure_that_counts(outcomes, largest, failed):
@@ -394,6 +652,20 @@ def test_a_retried_failure_frees_the_larger_n(tmp_path):
     run(d, path, progress=quiet, n=1000, retry_failed=True)
     run(d, path, progress=quiet)
     assert set(load(path)["outcome"]) == {"ok"}
+
+
+@needs_memory
+def test_a_retried_failure_frees_the_larger_k(tmp_path):
+    def d(*k):
+        return reaching(GMM[:1], n=(1000,), data={"k": list(k)})
+
+    path = run(d(2, 8), tmp_path / "s", fit=raises, progress=quiet)
+    assert set(load(path)["outcome"]) == {"error", "not tried"}
+    run(d(2), path, progress=quiet, retry_failed=True)
+    run(d(2, 8), path, progress=quiet)
+    table = load(path)
+    assert set(table["outcome"]) == {"ok"}
+    assert table["stopped_by"].isna().all()
 
 
 # -- auto ---------------------------------------------------------------------

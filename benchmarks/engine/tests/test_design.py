@@ -7,6 +7,7 @@ import json
 import subprocess
 import sys
 from collections import Counter
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
@@ -504,6 +505,56 @@ def test_reach_needs_a_memory_cap():
     raw["limits"] = {}
     with pytest.raises(DesignError, match="memory_gib is missing"):
         load_design(raw)
+
+
+def test_reach_can_go_without_a_memory_cap():
+    d = load("reach", limits={"memory_gib": "none", "fit_seconds": 60})
+    assert d.limits["memory_gib"] is None
+    assert dict(d.points[0].fixed) == {"mode": "reach", "seed": 0, "fit_seconds": 60.0}
+    capped = load("reach", limits={"memory_gib": 8, "fit_seconds": 60})
+    assert not ids(d) & ids(capped)
+    same = load_design(make("reach", limits={"fit_seconds": 60}), memory_gib="none")
+    assert ids(same) == ids(d)
+    assert same.overrides == {"memory_gib": "none"}
+    with pytest.raises(DesignError, match="'none' needs fit_seconds"):
+        load("reach", limits={"memory_gib": "none"})
+    for value in ("None", "no", False, 0):
+        with pytest.raises(DesignError, match="memory_gib must be positive"):
+            load("reach", limits={"memory_gib": value, "fit_seconds": 60})
+    with pytest.raises(DesignError, match="fit_seconds must be positive"):
+        load("reach", limits={"memory_gib": 8, "fit_seconds": "none"})
+    for mode in ("inference", "timing"):
+        with pytest.raises(DesignError, match="'none' is for reach mode"):
+            load(mode, limits={"memory_gib": "none", "fit_seconds": 60})
+
+
+def test_the_plan_of_reach_mode_is_in_the_order_of_the_run():
+    """Up in k, then in n, then as the design lists the data and configurations."""
+    data = [
+        DATA | {"n": [10_000, 1000], "k": [8, 2], "w": ["rook", "queen"]},
+        DATA | {"k": 2, "w": "knn"},
+    ]
+    config = [
+        {"estimator": "ML_Lag", "method": "mc", "vm_traces": ["auto", "stochastic"]},
+        {"estimator": ["GM_Lag", "GM_Error"]},
+    ]
+    d = load("reach", data=data, config=config)
+    order = [(p.scenario.k, p.scenario.n) for p in d.in_order]
+    assert order == sorted(order)
+    assert sorted(ids(d)) == sorted(p.id for p in d.in_order)
+    # one dataset after another, never the same one again
+    datasets = [p.scenario for p in d.in_order]
+    changes = [a != b for a, b in pairwise(datasets)]
+    assert sum(changes) + 1 == len(set(datasets))
+    first = [(p.scenario.w, p.config.estimator) for p in d.in_order[:12]]
+    each = ("ML_Lag", "ML_Lag", "GM_Lag", "GM_Error")
+    assert first == [(w, e) for w in ("rook", "queen", "knn") for e in each]
+    lines = format_plan(d, points=True).splitlines()
+    shown = [x.split()[0] for x in lines if x.split() and x.split()[0] in ids(d)]
+    assert shown == [p.id for p in d.in_order]
+    # the other modes list their points as before
+    other = load(data=data, config=config)
+    assert other.in_order == other.points
 
 
 # -- IDs -------------------------------------------------------------------
