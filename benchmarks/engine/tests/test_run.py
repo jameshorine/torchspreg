@@ -354,7 +354,6 @@ def test_other_conditions_are_refused(tmp_path, monkeypatch):
     assert "scipy" in lines(path / "runs.jsonl")[-2]["differs"][0]
 
 
-@needs_spreg
 def test_the_code_is_named_wherever_it_is(tmp_path, monkeypatch):
     """Also below a folder named tests; the tests themselves do not count."""
     import torchspreg
@@ -377,6 +376,7 @@ def test_the_code_is_named_wherever_it_is(tmp_path, monkeypatch):
         assert (named("tests/copy", changed=name) == same) == ("/tests/" in name)
 
 
+@needs_spreg
 def test_a_mixed_store_resumes_only_as_mixed(tmp_path, monkeypatch):
     """Another CPU may round the data differently: its hashes are its own."""
     path = run(design(reps=2), tmp_path / "s", progress=quiet)
