@@ -80,7 +80,8 @@ def main(argv=None) -> None:
     if args.n:
         overrides["n"] = args.n
     try:
-        # for run too: its own arguments must not pass for settings of a design
+        # read once, as it can come from a pipe; and for run too, whose own
+        # arguments must not pass for settings of the design
         design = load_design(args.design, **overrides)
         if args.command == "plan":
             print(format_plan(design, args.points))
@@ -89,12 +90,11 @@ def main(argv=None) -> None:
             print(status(design, args.out))
             return
         run(
-            args.design,
+            design,
             args.out,
             retry_failed=args.retry_failed,
             allow_mixed=args.allow_mixed,
             auto=args.auto,
-            **overrides,
         )
     except (CheckFailed, DesignError, StartError, StoreError) as e:
         sys.exit(f"error: {e}")

@@ -16,12 +16,13 @@ import numpy as np
 import pytest
 from filelock import FileLock
 
+from .. import design as designs
 from .. import run as engine
 from .. import store as records
 from .. import system, worker
 from ..__main__ import main
 from ..data import Scenario, build_geometry, make_dataset, probe_seeds
-from ..design import load_design
+from ..design import DesignError, load_design
 from ..fit import fit
 from ..report import status, summary
 from ..run import run
@@ -271,6 +272,7 @@ def test_records_say_what_ran_and_where(tmp_path):
     if engine.can_measure_memory():
         assert row["peak_gib"] > 0.05
         assert row["available_gib"] > 0
+        assert row["swap_peak_gib"] >= 0
 
 
 @needs_spreg
@@ -476,8 +478,9 @@ def test_order_is_seeded_and_references_come_first():
     assert left == units[4:]
 
 
-def test_the_order_of_the_shipped_designs_is_that_of_v030():
-    """A store can be resumed in the order that it was started in."""
+def test_the_order_of_the_shipped_designs():
+    """A store is resumed in the order it was started in; reach goes up in k since
+    v0.3.1, the others are as in v0.3.0."""
     for name, pinned in SHIPPED_ORDER.items():
         units = engine.make_units(load_design(DESIGNS / f"{name}.toml"))
         text = json.dumps([(u.order, u.r, [p.id for p in u.points]) for u in units])
@@ -485,7 +488,11 @@ def test_the_order_of_the_shipped_designs_is_that_of_v030():
 
 
 DESIGNS = Path(engine.__file__).parent / "designs"
-SHIPPED_ORDER = {"smoke": "dccd2921ef46de64", "scaling": "5e6288ef9da0be08"}
+SHIPPED_ORDER = {
+    "smoke": "dccd2921ef46de64",
+    "scaling": "5e6288ef9da0be08",
+    "reach": "1cf3164a6a209def",
+}
 
 
 # -- failures -----------------------------------------------------------------
@@ -691,6 +698,26 @@ def test_ctrl_c_ends_the_run_and_it_resumes(tmp_path):
     assert len(table) == 4
 
 
+def test_a_process_has_its_libraries_before_it_is_ready():
+    """Importing them takes seconds, which are not those of the first dataset."""
+    code = (
+        "import sys\n"
+        "from benchmarks.engine import worker\n"
+        "class Conn:\n"
+        "    def send(self, message):\n"
+        "        print(message[0], {'torch', 'torchspreg'} <= sys.modules.keys())\n"
+        "    def recv(self):\n"
+        "        raise EOFError\n"
+        "worker._serve(Conn(), None)\n"
+    )
+    root = str(engine.Path(engine.__file__).parents[2])
+    env = {**os.environ, "PYTHONPATH": root}
+    done = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True, env=env
+    )
+    assert done.stdout.split() == ["ready", "True"], done.stderr
+
+
 def test_a_process_that_dies_at_once_is_noticed():
     """Also if its end of the pipe stays open, as on Windows."""
     w = Worker.__new__(Worker)
@@ -781,6 +808,35 @@ def test_a_worker_keeps_its_highest_memory(monkeypatch):
     assert w.stopped[0] == "memory cap"
 
 
+def test_a_worker_keeps_the_most_swap_of_each_fit(monkeypatch):
+    w = Worker.__new__(Worker)
+    w.stopped = w.current = None
+    w.process = SimpleNamespace(pid=0, kill=lambda: None)
+    monkeypatch.setattr(worker, "memory_gib", lambda _: 1.0)
+    w._begin("fitting")
+    for now in (1.0, 3.0, None, 2.0):
+        monkeypatch.setattr(worker, "swap_gib", lambda now=now: now)
+        w.check(None, None)
+    assert w.swap_peak_gib == 3.0
+    w._begin("fitting")  # the next one starts its own
+    w.check(None, None)
+    assert w.swap_peak_gib == 2.0
+
+
+@needs_memory
+def test_swap_is_read_as_the_system_shows_it():
+    now = system.swap_gib()
+    assert now is not None
+    assert now >= 0
+    if sys.platform == "darwin":
+        shown = subprocess.run(
+            ["sysctl", "-n", "vm.swapusage"], capture_output=True, text=True, check=True
+        ).stdout
+        used = float(shown.split("used = ")[1].split("M")[0]) / 1024
+        assert now == pytest.approx(used, abs=0.5)
+    assert system.free_memory()["swap_used_gib"] == pytest.approx(now, abs=0.5)
+
+
 @needs_memory
 def test_without_a_cap_the_machine_sets_one(tmp_path):
     path = run(design(reps=1), tmp_path / "s", progress=quiet)
@@ -820,6 +876,35 @@ def test_command_line(tmp_path, capsys):
         main([*args, "--set", "replications=0"])
 
 
+def test_a_design_is_read_once(tmp_path, monkeypatch, capsys):
+    """It can come from a pipe, which is empty the second time."""
+    file, path = tmp_path / "d.toml", tmp_path / "s"
+    file.write_text(
+        'name = "cli"\nmode = "inference"\n[per_n]\nreplications = 1\n'
+        '[[data]]\nn = 1000\nk = 2\nrho = 0.5\n[[config]]\nestimator = "GM_Lag"\n'
+    )
+    real, seen = designs._read, []
+    monkeypatch.setattr(designs, "_read", lambda s: seen.append(s) or real(s))
+    main(["run", str(file), "--out", str(path)])
+    assert "complete: 1 ok" in capsys.readouterr().out
+    assert len(seen) == 1
+    # a loaded design runs as it is
+    run(load_design(file, replications=2), path, progress=quiet)
+    assert len(lines(path / "fits.jsonl")) == 2
+    with pytest.raises(DesignError, match="takes no overrides"):
+        run(load_design(file), path, replications=2)
+
+
+def test_a_design_from_python_is_kept_as_it_was_read(tmp_path):
+    """Also with keys and ranges of NumPy: the copy is the same design."""
+    d = design([{"estimator": "GM_Lag"}], reps=1)
+    d["data"][0]["beta"] = "a"
+    d["beta"] = {"a": {k: range(k + 1) for k in np.array([2, 8])}}
+    path = run(d, tmp_path / "s", progress=quiet)
+    (copy,) = path.glob("design-*.json")
+    assert load_design(json.loads(copy.read_text())).hash == load_design(d).hash
+
+
 # -- sets of true coefficients ------------------------------------------------
 USUAL, SMALL = [1.0, 2.0, -1.0], [1.0, 0.5, -0.25]
 
@@ -831,12 +916,11 @@ def with_sets(names=("usual", "small"), small=SMALL, **more):
 
 
 def test_records_name_the_true_coefficients(tmp_path):
-    path = run(with_sets(reps=1, reference_first=1), tmp_path / "s", progress=quiet)
-    plain = run(
-        design([{"estimator": "GM_Lag"}], reps=1), tmp_path / "p", progress=quiet
-    )
-    (usual,) = lines(plain / "fits.jsonl")
+    path = run(design(reps=1), tmp_path / "s", progress=quiet)
+    (usual,) = lines(path / "fits.jsonl")
     assert (usual["beta_set"], usual["beta_true"]) == (None, USUAL)
+    # a store can hold data with and without a set
+    run(with_sets(reps=1, reference_first=1), path, progress=quiet)
     table = load(path)
     for name, beta in (("usual", USUAL), ("small", SMALL)):
         rows = table[table["beta_set"] == name]
@@ -848,7 +932,7 @@ def test_records_name_the_true_coefficients(tmp_path):
         assert set(refs["beta_set"]) == {name}
         found = coefficients(rows[rows["estimator"] == "GM_Lag"])
         assert found["true"].tolist()[:3] == beta
-    same = table[table["beta_set"] == "usual"].iloc[0]
+    same = table[(table["beta_set"] == "usual") & (table["outcome"] == "ok")].iloc[0]
     assert (same["data_hash"], same["var_xb"]) == (usual["data_hash"], usual["var_xb"])
     assert "small" in summary(path)
 
@@ -862,7 +946,7 @@ def test_a_set_cannot_change_within_a_store(tmp_path):
     with pytest.raises(StoreError, match="other values"):
         status(load_design(changed), path)
     other = run(changed, tmp_path / "other", progress=quiet)
-    with pytest.raises(StoreError, match="other values"):
+    with pytest.raises(StoreError, match="read the directories one by one"):
         load(path, other)
     assert "2 of 2" in status(load_design(with_sets(("small",), reps=1)), path)
 
@@ -889,7 +973,7 @@ def test_records_of_v030_are_read(tmp_path):
     rows = lines(path / "fits.jsonl")
     for row in rows:
         for name in ("beta_set", "beta_true", "var_xb"):
-            del row[name]
+            row.pop(name, None)
     (path / "fits.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
     old = load(path)
     assert old["beta_true"].tolist() == now["beta_true"].tolist()
@@ -897,6 +981,7 @@ def test_records_of_v030_are_read(tmp_path):
         now["delta_spatial"].dropna().tolist()
     )
     assert len(coefficients(old)) == len(coefficients(now))
+    assert len(accuracy(old.drop(columns="beta_set"))) == len(accuracy(now))
     assert summary(path)
     assert "3 of 3" in status(load_design(design(reps=2, reference_first=1)), path)
     before = (path / "fits.jsonl").read_text()

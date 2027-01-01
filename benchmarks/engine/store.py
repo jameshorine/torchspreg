@@ -54,7 +54,7 @@ FROM_RUN = (
 # what only some outcomes record; load() always has these columns
 SOMETIMES = (
     *("beta", "se_beta", "spatial", "se_spatial", "logll", "message", "stage"),
-    *("beta_set", "var_xb", "stopped_by", "disk_free_gib"),
+    *("beta_set", "var_xb", "stopped_by", "disk_free_gib", "swap_peak_gib"),
     *("weights_s", "fit_s", "cold_s", "samples_s", "peak_gib", "cuda_peak_gib"),
     *("memory_gib", "fit_seconds", "warmup", "fits"),
 )
@@ -65,15 +65,16 @@ class StoreError(RuntimeError):
     """Records that this run must not be added to."""
 
 
-def note_beta(known: dict, row: dict, where) -> None:
+def note_beta(
+    known: dict, row: dict, where, advice="give the new set another name or directory"
+) -> None:
     """Note a row's true coefficients; a set must mean the same ones everywhere."""
     if not row.get("beta_set"):
         return
     name = row["beta_set"], row["k"]
     if known.setdefault(name, list(row["beta_true"])) != list(row["beta_true"]):
         raise StoreError(
-            f"[beta.{name[0]}] has other values for k = {name[1]} in {where}; "
-            "give the new set another name, or use another directory"
+            f"[beta.{name[0]}] has other values for k = {name[1]} in {where}; {advice}"
         )
 
 
@@ -130,6 +131,7 @@ class Store:
             r for r in _lines(self.path / "runs.jsonl") if r["event"] == "start"
         ]
         self.outcomes = {}  # (point ID, replication) -> its last outcome
+        self.reasons = {}  # the same, if not tried -> its message and stopped_by
         self.hashes = {}  # dataset -> its hash
         self.betas = {}  # (set of true coefficients, k) -> its vector
         for row in _lines(self.path / "fits.jsonl"):
@@ -137,7 +139,10 @@ class Store:
         self._fits = (self.path / "fits.jsonl").open("a", encoding="utf-8")
 
     def _note(self, row: dict) -> None:
-        self.outcomes[row["id"], row["r"]] = row["outcome"]
+        key = row["id"], row["r"]
+        self.outcomes[key] = row["outcome"]
+        if row["outcome"] == "not tried":
+            self.reasons[key] = row.get("message"), row.get("stopped_by")
         if row.get("data_hash"):
             self.hashes[dataset_key(row)] = row["data_hash"]
         note_beta(self.betas, row, self.path)
@@ -164,10 +169,11 @@ class Store:
         return list(out)
 
     def done(self, retry_failed: bool) -> set[tuple[str, int]]:
+        """What a run leaves alone. What could not run (a full disk) is no result."""
         return {
             key
             for key, outcome in self.outcomes.items()
-            if outcome in FITTED or not retry_failed
+            if outcome in FITTED or not (retry_failed or outcome == "cannot run")
         }
 
     def add_run(self, record: dict) -> None:
@@ -288,7 +294,8 @@ def _check(row: dict, refs: dict, deltas: dict) -> str | None:
     """Whether a timed fit reproduces its reference; None without one.
 
     An exact method in float64 must be within 1e-6: the spatial parameter
-    absolute, the betas and the log-likelihood relative; else it ``failed``.
+    absolute, the log-likelihood relative, and a beta relative to the larger of
+    itself and its standard error, since it can be 0; else it ``failed``.
     Any other fit is ``flagged`` beyond 0.25 standard errors. So is a fit that
     is not finite, with or without a reference.
     """
@@ -307,12 +314,13 @@ def _check(row: dict, refs: dict, deltas: dict) -> str | None:
         return "ok" if deltas["delta_spatial"] <= APPROX_SE else "flagged"
     ref = refs[dataset_key(row), row["estimator"]]
 
-    def relative(name):
+    def relative(name, least=0.0):
         a, b = np.asarray(row[name], float), np.asarray(ref[name], float)
-        return np.max(np.abs(a - b) / np.maximum(np.abs(b), np.finfo(float).tiny))
+        size = np.maximum(np.abs(b), least)
+        return np.max(np.abs(a - b) / np.maximum(size, np.finfo(float).tiny))
 
     ok = abs(row["spatial"] - ref["spatial"]) <= EXACT_SPATIAL_ABS
-    ok &= relative("beta") <= EXACT_REL
+    ok &= relative("beta", ref["se_beta"]) <= EXACT_REL
     if row["logll"] is not None and ref["logll"] is not None:
         ok &= relative("logll") <= EXACT_REL
     return "ok" if ok else "failed"
@@ -328,12 +336,12 @@ def _interval(estimate, se) -> tuple:
 def load(*paths):
     """One row per fit of the given stores, as a pandas DataFrame.
 
-    Added to what was recorded: the true coefficients (``rho`` is the true
-    spatial parameter), 95% intervals ``estimate +/- 1.96 se``, and the
+    Added to what was recorded: 95% intervals ``estimate +/- 1.96 se`` and the
     distances ``delta_*`` to the reference fitted to the same dataset, in its
     standard errors. They are computed here, so references fitted later also
     serve earlier fits. Columns of coefficients hold lists, the constant
-    first; :func:`coefficients` gives them one row each.
+    first; :func:`coefficients` gives them one row each. The true values are
+    ``beta_true`` and ``rho``, the spatial parameter of either model.
     """
     import pandas as pd
 
@@ -341,7 +349,7 @@ def load(*paths):
     for path in paths:
         rows = _read_rows(path)
         for row in rows:
-            note_beta(betas, row, path)
+            note_beta(betas, row, path, "read the directories one by one")
         refs = _find_references(rows)
         for row in rows:
             low, high = _interval(row.get("beta"), row.get("se_beta"))
@@ -351,6 +359,7 @@ def load(*paths):
                 {
                     **dict.fromkeys(SOMETIMES),
                     **row,
+                    # records of v0.3.0 do not have them
                     "beta_true": row.get("beta_true") or beta_for(row["k"]).tolist(),
                     "beta_low": low,
                     "beta_high": high,
@@ -436,7 +445,7 @@ def accuracy(table):
         has_se = ok["se_spatial"].notna().any()  # GM_Error has none
         out.append(
             {
-                **{c: first[c] for c in (*POINT, *CONFIG, *SCENARIO, *SETTINGS)},
+                **{c: first.get(c) for c in (*POINT, *CONFIG, *SCENARIO, *SETTINGS)},
                 "fits": len(ok),
                 "failed": len(rows) - len(ok),
                 "bias": (ok["spatial"] - ok["rho"]).mean(),
@@ -556,7 +565,7 @@ def timings(table):
         worst = [c for c in ("failed", "flagged", "ok") if c in checks]
         out.append(
             {
-                **{c: first[c] for c in (*POINT, *CONFIG, *SCENARIO, *SETTINGS)},
+                **{c: first.get(c) for c in (*POINT, *CONFIG, *SCENARIO, *SETTINGS)},
                 "warmup": first["warmup"],
                 "fits": first["fits"],
                 "processes": len(rows),

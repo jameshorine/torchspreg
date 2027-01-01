@@ -1,6 +1,7 @@
 """Timing and reach modes, auto, status and summary (#273): n = 1,000."""
 
 import json
+import os
 from contextlib import nullcontext
 from itertools import groupby
 from types import SimpleNamespace
@@ -19,6 +20,9 @@ from ..report import status, summary
 from ..run import CheckFailed, run
 from ..store import Store, _two_stage, accuracy, load, reach, timings
 from .test_run import (
+    DATA,
+    OK,
+    Scripted,
     design,
     holds_memory,
     lines,
@@ -80,6 +84,10 @@ def fails_from_10_000(config, data, seeds, stage):
     return fit(config, data, seeds, stage)
 
 
+def crashes(*_):
+    os._exit(7)
+
+
 def dies_on_every_fit(*_):
     raise AssertionError("no fit should run")
 
@@ -108,8 +116,8 @@ def test_a_timed_fit_knows_its_true_coefficients(tmp_path):
     d["beta"] = {"a": {"2": [1, 0.5, -0.25]}}
     table = load(run(d, tmp_path / "s", progress=quiet))
     assert set(map(tuple, table["beta_true"])) == {(1, 0.5, -0.25)}
-    assert table["var_xb"].nunique() == 1
-    assert 0.1 < table["var_xb"].iloc[0] < 1  # about 0.5^2 + 0.25^2
+    (var_xb,) = table["var_xb"].dropna().unique()
+    assert 0.1 < var_xb < 1  # about 0.5^2 + 0.25^2
 
 
 def test_samples_are_what_the_design_asks(timed):
@@ -188,6 +196,24 @@ def test_lambda_without_a_standard_error_is_not_called_ok():
     ):
         deltas = {"reference": "x", "delta_beta": beta, "delta_spatial": spatial}
         assert records._check(row, {}, deltas) == check
+
+
+def test_an_estimate_near_zero_is_checked_in_its_standard_error():
+    """A true coefficient can be 0; its estimate is then noise."""
+    ref = {
+        **record(1000, "ok", mode="timing"),
+        **{"estimator": "ML_Lag", "method": "lu", "dtype": "float64", "r": 0},
+        **{"beta": [1.0, 1e-5], "se_beta": [0.04, 0.04], "spatial": 0.5, "logll": -9.0},
+    }
+    refs = {(records.dataset_key(ref), "ML_Lag"): ref}
+    deltas = {"reference": "x", "delta_beta": [0.0], "delta_spatial": 0.0}
+    for beta, check in (
+        ([1.0, 1e-5 + 1e-9], "ok"),  # 1e-4 of the estimate, 2.5e-8 of its error
+        ([1.0, 1e-5 + 1e-7], "failed"),  # 2.5e-6 of its error
+        ([1.0 + 2e-6, 1e-5], "failed"),  # a larger one: of itself
+    ):
+        row = {**ref, "method": "full", "beta": beta}
+        assert records._check(row, refs, deltas) == check
 
 
 def fails_in_new_processes(config, data, seeds, stage, **options):
@@ -354,6 +380,25 @@ def test_sets_of_coefficients_end_on_their_own(tmp_path):
         ("a", 8): "not tried",
         ("b", 8): "ok",
     }
+    by = reach(load(path)).set_index(["beta_set", "k"])
+    assert by["largest_n"].dropna().to_dict() == {("b", 2): 10_000, ("b", 8): 10_000}
+    assert by["outcome"].dropna().to_dict() == {
+        ("a", 2): "out of memory",
+        ("a", 8): "not tried",
+    }
+
+
+@needs_memory
+@pytest.mark.parametrize(
+    ("fails", "outcome"), [(crashes, "crashed"), (holds_memory, "memory cap")]
+)
+def test_every_failure_ends_larger_n_and_k(tmp_path, fails, outcome):
+    gm = [{"estimator": "GM_Lag"}]
+    d = reaching(gm, n=(1000, 10_000), data={"k": [2, 8]}, memory_gib=1)
+    path = run(d, tmp_path / "s", fit=fails, progress=quiet)
+    found = [(x["k"], x["n"], x["outcome"]) for x in lines(path / "fits.jsonl")]
+    assert found[0] == (2, 1000, outcome)
+    assert [o for *_, o in found[1:]] == ["not tried"] * 3
 
 
 def ended(design, *failures):
@@ -447,11 +492,35 @@ def test_data_over_the_cap_cannot_run(tmp_path):
 
 @needs_memory
 def test_data_that_do_not_fit_on_the_disk(tmp_path, monkeypatch):
-    monkeypatch.setattr(engine, "DISK", 0.0)
-    path = run(reaching(GMM, n=(1000,)), tmp_path / "s", progress=quiet)
+    d = reaching(GMM, n=(1000,))
+    with monkeypatch.context() as full:
+        full.setattr(engine, "DISK", 0.0)
+        path = run(d, tmp_path / "s", progress=quiet)
     table = load(path)
     assert set(table["outcome"]) == {"cannot run"}
     assert table["message"].str.contains("of disk").all()
+    # once there is room, the same command tries them
+    run(d, path, progress=quiet)
+    assert set(load(path)["outcome"]) == {"ok"}
+
+
+def test_one_dataset_is_on_the_disk_at_a_time(tmp_path, monkeypatch):
+    def written(job, *_):
+        job.path.mkdir()
+        return {"outcome": "ok"}
+
+    there = []
+    monkeypatch.setattr(engine, "run_alone", written)
+    monkeypatch.setattr(engine, "TemporaryDirectory", lambda **_: nullcontext(tmp_path))
+    monkeypatch.setattr(
+        engine._Runner, "run", lambda *_: there.append(len(list(tmp_path.iterdir())))
+    )
+    d = reaching(GMM, n=(1000, 10_000), data={"k": [2, 8]})
+    units = engine.make_units(load_design(d))
+    caps = {"memory_gib": 8, "fit_seconds": None}
+    engine._ReachRunner(quiet, quiet, caps, None, (None, None), {}).run(units)
+    assert there == [1] * len(units)
+    assert not list(tmp_path.iterdir())
 
 
 @needs_memory
@@ -548,6 +617,43 @@ def test_simulating_can_run_out_of_time(tmp_path, monkeypatch):
     run(d, path, fit=sleeps, progress=quiet, memory_gib=1)
     (first, _) = lines(path / "fits.jsonl")[2:]
     assert (first["outcome"], first["stage"]) == ("time cap", "fitting")
+
+
+def test_the_caps_on_the_data_reach_both_processes(monkeypatch):
+    """The one that simulates them, and the fit's own while it loads them."""
+    seen = []
+    make = Scripted([[DATA, ("started", 0), OK, ("idle", None)]])
+
+    def worker(fit):
+        w = make(fit)
+        w.check = lambda *caps: seen.append(caps)
+        return w
+
+    def simulated(_job, _fit, memory_gib, _on_data, seconds):
+        seen.append((memory_gib, seconds))
+        return {"outcome": "ok"}
+
+    monkeypatch.setattr(engine, "Worker", worker)
+    monkeypatch.setattr(engine, "run_alone", simulated)
+    units = engine.make_units(load_design(reaching(GMM, n=(1000,))))[:1]
+    caps = {"memory_gib": None, "fit_seconds": 5}
+    engine._ReachRunner(quiet, quiet, caps, None, (3, 4), {}).run(units)
+    assert seen[0] == (3, 4)
+    assert set(seen[1:]) == {(None, 5, 4)}
+
+
+@needs_memory
+def test_a_fit_stopped_before_it_has_its_data_names_them(tmp_path):
+    """Another process had simulated them."""
+    d = reaching([{"estimator": "GM_Lag"}], n=(1000,), memory_gib=0.05)
+    path = run(d, tmp_path / "s", progress=quiet)
+    run(d, path, progress=quiet, memory_gib=8)
+    stopped, good = lines(path / "fits.jsonl")
+    assert (stopped["outcome"], stopped["stage"]) == ("memory cap", "loading data")
+    assert good["outcome"] == "ok"
+    for name in ("data_hash", "var_xb", "n_cells", "side"):
+        assert stopped[name] == good[name]
+    assert "torch_threads" not in stopped  # it had not said
 
 
 def test_the_peak_of_a_reach_fit_counts_swap():
@@ -674,6 +780,43 @@ def test_a_retried_failure_frees_the_larger_k(tmp_path):
     assert table["stopped_by"].isna().all()
 
 
+def test_when_a_recorded_reason_is_outdated():
+    now = {"outcome": "not tried", "message": "error at n = 1,000", "stopped_by": "a"}
+    assert not engine._outdated(("error at n = 1,000", "a"), now)
+    assert not engine._outdated(("error at n = 1,000", None), now)  # of v0.3.0
+    assert engine._outdated(("time cap at n = 1,000", "a"), now)  # fails otherwise now
+    assert engine._outdated(("error at n = 1,000", "b"), now)
+    assert engine._outdated(("error at n = 1,000", "a"), None)  # a fit now
+
+
+@needs_memory
+def test_not_tried_names_a_failure_that_still_is_one(tmp_path):
+    def d(*k):
+        gm = [{"estimator": "GM_Lag"}]
+        return reaching(gm, n=(1000, 10_000), data={"k": list(k)})
+
+    path = run(d(2, 8), tmp_path / "s", fit=raises, progress=quiet)
+    table = load(path).set_index(["k", "n"])
+    assert set(table["message"][1:]) == {
+        "error at n = 1,000",
+        "error at n = 1,000, k = 2",
+    }
+    # only k = 2 again: that fit is good now, and a later one fails
+    run(d(2), path, fit=fails_from_10_000, progress=quiet, retry_failed=True)
+    run(d(2, 8), path, fit=fails_from_10_000, progress=quiet)
+    table = load(path).set_index(["k", "n"])
+    row = table.loc[(8, 10_000)]
+    assert (row["outcome"], row["message"]) == (
+        "not tried",
+        "out of memory at n = 10,000, k = 2",
+    )
+    assert row["stopped_by"] == table.loc[(2, 10_000), "id"]
+    assert table.loc[(8, 1000), "outcome"] == "ok"
+    before = (path / "fits.jsonl").read_text()
+    run(d(2, 8), path, fit=dies_on_every_fit, progress=quiet)
+    assert (path / "fits.jsonl").read_text() == before
+
+
 # -- auto ---------------------------------------------------------------------
 def measured(peaks, outcome="ok"):
     return lambda _p, n, _cap: {"outcome": outcome, **peaks[n]}
@@ -704,7 +847,6 @@ def test_auto_leaves_out_what_cannot_fit(monkeypatch):
     assert all("GiB on the GPU; cap 2.0 GiB" in text for text in out.values())
 
 
-@needs_memory
 def test_auto_measures_once_for_all_sets(monkeypatch):
     calls = []
     monkeypatch.setattr(
@@ -719,6 +861,7 @@ def test_auto_measures_once_for_all_sets(monkeypatch):
     assert sorted(calls) == [10**4, 10**4, 10**5, 10**5]  # GM_Lag and GM_Error
 
 
+@needs_memory
 def test_auto_records_the_reason(tmp_path, monkeypatch):
     grows = {10**4: {"peak_gib": 1.0}, 10**5: {"peak_gib": 10.0}}
     monkeypatch.setattr(engine, "_probe", measured(grows))
