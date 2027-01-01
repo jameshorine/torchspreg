@@ -178,11 +178,14 @@ A configuration that is itself the reference of others fits the larger of
 | `--retry-failed` | repeat recorded failures |
 | `--allow-mixed` | add to records from another machine, code or package version |
 
-* `plan`, `run` and `status` take `--n 1000 10000` (only these sizes) and
-  `--set NAME=VALUE` for `seed`, `order_seed`, `name` and every `[per_n]` and
-  `[limits]` setting of the mode, one value for all n: `--set processes=1 --set fits=3`.
-  The run's line in `runs.jsonl` records them. Give `status` the same ones, and the
-  same `--out`. `summary` takes one or more directories.
+* After the design file, `plan`, `run` and `status` take `--n 1000 10000` (only these
+  sizes) and `--set NAME=VALUE` for `seed`, `order_seed`, `name` and every `[per_n]` and
+  `[limits]` setting of the mode, one value for all n:
+  `run DESIGN.toml --n 1000 10000 --set processes=1 --set fits=3`. The run's line in
+  `runs.jsonl` records them. Give `status` the same ones, and the same `--out`.
+  `summary` takes one or more directories.
+* `plan` does not look at the machine. `run` records what cannot run on it, and `status`
+  counts that.
 * The same command resumes a run. More `replications` or `processes` add to what is
   recorded. Another `seed`, cap, `fits`, `spreg_fits` or `warmup` makes new points,
   fitted from the start.
@@ -219,6 +222,7 @@ fitted before is repeated in a new one before it is recorded.
 
 * Every process is new: one cold fit, `warmup` fits, then `fits` timed ones. The
   data are simulated once, in another process. Configurations are shuffled.
+* `plan` counts every fit; `run`, `status` and `fits.jsonl` count processes.
 * **Disk:** since the order is shuffled, the datasets of all sizes are in `TMPDIR` at
   once, each until its last fit. One has about n · (8k + 17) bytes, with kNN n · 76 more:
   7.6 GB in all for `scaling.toml`. One size at a time (`--n`) takes less. Data without
@@ -288,6 +292,8 @@ blocks. So only a point predicted to need 4 times the cap is left out, recorded 
 
 ## Records
 
+From Python, in a script in the root of the clone:
+
 ```python
 from benchmarks.engine.run import run
 from benchmarks.engine.store import accuracy, coefficients, load, reach, timings
@@ -305,7 +311,7 @@ pyarrow). In a CSV file the lists become text.
 
 | File | Content |
 |---|---|
-| `fits.jsonl` | one line per fit, written when it ends; if a fit was repeated, its last line counts |
+| `fits.jsonl` | one line per fit (timing mode: per process, with all its fits), written when it ends; if one was repeated, its last line counts |
 | `runs.jsonl` | per run, a line at its start: system, versions, commit, settings, overrides, and the caps on fits (`caps`) and on simulating the data (`data_caps`); and one at its end: status and outcomes. Without the second it still runs or was cut off |
 | `design-<hash>.toml` | each design that was run; `.json` if `run` got a dict |
 | `beta-<hash>.toml` | its `beta_file`, if it has one |

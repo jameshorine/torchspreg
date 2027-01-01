@@ -42,6 +42,7 @@ python benchmarks/spatial_ml_devices.py --devices cpu mps
 ## Engine tests
 
 ```bash
+pip install -e ".[tests]"
 pytest benchmarks/engine/tests
 ```
 
