@@ -521,6 +521,46 @@ def raises(*_, **__):
     raise ValueError("no")
 
 
+def written(tmp_path, mode="timing", config='estimator = "ML_Lag"\nmethod = "cheb"'):
+    """A small design as a file."""
+    file = tmp_path / "d.toml"
+    file.write_text(
+        f'name = "cli"\nmode = "{mode}"\n[[data]]\nn = 1000\nk = 2\nrho = 0.5\n'
+        f"[[config]]\n{config}\n"
+    )
+    return str(file)
+
+
+def test_timing_settings_on_the_command_line(tmp_path, capsys):
+    """Plan, run and status count with them, and the run records them."""
+    file, out = written(tmp_path), str(tmp_path / "s")
+    sets = [x for s in ("processes=1", "fits=3", "warmup=0") for x in ("--set", s)]
+    main(["plan", file, *sets])
+    # one cold fit and three timed ones, and one fit of the reference
+    assert "2 points to run, 5 fits" in capsys.readouterr().out
+    main(["run", file, "--out", out, *sets])
+    (start, _) = lines(tmp_path / "s" / "runs.jsonl")
+    assert start["overrides"] == {"processes": 1, "fits": 3, "warmup": 0}
+    timed = load(out).set_index("role").loc["measured"]
+    assert (timed["fits"], timed["warmup"], len(timed["samples_s"])) == (3, 0, 3)
+    capsys.readouterr()
+    main(["status", file, "--out", out, *sets])
+    assert "2 of 2 runs recorded" in capsys.readouterr().out
+    main(["status", file, "--out", out])  # another design: 5 processes, 6 fits
+    assert "1 of 6 runs recorded" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("setting", ["fit=3", "out=x", "auto=true", "first=2"])
+def test_only_settings_of_the_design_can_be_set(tmp_path, setting):
+    """The arguments of ``run`` are not, on any command."""
+    file, out = written(tmp_path), tmp_path / "s"
+    name = setting.partition("=")[0]
+    for command in (["plan"], ["run", "--out", str(out)], ["status"]):
+        with pytest.raises(SystemExit, match=f"error: cannot override '{name}'"):
+            main([*command, file, "--set", setting])
+    assert not out.exists()
+
+
 def test_commands(tmp_path, capsys):
     file = tmp_path / "d.toml"
     file.write_text(

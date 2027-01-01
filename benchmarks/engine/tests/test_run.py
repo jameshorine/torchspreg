@@ -1,5 +1,6 @@
 """Runs, records and resuming (#273): n = 1,000, a few replications."""
 
+import hashlib
 import json
 import mmap
 import os
@@ -8,6 +9,7 @@ import subprocess
 import sys
 import time
 from importlib import metadata
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -23,7 +25,7 @@ from ..design import load_design
 from ..fit import fit
 from ..report import status, summary
 from ..run import run
-from ..store import Store, StoreError, coefficients, load
+from ..store import Store, StoreError, accuracy, coefficients, load
 from ..worker import Worker, failure
 
 needs_spreg = pytest.mark.skipif(not system.has_spreg(), reason="needs spreg")
@@ -289,6 +291,31 @@ def test_more_replications_add_to_the_records(tmp_path):
     assert (path / "fits.jsonl").read_text() == before
 
 
+def test_more_replications_add_nothing_to_a_configuration_with_first(tmp_path):
+    def d(reps, first=2):
+        return design([*GM[:1], GM[1] | {"first": first}], reps=reps)
+
+    path = run(d(3), tmp_path / "s", progress=quiet)
+    first = (path / "fits.jsonl").read_text()
+    run(d(5), path, progress=quiet)
+    assert (path / "fits.jsonl").read_text().startswith(first)
+    table = load(path)
+    r = {name: sorted(rows["r"]) for name, rows in table.groupby("estimator")}
+    assert r == {"GM_Lag": [0, 1, 2, 3, 4], "GM_Error": [0, 1]}
+    assert len(lines(path / "fits.jsonl")) == 7  # none of them twice
+    # what it leaves out is neither missing nor a failure
+    text = status(load_design(d(5)), path)
+    assert "7 of 7 runs recorded" in text
+    assert "2/2" in text
+    found = accuracy(table).set_index("estimator")
+    assert dict(found["fits"]) == {"GM_Lag": 5, "GM_Error": 2}
+    assert set(found["failed"]) == {0}
+    run(d(5, first=3), path, progress=quiet)
+    assert [(x["estimator"], x["r"]) for x in lines(path / "fits.jsonl")[7:]] == [
+        ("GM_Error", 2)
+    ]
+
+
 def test_a_cut_off_line_is_dropped_and_refitted(tmp_path):
     path = run(design(reps=2), tmp_path / "s", progress=quiet)
     file = path / "fits.jsonl"
@@ -447,6 +474,18 @@ def test_order_is_seeded_and_references_come_first():
     done = {(p.id, u.r) for u in units[:4] for p in u.points}
     left = engine.make_units(d, done)
     assert left == units[4:]
+
+
+def test_the_order_of_the_shipped_designs_is_that_of_v030():
+    """A store can be resumed in the order that it was started in."""
+    for name, pinned in SHIPPED_ORDER.items():
+        units = engine.make_units(load_design(DESIGNS / f"{name}.toml"))
+        text = json.dumps([(u.order, u.r, [p.id for p in u.points]) for u in units])
+        assert hashlib.sha256(text.encode()).hexdigest()[:16] == pinned
+
+
+DESIGNS = Path(engine.__file__).parent / "designs"
+SHIPPED_ORDER = {"smoke": "dccd2921ef46de64", "scaling": "5e6288ef9da0be08"}
 
 
 # -- failures -----------------------------------------------------------------

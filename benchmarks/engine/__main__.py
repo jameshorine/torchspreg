@@ -67,7 +67,7 @@ def main(argv=None) -> None:
             action="append",
             default=[],
             metavar="NAME=VALUE",
-            help="override a setting, as in the file: replications=5, lu=1000000",
+            help="override a setting, for every n: replications=5, lu=1000000",
         )
     args = ap.parse_args(argv)
     if args.command == "summary":
@@ -80,11 +80,13 @@ def main(argv=None) -> None:
     if args.n:
         overrides["n"] = args.n
     try:
+        # for run too: its own arguments must not pass for settings of a design
+        design = load_design(args.design, **overrides)
         if args.command == "plan":
-            print(format_plan(load_design(args.design, **overrides), args.points))
+            print(format_plan(design, args.points))
             return
         if args.command == "status":
-            print(status(load_design(args.design, **overrides), args.out))
+            print(status(design, args.out))
             return
         run(
             args.design,

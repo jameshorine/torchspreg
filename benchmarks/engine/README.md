@@ -66,9 +66,14 @@ Lists are crossed within a block, and every `[[data]]` block with every
 | `trace_probes`, `trace_probe_batch` | stochastic traces only | 32, 16 |
 | `w_repr` | `auto` (raster; sparse for kNN), `raster`, `sparse` | `auto` |
 | `device`, `dtype` | `cpu`, `cuda`, `mps`; `auto`, `float64`, `float32` | `cpu`, `auto` (float32 on MPS) |
+| `first` | inference mode: fit only the first m replications; one value, or one per n | all; `ord_first` for `ord` |
 
 The estimator sets the model of the data. Settings a fit does not use are
 dropped; spreg always fits in float64 on the CPU, with its own W.
+
+`first` is for a slow configuration. Its replications are the first ones of the
+others, so raising `replications` later adds no fit to it. Above `replications` it
+means all. It applies to the whole block and is not crossed.
 
 ### True coefficients
 
@@ -102,7 +107,7 @@ beta = "scaled"                # or a list of names
 |---|---|---|
 | inference | `replications` | required |
 | inference | `reference_first`: replications that also fit the reference | 0 |
-| inference | `ord_first`: replications that `ord` fits | 20 |
+| inference | `ord_first`: the default `first` of `ord` | 20 |
 | timing | `processes` | 5 to 10^6, 1 above |
 | timing | `fits`: timed fits per process | 6 to 10^6, 10 at 10^7, 5 at 10^8 |
 | timing | `spreg_fits`: the same for spreg | 3 to 10^6, 5 above |
@@ -131,6 +136,8 @@ Fits under different caps are different points.
 
 Inference mode adds references for the first `reference_first` replications;
 timing mode adds one untimed fit where the design does not time the reference.
+A configuration that is itself the reference of others fits the larger of
+`reference_first` and its `first`.
 
 ## Running
 
@@ -141,6 +148,10 @@ timing mode adds one untimed fit where the design does not time the reference.
 | `--retry-failed` | repeat recorded failures |
 | `--allow-mixed` | add to records from another machine, code or package version |
 
+* `plan`, `run` and `status` take `--n 1000 10000` (only these sizes) and
+  `--set NAME=VALUE` for `seed`, `order_seed`, `name` and every `[per_n]` and
+  `[limits]` setting of the mode, one value for all n: `--set processes=1 --set fits=3`.
+  The run's line in `runs.jsonl` records them. Give `status` the same ones.
 * The same command resumes a run. More `replications` add to what is recorded.
 * Fits run one at a time in a separate process, so a crash loses one fit.
 * The engine sets no thread counts; each fit records torch's.

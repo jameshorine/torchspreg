@@ -23,6 +23,12 @@ lists in its ``[[config]]`` blocks::
     method = "cheb"
     order = [60, 120]
 
+    [[config]]
+    estimator = "ML_Lag"
+    library = "spreg"
+    method = "lu"
+    first = 20                       # the first 20 replications; or one per n
+
 ``[beta.<name>]`` tables, in the design or in its ``beta_file``, hold named sets
 of true coefficients, one vector per k; ``beta = "<name>"`` in a ``[[data]]``
 block uses one.
@@ -140,7 +146,7 @@ PER_N = {
         "replications": None,
         "reference_first": dict.fromkeys(SIZES, 0),
         "reference_traces": dict.fromkeys(SIZES, "auto"),
-        "ord_first": dict.fromkeys(SIZES, 20),
+        "ord_first": dict.fromkeys(SIZES, 20),  # the default first of ord
     },
     "timing": {
         "processes": _by_size(5, 1, 1),
@@ -307,6 +313,8 @@ def _value(name: str, value):
     return _integer(name, value, _LEAST.get(name, 1))
 
 
+FIRST = "first"  # [[config]]: fit only the first replications; not crossed
+
 _LEAST = dict.fromkeys(
     ("seed", "order_seed", "reference_first", "ord_first", "warmup"), 0
 ) | {"order": 3}  # the package's own minimum
@@ -328,12 +336,15 @@ def _cross(where: str, block: dict, defaults: dict, required) -> list[dict]:
         if "n" in required
         else {"seed": "the engine seeds the probes from the design's seed"}
     )
-    _reject_unknown(where, block, (*required, *defaults), hints)
+    others = () if "n" in required else (FIRST,)
+    _reject_unknown(where, block, (*required, *defaults, *others), hints)
     for name in required:
         if name not in block:
             raise DesignError(f"{where}: {name} is missing")
     levels = {}
     for name, value in block.items():
+        if name in others:
+            continue
         values = value if isinstance(value, list) else [value]
         if not values:
             raise DesignError(f"{where}: {name} is an empty list")
@@ -347,6 +358,40 @@ def _cross(where: str, block: dict, defaults: dict, required) -> list[dict]:
     ]
 
 
+def _table_per_n(name: str, value, sizes, where: str = "[per_n] ") -> dict[int, object]:
+    """A setting given as one value, or as a table of one per n."""
+    if not isinstance(value, dict):
+        return dict.fromkeys(sizes, _value(name, value))
+    table = {}
+    for key, v in value.items():
+        try:
+            n = int(key)
+        except ValueError:
+            raise DesignError(f"{where}{name}: {key!r} is not an n") from None
+        if n not in sizes:
+            raise DesignError(f"{where}{name}: no data block has n = {n:,}")
+        if n in table:
+            raise DesignError(f"{where}{name} gives n = {n:,} twice")
+        table[n] = _value(name, v)
+    return table
+
+
+def _firsts(mode: str, blocks: list[dict], sizes) -> list[dict[int, int]]:
+    """``{n: replications}`` of each configuration block's ``first``."""
+    out = []
+    for i, block in enumerate(blocks, 1):
+        if FIRST not in block:
+            out.append({})
+            continue
+        if mode != "inference":
+            raise DesignError(f"[[config]] {i}: first belongs to inference mode")
+        try:
+            out.append(_table_per_n(FIRST, block[FIRST], sizes, ""))
+        except DesignError as e:
+            raise DesignError(f"[[config]] {i}: {e}") from None
+    return out
+
+
 def _per_n(mode: str, given: dict, sizes, keep) -> dict[str, dict]:
     """Each per-n setting as ``{n: value}``, for the sizes to keep."""
     known = PER_N[mode]
@@ -354,21 +399,7 @@ def _per_n(mode: str, given: dict, sizes, keep) -> dict[str, dict]:
     _reject_unknown(f"[per_n] in {mode} mode", given, known, elsewhere)
     out = {}
     for name, default in known.items():
-        value = given.get(name, {})
-        if isinstance(value, dict):
-            table = {}
-            for key, v in value.items():
-                try:
-                    n = int(key)
-                except ValueError:
-                    raise DesignError(f"[per_n] {name}: {key!r} is not an n") from None
-                if n not in sizes:
-                    raise DesignError(f"[per_n] {name}: no data block has n = {n:,}")
-                if n in table:
-                    raise DesignError(f"[per_n] {name} gives n = {n:,} twice")
-                table[n] = _value(name, v)
-        else:
-            table = dict.fromkeys(sizes, _value(name, value))
+        table = _table_per_n(name, given.get(name, {}), sizes)
         missing = [n for n in keep if n not in table]
         if default is None and missing:
             listed = ", ".join(f"{n:,}" for n in missing)
@@ -696,11 +727,12 @@ def load_design(source, /, **overrides) -> Design:
 
     per_n = _per_n(mode, raw["per_n"], sizes, keep)
     build = _Builder(mode, seed, per_n, _limits(mode, raw["limits"]), sets)
+    firsts = _firsts(mode, raw["config"], sizes)
     for i, dblock in enumerate(data, 1):
-        for cblock in configs:
+        for cblock, first in zip(configs, firsts, strict=True):
             for d, c in product(dblock, cblock):
                 if d["n"] in keep:
-                    build.measured(d, c, f"[[data]] {i}")
+                    build.measured(d, c, f"[[data]] {i}", first.get(d["n"]))
     build.add_references()
     return Design(
         name=raw["name"],
@@ -724,7 +756,7 @@ class _Builder:
         self.sets = sets  # of true coefficients: name -> k -> vector
         self.points: dict[tuple, Point] = {}
 
-    def _point(self, scenario, raw, role) -> Point:
+    def _point(self, scenario, raw, role, first=None) -> Point:
         n, mode = scenario.n, self.mode
         config = _resolve(raw, n, scenario.w)
         reason = (
@@ -738,6 +770,8 @@ class _Builder:
             runs = self.per_n["replications"][n]
             if role == "reference":
                 runs = min(runs, self.per_n["reference_first"][n])
+            elif first is not None:
+                runs = min(runs, first)
             elif config.method == "ord":
                 runs = min(runs, self.per_n["ord_first"][n])
                 if not runs:
@@ -763,7 +797,7 @@ class _Builder:
             **extra,
         )
 
-    def measured(self, d: dict, raw: dict, where: str) -> None:
+    def measured(self, d: dict, raw: dict, where: str, first: int | None) -> None:
         name = d["beta"]
         d = {s: v for s, v in d.items() if s != "beta"} | {
             "beta_set": name,
@@ -773,11 +807,15 @@ class _Builder:
             scenario = Scenario(model=ESTIMATORS[raw["estimator"]], **d)
         except ValueError as e:
             raise DesignError(f"{where}: {e}") from None
-        p = self._point(scenario, raw, "measured")
+        p = self._point(scenario, raw, "measured", first)
         old = self.points.setdefault((p.scenario, p.config), p)
-        if p.series[0] not in old.series:
-            merged = replace(old, series=old.series + p.series)
-            self.points[p.scenario, p.config] = merged
+        # the same fit in two blocks: the one with more replications holds, and
+        # whether it can run with it
+        most = max(old, p, key=lambda q: q.runs)
+        series = old.series
+        if p.series[0] not in series:
+            series += p.series
+        self.points[p.scenario, p.config] = replace(most, series=series)
 
     def add_references(self) -> None:
         """Add the reference of every point that has one and can run."""
@@ -829,7 +867,7 @@ def _unused(blocks: list[dict], crossed: list[list[dict]], sizes):
             if raw["library"] != "spreg" or name not in ("device", "dtype")
         }
         for name in block:
-            if name not in used:
+            if name not in used and name != FIRST:
                 yield f"[[config]] {i}: no fit uses {name}"
 
 
