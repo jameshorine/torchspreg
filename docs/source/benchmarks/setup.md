@@ -102,7 +102,7 @@ The benchmarks are not in the PyPI package. Run them from a clone at the
 release's tag, so that the code is the released one:
 
 ```bash
-git clone --branch v0.3.0 https://github.com/jameshorine/torchspreg && cd torchspreg
+git clone --branch v0.3.1 https://github.com/jameshorine/torchspreg && cd torchspreg
 pip install -e ".[spreg]"
 python -m benchmarks.engine plan benchmarks/engine/designs/scaling.toml   # runs nothing
 python -m benchmarks.engine run benchmarks/engine/designs/smoke.toml      # about a minute
