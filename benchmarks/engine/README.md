@@ -12,7 +12,7 @@ records every fit, failures included ([#273](https://github.com/jameshorine/torc
 The engine is not in the PyPI package. Run it from a clone at the release's tag:
 
 ```bash
-git clone --branch v0.3.0 https://github.com/jameshorine/torchspreg && cd torchspreg
+git clone --branch v0.3.1 https://github.com/jameshorine/torchspreg && cd torchspreg
 pip install -e ".[spreg]"      # without the extra, spreg fits are recorded as "cannot run"
 python -m benchmarks.engine plan benchmarks/engine/designs/smoke.toml     # runs nothing
 python -m benchmarks.engine run benchmarks/engine/designs/smoke.toml      # about a minute
