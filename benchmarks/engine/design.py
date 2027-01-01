@@ -23,6 +23,10 @@ lists in its ``[[config]]`` blocks::
     method = "cheb"
     order = [60, 120]
 
+``[beta.<name>]`` tables, in the design or in its ``beta_file``, hold named sets
+of true coefficients, one vector per k; ``beta = "<name>"`` in a ``[[data]]``
+block uses one.
+
 :func:`load_design` returns the :class:`Design`: one :class:`Point` for every
 data setting and configuration, with its ID, its number of fits and, if it
 cannot run, the reason. Rules:
@@ -72,7 +76,7 @@ METHODS = (*EXACT, "cheb", "mc")
 ORDER = {"cheb": 120, "mc": 100}  # the package's defaults
 DENSE_TRACES_MAX_N = 5000  # vm_traces="auto" is dense up to here
 
-DATA_DEFAULTS = {"w": "rook", "mask": "holes", "x": "smooth"}
+DATA_DEFAULTS = {"w": "rook", "mask": "holes", "x": "smooth", "beta": None}
 CONFIG_DEFAULTS = {
     "library": "torchspreg",
     "method": None,  # required by the ML estimators
@@ -246,6 +250,7 @@ class Design:
     hash: str  # SHA-256 of the design file
     overrides: dict
     notes: tuple[str, ...] = ()
+    beta_file: bytes | None = None  # its content, which is part of the hash
 
     @property
     def runnable(self) -> tuple[Point, ...]:
@@ -295,6 +300,10 @@ def _value(name: str, value):
         if not _is_number(value) or not -1.0 < value < 1.0:
             raise DesignError(f"rho must be a number inside (-1, 1), not {value!r}")
         return float(value) + 0.0
+    if name == "beta":
+        if not isinstance(value, str) or not value:
+            raise DesignError(f"beta must name a [beta.<name>] table, not {value!r}")
+        return value
     return _integer(name, value, _LEAST.get(name, 1))
 
 
@@ -383,6 +392,77 @@ def _limits(mode: str, given: dict) -> dict:
     if mode == "reach" and out["memory_gib"] is None:
         raise DesignError("[limits] memory_gib is missing: reach mode needs a cap")
     return out
+
+
+# ---------------------------------------------------------------------------
+# true coefficients
+# ---------------------------------------------------------------------------
+def _beta_sets(tables) -> dict[str, dict[int, tuple]]:
+    """``{name: {k: vector}}`` of ``[beta.<name>]`` tables, checked."""
+    if not isinstance(tables, dict):
+        raise DesignError("[beta] must hold tables, as in [beta.<name>]")
+    out = {}
+    for name, table in tables.items():
+        if not name or not isinstance(table, dict):
+            raise DesignError(
+                f"[beta] {name!r} must be a named set of vectors, one per k, as in "
+                "[beta.<name>]"
+            )
+        out[name] = {}
+        for key, vector in table.items():
+            where = f"[beta.{name}] {key}"
+            try:
+                k = int(key)
+            except ValueError:
+                k = 0
+            if k < 1:
+                raise DesignError(f"{where}: {key!r} is not a k")
+            if k in out[name]:
+                raise DesignError(f"{where}: k = {k} is given twice")
+            if not isinstance(vector, list) or len(vector) != k + 1:
+                raise DesignError(
+                    f"{where} must be a list of {k + 1} numbers, the constant first"
+                )
+            if not all(_is_number(v) and abs(v) < math.inf for v in vector):
+                raise DesignError(f"{where}: every value must be a finite number")
+            out[name][k] = tuple(float(v) for v in vector)
+    return out
+
+
+def _read_betas(raw: dict, folder: Path) -> tuple[dict, bytes | None]:
+    """The sets of a design and its ``beta_file``, and the content of the file."""
+    sets = _beta_sets(raw.get("beta", {}))
+    if "beta_file" not in raw:
+        return sets, None
+    name = raw["beta_file"]
+    if not isinstance(name, str) or not name:
+        raise DesignError(f"beta_file must be a path, not {name!r}")
+    try:
+        content = (folder / name).read_bytes()
+    except OSError as e:
+        raise DesignError(f"beta_file {name}: {e.strerror}") from None
+    table = _parse(content, name)
+    _reject_unknown(f"beta_file {name}", table, ("beta",))
+    try:
+        more = _beta_sets(table.get("beta", {}))
+    except DesignError as e:
+        raise DesignError(f"beta_file {name}: {e}") from None
+    if twice := sorted(sets.keys() & more.keys()):
+        raise DesignError(f"[beta.{twice[0]}] is in the design and in its beta_file")
+    return sets | more, content
+
+
+def _check_betas(data: list[list[dict]], sets: dict) -> None:
+    """Every set that a block uses exists and has a vector for its every k."""
+    for i, block in enumerate(data, 1):
+        for name, k in sorted({(d["beta"], d["k"]) for d in block if d["beta"]}):
+            if name not in sets:
+                known = ", ".join(sets) or "none"
+                raise DesignError(
+                    f"[[data]] {i}: there is no [beta.{name}]; known: {known}"
+                )
+            if k not in sets[name]:
+                raise DesignError(f"[[data]] {i}: [beta.{name}] has no k = {k}")
 
 
 # ---------------------------------------------------------------------------
@@ -542,17 +622,20 @@ def _plain(x):
     return [_plain(v) for v in x] if isinstance(x, (list, tuple, range)) else x
 
 
+def _parse(text: bytes, name: str) -> dict:
+    try:
+        return tomllib.loads(text.decode())
+    except ValueError as e:  # bad TOML, encoding or number
+        raise DesignError(f"{name} is not valid TOML: {e}") from None
+
+
 def _read(source) -> tuple[dict, str]:
     if isinstance(source, dict):
         raw = _plain(source)
         text = json.dumps(raw, sort_keys=True, default=str).encode()
         return raw, hashlib.sha256(text).hexdigest()
     text = Path(source).read_bytes()
-    try:
-        raw = tomllib.loads(text.decode())
-    except ValueError as e:  # bad TOML, encoding or number
-        raise DesignError(f"{Path(source).name} is not valid TOML: {e}") from None
-    return raw, hashlib.sha256(text).hexdigest()
+    return _parse(text, Path(source).name), hashlib.sha256(text).hexdigest()
 
 
 def load_design(source, /, **overrides) -> Design:
@@ -561,9 +644,12 @@ def load_design(source, /, **overrides) -> Design:
     ``overrides`` replace settings of the file: ``seed``, ``order_seed``,
     ``name``, any ``[per_n]`` or ``[limits]`` setting by its name, and ``n``,
     which keeps only those sizes. They are recorded in ``Design.overrides``.
+    A ``beta_file`` is found from the design file's directory (for a dict, from
+    the current one), and its content is part of the design's hash.
     """
     (raw, digest), overrides = _read(source), _plain(overrides)
     top = ("name", "mode", "seed", "order_seed", "per_n", "limits", "data", "config")
+    top += ("beta", "beta_file")
     _reject_unknown("design", raw, top)
     if raw.get("mode") not in MODES:
         raise DesignError(f"mode must be one of {', '.join(MODES)}")
@@ -578,6 +664,10 @@ def load_design(source, /, **overrides) -> Design:
     if not isinstance(raw.get("name"), str) or not raw["name"]:
         given = raw.get("name")
         raise DesignError(f"name must be a non-empty string, not {given!r}")
+    folder = Path() if isinstance(source, dict) else Path(source).parent
+    sets, beta_file = _read_betas(raw, folder)
+    if beta_file is not None:
+        digest = hashlib.sha256(f"{digest} ".encode() + beta_file).hexdigest()
     mode = raw["mode"]
     seed, order_seed = (_value(s, raw[s]) for s in ("seed", "order_seed"))
 
@@ -598,9 +688,14 @@ def load_design(source, /, **overrides) -> Design:
         raise DesignError(f"cannot keep n = {absent[0]:,}: no data block has it")
     keep = sizes if keep is None else keep
     _check_blocks(data, configs)
+    _check_betas(data, sets)
+    used = {d["beta"] for block in data for d in block}
+    idle = [
+        f"no data block uses [beta.{s}]" for s in raw.get("beta", {}) if s not in used
+    ]
 
     per_n = _per_n(mode, raw["per_n"], sizes, keep)
-    build = _Builder(mode, seed, per_n, _limits(mode, raw["limits"]))
+    build = _Builder(mode, seed, per_n, _limits(mode, raw["limits"]), sets)
     for i, dblock in enumerate(data, 1):
         for cblock in configs:
             for d, c in product(dblock, cblock):
@@ -616,15 +711,17 @@ def load_design(source, /, **overrides) -> Design:
         points=tuple(build.points.values()),
         hash=digest,
         overrides=overrides,
-        notes=tuple(_unused(raw["config"], configs, sizes)),
+        notes=(*_unused(raw["config"], configs, sizes), *idle),
+        beta_file=beta_file,
     )
 
 
 class _Builder:
     """Collects the points of a design, merging equal ones."""
 
-    def __init__(self, mode, seed, per_n, limits):
+    def __init__(self, mode, seed, per_n, limits, sets):
         self.mode, self.seed, self.per_n, self.limits = mode, seed, per_n, limits
+        self.sets = sets  # of true coefficients: name -> k -> vector
         self.points: dict[tuple, Point] = {}
 
     def _point(self, scenario, raw, role) -> Point:
@@ -667,6 +764,11 @@ class _Builder:
         )
 
     def measured(self, d: dict, raw: dict, where: str) -> None:
+        name = d["beta"]
+        d = {s: v for s, v in d.items() if s != "beta"} | {
+            "beta_set": name,
+            "beta_true": self.sets[name][d["k"]] if name else None,
+        }
         try:
             scenario = Scenario(model=ESTIMATORS[raw["estimator"]], **d)
         except ValueError as e:
@@ -787,6 +889,7 @@ def format_plan(design: Design, points: bool = False) -> str:
         for p in d.points:
             s = p.scenario
             data = f"{s.model} n={s.n:,} k={s.k} rho={s.rho:g} {s.w} {s.mask} {s.x}"
+            data += f" beta={s.beta_set}" if s.beta_set else ""
             row = [p.id, data, p.label, p.role, f"{p.runs:,}", f"{p.n_fits:,}"]
             rows.append([*row, p.reason or ""])
         lines += ["", *_table(rows, left=4)]

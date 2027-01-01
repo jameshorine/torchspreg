@@ -81,6 +81,17 @@ def test_every_process_is_new_and_fits_the_same_data(timed):
     assert processes == {"cheb": 2, "full": 2, "lu": 1}
 
 
+def test_a_timed_fit_knows_its_true_coefficients(tmp_path):
+    """The data reach the fit's process through the disk."""
+    d = timing([{"estimator": "GM_Lag"}])
+    d["data"][0]["beta"] = "a"
+    d["beta"] = {"a": {"2": [1, 0.5, -0.25]}}
+    table = load(run(d, tmp_path / "s", progress=quiet))
+    assert set(map(tuple, table["beta_true"])) == {(1, 0.5, -0.25)}
+    assert table["var_xb"].nunique() == 1
+    assert 0.1 < table["var_xb"].iloc[0] < 1  # about 0.5^2 + 0.25^2
+
+
 def test_samples_are_what_the_design_asks(timed):
     for _, row in load(timed).iterrows():
         n = 3 if row["role"] == "measured" else 0
@@ -416,6 +427,20 @@ def test_auto_leaves_out_what_cannot_fit(monkeypatch):
 
 
 @needs_memory
+def test_auto_measures_once_for_all_sets(monkeypatch):
+    calls = []
+    monkeypatch.setattr(
+        engine, "_probe", lambda _p, n, _cap: calls.append(n) or {"outcome": "error"}
+    )
+    d = design(GMM[:1])
+    d["data"][0] |= {"n": 10**6, "beta": ["a", "b"]}
+    d["beta"] = {"a": {"2": [1, 2, 3]}, "b": {"2": [1, 2, 4]}}
+    points = load_design(d).points
+    assert len(points) == 4
+    engine.too_large(points, 8.0, None, quiet)
+    assert sorted(calls) == [10**4, 10**4, 10**5, 10**5]  # GM_Lag and GM_Error
+
+
 def test_auto_records_the_reason(tmp_path, monkeypatch):
     grows = {10**4: {"peak_gib": 1.0}, 10**5: {"peak_gib": 10.0}}
     monkeypatch.setattr(engine, "_probe", measured(grows))

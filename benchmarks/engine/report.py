@@ -9,7 +9,7 @@ import numpy as np
 
 from .design import Design, _table
 from .run import default_store
-from .store import _lines, _lock, accuracy, load, reach, timings
+from .store import _lines, _lock, accuracy, load, note_beta, reach, timings
 
 
 def _state(path: Path) -> str:
@@ -30,9 +30,12 @@ def status(design: Design, out=None) -> str:
     path = Path(out) if out else default_store(design.name)
     if not (path / "runs.jsonl").exists():
         return f"nothing recorded in {path}"
-    outcomes = {
-        (row["id"], row["r"]): row["outcome"] for row in _lines(path / "fits.jsonl")
-    }
+    outcomes, betas = {}, {}
+    for row in _lines(path / "fits.jsonl"):
+        outcomes[row["id"], row["r"]] = row["outcome"]
+        note_beta(betas, row, path)
+    for p in design.points:
+        note_beta(betas, p.scenario.record, path)
     sizes = sorted({p.scenario.n for p in design.points})
     done, planned, counts = Counter(), Counter(), Counter()
     for p in design.runnable:
@@ -75,9 +78,9 @@ def _shown(name: str, value) -> str:
     return str(value)
 
 
-DATA = ("label", "w", "mask", "x", "n", "k", "rho")
+DATA = ("label", "w", "mask", "x", "beta_set", "n", "k", "rho")
 # shown only if they differ between the rows
-IF_MIXED = ("w", "mask", "x", "rho", "seed", "store")
+IF_MIXED = ("w", "mask", "x", "beta_set", "rho", "seed", "store")
 CAPS_IF_MIXED = ("memory_gib", "fit_seconds")
 COLUMNS = {
     "inference": (
@@ -90,7 +93,8 @@ COLUMNS = {
         *("cold_s", "peak_gib", "check", "store"),
     ),
     "reach": (
-        *("label", "w", "mask", "x", "k", "rho", "seed", "cap_gib", "fit_seconds"),
+        *("label", "w", "mask", "x", "beta_set", "k", "rho", "seed"),
+        *("cap_gib", "fit_seconds"),
         *("largest_n", "peak_gib", "failed_n", "outcome", "stage", "message"),
     ),
 }
@@ -116,7 +120,7 @@ def summary(*paths) -> str:
             if c not in (*IF_MIXED, *CAPS_IF_MIXED)
             or table[c].nunique(dropna=False) > 1
         ]
-        by = [c for c in ("w", "mask", "x", "rho", "k", "n") if c in table]
+        by = [c for c in ("w", "mask", "x", "beta_set", "rho", "k", "n") if c in table]
         table = table.sort_values([*by, "label"])
         rows = [names]
         for row in table.to_dict("records"):

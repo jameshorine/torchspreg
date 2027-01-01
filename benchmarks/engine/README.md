@@ -54,6 +54,7 @@ Lists are crossed within a block, and every `[[data]]` block with every
 | `w` | `rook`, `queen`, `knn` | `rook` |
 | `mask` | `holes` (about 19% nodata), `full` | `holes` |
 | `x` | `smooth`, `iid` | `smooth` |
+| `beta` | name of a `[beta.<name>]` table: the true coefficients | 1, then 2, −1 repeating |
 
 | `[[config]]` | Values | Default |
 |---|---|---|
@@ -68,6 +69,32 @@ Lists are crossed within a block, and every `[[data]]` block with every
 
 The estimator sets the model of the data. Settings a fit does not use are
 dropped; spreg always fits in float64 on the CPU, with its own W.
+
+### True coefficients
+
+```toml
+[beta.scaled]                  # a named set: one vector per k, the constant first
+2 = [1.0, 2.0, -1.0]
+8 = [1.0, 1.0, -0.5, 1.0, -0.5, 1.0, -0.5, 1.0, -0.5]
+
+[[data]]
+n = [1000, 10_000]
+k = [2, 8]
+rho = 0.7
+beta = "scaled"                # or a list of names
+```
+
+* Two sets on the same data setting share the regressors, errors and probe seeds:
+  only Xβ differs.
+* A set needs a vector of k + 1 finite numbers for every k of the blocks that use it.
+* `beta_file = "path.toml"` at the top of a design reads `[beta.<name>]` tables from
+  another file, found from the design's directory. Its content is part of the design's
+  hash, and a copy is kept with the records as `beta-<hash>.toml`: to run the stored
+  design again, point `beta_file` to it.
+* Within a store a name always means the same values: a changed set needs another name
+  or directory.
+
+### Settings per n
 
 `[per_n]` settings take one value, or one per n: `{ 1000 = 200, 10_000 = 50 }`.
 
@@ -190,8 +217,15 @@ accuracy(fits)  # inference: bias, SD, mean SE and coverage per point
 | `fits.jsonl` | one line per fit, written when it ends |
 | `runs.jsonl` | per run: system, versions, commit, settings, overrides, outcomes |
 | `design-<hash>.toml` | each design that was run |
+| `beta-<hash>.toml` | its `beta_file`, if it has one |
 
-`load` adds the true coefficients, 95% intervals (estimate ± 1.96 SE) and
+| Field of a fit | Content |
+|---|---|
+| `beta_set`, `beta_true` | name of the set (none: null) and the true coefficients, the constant first |
+| `var_xb` | variance of Xβ over the valid cells; missing if no data were simulated |
+| `beta`, `se_beta`, `spatial`, `se_spatial` | the estimates and their standard errors |
+
+`load` adds 95% intervals (estimate ± 1.96 SE) and
 `delta_spatial` and `delta_beta`: the distance to the reference on the same
 dataset, in the reference's standard errors. A reference fitted later also
 serves earlier fits.

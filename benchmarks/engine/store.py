@@ -5,6 +5,7 @@
                     starts, the outcome counts when it ends
 ``fits.jsonl``      one line per fit, written as soon as the fit ends
 ``design-*.toml``   each design that was run, named by its hash
+``beta-*.toml``     its ``beta_file``, if it has one, named by the same hash
 ==================  =====================================================
 
 :func:`load` reads one or more of them into a table with one row per fit.
@@ -53,14 +54,27 @@ FROM_RUN = (
 # what only some outcomes record; load() always has these columns
 SOMETIMES = (
     *("beta", "se_beta", "spatial", "se_spatial", "logll", "message", "stage"),
+    *("beta_set", "var_xb"),
     *("fit_s", "cold_s", "samples_s", "peak_gib", "cuda_peak_gib"),
     *("memory_gib", "fit_seconds", "warmup", "fits"),
 )
-SCENARIO = ("model", "n", "k", "rho", "w", "mask", "x")
+SCENARIO = ("model", "n", "k", "rho", "w", "mask", "x", "beta_set")
 
 
 class StoreError(RuntimeError):
     """Records that this run must not be added to."""
+
+
+def note_beta(known: dict, row: dict, where) -> None:
+    """Note a row's true coefficients; a set must mean the same ones everywhere."""
+    if not row.get("beta_set"):
+        return
+    name = row["beta_set"], row["k"]
+    if known.setdefault(name, list(row["beta_true"])) != list(row["beta_true"]):
+        raise StoreError(
+            f"[beta.{name[0]}] has other values for k = {name[1]} in {where}; "
+            "give the new set another name, or use another directory"
+        )
 
 
 def _lines(path: Path) -> Iterator[dict]:
@@ -117,6 +131,7 @@ class Store:
         ]
         self.outcomes = {}  # (point ID, replication) -> its last outcome
         self.hashes = {}  # dataset -> its hash
+        self.betas = {}  # (set of true coefficients, k) -> its vector
         for row in _lines(self.path / "fits.jsonl"):
             self._note(row)
         self._fits = (self.path / "fits.jsonl").open("a", encoding="utf-8")
@@ -125,6 +140,7 @@ class Store:
         self.outcomes[row["id"], row["r"]] = row["outcome"]
         if row.get("data_hash"):
             self.hashes[dataset_key(row)] = row["data_hash"]
+        note_beta(self.betas, row, self.path)
 
     def check_same(self, system: dict, mode: str) -> list[str]:
         """What differs between this run and the ones already recorded."""
@@ -172,7 +188,8 @@ def dataset_key(row: dict) -> tuple:
     """Names the dataset of a fit. In timing mode ``r`` counts processes, which
     all fit the first one."""
     r = row["r"] if row["mode"] == "inference" else 0
-    return (*(row[name] for name in SCENARIO), row["seed"], r)
+    # .get: records of v0.3.0 have no beta_set
+    return (*(row.get(name) for name in SCENARIO), row["seed"], r)
 
 
 # ---------------------------------------------------------------------------
@@ -320,9 +337,11 @@ def load(*paths):
     """
     import pandas as pd
 
-    out = []
+    out, betas = [], {}
     for path in paths:
         rows = _read_rows(path)
+        for row in rows:
+            note_beta(betas, row, path)
         refs = _find_references(rows)
         for row in rows:
             low, high = _interval(row.get("beta"), row.get("se_beta"))
@@ -332,7 +351,7 @@ def load(*paths):
                 {
                     **dict.fromkeys(SOMETIMES),
                     **row,
-                    "beta_true": beta_for(row["k"]).tolist(),
+                    "beta_true": row.get("beta_true") or beta_for(row["k"]).tolist(),
                     "beta_low": low,
                     "beta_high": high,
                     "spatial_low": slow,
@@ -442,7 +461,7 @@ def reach(table):
     """
     import pandas as pd
 
-    data = [c for c in SCENARIO if c != "n"]
+    data = [c for c in SCENARIO if c != "n" and c in table]
     by = ["machine", "memory_gib", "fit_seconds", "label", *data, "seed"]
     out = []
     table = table[table["mode"] == "reach"]
