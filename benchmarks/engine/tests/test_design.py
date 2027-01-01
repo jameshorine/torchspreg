@@ -272,6 +272,107 @@ def test_ord_runs_on_the_first_replications_only():
     assert {p.runs for p in few.points} == {5}
 
 
+SPREG = {"estimator": ["ML_Lag", "ML_Error"], "library": "spreg", "method": "lu"}
+
+
+def runs_of(design, role="measured"):
+    """``{(library or method, n): replications}`` of a design's points."""
+    return {
+        (p.config.method if p.config.library == "torchspreg" else "spreg", n): p.runs
+        for p in design.points
+        if p.role == role
+        for n in (p.scenario.n,)
+    }
+
+
+def test_first_limits_one_configuration():
+    config = [CHEB, SPREG | {"first": 20}]
+    d = load(config=config, data=DATA | {"w": ["rook", "queen"]}, replications=200)
+    runs = {("cheb", 1000): 200, ("cheb", 10_000): 200}
+    assert runs_of(d) == runs | {("spreg", 1000): 20, ("spreg", 10_000): 20}
+    # 20 fits per scenario: two models of the data, two W, two sizes
+    assert sum(p.n_fits for p in d.points if p.config.library == "spreg") == 8 * 20
+    assert d.n_datasets == 4 * 200 + 4 * 20  # only spreg fits error data
+    row = next(x for x in format_plan(d).splitlines() if x.startswith("spreg ML_Lag"))
+    assert row.split()[-2:] == ["40", "40"]  # two W
+    assert d.notes == ()  # it is not a setting that no fit uses
+
+
+@pytest.mark.parametrize(
+    ("first", "small", "large"),
+    [
+        (500, 100, 100),  # no more than the replications
+        ({"1000": 20, "10_000": 5}, 20, 5),
+        ({"1000": 20}, 20, 100),  # a size left out: all of them
+    ],
+)
+def test_first_takes_one_value_or_one_per_n(first, small, large):
+    d = load(config=SPREG | {"first": first})
+    assert runs_of(d) == {("spreg", 1000): small, ("spreg", 10_000): large}
+    only = load_design(make(config=SPREG | {"first": first}), n=1000)
+    assert runs_of(only) == {("spreg", 1000): small}
+
+
+def test_ord_first_is_the_default_first_of_ord():
+    exact = CHEB | {"method": ["lu", "ord"]}
+    d = load(config=[exact | {"first": 50}], ord_first=7)
+    assert set(runs_of(d).values()) == {50}
+    d = load(config=[exact | {"first": {"1000": 50}}], ord_first=7)
+    assert runs_of(d) == {
+        ("lu", 1000): 50,
+        ("ord", 1000): 50,
+        ("lu", 10_000): 100,
+        ("ord", 10_000): 7,
+    }
+
+
+def test_equal_points_take_the_larger_first():
+    """Whatever the order of the blocks, and with the reason of the one kept."""
+    exact = CHEB | {"method": "ord"}
+    for blocks, per_n, runs in (
+        ([exact | {"first": 3}, exact | {"first": 30}], {}, 30),
+        ([exact | {"first": 3}, exact], {}, 20),
+        ([exact | {"first": 3}, exact], {"ord_first": 0}, 3),
+        ([CHEB | {"first": 3}, CHEB], {}, 100),
+    ):
+        for config in (blocks, blocks[::-1]):
+            d = load(config=config, **per_n)
+            assert {(p.runs, p.reason) for p in d.points} == {(runs, None)}
+            assert len(d.points) == 2
+
+
+def test_references_follow_reference_first():
+    """A configuration that is also the reference runs on the larger of the two."""
+    blocks = [CHEB | {"first": 5}, CHEB | {"method": "lu", "first": 2}]
+    d = load(config=blocks, reference_first=10)
+    assert runs_of(d) == {("cheb", 1000): 5, ("cheb", 10_000): 5}
+    assert runs_of(d, "both") == {("lu", 1000): 10, ("lu", 10_000): 10}
+
+
+@pytest.mark.parametrize(
+    ("first", "match"),
+    [
+        (0, r"\[\[config\]\] 1: first must be an integer >= 1, not 0"),
+        (1.5, "first must be an integer"),
+        (True, "first must be an integer"),
+        ([20, 50], "first must be an integer"),
+        ({"1000": 0}, "first must be an integer"),
+        ({"100_000": 5}, r"\[\[config\]\] 1: first: no data block has n = 100,000"),
+        ({"many": 5}, "'many' is not an n"),
+        ({"1000": 5, "1_000": 5}, "first gives n = 1,000 twice"),
+    ],
+)
+def test_a_bad_first_is_an_error(first, match):
+    with pytest.raises(DesignError, match=match):
+        load(config=CHEB | {"first": first})
+
+
+@pytest.mark.parametrize("mode", ["timing", "reach"])
+def test_first_belongs_to_inference_mode(mode):
+    with pytest.raises(DesignError, match="1: first belongs to inference mode"):
+        load(mode, config=CHEB | {"first": 2})
+
+
 def test_references_are_points_of_their_own():
     config = [
         CHEB | {"method": ["cheb", "mc"]},
@@ -571,6 +672,7 @@ def test_a_missing_beta_file_is_an_error(tmp_path):
     [
         ({"data": DATA | {"kk": 2}}, r"\[\[data\]\] 1: unknown setting 'kk'"),
         ({"data": DATA | {"model": "lag"}}, "the estimator sets the model"),
+        ({"data": DATA | {"first": 20}}, "1: unknown setting 'first'"),
         ({"data": DATA | {"n": 5000}}, "power of ten"),
         ({"data": DATA | {"n": "1000"}}, "integer"),
         ({"data": DATA | {"k": 0}}, "k must"),
@@ -656,6 +758,57 @@ def test_overrides():
     assert raw == make(replications={"1000": 100, "10_000": 50})
 
 
+@pytest.mark.parametrize("mode", ["inference", "timing"])
+def test_every_per_n_setting_can_be_set(mode, capsys, tmp_path):
+    """On the command line, with one value for every n."""
+    config = [CHEB, {"estimator": "ML_Lag", "library": "spreg", "method": "lu"}]
+    raw = make(mode, config=config)
+    table = dict.fromkeys(("1000", "10_000"), 9)
+    path = tmp_path / "d.toml"
+    for name in dz.PER_N[mode]:
+        value = "dense" if name == "reference_traces" else 3
+        given = dict(raw["per_n"])
+        if value == 3:  # it replaces a table too
+            given[name] = table
+        path.write_text(_toml(raw | {"per_n": given}))
+        main(["plan", str(path), "--points", "--set", f"{name}={value}"])
+        text = capsys.readouterr().out
+        assert json.dumps({name: value}) in text  # the overrides
+        set_ = load_design(raw | {"per_n": raw["per_n"] | {name: value}})
+        assert text.splitlines()[1] == format_plan(set_).splitlines()[1]
+        for p in set_.points:
+            assert p.id in text
+
+
+def _toml(raw):
+    """A design from ``make`` as a file."""
+
+    def value(v):
+        if isinstance(v, dict):
+            return "{" + ", ".join(f"{k} = {value(x)}" for k, x in v.items()) + "}"
+        return json.dumps(v)  # numbers, strings and lists are written alike
+
+    out = [f"{k} = {value(raw[k])}" for k in ("name", "mode")]
+    for name in ("per_n", "limits"):
+        out += [f"[{name}]", *(f"{k} = {value(v)}" for k, v in raw[name].items())]
+    for name in ("data", "config"):
+        for block in raw[name]:
+            out += [f"[[{name}]]", *(f"{k} = {value(v)}" for k, v in block.items())]
+    return "\n".join(out)
+
+
+def test_the_plan_counts_the_overrides_of_timing_mode(capsys, tmp_path):
+    path = tmp_path / "d.toml"
+    spreg = {"estimator": "ML_Lag", "library": "spreg", "method": "lu"}
+    path.write_text(_toml(make("timing", config=[CHEB, spreg])))
+    main(["plan", str(path), "--set", "processes=1", "--set", "fits=3"])
+    text = capsys.readouterr().out
+    # per n: cheb 1 + 2 + 3, spreg 1 + 2 + 3 (its own setting), the reference 1
+    assert "6 points to run, 26 fits" in text
+    main(["plan", str(path), "--set", "processes=1", "--set", "fits=4"])
+    assert "6 points to run, 28 fits" in capsys.readouterr().out
+
+
 def test_the_order_of_the_blocks_does_not_matter():
     data = [DATA, DATA | {"w": ["queen", "knn"]}]
     config = [
@@ -664,6 +817,7 @@ def test_the_order_of_the_blocks_does_not_matter():
         CHEB | {"method": "mc", "trace_probes": [16, 32]},
         CHEB | {"method": ["lu", "ord"]},
         {"estimator": "GM_Error", "library": ["torchspreg", "spreg"]},
+        CHEB | {"method": ["cheb", "ord"], "first": 30},
     ]
 
     def rows(data, config):
