@@ -9,7 +9,7 @@ import numpy as np
 
 from .design import Design, _table
 from .run import default_store
-from .store import _lines, _lock, accuracy, load, reach, timings
+from .store import _lines, _lock, accuracy, load, note_beta, reach, timings
 
 
 def _state(path: Path) -> str:
@@ -30,20 +30,24 @@ def status(design: Design, out=None) -> str:
     path = Path(out) if out else default_store(design.name)
     if not (path / "runs.jsonl").exists():
         return f"nothing recorded in {path}"
-    outcomes = {
-        (row["id"], row["r"]): row["outcome"] for row in _lines(path / "fits.jsonl")
-    }
+    outcomes, betas = {}, {}
+    for row in _lines(path / "fits.jsonl"):
+        outcomes[row["id"], row["r"]] = row["outcome"]
+        note_beta(betas, row, path)
+    for p in design.points:
+        note_beta(betas, p.scenario.record, path)
     sizes = sorted({p.scenario.n for p in design.points})
     done, planned, counts = Counter(), Counter(), Counter()
     for p in design.runnable:
         cell = p.label, p.scenario.n
         planned[cell] += p.runs
         found = [outcomes.get((p.id, r)) for r in range(p.runs)]
+        # the next run tries again what the disk had no room for
+        done[cell] += sum(o not in (None, "cannot run") for o in found)
         if outcomes.get((p.id, None)) and not any(found):  # cannot run here
             found = [outcomes[p.id, None]] * p.runs
-        found = [o for o in found if o]
-        done[cell] += len(found)
-        counts.update(found)
+            done[cell] += p.runs
+        counts.update(o for o in found if o)
     rows = [["recorded of planned, n =", *(f"{n:,}" for n in sizes)]]
     for label in dict.fromkeys(label for label, _ in planned):
         cells = [(label, n) for n in sizes]
@@ -67,7 +71,7 @@ def status(design: Design, out=None) -> str:
 
 def _shown(name: str, value) -> str:
     if value is None or value != value:  # NaN
-        return ""
+        return "none" if name == "cap_gib" else ""
     if name in ("n", "largest_n", "failed_n"):
         return f"{int(value):,}"
     if isinstance(value, (float, np.floating)):
@@ -75,9 +79,9 @@ def _shown(name: str, value) -> str:
     return str(value)
 
 
-DATA = ("label", "w", "mask", "x", "n", "k", "rho")
+DATA = ("label", "w", "mask", "x", "beta_set", "n", "k", "rho")
 # shown only if they differ between the rows
-IF_MIXED = ("w", "mask", "x", "rho", "seed", "store")
+IF_MIXED = ("w", "mask", "x", "beta_set", "rho", "seed", "store")
 CAPS_IF_MIXED = ("memory_gib", "fit_seconds")
 COLUMNS = {
     "inference": (
@@ -90,8 +94,10 @@ COLUMNS = {
         *("cold_s", "peak_gib", "check", "store"),
     ),
     "reach": (
-        *("label", "w", "mask", "x", "k", "rho", "seed", "cap_gib", "fit_seconds"),
-        *("largest_n", "peak_gib", "failed_n", "outcome", "stage", "message"),
+        *("label", "w", "mask", "x", "beta_set", "k", "rho", "seed"),
+        *("cap_gib", "fit_seconds"),
+        *("largest_n", "finite", "peak_gib"),
+        *("failed_n", "outcome", "stage", "message"),
     ),
 }
 TABLES = {"inference": accuracy, "timing": timings, "reach": reach}
@@ -116,7 +122,9 @@ def summary(*paths) -> str:
             if c not in (*IF_MIXED, *CAPS_IF_MIXED)
             or table[c].nunique(dropna=False) > 1
         ]
-        by = [c for c in ("w", "mask", "x", "rho", "k", "n") if c in table]
+        if mode == "reach" and not table["finite"].eq(False).any():
+            names.remove("finite")
+        by = [c for c in ("w", "mask", "x", "beta_set", "rho", "k", "n") if c in table]
         table = table.sort_values([*by, "label"])
         rows = [names]
         for row in table.to_dict("records"):

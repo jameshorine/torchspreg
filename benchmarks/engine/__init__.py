@@ -1,5 +1,6 @@
 """Design-point engine: one code path for the benchmark data, fits and records.
 
-Under construction (#273). So far: the data layer, :mod:`benchmarks.engine.data`,
-and design files, :mod:`benchmarks.engine.design`. See ``README.md``.
+A design file is checked and expanded (:mod:`benchmarks.engine.design`), run
+(:mod:`benchmarks.engine.run`) and read back (:mod:`benchmarks.engine.store`).
+See ``README.md``.
 """

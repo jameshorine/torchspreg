@@ -20,6 +20,15 @@ def _no_stage(name: str) -> None:
     pass
 
 
+def _library(config: Config):
+    """The library of a configuration. Its first import takes time."""
+    if config.library == "spreg":
+        import spreg as library
+    else:
+        import torchspreg as library
+    return library
+
+
 def make_weights(config: Config, geometry: Geometry):
     """The weights a configuration fits with; not part of its fit time."""
     if config.library == "spreg":
@@ -71,11 +80,7 @@ def _traces_as_stage(stage):
 
 
 def _estimate(config: Config, data: Dataset, w, kw: dict):
-    if config.library == "spreg":
-        import spreg as library
-    else:
-        import torchspreg as library
-    cls = getattr(library, config.estimator)
+    cls = getattr(_library(config), config.estimator)
     if config.estimator in ML and config.estimator.startswith("Spatial"):
         return cls(w, **kw).fit(data.y, data.X)
     # the facades and spreg add the constant themselves
@@ -127,6 +132,7 @@ def fit(config: Config, data: Dataset, seeds: dict[str, int], stage=_no_stage) -
     has no standard error for lambda. ``outcome`` is ``"not finite"`` if an
     estimate or a standard error is NaN or infinite.
     """
+    _library(config)  # imported before the clock starts
     stage("building W")
     t0 = perf_counter()
     w = make_weights(config, data.geometry)
@@ -154,14 +160,17 @@ def timed_fit(
 
     A sample is what a user waits for. torchspreg: building the weights
     operator (setup), then the fit. spreg: the fit; its weights object is
-    built before, untimed. Every raw sample is returned. The estimates are
-    those of the last fit.
+    built before, once, and its time is ``weights_s``, in no sample. Every raw
+    sample is returned. The estimates are those of the last fit.
     """
-    kw, w = options(config, seeds), None
+    _library(config)  # imported before the clock starts
+    kw, w, apart = options(config, seeds), None, {}
     setup = partial(make_weights, config, data.geometry)
     if config.library == "spreg":
         stage("building W")
+        t0 = perf_counter()
         setup, w = None, setup()
+        apart = {"weights_s": perf_counter() - t0}
     cold = True
 
     def one(built):
@@ -179,7 +188,8 @@ def timed_fit(
         t = time_fit(setup, one, config.device, warmup, fits)
     keep = ("cold_s", "cold_setup_s", "cold_fit_s")
     keep += ("samples_s", "setup_samples_s", "fit_samples_s")
-    return {**_record(t["result"], config, caught), **{k: t[k] for k in keep}}
+    out = _record(t["result"], config, caught)
+    return {**out, **apart, **{k: t[k] for k in keep}}
 
 
 def _maybe(value) -> float | None:
