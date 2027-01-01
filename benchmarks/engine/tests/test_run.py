@@ -848,7 +848,7 @@ def test_records_name_the_true_coefficients(tmp_path):
         assert set(refs["beta_set"]) == {name}
         found = coefficients(rows[rows["estimator"] == "GM_Lag"])
         assert found["true"].tolist()[:3] == beta
-    same = table[table["beta_set"] == "usual"].iloc[0]
+    same = table[(table["beta_set"] == "usual") & (table["outcome"] == "ok")].iloc[0]
     assert (same["data_hash"], same["var_xb"]) == (usual["data_hash"], usual["var_xb"])
     assert "small" in summary(path)
 
@@ -889,7 +889,7 @@ def test_records_of_v030_are_read(tmp_path):
     rows = lines(path / "fits.jsonl")
     for row in rows:
         for name in ("beta_set", "beta_true", "var_xb"):
-            del row[name]
+            row.pop(name, None)
     (path / "fits.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
     old = load(path)
     assert old["beta_true"].tolist() == now["beta_true"].tolist()
