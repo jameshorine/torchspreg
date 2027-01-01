@@ -54,7 +54,7 @@ FROM_RUN = (
 # what only some outcomes record; load() always has these columns
 SOMETIMES = (
     *("beta", "se_beta", "spatial", "se_spatial", "logll", "message", "stage"),
-    *("beta_set", "var_xb"),
+    *("beta_set", "var_xb", "stopped_by", "disk_free_gib"),
     *("fit_s", "cold_s", "samples_s", "peak_gib", "cuda_peak_gib"),
     *("memory_gib", "fit_seconds", "warmup", "fits"),
 )
@@ -453,11 +453,13 @@ def reach(table):
     """One row per machine, caps, configuration and data but n: how far it got.
 
     ``largest_n`` is the largest n that was fitted; ``failed_n`` the first one
-    above it that failed, with its ``outcome``, ``stage`` and ``message``; if none
-    failed, the first that ``cannot run``. ``label`` is the configuration as the
-    design writes it. A stop at
-    the cap (``memory cap``) is not a failure of the hardware (``out of memory``).
-    ``peak_gib`` is that of the largest fit and ``failed_gib`` that of the failure.
+    above it that failed, with its ``outcome``, ``stage`` and ``message``. If none
+    failed, it is the first that was ``not tried``, with the failure at a smaller
+    k in ``message``, or else the first that ``cannot run``. ``label`` is the
+    configuration as the design writes it. A stop at the cap (``memory cap``) is
+    not a failure of the hardware (``out of memory``). Without a cap ``cap_gib``
+    is missing. ``peak_gib`` is that of the largest fit and ``failed_gib`` that of
+    the failure.
     """
     import pandas as pd
 
@@ -472,11 +474,12 @@ def reach(table):
         ok = rows[rows["outcome"].isin(FITTED)].sort_values("n")
         best = ok.iloc[-1] if len(ok) else None
         largest = 0 if best is None else best["n"]
-        bad = rows[~rows["outcome"].isin([*FITTED, "not tried"])]
+        bad = rows[~rows["outcome"].isin(FITTED)]
         bad = bad[bad["n"] > largest].sort_values("n")
-        # a rule at a small n says nothing about what fits: failures come first
-        failures = bad[bad["outcome"] != "cannot run"]
-        bad = failures if len(failures) else bad
+        # failures come first, then what one at a smaller k left out: a rule at a
+        # small n says nothing about what fits
+        rank = bad["outcome"].map({"not tried": 1, "cannot run": 2}).fillna(0)
+        bad = bad[rank == rank.min()]
         bad = None if bad.empty else bad.iloc[0]
         first, named = rows.iloc[0], dict(zip(by, key, strict=True))
         named["cap_gib"] = named.pop("memory_gib")

@@ -70,7 +70,7 @@ def status(design: Design, out=None) -> str:
 
 def _shown(name: str, value) -> str:
     if value is None or value != value:  # NaN
-        return ""
+        return "none" if name == "cap_gib" else ""
     if name in ("n", "largest_n", "failed_n"):
         return f"{int(value):,}"
     if isinstance(value, (float, np.floating)):

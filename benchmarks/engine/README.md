@@ -7,7 +7,7 @@ records every fit, failures included ([#273](https://github.com/jameshorine/torc
 |---|---|---|
 | `inference` | How accurate are the estimates and standard errors? | many datasets, one fit each |
 | `timing` | How long does a fit take? | one dataset; new processes, warm-up, repeated fits |
-| `reach` | What is the largest n that fits in memory, and why not more? | one fit per n, going up until it fails |
+| `reach` | What is the largest n that fits in memory, and why not more? | one fit per k and n, going up until it fails |
 
 The engine is not in the PyPI package. Run it from a clone at the release's tag:
 
@@ -122,9 +122,9 @@ beta = "scaled"                # or a list of names
 
 GM and GMM have no size limit in either library, as fits or as references.
 `memory_gib` and `fit_seconds` in `[limits]` cap one fit (in timing mode, one process
-with all its fits); `reach` needs `memory_gib`, which Windows cannot enforce, so reach
-mode does not run there.
-Fits under different caps are different points.
+with all its fits). Fits under different caps are different points. Reach mode needs
+`memory_gib`: a cap, or `"none"` together with `fit_seconds` ([Reach](#reach)). Windows
+cannot enforce it, so reach mode does not run there.
 
 ## References
 
@@ -169,13 +169,13 @@ A configuration that is itself the reference of others fits the larger of
 | `out of memory` | refused an allocation, or killed by the system (SIGKILL) |
 | `memory cap`, `time cap` | stopped by the engine at `memory_gib` or `fit_seconds` |
 | `crashed` | the process ended; `message` has the signal or exit code |
-| `cannot run` | not tried: a rule, a limit or this machine; `message` has the reason |
-| `not tried` | reach mode: the same configuration failed at a smaller n |
+| `cannot run` | not tried: a rule, a limit, the disk or this machine; `message` has the reason |
+| `not tried` | reach mode: the same configuration failed at a smaller n or k |
 
 Failures also record the `stage`: simulating data, building W, fitting or
-standard errors. Without `memory_gib` a fit is stopped at 90% of the machine's
-memory. A fit that runs out of memory in a process that has fitted before is
-repeated in a new one before it is recorded.
+standard errors. In inference and timing mode, a fit without `memory_gib` is stopped at
+90% of the machine's memory. A fit that runs out of memory in a process that has fitted
+before is repeated in a new one before it is recorded.
 
 ### Timing
 
@@ -192,15 +192,33 @@ repeated in a new one before it is recorded.
 
 ### Reach
 
-* `[limits] memory_gib` is required: the engine stops a fit that holds more. Set it
-  below the machine's memory. macOS and Linux only.
-* Each configuration goes up in n, in a new process per fit, until its first
-  failure. The data are simulated in another process and pass through the disk.
+* **Order:** up in k, then in n, then as the design lists the data settings and
+  configurations; `plan --points` shows it. So a run that ends early lacks the largest
+  k. Every fit has a new process. The data are simulated in another one and pass
+  through the disk, one dataset at a time.
+* **After a failure** (any outcome from `error` to `crashed` above), the configuration
+  is `not tried` at larger n for that k, nor at that n and above for any larger k.
+  `message` names the failure and `stopped_by` is the `id` of its point. Two sets of
+  true coefficients are two configurations here. What `cannot run` stays so, whatever
+  failed before.
+* A failure that `--retry-failed` turns into a fit frees what it had ended. With `--n`,
+  failures at other sizes do not count.
 * `reach(load(a, b))` has a row per machine, cap, configuration and k: the largest n
   that fitted, the first that did not, and its outcome, stage and message.
 * `memory cap` is the engine's stop; `out of memory` is the system or the GPU refusing.
 * Fits on MPS count in the process's memory. On CUDA, `cuda_peak_gib` and
   `cuda_last_gib` give the GPU's; the cap does not apply to it.
+
+| `memory_gib` | A fit is stopped | Simulating its data is stopped |
+|---|---|---|
+| up to 90% of the machine's memory | at the cap, or after `fit_seconds` | at 90% of the machine's memory |
+| above it | at the cap, or after `fit_seconds` | the same |
+| `"none"` | after `fit_seconds`, or by the system | the same |
+
+Above the machine's memory a fit goes on in swap, and `peak_gib` includes what is
+swapped out. It is slow, and can take memory from every other program. On macOS the
+swap is on the same disk as the datasets: leave room for both. `disk_free_gib` is the
+free space when a fit starts, and `swap_used_gib` the swap in use then.
 
 ### `--auto`
 
@@ -226,7 +244,7 @@ accuracy(fits)  # inference: bias, SD, mean SE and coverage per point
 | File | Content |
 |---|---|
 | `fits.jsonl` | one line per fit, written when it ends |
-| `runs.jsonl` | per run: system, versions, commit, settings, overrides, outcomes |
+| `runs.jsonl` | per run: system, versions, commit, settings, overrides, outcomes, and the caps on fits (`caps`) and on simulating the data (`data_caps`) |
 | `design-<hash>.toml` | each design that was run |
 | `beta-<hash>.toml` | its `beta_file`, if it has one |
 
@@ -235,6 +253,10 @@ accuracy(fits)  # inference: bias, SD, mean SE and coverage per point
 | `beta_set`, `beta_true` | name of the set (none: null) and the true coefficients, the constant first |
 | `var_xb` | variance of Xβ over the valid cells; missing if no data were simulated |
 | `beta`, `se_beta`, `spatial`, `se_spatial` | the estimates and their standard errors |
+| `memory_gib`, `fit_seconds` | the caps in the design's `[limits]`; missing if it sets none |
+| `available_gib`, `swap_used_gib` | memory free and swap in use when the fit started |
+| `disk_free_gib` | reach mode: free disk space then, where the datasets are written |
+| `stopped_by` | reach mode, `not tried`: `id` of the point whose failure is the reason |
 
 `load` adds 95% intervals (estimate ± 1.96 SE) and
 `delta_spatial` and `delta_beta`: the distance to the reference on the same

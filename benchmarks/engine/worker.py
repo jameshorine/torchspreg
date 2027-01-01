@@ -34,6 +34,7 @@ from .system import GIB, memory_gib, peak_gib, reset_peak
 SIMULATING = "simulating data"
 LOADING = "loading data"
 OUT_OF_MEMORY = "out of memory"
+ENDING = 60  # seconds: one that holds much more than the machine's RAM ends slowly
 
 
 @dataclass(frozen=True)
@@ -137,6 +138,7 @@ def _work(conn, job: Job, geometry, fit) -> None:
         conn.send(("stage", name))
 
     gc.collect()  # the last dataset, before simulating the next
+    writing = False
     try:
         if job.path is not None and job.path.exists():
             stage(LOADING)
@@ -145,9 +147,16 @@ def _work(conn, job: Job, geometry, fit) -> None:
             shared = geometry(job.scenario, job.base)
             data = make_dataset(job.scenario, job.base, job.r, shared)
             if job.path is not None:
+                writing = True
                 save_dataset(data, job.path)
     except Exception as e:  # noqa: BLE001 - every failure is a result
-        conn.send(("no data", failure(e)))
+        out = failure(e)
+        if writing and isinstance(e, OSError):  # a full disk; no fit has failed
+            out = {
+                "outcome": "cannot run",
+                "message": f"the data could not be written: {out['message']}",
+            }
+        conn.send(("no data", out))
         return
     facts = {
         "data_hash": data.hash,
@@ -246,24 +255,35 @@ class Worker:
     def elapsed(self) -> float:
         return monotonic() - self.since
 
-    def check(self, memory_cap: float | None, time_cap: float | None) -> None:
-        """Read the process's memory; stop it if it is over a cap."""
+    def check(
+        self,
+        memory_cap: float | None,
+        time_cap: float | None,
+        data_seconds: float | None = None,
+    ) -> None:
+        """Read the process's memory; stop it if it is over a cap.
+
+        ``time_cap`` is on a fit, and ``data_seconds`` on simulating or loading
+        the data before the first one.
+        """
         if self.stopped:
             return
         now = memory_gib(self.process.pid)
         if now is not None:
             self.last_gib = now
             self.peak_gib = max(now, self.peak_gib or 0.0)
+        if self.current is None:
+            time_cap = data_seconds if data_seconds and not self.n_started else None
         if memory_cap and now is not None and now > memory_cap:
             self.stopped = ("memory cap", f"held {now:.2f} GiB; cap {memory_cap:g} GiB")
-        elif time_cap and self.current is not None and self.elapsed > time_cap:
+        elif time_cap and self.elapsed > time_cap:
             self.stopped = ("time cap", f"over {time_cap:g} s")
         if self.stopped:
             self.process.kill()
 
     def death(self) -> dict:
         """Why the process died, as the outcome of what it was doing."""
-        self.process.join(10)
+        self.process.join(ENDING)
         code = self.process.exitcode
         if self.stopped:
             outcome, message = self.stopped
@@ -283,7 +303,7 @@ class Worker:
 
     def close(self) -> None:
         self.process.kill()
-        self.process.join(10)
+        self.process.join(ENDING)
         self.conn.close()
 
 

@@ -28,6 +28,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import shutil
 from dataclasses import asdict, dataclass, replace
 from functools import lru_cache
 from pathlib import Path
@@ -372,10 +373,21 @@ def make_dataset(
     return simulate(scenario, geometry, data_rng(scenario, base, r))
 
 
+def _part(path: Path) -> Path:
+    """Where a dataset is while it is being written."""
+    return path.with_name(path.name + ".part")
+
+
+def remove_dataset(path: Path) -> None:
+    """Remove a dataset, or what a process that was stopped wrote of it."""
+    for written in (path, _part(path)):
+        shutil.rmtree(written, ignore_errors=True)
+
+
 def save_dataset(data: Dataset, path: Path) -> None:
     """Write a dataset for other processes to read; complete once named."""
     g = data.geometry
-    part = path.with_name(path.name + ".part")
+    part = _part(path)
     part.mkdir(parents=True)
     arrays = {"y": data.y, "X": data.X, "mask": g.mask}
     if g.w == "knn":

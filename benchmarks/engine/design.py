@@ -42,6 +42,8 @@ cannot run, the reason. Rules:
   orders is one configuration), and equal points are merged.
 * A point that cannot run is kept with its reason. A block none of whose
   points can ever run, an unknown setting and a bad value are errors.
+* Reach mode needs ``memory_gib`` in ``[limits]``: a cap, or ``"none"`` together
+  with ``fit_seconds``.
 * References are points of their own, added where they are missing.
 """
 
@@ -134,6 +136,7 @@ LIMITS = {
     ),
 }
 CAPS = ("memory_gib", "fit_seconds")  # of one fit process; None: no cap
+NO_CAP = "none"  # memory_gib in reach mode: no cap; fit_seconds is then required
 
 
 def _by_size(up_to_1e6, at_1e7, at_1e8) -> dict[int, int]:
@@ -261,6 +264,22 @@ class Design:
     @property
     def runnable(self) -> tuple[Point, ...]:
         return tuple(p for p in self.points if not p.reason)
+
+    @property
+    def in_order(self) -> tuple[Point, ...]:
+        """The points as reach mode runs them: up in k, then in n.
+
+        After that as the design lists the data settings and configurations,
+        one dataset after another. The other modes shuffle their work.
+        """
+        if self.mode != "reach":
+            return self.points
+        places = {p.scenario: i for i, p in enumerate(self.points)}
+
+        def place(p):
+            return p.scenario.k, p.scenario.n, places[p.scenario]
+
+        return tuple(sorted(self.points, key=place))
 
     @property
     def n_fits(self) -> int:
@@ -414,14 +433,26 @@ def _limits(mode: str, given: dict) -> dict:
     _reject_unknown("[limits]", given, known)
     out = dict(known)
     for name, value in given.items():
-        if name in CAPS:
+        if name == "memory_gib" and value == NO_CAP:
+            if mode != "reach":
+                raise DesignError(f"[limits] memory_gib = {NO_CAP!r} is for reach mode")
+        elif name in CAPS:
             if not _is_number(value) or not 0 < value <= 1e9:
                 raise DesignError(f"[limits] {name} must be positive, not {value!r}")
             out[name] = float(value)  # 8 and 8.0 are one cap
         else:
             out[name] = _integer(f"[limits] {name}", value, 0)
     if mode == "reach" and out["memory_gib"] is None:
-        raise DesignError("[limits] memory_gib is missing: reach mode needs a cap")
+        if "memory_gib" not in given:
+            raise DesignError(
+                "[limits] memory_gib is missing: reach mode needs a cap, "
+                f"or {NO_CAP!r} and fit_seconds"
+            )
+        if out["fit_seconds"] is None:
+            raise DesignError(
+                f"[limits] memory_gib = {NO_CAP!r} needs fit_seconds: "
+                "nothing else would stop a fit that goes on in swap"
+            )
     return out
 
 
@@ -888,7 +919,8 @@ def _table(rows: list[list[str]], left: int = 1) -> list[str]:
 def format_plan(design: Design, points: bool = False) -> str:
     """The plan as text: fits per configuration and n, then what cannot run.
 
-    ``points`` adds one line per point, with its ID.
+    ``points`` adds one line per point, with its ID; in reach mode in the order
+    of the run.
     """
     d = design
     sizes = sorted({p.scenario.n for p in d.points})
@@ -924,7 +956,7 @@ def format_plan(design: Design, points: bool = False) -> str:
         lines += ["", *_table(rows, left=2)]
     if points:
         rows = [["id", "data", "configuration", "role", "runs", "fits", "reason"]]
-        for p in d.points:
+        for p in d.in_order:
             s = p.scenario
             data = f"{s.model} n={s.n:,} k={s.k} rho={s.rho:g} {s.w} {s.mask} {s.x}"
             data += f" beta={s.beta_set}" if s.beta_set else ""
