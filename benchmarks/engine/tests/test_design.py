@@ -20,6 +20,7 @@ from .. import design as dz
 from ..__main__ import main
 from ..data import WEIGHTS, build_geometry
 from ..design import DesignError, format_plan, load_design
+from ..store import SOMETIMES
 
 DESIGNS = Path(dz.__file__).parent / "designs"
 DATA = {"n": [1000, 10_000], "k": 2, "rho": 0.7}
@@ -522,7 +523,7 @@ def test_reach_can_go_without_a_memory_cap():
     with pytest.raises(DesignError, match="'none' needs fit_seconds"):
         load("reach", limits={"memory_gib": "none"})
     for value in ("None", "no", False, 0):
-        with pytest.raises(DesignError, match="memory_gib must be positive"):
+        with pytest.raises(DesignError, match="must be positive, or 'none', not"):
             load("reach", limits={"memory_gib": value, "fit_seconds": 60})
     with pytest.raises(DesignError, match="fit_seconds must be positive"):
         load("reach", limits={"memory_gib": 8, "fit_seconds": "none"})
@@ -649,6 +650,18 @@ def test_a_set_that_no_block_uses_is_noted():
     assert ids(unused) == ids(load(data=DATA | {"n": 1000}))
 
 
+def test_a_block_that_names_no_set_is_noted(tmp_path):
+    """A forgotten line would otherwise show only in the records."""
+    d = with_sets({"scaled": SETS["scaled"]}, beta="scaled")
+    assert not load_design(d).notes
+    d["data"].append(DATA | {"n": 1000, "k": 8})
+    note = "[[data]] 2 names no set, so it has the default coefficients"
+    assert load_design(d).notes == (note,)
+    file = _write(tmp_path, "[beta.a]\n2 = [1, 2, 3]\n")
+    file.write_text(file.read_text().replace('beta = "a"\n', ""))
+    assert load_design(file).notes == (note.replace("2 names", "1 names"),)
+
+
 @pytest.mark.parametrize(
     ("sets", "data", "match"),
     [
@@ -693,8 +706,21 @@ def test_a_beta_file_is_read_beside_the_design(tmp_path):
     assert a.points[0].scenario.beta_true == (1, 2, 3)
     b = load_design(_write(tmp_path / "y", "[beta.a]\n2 = [1, 2, 4]\n"))
     assert a.hash != b.hash  # the designs are equal, their files are not
-    d = {**make(data=DATA | {"beta": "a"}), "beta_file": tmp_path / "x" / "b.toml"}
-    assert load_design(d).points[0].scenario.beta_true == (1, 2, 3)
+
+
+def test_a_design_from_python_does_not_keep_the_folder(tmp_path, monkeypatch):
+    """Where its beta_file is changes nothing, and can name the user."""
+    for name in "xy":
+        _write(tmp_path / name, "[beta.a]\n2 = [1, 2, 3]\n")
+    monkeypatch.chdir(tmp_path / "x")
+    d = make(data=DATA | {"beta": "a"})
+    files = ("b.toml", tmp_path / "x" / "b.toml", str(tmp_path / "y" / "b.toml"))
+    found = [load_design({**d, "beta_file": file}) for file in files]
+    assert len({x.hash for x in found}) == 1
+    for x in found:
+        assert x.points[0].scenario.beta_true == (1, 2, 3)
+        (copy,) = (c for name, c in x.files.items() if name.startswith("design-"))
+        assert json.loads(copy)["beta_file"] == "b.toml"
 
 
 @pytest.mark.parametrize(
@@ -719,8 +745,9 @@ def test_bad_beta_files_are_errors(tmp_path, beta, own, match):
 def test_a_missing_beta_file_is_an_error(tmp_path):
     file = _write(tmp_path, "")
     (tmp_path / "b.toml").unlink()
-    with pytest.raises(DesignError, match="beta_file b.toml: No such file"):
+    with pytest.raises(DesignError, match="beta_file b.toml: No such file") as e:
         load_design(file)
+    assert str(tmp_path / "b.toml") in str(e.value)  # where it was looked for
 
 
 # -- errors ----------------------------------------------------------------
@@ -969,3 +996,14 @@ def test_plan_runs_nothing():
         "assert 'torch' not in sys.modules and 'spreg' not in sys.modules"
     )
     subprocess.run([sys.executable, "-c", code], check=True, cwd=DESIGNS.parents[2])
+
+
+def test_the_readme_names_every_setting():
+    """And every field that only some records have: the new ones are among them."""
+    text = (DESIGNS.parent / "README.md").read_text(encoding="utf-8")
+    names = {"name", "mode", "seed", "order_seed", "beta_file", "n", "k", "rho"}
+    names |= {"estimator", "first", "beta_true", *dz.DATA_DEFAULTS, *dz.CONFIG_DEFAULTS}
+    for mode in dz.MODES:
+        names |= {*dz.PER_N[mode], *dz.LIMITS[mode]}
+    names |= {*dz.CAPS, *SOMETIMES}
+    assert not [name for name in sorted(names) if f"`{name}`" not in text]

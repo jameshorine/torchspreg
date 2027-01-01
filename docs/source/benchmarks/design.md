@@ -57,7 +57,7 @@ simulate, fit and record:
 | Mode | Question | How |
 |---|---|---|
 | inference | How accurate are the estimates and standard errors? | many datasets, one fit each; every combination fits the same datasets |
-| timing | How long does a fit take? | one dataset; 5 new processes with 6 timed fits each (to n = 10⁶), in shuffled order |
+| timing | How long does a fit take? | one dataset; 5 new processes with 6 timed fits each (3 for spreg; to n = 10⁶), in shuffled order |
 | reach | What is the largest n that fits in memory, and why not more? | one fit per k and n, going up until the first failure; that n and above are then left out for larger k too |
 
 * Timing mode reports the median of the process medians, with an interval that

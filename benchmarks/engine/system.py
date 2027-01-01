@@ -219,15 +219,14 @@ def code_fingerprint() -> str:
     """
     import torchspreg
 
-    package = Path(torchspreg.__file__).parent
     engine = Path(__file__).parent
-    files = [*package.rglob("*.py"), *engine.rglob("*.py")]
-    files.append(engine.parent / "_common.py")
-    h = hashlib.sha256()
-    for path in sorted(files, key=lambda p: p.as_posix()):
-        if "tests" not in path.parts:
-            h.update(path.name.encode())
-            h.update(path.read_bytes())
+    h = hashlib.sha256((engine.parent / "_common.py").read_bytes())
+    for root in (Path(torchspreg.__file__).parent, engine):
+        # names below the root: wherever it is, the same code is the same
+        names = (p.relative_to(root).as_posix() for p in root.rglob("*.py"))
+        for name in sorted(n for n in names if "tests" not in n.split("/")):
+            h.update(name.encode())
+            h.update((root / name).read_bytes())
     return h.hexdigest()[:16]
 
 

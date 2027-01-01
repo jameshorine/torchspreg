@@ -441,7 +441,12 @@ def _limits(mode: str, given: dict) -> dict:
                 raise DesignError(f"[limits] memory_gib = {NO_CAP!r} is for reach mode")
         elif name in CAPS:
             if not _is_number(value) or not 0 < value <= 1e9:
-                raise DesignError(f"[limits] {name} must be positive, not {value!r}")
+                more = ""
+                if (mode, name) == ("reach", "memory_gib"):
+                    more = f", or {NO_CAP!r}"
+                raise DesignError(
+                    f"[limits] {name} must be positive{more}, not {value!r}"
+                )
             out[name] = float(value)  # 8 and 8.0 are one cap
         else:
             out[name] = _integer(f"[limits] {name}", value, 0)
@@ -503,10 +508,11 @@ def _read_betas(raw: dict, folder: Path) -> tuple[dict, bytes | None]:
     name = raw["beta_file"]
     if not isinstance(name, str) or not name:
         raise DesignError(f"beta_file must be a path, not {name!r}")
+    path = (folder / name).absolute()
     try:
-        content = (folder / name).read_bytes()
+        content = path.read_bytes()
     except OSError as e:
-        raise DesignError(f"beta_file {name}: {e.strerror}") from None
+        raise DesignError(f"beta_file {name}: {e.strerror}: {path}") from None
     table = _parse(content, name)
     _reject_unknown(f"beta_file {name}", table, ("beta",))
     try:
@@ -701,8 +707,12 @@ def _read(source) -> tuple[dict, str, str, bytes]:
     """A design's settings, their hash, and the copy to keep: suffix and content."""
     if isinstance(source, dict):
         raw = _plain(source)
-        text = json.dumps(raw, sort_keys=True, default=str).encode()
-        copy = json.dumps(raw, indent=2, default=str).encode()
+        kept = dict(raw)
+        if isinstance(raw.get("beta_file"), str):
+            # the folder is not kept: it changes nothing and can name the user
+            kept["beta_file"] = Path(raw["beta_file"]).name
+        text = json.dumps(kept, sort_keys=True, default=str).encode()
+        copy = json.dumps(kept, indent=2, default=str).encode()
         return raw, hashlib.sha256(text).hexdigest(), ".json", copy
     text = Path(source).read_bytes()
     raw = _parse(text, Path(source).name)
@@ -767,6 +777,12 @@ def load_design(source, /, **overrides) -> Design:
     idle = [
         f"no data block uses [beta.{s}]" for s in raw.get("beta", {}) if s not in used
     ]
+    if sets:  # a forgotten line would show only in the records
+        idle += [
+            f"[[data]] {i} names no set, so it has the default coefficients"
+            for i, block in enumerate(data, 1)
+            if block[0]["beta"] is None
+        ]
 
     per_n = _per_n(mode, raw["per_n"], sizes, keep)
     build = _Builder(mode, seed, per_n, _limits(mode, raw["limits"]), sets)

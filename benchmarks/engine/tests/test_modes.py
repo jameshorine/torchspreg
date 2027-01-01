@@ -19,6 +19,7 @@ from ..fit import fit, timed_fit
 from ..report import status, summary
 from ..run import CheckFailed, run
 from ..store import Store, _two_stage, accuracy, load, reach, timings
+from ..worker import StartError, Worker
 from .test_run import (
     DATA,
     OK,
@@ -84,6 +85,28 @@ def fails_from_10_000(config, data, seeds, stage):
     return fit(config, data, seeds, stage)
 
 
+def lag_is_not_finite(config, data, seeds, stage):
+    out = fit(config, data, seeds, stage)
+    return {**out, "outcome": "not finite"} if config.estimator == "GM_Lag" else out
+
+
+class DiesAsItStarts:
+    """A fit whose first process works; then ``deaths`` die before they are ready."""
+
+    def __init__(self, folder, deaths):
+        self.folder, self.deaths = folder, deaths
+
+    def __call__(self, *args, **options):
+        return timed_fit(*args, **options)
+
+    def __setstate__(self, state):  # read by each process as it starts
+        self.__dict__ = state
+        number = len(list(self.folder.iterdir()))
+        (self.folder / str(number)).touch()
+        if 1 <= number <= self.deaths:
+            os._exit(3)
+
+
 def crashes(*_):
     os._exit(7)
 
@@ -144,6 +167,31 @@ def test_timings_one_row_per_point(timed):
         assert row["median_s"] == pytest.approx(medians.median())
         assert (row["least_s"], row["most_s"]) == (medians.min(), medians.max())
         assert row["low_s"] <= row["median_s"] <= row["high_s"]
+
+
+def test_timings_of_records_without_sets(timed):
+    table = load(timed)
+    old = timings(table.drop(columns="beta_set"))
+    assert old["median_s"].tolist() == timings(table)["median_s"].tolist()
+
+
+def test_a_process_that_dies_as_it_starts_is_started_again(tmp_path, monkeypatch):
+    """Killed for lack of memory, say: that is no failure of the fit."""
+    monkeypatch.setattr(Worker, "any_ready", False)
+    lu = [{"estimator": "ML_Lag", "method": "lu"}]
+    for deaths in (2, 3):
+        starts = tmp_path / str(deaths)
+        starts.mkdir()
+        fit = DiesAsItStarts(starts, deaths)
+        if deaths == 2:
+            path = run(timing(lu), tmp_path / "s", fit=fit, progress=quiet)
+            assert list(load(path)["outcome"]) == ["ok"]
+        else:
+            with pytest.raises(StartError, match=r"did not start \(exit code 3\)$"):
+                run(timing(lu, processes=2), path, fit=fit, progress=quiet)
+        assert len(list(starts.iterdir())) == 4  # the one of the data, then three
+    assert lines(path / "runs.jsonl")[-1]["status"] == "failed"
+    assert len(load(path)) == 1
 
 
 def test_more_processes_add_to_the_records(tmp_path):
@@ -386,6 +434,9 @@ def test_sets_of_coefficients_end_on_their_own(tmp_path):
         ("a", 2): "out of memory",
         ("a", 8): "not tried",
     }
+    header, *rest = summary(path).splitlines()[2:]
+    assert header.split()[1] == "beta_set"
+    assert [row.split()[3] for row in rest] == ["a", "a", "b", "b"]
 
 
 @needs_memory
@@ -491,17 +542,25 @@ def test_data_over_the_cap_cannot_run(tmp_path):
 
 
 @needs_memory
-def test_data_that_do_not_fit_on_the_disk(tmp_path, monkeypatch):
-    d = reaching(GMM, n=(1000,))
+@pytest.mark.parametrize("mode", ["timing", "reach"])
+def test_data_that_do_not_fit_on_the_disk(tmp_path, monkeypatch, mode):
+    d = timing() if mode == "timing" else reaching(GMM, n=(1000,))
+    fits = len(load_design(d).points)
     with monkeypatch.context() as full:
         full.setattr(engine, "DISK", 0.0)
-        path = run(d, tmp_path / "s", progress=quiet)
+        for _ in range(3):
+            path = run(d, tmp_path / "s", progress=quiet)
+    assert len(lines(path / "fits.jsonl")) == fits  # once, however often it runs
     table = load(path)
     assert set(table["outcome"]) == {"cannot run"}
     assert table["message"].str.contains("of disk").all()
+    text = status(load_design(d), path)
+    assert f"0 of {fits} runs recorded" in text
+    assert f"{fits} cannot run" in text
     # once there is room, the same command tries them
     run(d, path, progress=quiet)
     assert set(load(path)["outcome"]) == {"ok"}
+    assert f"{fits} of {fits} runs recorded" in status(load_design(d), path)
 
 
 def test_one_dataset_is_on_the_disk_at_a_time(tmp_path, monkeypatch):
@@ -714,6 +773,22 @@ def test_the_first_failure_that_counts(outcomes, largest, failed):
         assert (row["failed_n"], row["outcome"]) == failed
 
 
+@needs_memory
+def test_a_largest_fit_that_is_not_finite_is_marked(tmp_path):
+    gm = [{"estimator": ["GM_Lag", "GM_Error"]}]
+    path = run(
+        reaching(gm, n=(1000,)), tmp_path / "s", fit=lag_is_not_finite, progress=quiet
+    )
+    by = reach(load(path)).set_index("label")
+    assert by["largest_n"].tolist() == [1000, 1000]
+    assert by["finite"].to_dict() == {
+        "GM_Lag cpu float64": False,
+        "GM_Error cpu float64": True,
+    }
+    lag = next(x for x in summary(path).splitlines() if x.startswith("GM_Lag"))
+    assert "False" in lag
+
+
 def test_time_caps_and_seeds_have_their_own_rows():
     rows = [record(1000, "time cap", fit_seconds=1.0), record(1000, "out of memory")]
     rows.append(record(1000, "ok", seed=1))
@@ -873,6 +948,25 @@ def test_auto_records_the_reason(tmp_path, monkeypatch):
     assert table.loc[10**7, "outcome"] == "cannot run"
     assert table.loc[10**7, "message"].startswith("predicted to need about 1000.0")
     assert lines(path / "runs.jsonl")[0]["auto"]
+    # a resumed run measures again, never quite the same: no new reason
+    grows[10**5]["peak_gib"] = 10.1
+    run(d, path, progress=quiet, auto=True)
+    assert len(lines(path / "fits.jsonl")) == len(table)
+
+
+@needs_memory
+def test_auto_replaces_a_reason_that_no_longer_holds(tmp_path, monkeypatch):
+    grows = {10**4: {"peak_gib": 1.0}, 10**5: {"peak_gib": 10.0}}
+    monkeypatch.setattr(engine, "_probe", measured(grows))
+    d = design([{"estimator": "ML_Lag", "method": "lu"}], reps=1)
+    d |= {"limits": {"memory_gib": 8}}  # far below what is predicted, on any machine
+    d["data"][0]["n"] = 10**7
+    path = run(d, tmp_path / "s", progress=quiet)
+    for peak in (10.0, 10.1):
+        grows[10**5]["peak_gib"] = peak
+        run(d, path, progress=quiet, auto=True, lu=10**7)
+    said = [row["message"].split()[0] for row in lines(path / "fits.jsonl")]
+    assert said == ["over", "predicted"]
 
 
 @needs_memory
@@ -924,6 +1018,7 @@ def test_summary_of_each_mode(tmp_path, timed):
     text = summary(a, b, timed)
     for mode in ("inference", "timing", "reach"):
         assert f"{mode} mode, {system.system()['machine']}" in text
+    assert "finite" not in text
     row = next(x for x in text.splitlines() if x.startswith("GM_Lag") and " 3 " in x)
     fits = load(a)
     assert f"{(fits['spatial'] - 0.5).mean():.3g}" in row

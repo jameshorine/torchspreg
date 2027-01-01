@@ -376,6 +376,16 @@ def test_a_saved_dataset_keeps_its_variance(tmp_path, geometries):
     assert (a.var_xb, a.hash, a.beta.tolist()) == (b.var_xb, b.hash, b.beta.tolist())
 
 
+@pytest.mark.parametrize("w", ["rook", "knn"])
+@pytest.mark.parametrize(("mask", "k"), [("holes", 2), ("full", 8)])
+def test_the_size_of_a_saved_dataset(tmp_path, w, mask, k):
+    """The room on the disk is checked before the data are simulated."""
+    s = Scenario("lag", n=10_000, k=k, rho=0.5, w=w, mask=mask, x="iid")
+    data.save_dataset(make_dataset(s, 0, 0), tmp_path / "d")
+    size = sum(f.stat().st_size for f in (tmp_path / "d").iterdir())
+    assert data.dataset_bytes(s) == pytest.approx(size, rel=0.01)
+
+
 # -- validation ------------------------------------------------------------
 @pytest.mark.parametrize(
     ("change", "match"),

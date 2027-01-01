@@ -14,6 +14,7 @@ recorded of a design. ``summary`` prints the results in one or more directories.
 from __future__ import annotations
 
 import argparse
+import signal
 import sys
 import tomllib
 
@@ -32,6 +33,18 @@ def _override(text: str) -> tuple[str, object]:
         return name.strip(), tomllib.loads(f"v = {value}")["v"]
     except tomllib.TOMLDecodeError:
         return name.strip(), value.strip()  # a bare word
+
+
+def _stop_as_ctrl_c_does() -> None:
+    """Let ``kill`` and a closed terminal end a run as Ctrl-C does.
+
+    So the fit is stopped and its data are removed. A signal that is ignored
+    stays ignored (``nohup``).
+    """
+    for name in ("SIGTERM", "SIGHUP"):
+        number = getattr(signal, name, None)  # Windows has no SIGHUP
+        if number is not None and signal.getsignal(number) == signal.SIG_DFL:
+            signal.signal(number, signal.default_int_handler)
 
 
 def main(argv=None) -> None:
@@ -105,4 +118,5 @@ def main(argv=None) -> None:
 
 
 if __name__ == "__main__":
+    _stop_as_ctrl_c_does()
     main()
