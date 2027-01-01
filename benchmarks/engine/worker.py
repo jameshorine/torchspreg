@@ -12,6 +12,7 @@ import multiprocessing as mp
 import os
 import signal
 import sys
+import threading
 import traceback
 from collections import OrderedDict
 from contextlib import suppress
@@ -35,6 +36,7 @@ SIMULATING = "simulating data"
 LOADING = "loading data"
 OUT_OF_MEMORY = "out of memory"
 ENDING = 60  # seconds: one that holds much more than the machine's RAM ends slowly
+STARTS = 3  # times to start a process that dies before it is ready
 
 
 @dataclass(frozen=True)
@@ -117,8 +119,22 @@ def _cuda_now(device: str) -> float | None:
     return torch.cuda.memory_allocated() / GIB
 
 
+def _end_with(parent) -> None:
+    """End this process when its parent is gone, also in the middle of a fit.
+
+    Otherwise the fit of a run that was killed goes on, and nothing caps it.
+    """
+    parent.join()
+    os._exit(1)
+
+
 def _serve(conn, fit) -> None:
-    signal.signal(signal.SIGINT, signal.SIG_IGN)  # Ctrl-C: the parent decides
+    # Ctrl-C and a closed terminal reach this process too: the parent decides
+    for name in ("SIGINT", "SIGHUP"):
+        if hasattr(signal, name):  # Windows has no SIGHUP
+            signal.signal(getattr(signal, name), signal.SIG_IGN)
+    if parent := mp.parent_process():
+        threading.Thread(target=_end_with, args=(parent,), daemon=True).start()
     # seconds, so before the clock of the first dataset starts
     import torch  # noqa: F401
 
@@ -192,27 +208,39 @@ class StartError(RuntimeError):
 class Worker:
     """A worker process and what it is doing."""
 
+    any_ready = False  # whether a process of this program has been ready
+
     def __init__(self, fit):
+        self.n_started = 0  # fits started in this process
+        self.stopped = None  # (outcome, message) when a cap stopped it
+        self.current = None  # position of the running fit in the job
+        # others were ready: this one was killed, or short of memory, by chance
+        if any(self._launch(fit) for _ in range(STARTS if Worker.any_ready else 1)):
+            Worker.any_ready = True
+            return
+        code = self.process.exitcode
+        why = f"the fit process did not start (exit code {code})"
+        if code == 1 and not Worker.any_ready:
+            why += '; a script that calls run() needs `if __name__ == "__main__":`'
+        raise StartError(why)
+
+    def _launch(self, fit) -> bool:
+        """Start the process; False if it ends before it is ready."""
         ctx = mp.get_context("spawn")
         self.conn, theirs = ctx.Pipe()
         self.process = ctx.Process(target=_serve, args=(theirs, fit), daemon=True)
         self.process.start()
         theirs.close()  # so that its death ends our reads
-        self.n_started = 0  # fits started in this process
-        self.stopped = None  # (outcome, message) when a cap stopped it
-        self.current = None  # position of the running fit in the job
         self._begin(SIMULATING)
         try:
-            started = self._starts()
+            ready = self._starts()
         except BaseException:  # Ctrl-C
             self.close()
             raise
-        if not started:
-            self.process.join(10)
-            raise StartError(
-                f"the fit process did not start (exit code {self.process.exitcode}); "
-                'a script that calls run() needs `if __name__ == "__main__":`'
-            )
+        if not ready:
+            self.process.join(10)  # its own exit code, not that of close()
+            self.close()
+        return ready
 
     def _starts(self) -> bool:
         """Wait until the process is ready, or has ended.

@@ -42,11 +42,12 @@ def status(design: Design, out=None) -> str:
         cell = p.label, p.scenario.n
         planned[cell] += p.runs
         found = [outcomes.get((p.id, r)) for r in range(p.runs)]
+        # the next run tries again what the disk had no room for
+        done[cell] += sum(o not in (None, "cannot run") for o in found)
         if outcomes.get((p.id, None)) and not any(found):  # cannot run here
             found = [outcomes[p.id, None]] * p.runs
-        found = [o for o in found if o]
-        done[cell] += len(found)
-        counts.update(found)
+            done[cell] += p.runs
+        counts.update(o for o in found if o)
     rows = [["recorded of planned, n =", *(f"{n:,}" for n in sizes)]]
     for label in dict.fromkeys(label for label, _ in planned):
         cells = [(label, n) for n in sizes]
@@ -95,7 +96,8 @@ COLUMNS = {
     "reach": (
         *("label", "w", "mask", "x", "beta_set", "k", "rho", "seed"),
         *("cap_gib", "fit_seconds"),
-        *("largest_n", "peak_gib", "failed_n", "outcome", "stage", "message"),
+        *("largest_n", "finite", "peak_gib"),
+        *("failed_n", "outcome", "stage", "message"),
     ),
 }
 TABLES = {"inference": accuracy, "timing": timings, "reach": reach}
@@ -120,6 +122,8 @@ def summary(*paths) -> str:
             if c not in (*IF_MIXED, *CAPS_IF_MIXED)
             or table[c].nunique(dropna=False) > 1
         ]
+        if mode == "reach" and not table["finite"].eq(False).any():
+            names.remove("finite")
         by = [c for c in ("w", "mask", "x", "beta_set", "rho", "k", "n") if c in table]
         table = table.sort_values([*by, "label"])
         rows = [names]

@@ -10,6 +10,7 @@ from collections import Counter
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass, replace
 from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import monotonic
@@ -18,7 +19,7 @@ from typing import NamedTuple
 import numpy as np
 
 from .._common import RESULTS_DIR
-from .data import Scenario, remove_dataset
+from .data import Scenario, dataset_bytes, remove_dataset
 from .design import CAPS, Design, DesignError, Point, load_design
 from .fit import fit as fit_one
 from .fit import timed_fit
@@ -243,7 +244,7 @@ class _IsolatedRunner(_Runner):
             self.facts[unit.points[0].scenario] = facts
 
         job = replace(self._job(unit), configs=())
-        need = data_gib(job.scenario.n, job.scenario.k) / 2
+        need = dataset_bytes(job.scenario) / GIB
         free = shutil.disk_usage(job.path.parent).free / GIB
         if need > DISK * free:
             message = f"the data need {need:.1f} GiB of disk; {free:.1f} GiB are free"
@@ -383,6 +384,9 @@ def run_alone(job: Job, fit, memory_cap=None, on_data=None, data_seconds=None) -
 # ---------------------------------------------------------------------------
 # run
 # ---------------------------------------------------------------------------
+_say = partial(print, flush=True)  # at once, also into a file
+
+
 class CheckFailed(RuntimeError):  # noqa: N818 - says what happened
     """A timed exact method does not reproduce its reference."""
 
@@ -426,7 +430,7 @@ def run(
     allow_mixed: bool = False,
     auto: bool = False,
     fit=None,
-    progress=print,
+    progress=_say,
     **overrides,
 ) -> Path:
     """Run a design; return the directory of its records.
@@ -522,12 +526,14 @@ def _run(design, store, here, *, done, differs, fit, auto, progress) -> None:
             if settled.get(p.id) == "not tried"
             and _outdated(store.reasons[p.id, 0], _not_tried(p, failed))
         }
+    large = {}  # what auto leaves out; its reason is measured, so it varies
     if auto:
         left = [
             p for u in _without(make_units(design, done), blocked) for p in u.points
         ]
         gpu = {g["device"]: g["memory_gib"] for g in here["gpus"]}.get("cuda")
-        blocked |= too_large(left, caps["memory_gib"], gpu, progress)
+        large = too_large(left, caps["memory_gib"], gpu, progress)
+        blocked |= large
     units = _without(make_units(design, done), blocked)
     total = sum(len(u.points) for u in units)
     run_id, counts = uuid.uuid4().hex[:8], Counter()
@@ -557,22 +563,24 @@ def _run(design, store, here, *, done, differs, fit, auto, progress) -> None:
 
     def record(p: Point, unit: Unit | None, result: dict) -> None:
         nonlocal last
-        store.add_fit(
-            {
-                "id": p.id,
-                "r": unit.r if unit else None,
-                "run": run_id,
-                "run_order": unit.order if unit else None,
-                "machine": here["machine"],
-                "label": p.label,
-                "series": p.series,
-                "role": p.role,
-                **p.scenario.record,
-                **asdict(p.config),
-                **dict(p.fixed),
-                **result,
-            }
-        )
+        r = unit.r if unit else None
+        row = {
+            "id": p.id,
+            "r": r,
+            "run": run_id,
+            "run_order": unit.order if unit else None,
+            "machine": here["machine"],
+            "label": p.label,
+            "series": p.series,
+            "role": p.role,
+            **p.scenario.record,
+            **asdict(p.config),
+            **dict(p.fixed),
+            **result,
+        }
+        again = result["outcome"] == "cannot run" == store.outcomes.get((p.id, r))
+        if unit is None or not again:  # still no room on the disk: recorded once
+            store.add_fit(row)
         if unit is None:
             return
         counts[result["outcome"]] += 1
@@ -594,9 +602,11 @@ def _run(design, store, here, *, done, differs, fit, auto, progress) -> None:
             )
 
     for p in design.points:
-        if p.id in blocked and store.outcomes.get((p.id, None)) is None:
-            end = {"outcome": "cannot run", "message": blocked[p.id]}
-            record(p, None, end)
+        if p.id not in blocked:
+            continue
+        before, _ = store.reasons.get((p.id, None), (None, None))
+        if before is None or (before != blocked[p.id] and p.id not in large):
+            record(p, None, {"outcome": "cannot run", "message": blocked[p.id]})
     if design.mode == "reach":
         runner = _ReachRunner(record, check_data, caps, fit, data_caps, failed)
     else:
@@ -621,7 +631,8 @@ def _run(design, store, here, *, done, differs, fit, auto, progress) -> None:
             }
         )
         listed = ", ".join(f"{c:,} {o}" for o, c in counts.most_common())
-        progress(f"{status}: {listed or 'nothing to run'}")
+        nothing = "no fit ended" if total else "nothing to run"
+        progress(f"{status}: {listed or nothing}")
 
 
 def _check(path: Path, progress) -> None:

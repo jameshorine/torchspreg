@@ -4,7 +4,8 @@
 ``runs.jsonl``      two lines per run: the system and settings when it
                     starts, the outcome counts when it ends
 ``fits.jsonl``      one line per fit, written as soon as the fit ends
-``design-*.toml``   each design that was run, named by its hash
+``design-*.toml``   each design that was run, named by its hash; ``.json`` if
+                    it was given from Python
 ``beta-*.toml``     its ``beta_file``, if it has one, named by the same hash
 ==================  =====================================================
 
@@ -131,7 +132,7 @@ class Store:
             r for r in _lines(self.path / "runs.jsonl") if r["event"] == "start"
         ]
         self.outcomes = {}  # (point ID, replication) -> its last outcome
-        self.reasons = {}  # the same, if not tried -> its message and stopped_by
+        self.reasons = {}  # the same, if it was not run -> message and stopped_by
         self.hashes = {}  # dataset -> its hash
         self.betas = {}  # (set of true coefficients, k) -> its vector
         for row in _lines(self.path / "fits.jsonl"):
@@ -141,7 +142,7 @@ class Store:
     def _note(self, row: dict) -> None:
         key = row["id"], row["r"]
         self.outcomes[key] = row["outcome"]
-        if row["outcome"] == "not tried":
+        if row["outcome"] in ("not tried", "cannot run"):
             self.reasons[key] = row.get("message"), row.get("stopped_by")
         if row.get("data_hash"):
             self.hashes[dataset_key(row)] = row["data_hash"]
@@ -462,7 +463,8 @@ def accuracy(table):
 def reach(table):
     """One row per machine, caps, configuration and data but n: how far it got.
 
-    ``largest_n`` is the largest n that was fitted; ``failed_n`` the first one
+    ``largest_n`` is the largest n that was fitted, and ``finite`` is False if that
+    fit has an estimate or standard error that is not. ``failed_n`` is the first one
     above it that failed, with its ``outcome``, ``stage`` and ``message``. If none
     failed, it is the first that was ``not tried``, with the failure at a smaller
     k in ``message``, or else the first that ``cannot run``. ``label`` is the
@@ -503,6 +505,7 @@ def reach(table):
                 "ram_gib": first.get("ram_gib"),
                 "gpu": first.get("gpu"),
                 "largest_n": of(best, "n"),
+                "finite": None if best is None else best["outcome"] == "ok",
                 "fit_s": of(best, "fit_s"),
                 "peak_gib": of(best, "peak_gib"),
                 "cuda_peak_gib": of(best, "cuda_peak_gib"),

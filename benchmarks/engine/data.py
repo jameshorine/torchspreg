@@ -384,6 +384,12 @@ def remove_dataset(path: Path) -> None:
         shutil.rmtree(written, ignore_errors=True)
 
 
+def dataset_bytes(s: Scenario) -> int:
+    """What :func:`save_dataset` writes: X, y, the mask and the kNN weights."""
+    links = 12 * KNN_K + 4 if s.w == "knn" else 0  # a value and an index each
+    return raster_side(s.n, s.mask) ** 2 + s.n * (8 * (s.k + 2) + links)
+
+
 def save_dataset(data: Dataset, path: Path) -> None:
     """Write a dataset for other processes to read; complete once named."""
     g = data.geometry
