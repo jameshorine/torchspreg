@@ -220,7 +220,8 @@ before is repeated in a new one before it is recorded.
 Above the machine's memory a fit goes on in swap, and `peak_gib` includes what is
 swapped out. It is slow, and can take memory from every other program. On macOS the
 swap is on the same disk as the datasets: leave room for both. `disk_free_gib` is the
-free space when a fit starts, and `swap_used_gib` the swap in use then.
+free space when a fit starts, `swap_used_gib` the swap in use then, and
+`swap_peak_gib` the most while it runs.
 
 ### `--auto`
 
@@ -256,7 +257,8 @@ accuracy(fits)  # inference: bias, SD, mean SE and coverage per point
 | `var_xb` | variance of Xβ over the valid cells; missing if no data were simulated |
 | `beta`, `se_beta`, `spatial`, `se_spatial` | the estimates and their standard errors |
 | `memory_gib`, `fit_seconds` | the caps in the design's `[limits]`; missing if it sets none |
-| `available_gib`, `swap_used_gib` | memory free and swap in use when the fit started |
+| `available_gib`, `swap_used_gib` | the machine's free memory and swap in use when the fit started |
+| `swap_peak_gib` | the most swap in use while it ran; more than `swap_used_gib`: it was swapped out, or another program for it |
 | `disk_free_gib` | reach mode: free disk space then, where the datasets are written |
 | `stopped_by` | reach mode, `not tried`: `id` of the point whose failure is the reason |
 

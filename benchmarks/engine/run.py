@@ -153,6 +153,7 @@ class _Runner:
                         **facts,
                         **free,
                         "elapsed_s": w.elapsed,
+                        "swap_peak_gib": w.swap_peak_gib,
                         "first_in_process": w.n_started <= 1,
                         **({} if "beta" in out else {"stage": w.stage}),
                         **out,
@@ -352,7 +353,8 @@ def run_alone(
             elif kind == "idle":
                 return out
             elif kind in ("no data", "died"):
-                return {**value, "stage": w.stage, "elapsed_s": w.elapsed}
+                more = {"elapsed_s": w.elapsed, "swap_peak_gib": w.swap_peak_gib}
+                return {**value, "stage": w.stage, **more}
     finally:
         w.close()
 

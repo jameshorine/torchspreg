@@ -29,7 +29,7 @@ from .data import (
     save_dataset,
 )
 from .design import Config
-from .system import GIB, memory_gib, peak_gib, reset_peak
+from .system import GIB, memory_gib, peak_gib, reset_peak, swap_gib
 
 SIMULATING = "simulating data"
 LOADING = "loading data"
@@ -222,7 +222,7 @@ class Worker:
 
     def _begin(self, stage: str) -> None:
         self.stage, self.since = stage, monotonic()
-        self.last_gib = self.peak_gib = None
+        self.last_gib = self.peak_gib = self.swap_peak_gib = None
 
     def send(self, job: Job) -> None:
         self.current = None
@@ -261,7 +261,7 @@ class Worker:
         time_cap: float | None,
         data_seconds: float | None = None,
     ) -> None:
-        """Read the process's memory; stop it if it is over a cap.
+        """Read the process's memory and the swap; stop it if it is over a cap.
 
         ``time_cap`` is on a fit, and ``data_seconds`` on simulating or loading
         the data before the first one.
@@ -272,6 +272,9 @@ class Worker:
         if now is not None:
             self.last_gib = now
             self.peak_gib = max(now, self.peak_gib or 0.0)
+        swap = swap_gib()
+        if swap is not None:
+            self.swap_peak_gib = max(swap, self.swap_peak_gib or 0.0)
         if self.current is None:
             time_cap = data_seconds if data_seconds and not self.n_started else None
         if memory_cap and now is not None and now > memory_cap:

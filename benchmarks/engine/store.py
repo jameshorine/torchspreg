@@ -54,7 +54,7 @@ FROM_RUN = (
 # what only some outcomes record; load() always has these columns
 SOMETIMES = (
     *("beta", "se_beta", "spatial", "se_spatial", "logll", "message", "stage"),
-    *("beta_set", "var_xb", "stopped_by", "disk_free_gib"),
+    *("beta_set", "var_xb", "stopped_by", "disk_free_gib", "swap_peak_gib"),
     *("weights_s", "fit_s", "cold_s", "samples_s", "peak_gib", "cuda_peak_gib"),
     *("memory_gib", "fit_seconds", "warmup", "fits"),
 )

@@ -271,6 +271,7 @@ def test_records_say_what_ran_and_where(tmp_path):
     if engine.can_measure_memory():
         assert row["peak_gib"] > 0.05
         assert row["available_gib"] > 0
+        assert row["swap_peak_gib"] >= 0
 
 
 @needs_spreg
@@ -779,6 +780,35 @@ def test_a_worker_keeps_its_highest_memory(monkeypatch):
     assert w.stopped is None
     w.check(1.5, None)
     assert w.stopped[0] == "memory cap"
+
+
+def test_a_worker_keeps_the_most_swap_of_each_fit(monkeypatch):
+    w = Worker.__new__(Worker)
+    w.stopped = w.current = None
+    w.process = SimpleNamespace(pid=0, kill=lambda: None)
+    monkeypatch.setattr(worker, "memory_gib", lambda _: 1.0)
+    w._begin("fitting")
+    for now in (1.0, 3.0, None, 2.0):
+        monkeypatch.setattr(worker, "swap_gib", lambda now=now: now)
+        w.check(None, None)
+    assert w.swap_peak_gib == 3.0
+    w._begin("fitting")  # the next one starts its own
+    w.check(None, None)
+    assert w.swap_peak_gib == 2.0
+
+
+@needs_memory
+def test_swap_is_read_as_the_system_shows_it():
+    now = system.swap_gib()
+    assert now is not None
+    assert now >= 0
+    if sys.platform == "darwin":
+        shown = subprocess.run(
+            ["sysctl", "-n", "vm.swapusage"], capture_output=True, text=True, check=True
+        ).stdout
+        used = float(shown.split("used = ")[1].split("M")[0]) / 1024
+        assert now == pytest.approx(used, abs=0.5)
+    assert system.free_memory()["swap_used_gib"] == pytest.approx(now, abs=0.5)
 
 
 @needs_memory
