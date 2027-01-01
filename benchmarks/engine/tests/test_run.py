@@ -1,5 +1,6 @@
 """Runs, records and resuming (#273): n = 1,000, a few replications."""
 
+import hashlib
 import json
 import mmap
 import os
@@ -7,22 +8,27 @@ import signal
 import subprocess
 import sys
 import time
+from contextlib import suppress
 from importlib import metadata
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
 from filelock import FileLock
 
+from .. import design as designs
+from .. import fit as fits
 from .. import run as engine
 from .. import store as records
 from .. import system, worker
 from ..__main__ import main
 from ..data import Scenario, build_geometry, make_dataset, probe_seeds
-from ..design import load_design
-from ..fit import fit
+from ..design import DesignError, load_design
+from ..fit import fit, timed_fit
+from ..report import status, summary
 from ..run import run
-from ..store import Store, StoreError, coefficients, load
+from ..store import Store, StoreError, accuracy, coefficients, load
 from ..worker import Worker, failure
 
 needs_spreg = pytest.mark.skipif(not system.has_spreg(), reason="needs spreg")
@@ -208,6 +214,11 @@ def test_coefficients_one_row_each(full):
     assert set(long["parameter"]) == {"constant", "x1", "x2", "rho", "lambda"}
     spatial = long[long["parameter"].isin(["rho", "lambda"])]
     assert (spatial["true"] == 0.5).all()
+    # from Parquet, lists come back as arrays
+    lists = ("beta", "se_beta", "beta_true", "beta_low", "beta_high", "delta_beta")
+    saved = {name: [np.asarray(v) for v in table[name]] for name in lists}
+    assert long["delta"].notna().any()
+    assert coefficients(table.assign(**saved)).equals(long)
 
 
 def test_a_fit_equals_a_direct_fit(full):
@@ -268,6 +279,7 @@ def test_records_say_what_ran_and_where(tmp_path):
     if engine.can_measure_memory():
         assert row["peak_gib"] > 0.05
         assert row["available_gib"] > 0
+        assert row["swap_peak_gib"] >= 0
 
 
 @needs_spreg
@@ -286,6 +298,31 @@ def test_more_replications_add_to_the_records(tmp_path):
     before = (path / "fits.jsonl").read_text()
     run(design(reps=3, reference_first=2), path, progress=quiet)
     assert (path / "fits.jsonl").read_text() == before
+
+
+def test_more_replications_add_nothing_to_a_configuration_with_first(tmp_path):
+    def d(reps, first=2):
+        return design([*GM[:1], GM[1] | {"first": first}], reps=reps)
+
+    path = run(d(3), tmp_path / "s", progress=quiet)
+    first = (path / "fits.jsonl").read_text()
+    run(d(5), path, progress=quiet)
+    assert (path / "fits.jsonl").read_text().startswith(first)
+    table = load(path)
+    r = {name: sorted(rows["r"]) for name, rows in table.groupby("estimator")}
+    assert r == {"GM_Lag": [0, 1, 2, 3, 4], "GM_Error": [0, 1]}
+    assert len(lines(path / "fits.jsonl")) == 7  # none of them twice
+    # what it leaves out is neither missing nor a failure
+    text = status(load_design(d(5)), path)
+    assert "7 of 7 runs recorded" in text
+    assert "2/2" in text
+    found = accuracy(table).set_index("estimator")
+    assert dict(found["fits"]) == {"GM_Lag": 5, "GM_Error": 2}
+    assert set(found["failed"]) == {0}
+    run(d(5, first=3), path, progress=quiet)
+    assert [(x["estimator"], x["r"]) for x in lines(path / "fits.jsonl")[7:]] == [
+        ("GM_Error", 2)
+    ]
 
 
 def test_a_cut_off_line_is_dropped_and_refitted(tmp_path):
@@ -320,6 +357,28 @@ def test_other_conditions_are_refused(tmp_path, monkeypatch):
     run(design(reps=2), path, progress=quiet, allow_mixed=True)
     assert len(load(path)) == 2
     assert "scipy" in lines(path / "runs.jsonl")[-2]["differs"][0]
+
+
+def test_the_code_is_named_wherever_it_is(tmp_path, monkeypatch):
+    """Also below a folder named tests; the tests themselves do not count."""
+    import torchspreg
+
+    names = ("torchspreg/__init__.py", "torchspreg/tests/test_a.py")
+    names += ("benchmarks/_common.py", "benchmarks/engine/system.py")
+
+    def named(folder, changed=None):
+        files = {name: tmp_path / folder / name for name in names}
+        for name, file in files.items():
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text("x = 2" if name == changed else "x = 1")
+        monkeypatch.setattr(torchspreg, "__file__", str(files[names[0]]))
+        monkeypatch.setattr(system, "__file__", str(files[names[3]]))
+        return system.code_fingerprint()
+
+    same = named("plain")
+    assert named("tests/copy") == same
+    for name in names:
+        assert (named("tests/copy", changed=name) == same) == ("/tests/" in name)
 
 
 @needs_spreg
@@ -446,6 +505,23 @@ def test_order_is_seeded_and_references_come_first():
     done = {(p.id, u.r) for u in units[:4] for p in u.points}
     left = engine.make_units(d, done)
     assert left == units[4:]
+
+
+def test_the_order_of_the_shipped_designs():
+    """A store is resumed in the order it was started in; reach goes up in k since
+    v0.3.1, the others are as in v0.3.0."""
+    for name, pinned in SHIPPED_ORDER.items():
+        units = engine.make_units(load_design(DESIGNS / f"{name}.toml"))
+        text = json.dumps([(u.order, u.r, [p.id for p in u.points]) for u in units])
+        assert hashlib.sha256(text.encode()).hexdigest()[:16] == pinned
+
+
+DESIGNS = Path(engine.__file__).parent / "designs"
+SHIPPED_ORDER = {
+    "smoke": "dccd2921ef46de64",
+    "scaling": "5e6288ef9da0be08",
+    "reach": "1cf3164a6a209def",
+}
 
 
 # -- failures -----------------------------------------------------------------
@@ -634,6 +710,14 @@ def test_a_raised_limit_replaces_cannot_run(tmp_path):
     assert list(load(path)["outcome"]) == ["ok"]
 
 
+def test_a_changed_reason_is_recorded_again(tmp_path):
+    d = design([{"estimator": "ML_Lag", "method": "ord"}], reps=1)
+    for limit in (100, 200, 200):
+        path = run({**d, "limits": {"ord": limit}}, tmp_path / "s", progress=quiet)
+    said = [row["message"] for row in lines(path / "fits.jsonl")]
+    assert said == [f"over the ord limit (n <= {limit})" for limit in (100, 200)]
+
+
 def test_ctrl_c_ends_the_run_and_it_resumes(tmp_path):
     seen = []
 
@@ -641,6 +725,8 @@ def test_ctrl_c_ends_the_run_and_it_resumes(tmp_path):
         seen.append(text)
         if text.startswith("error"):
             raise KeyboardInterrupt
+        if text.startswith("interrupted"):  # Ctrl-C also ended the tee that reads this
+            raise BrokenPipeError
 
     d = design(GM, reps=2)
     with pytest.raises(KeyboardInterrupt):
@@ -649,6 +735,111 @@ def test_ctrl_c_ends_the_run_and_it_resumes(tmp_path):
     table = load(run(d, tmp_path / "s", progress=quiet, retry_failed=True))
     assert (table["outcome"] == "ok").all()
     assert len(table) == 4
+
+
+WAITING = """
+import time
+from pathlib import Path
+
+from benchmarks.engine import __main__ as command
+from benchmarks.engine import run as engine
+
+here = Path(__file__).parent
+
+
+def waits(*_, **__):
+    (here / "fitting").touch()
+    time.sleep(300)
+
+
+if __name__ == "__main__":
+    engine.timed_fit = waits
+    command._stop_as_ctrl_c_does()
+    command.main(["run", str(here / "d.toml"), "--out", str(here / "s")])
+"""
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="no such signals")
+@pytest.mark.parametrize("name", ["SIGTERM", "SIGHUP", "SIGKILL"])
+def test_a_run_that_is_killed_stops_its_fit(tmp_path, name):
+    """Else the fit goes on without a cap, beside that of the next run."""
+    (tmp_path / "script.py").write_text(WAITING)
+    (tmp_path / "d.toml").write_text(
+        'name = "t"\nmode = "timing"\n[[data]]\nn = 1000\nk = 2\nrho = 0.5\n'
+        '[[config]]\nestimator = "GM_Lag"\n'
+    )
+    (tmp_path / "data").mkdir()
+    root = str(engine.Path(engine.__file__).parents[2])
+    env = {**os.environ, "PYTHONPATH": root, "TMPDIR": str(tmp_path / "data")}
+    ran = subprocess.Popen(
+        [sys.executable, str(tmp_path / "script.py")],
+        stderr=subprocess.PIPE,
+        stdout=subprocess.DEVNULL,
+        text=True,
+        env=env,
+        start_new_session=True,
+    )
+    try:
+        end = time.monotonic() + 120
+        while not (tmp_path / "fitting").exists():
+            assert ran.poll() is None, ran.stderr.read()
+            assert time.monotonic() < end
+            time.sleep(0.05)
+        # a closed terminal signals the fit's process as well
+        send = os.killpg if name == "SIGHUP" else os.kill
+        send(ran.pid, getattr(signal, name))
+        # the fit's process holds stderr open: this waits for its end too
+        said = ran.communicate(timeout=60)[1]
+    finally:
+        with suppress(ProcessLookupError, PermissionError):
+            os.killpg(ran.pid, signal.SIGKILL)
+    left = list((tmp_path / "data").glob("benchmark-engine-*"))
+    last = lines(tmp_path / "s" / "runs.jsonl")[-1]
+    if name == "SIGKILL":
+        assert len(left) == 1  # nobody could remove them
+        assert last["event"] == "start"
+    else:
+        assert not left
+        assert last["status"] == "interrupted"
+        assert "the same command resumes the run" in said
+
+
+@pytest.mark.parametrize("timed", [False, True])
+def test_a_library_is_imported_before_the_clock_starts(monkeypatch, timed):
+    """Else the first fit of spreg in a process takes longer by its import."""
+    seen, library = [], fits._library
+    monkeypatch.setattr(
+        fits, "_library", lambda c: seen.append("library") or library(c)
+    )
+    monkeypatch.setattr(fits, "perf_counter", lambda: seen.append("clock") or 0.0)
+    p = load_design(design(reps=1)).points[0]
+    what = p.config, make_dataset(p.scenario, 0, 0), probe_seeds(p.scenario, 0, 0)
+    if timed:
+        timed_fit(*what, seen.append, warmup=0, fits=1)
+    else:
+        fit(*what, seen.append)
+    assert seen[0] == "library"
+    assert len(seen) > 2
+
+
+def test_a_process_has_its_libraries_before_it_is_ready():
+    """Importing them takes seconds, which are not those of the first dataset."""
+    code = (
+        "import sys\n"
+        "from benchmarks.engine import worker\n"
+        "class Conn:\n"
+        "    def send(self, message):\n"
+        "        print(message[0], {'torch', 'torchspreg'} <= sys.modules.keys())\n"
+        "    def recv(self):\n"
+        "        raise EOFError\n"
+        "worker._serve(Conn(), None)\n"
+    )
+    root = str(engine.Path(engine.__file__).parents[2])
+    env = {**os.environ, "PYTHONPATH": root}
+    done = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True, env=env
+    )
+    assert done.stdout.split() == ["ready", "True"], done.stderr
 
 
 def test_a_process_that_dies_at_once_is_noticed():
@@ -677,6 +868,7 @@ def test_a_script_without_a_main_guard_is_told_so(tmp_path):
     )
     assert done.returncode
     assert "the fit process did not start" in done.stderr
+    assert "a script that calls run() needs" in done.stderr
     assert not (tmp_path / "s" / "fits.jsonl").read_text()
     assert load(tmp_path / "s").empty
 
@@ -741,6 +933,35 @@ def test_a_worker_keeps_its_highest_memory(monkeypatch):
     assert w.stopped[0] == "memory cap"
 
 
+def test_a_worker_keeps_the_most_swap_of_each_fit(monkeypatch):
+    w = Worker.__new__(Worker)
+    w.stopped = w.current = None
+    w.process = SimpleNamespace(pid=0, kill=lambda: None)
+    monkeypatch.setattr(worker, "memory_gib", lambda _: 1.0)
+    w._begin("fitting")
+    for now in (1.0, 3.0, None, 2.0):
+        monkeypatch.setattr(worker, "swap_gib", lambda now=now: now)
+        w.check(None, None)
+    assert w.swap_peak_gib == 3.0
+    w._begin("fitting")  # the next one starts its own
+    w.check(None, None)
+    assert w.swap_peak_gib == 2.0
+
+
+@needs_memory
+def test_swap_is_read_as_the_system_shows_it():
+    now = system.swap_gib()
+    assert now is not None
+    assert now >= 0
+    if sys.platform == "darwin":
+        shown = subprocess.run(
+            ["sysctl", "-n", "vm.swapusage"], capture_output=True, text=True, check=True
+        ).stdout
+        used = float(shown.split("used = ")[1].split("M")[0]) / 1024
+        assert now == pytest.approx(used, abs=0.5)
+    assert system.free_memory()["swap_used_gib"] == pytest.approx(now, abs=0.5)
+
+
 @needs_memory
 def test_without_a_cap_the_machine_sets_one(tmp_path):
     path = run(design(reps=1), tmp_path / "s", progress=quiet)
@@ -778,6 +999,122 @@ def test_command_line(tmp_path, capsys):
     assert next(out.glob("design-*.toml")).read_bytes() == file.read_bytes()
     with pytest.raises(SystemExit, match="error: replications must be"):
         main([*args, "--set", "replications=0"])
+
+
+def test_a_design_is_read_once(tmp_path, monkeypatch, capsys):
+    """It can come from a pipe, which is empty the second time."""
+    file, path = tmp_path / "d.toml", tmp_path / "s"
+    file.write_text(
+        'name = "cli"\nmode = "inference"\n[per_n]\nreplications = 1\n'
+        '[[data]]\nn = 1000\nk = 2\nrho = 0.5\n[[config]]\nestimator = "GM_Lag"\n'
+    )
+    real, seen = designs._read, []
+    monkeypatch.setattr(designs, "_read", lambda s: seen.append(s) or real(s))
+    main(["run", str(file), "--out", str(path)])
+    assert "complete: 1 ok" in capsys.readouterr().out
+    assert len(seen) == 1
+    # a loaded design runs as it is
+    run(load_design(file, replications=2), path, progress=quiet)
+    assert len(lines(path / "fits.jsonl")) == 2
+    with pytest.raises(DesignError, match="takes no overrides"):
+        run(load_design(file), path, replications=2)
+
+
+def test_a_design_from_python_is_kept_as_it_was_read(tmp_path):
+    """Also with keys and ranges of NumPy: the copy is the same design."""
+    d = design([{"estimator": "GM_Lag"}], reps=1)
+    d["data"][0]["beta"] = "a"
+    d["beta"] = {"a": {k: range(k + 1) for k in np.array([2, 8])}}
+    path = run(d, tmp_path / "s", progress=quiet)
+    (copy,) = path.glob("design-*.json")
+    assert load_design(json.loads(copy.read_text())).hash == load_design(d).hash
+
+
+# -- sets of true coefficients ------------------------------------------------
+USUAL, SMALL = [1.0, 2.0, -1.0], [1.0, 0.5, -0.25]
+
+
+def with_sets(names=("usual", "small"), small=SMALL, **more):
+    d = design([{"estimator": ["GM_Lag", "ML_Lag"], "method": "mc"}], **more)
+    d["data"][0]["beta"] = list(names)
+    return {**d, "beta": {"usual": {"2": USUAL}, "small": {"2": small}}}
+
+
+def test_records_name_the_true_coefficients(tmp_path):
+    path = run(design(reps=1), tmp_path / "s", progress=quiet)
+    (usual,) = lines(path / "fits.jsonl")
+    assert (usual["beta_set"], usual["beta_true"]) == (None, USUAL)
+    # a store can hold data with and without a set
+    run(with_sets(reps=1, reference_first=1), path, progress=quiet)
+    table = load(path)
+    for name, beta in (("usual", USUAL), ("small", SMALL)):
+        rows = table[table["beta_set"] == name]
+        assert set(map(tuple, rows["beta_true"])) == {tuple(beta)}
+        assert rows["var_xb"].nunique() == rows["data_hash"].nunique() == 1
+        ml = rows[rows["label"].str.startswith("ML_Lag mc")].iloc[0]
+        # the reference of its own set
+        refs = table[table["id"] == ml["reference"]]
+        assert set(refs["beta_set"]) == {name}
+        found = coefficients(rows[rows["estimator"] == "GM_Lag"])
+        assert found["true"].tolist()[:3] == beta
+        assert set(found["beta_set"]) == {name}
+    same = table[(table["beta_set"] == "usual") & (table["outcome"] == "ok")].iloc[0]
+    assert (same["data_hash"], same["var_xb"]) == (usual["data_hash"], usual["var_xb"])
+    assert "small" in summary(path)
+
+
+def test_a_set_cannot_change_within_a_store(tmp_path):
+    path = run(with_sets(reps=1), tmp_path / "s", progress=quiet)
+    changed = with_sets(small=[1.0, 0.5, -0.5], reps=1)
+    for allow in (False, True):
+        with pytest.raises(StoreError, match=r"\[beta.small\] has other values"):
+            run(changed, path, progress=quiet, allow_mixed=allow)
+    with pytest.raises(StoreError, match="other values"):
+        status(load_design(changed), path)
+    other = run(changed, tmp_path / "other", progress=quiet)
+    with pytest.raises(StoreError, match="read the directories one by one"):
+        load(path, other)
+    assert "2 of 2" in status(load_design(with_sets(("small",), reps=1)), path)
+
+
+def test_the_beta_file_is_kept_with_the_records(tmp_path):
+    (tmp_path / "b.toml").write_text("[beta.a]\n2 = [1, 2, -1]\n")
+    file = tmp_path / "d.toml"
+    file.write_text(
+        'name = "t"\nmode = "inference"\nbeta_file = "b.toml"\n'
+        "[per_n]\nreplications = 1\n[[data]]\nn = 1000\nk = 2\nrho = 0.5\n"
+        'beta = "a"\n[[config]]\nestimator = "GM_Lag"\n'
+    )
+    path = run(file, tmp_path / "s", progress=quiet)
+    (kept,) = path.glob("beta-*.toml")
+    assert kept.read_bytes() == (tmp_path / "b.toml").read_bytes()
+    (copy,) = path.glob("design-*.toml")
+    assert copy.stem.removeprefix("design-") == kept.stem.removeprefix("beta-")
+
+
+def test_records_of_v030_are_read(tmp_path):
+    """They lack the fields that came later."""
+    path = run(design(reps=2, reference_first=1), tmp_path / "s", progress=quiet)
+    now = load(path)
+    rows = lines(path / "fits.jsonl")
+    later = ("beta_set", "var_xb", "disk_free_gib", "swap_peak_gib")
+    for row in rows:
+        for name in ("beta_true", *later):
+            row.pop(name, None)
+    (path / "fits.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    old = load(path)
+    assert set(later) <= set(old)
+    assert old["beta_true"].tolist() == now["beta_true"].tolist()
+    assert old["delta_spatial"].dropna().tolist() == (
+        now["delta_spatial"].dropna().tolist()
+    )
+    assert len(coefficients(old)) == len(coefficients(now))
+    assert len(accuracy(old.drop(columns="beta_set"))) == len(accuracy(now))
+    assert summary(path)
+    assert "3 of 3" in status(load_design(design(reps=2, reference_first=1)), path)
+    before = (path / "fits.jsonl").read_text()
+    run(design(reps=2, reference_first=1), path, progress=quiet)
+    assert (path / "fits.jsonl").read_text() == before
 
 
 def test_default_store_is_a_plain_directory():

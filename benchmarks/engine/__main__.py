@@ -14,6 +14,7 @@ recorded of a design. ``summary`` prints the results in one or more directories.
 from __future__ import annotations
 
 import argparse
+import signal
 import sys
 import tomllib
 
@@ -32,6 +33,18 @@ def _override(text: str) -> tuple[str, object]:
         return name.strip(), tomllib.loads(f"v = {value}")["v"]
     except tomllib.TOMLDecodeError:
         return name.strip(), value.strip()  # a bare word
+
+
+def _stop_as_ctrl_c_does() -> None:
+    """Let ``kill`` and a closed terminal end a run as Ctrl-C does.
+
+    So the fit is stopped and its data are removed. A signal that is ignored
+    stays ignored (``nohup``).
+    """
+    for name in ("SIGTERM", "SIGHUP"):
+        number = getattr(signal, name, None)  # Windows has no SIGHUP
+        if number is not None and signal.getsignal(number) == signal.SIG_DFL:
+            signal.signal(number, signal.default_int_handler)
 
 
 def main(argv=None) -> None:
@@ -67,7 +80,7 @@ def main(argv=None) -> None:
             action="append",
             default=[],
             metavar="NAME=VALUE",
-            help="override a setting, as in the file: replications=5, lu=1000000",
+            help="override a setting, for every n: replications=5, lu=1000000",
         )
     args = ap.parse_args(argv)
     if args.command == "summary":
@@ -80,19 +93,21 @@ def main(argv=None) -> None:
     if args.n:
         overrides["n"] = args.n
     try:
+        # read once, as it can come from a pipe; and for run too, whose own
+        # arguments must not pass for settings of the design
+        design = load_design(args.design, **overrides)
         if args.command == "plan":
-            print(format_plan(load_design(args.design, **overrides), args.points))
+            print(format_plan(design, args.points))
             return
         if args.command == "status":
-            print(status(load_design(args.design, **overrides), args.out))
+            print(status(design, args.out))
             return
         run(
-            args.design,
+            design,
             args.out,
             retry_failed=args.retry_failed,
             allow_mixed=args.allow_mixed,
             auto=args.auto,
-            **overrides,
         )
     except (CheckFailed, DesignError, StartError, StoreError) as e:
         sys.exit(f"error: {e}")
@@ -103,4 +118,5 @@ def main(argv=None) -> None:
 
 
 if __name__ == "__main__":
+    _stop_as_ctrl_c_does()
     main()
