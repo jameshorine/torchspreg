@@ -55,7 +55,7 @@ FROM_RUN = (
 SOMETIMES = (
     *("beta", "se_beta", "spatial", "se_spatial", "logll", "message", "stage"),
     *("beta_set", "var_xb", "stopped_by", "disk_free_gib"),
-    *("fit_s", "cold_s", "samples_s", "peak_gib", "cuda_peak_gib"),
+    *("weights_s", "fit_s", "cold_s", "samples_s", "peak_gib", "cuda_peak_gib"),
     *("memory_gib", "fit_seconds", "warmup", "fits"),
 )
 SCENARIO = ("model", "n", "k", "rho", "w", "mask", "x", "beta_set")
@@ -367,7 +367,8 @@ def load(*paths):
         return table
     table["r"] = table["r"].astype("Int64")  # missing if the point cannot run
     numbers = ("spatial", "se_spatial", "spatial_low", "spatial_high")
-    for name in (*numbers, "delta_spatial", "fit_s", "cold_s", "peak_gib"):
+    times = ("weights_s", "fit_s", "cold_s")
+    for name in (*numbers, "delta_spatial", *times, "peak_gib"):
         table[name] = table[name].astype(float)  # None -> NaN
     return table
 

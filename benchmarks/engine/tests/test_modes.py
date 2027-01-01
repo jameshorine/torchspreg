@@ -224,8 +224,14 @@ def test_spreg_is_timed_without_its_weights(tmp_path):
     gm = [{"estimator": "GM_Lag", "library": ["spreg", "torchspreg"]}]
     path = run(timing(gm, spreg_fits=1), tmp_path / "s", progress=quiet)
     table = load(path).set_index("library")
-    assert table.loc["spreg", "setup_samples_s"] == pytest.approx([0], abs=1e-3)
-    assert table.loc["torchspreg", "setup_samples_s"][0] > 0
+    spreg, ours = table.loc["spreg"], table.loc["torchspreg"]
+    assert spreg["setup_samples_s"] == pytest.approx([0], abs=1e-3)
+    assert ours["setup_samples_s"][0] > 0
+    # built once, before the clock of the samples, and timed on its own
+    assert spreg["weights_s"] > 1e-3
+    assert spreg["samples_s"] == pytest.approx(spreg["fit_samples_s"], abs=1e-3)
+    assert spreg["cold_setup_s"] == pytest.approx(0, abs=1e-3)
+    assert pd.isna(ours["weights_s"])  # in its samples
     samples = table["samples_s"].map(len).to_dict()
     assert samples == {"spreg": 1, "torchspreg": 2}
     assert table.loc["torchspreg", "check"] == "ok"
