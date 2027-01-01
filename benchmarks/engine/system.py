@@ -78,6 +78,46 @@ def peak_gib() -> float | None:
     return None
 
 
+@lru_cache(maxsize=1)
+def _libc():
+    return ctypes.CDLL(None)
+
+
+class _SwapUsage(ctypes.Structure):
+    """``struct xsw_usage`` from macOS <sys/sysctl.h>."""
+
+    _fields_ = [
+        ("total", ctypes.c_uint64),
+        ("available", ctypes.c_uint64),
+        ("used", ctypes.c_uint64),
+        ("page_size", ctypes.c_uint32),
+        ("encrypted", ctypes.c_int32),
+    ]
+
+
+def _meminfo() -> dict[str, int]:
+    """Linux: ``/proc/meminfo`` in kB; empty if it cannot be read."""
+    try:
+        text = Path("/proc/meminfo").read_text()
+    except OSError:
+        return {}
+    return {m[1]: int(m[2]) for m in re.finditer(r"(\w+):\s+(\d+) kB", text)}
+
+
+def swap_gib() -> float | None:
+    """Swap in use on the machine; microseconds, so a timed fit can be followed."""
+    if sys.platform == "darwin":
+        usage, size = _SwapUsage(), ctypes.c_size_t(ctypes.sizeof(_SwapUsage))
+        into = ctypes.byref(usage), ctypes.byref(size)
+        if _libc().sysctlbyname(b"vm.swapusage", *into, None, 0) == 0:
+            return usage.used / GIB
+    elif sys.platform.startswith("linux"):
+        kb = _meminfo()
+        if "SwapTotal" in kb:
+            return (kb["SwapTotal"] - kb["SwapFree"]) / 2**20
+    return None
+
+
 def _run(*args) -> str | None:
     try:
         return subprocess.run(
@@ -89,7 +129,7 @@ def _run(*args) -> str | None:
 
 def free_memory() -> dict:
     """Memory available to new processes and swap in use, in GiB."""
-    out = {"available_gib": None, "swap_used_gib": None}
+    out = {"available_gib": None, "swap_used_gib": swap_gib()}
     if sys.platform == "darwin":
         text = _run("vm_stat") or ""
         page = re.search(r"page size of (\d+)", text)
@@ -100,20 +140,10 @@ def free_memory() -> dict:
         ]
         if page and pages:
             out["available_gib"] = sum(pages) * int(page[1]) / GIB
-        text = _run("sysctl", "-n", "vm.swapusage") or ""
-        swap = re.search(r"used = ([\d.]+)M", text)
-        if swap:
-            out["swap_used_gib"] = float(swap[1]) / 1024
     elif sys.platform.startswith("linux"):
-        try:
-            text = Path("/proc/meminfo").read_text()
-        except OSError:
-            return out
-        kb = {m[1]: int(m[2]) for m in re.finditer(r"(\w+):\s+(\d+) kB", text)}
+        kb = _meminfo()
         if "MemAvailable" in kb:
             out["available_gib"] = kb["MemAvailable"] / 2**20
-        if "SwapTotal" in kb:
-            out["swap_used_gib"] = (kb["SwapTotal"] - kb["SwapFree"]) / 2**20
     return out
 
 
@@ -189,15 +219,14 @@ def code_fingerprint() -> str:
     """
     import torchspreg
 
-    package = Path(torchspreg.__file__).parent
     engine = Path(__file__).parent
-    files = [*package.rglob("*.py"), *engine.rglob("*.py")]
-    files.append(engine.parent / "_common.py")
-    h = hashlib.sha256()
-    for path in sorted(files, key=lambda p: p.as_posix()):
-        if "tests" not in path.parts:
-            h.update(path.name.encode())
-            h.update(path.read_bytes())
+    h = hashlib.sha256((engine.parent / "_common.py").read_bytes())
+    for root in (Path(torchspreg.__file__).parent, engine):
+        # names below the root: wherever it is, the same code is the same
+        names = (p.relative_to(root).as_posix() for p in root.rglob("*.py"))
+        for name in sorted(n for n in names if "tests" not in n.split("/")):
+            h.update(name.encode())
+            h.update((root / name).read_bytes())
     return h.hexdigest()[:16]
 
 

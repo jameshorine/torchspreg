@@ -12,6 +12,7 @@ import multiprocessing as mp
 import os
 import signal
 import sys
+import threading
 import traceback
 from collections import OrderedDict
 from contextlib import suppress
@@ -29,11 +30,13 @@ from .data import (
     save_dataset,
 )
 from .design import Config
-from .system import GIB, memory_gib, peak_gib, reset_peak
+from .system import GIB, memory_gib, peak_gib, reset_peak, swap_gib
 
 SIMULATING = "simulating data"
 LOADING = "loading data"
 OUT_OF_MEMORY = "out of memory"
+ENDING = 60  # seconds: one that holds much more than the machine's RAM ends slowly
+STARTS = 3  # times to start a process that dies before it is ready
 
 
 @dataclass(frozen=True)
@@ -116,8 +119,27 @@ def _cuda_now(device: str) -> float | None:
     return torch.cuda.memory_allocated() / GIB
 
 
+def _end_with(parent) -> None:
+    """End this process when its parent is gone, also in the middle of a fit.
+
+    Otherwise the fit of a run that was killed goes on, and nothing caps it.
+    """
+    parent.join()
+    os._exit(1)
+
+
 def _serve(conn, fit) -> None:
-    signal.signal(signal.SIGINT, signal.SIG_IGN)  # Ctrl-C: the parent decides
+    # Ctrl-C and a closed terminal reach this process too: the parent decides
+    for name in ("SIGINT", "SIGHUP"):
+        if hasattr(signal, name):  # Windows has no SIGHUP
+            signal.signal(getattr(signal, name), signal.SIG_IGN)
+    if parent := mp.parent_process():
+        threading.Thread(target=_end_with, args=(parent,), daemon=True).start()
+    # seconds, so before the clock of the first dataset starts
+    import torch  # noqa: F401
+
+    import torchspreg  # noqa: F401
+
     conn.send(("ready", None))
     geometry = _Geometries()
     while True:
@@ -137,6 +159,7 @@ def _work(conn, job: Job, geometry, fit) -> None:
         conn.send(("stage", name))
 
     gc.collect()  # the last dataset, before simulating the next
+    writing = False
     try:
         if job.path is not None and job.path.exists():
             stage(LOADING)
@@ -145,11 +168,22 @@ def _work(conn, job: Job, geometry, fit) -> None:
             shared = geometry(job.scenario, job.base)
             data = make_dataset(job.scenario, job.base, job.r, shared)
             if job.path is not None:
+                writing = True
                 save_dataset(data, job.path)
     except Exception as e:  # noqa: BLE001 - every failure is a result
-        conn.send(("no data", failure(e)))
+        out = failure(e)
+        if writing and isinstance(e, OSError):  # a full disk; no fit has failed
+            out = {
+                "outcome": "cannot run",
+                "message": f"the data could not be written: {out['message']}",
+            }
+        conn.send(("no data", out))
         return
-    facts = {"data_hash": data.hash, "torch_threads": torch.get_num_threads()}
+    facts = {
+        "data_hash": data.hash,
+        "var_xb": data.var_xb,
+        "torch_threads": torch.get_num_threads(),
+    }
     conn.send(("data", facts | data.geometry.record))
     seeds = probe_seeds(job.scenario, job.base, job.r)
     for i, config in enumerate(job.configs):
@@ -174,27 +208,39 @@ class StartError(RuntimeError):
 class Worker:
     """A worker process and what it is doing."""
 
+    any_ready = False  # whether a process of this program has been ready
+
     def __init__(self, fit):
+        self.n_started = 0  # fits started in this process
+        self.stopped = None  # (outcome, message) when a cap stopped it
+        self.current = None  # position of the running fit in the job
+        # others were ready: this one was killed, or short of memory, by chance
+        if any(self._launch(fit) for _ in range(STARTS if Worker.any_ready else 1)):
+            Worker.any_ready = True
+            return
+        code = self.process.exitcode
+        why = f"the fit process did not start (exit code {code})"
+        if code == 1 and not Worker.any_ready:
+            why += '; a script that calls run() needs `if __name__ == "__main__":`'
+        raise StartError(why)
+
+    def _launch(self, fit) -> bool:
+        """Start the process; False if it ends before it is ready."""
         ctx = mp.get_context("spawn")
         self.conn, theirs = ctx.Pipe()
         self.process = ctx.Process(target=_serve, args=(theirs, fit), daemon=True)
         self.process.start()
         theirs.close()  # so that its death ends our reads
-        self.n_started = 0  # fits started in this process
-        self.stopped = None  # (outcome, message) when a cap stopped it
-        self.current = None  # position of the running fit in the job
         self._begin(SIMULATING)
         try:
-            started = self._starts()
+            ready = self._starts()
         except BaseException:  # Ctrl-C
             self.close()
             raise
-        if not started:
-            self.process.join(10)
-            raise StartError(
-                f"the fit process did not start (exit code {self.process.exitcode}); "
-                'a script that calls run() needs `if __name__ == "__main__":`'
-            )
+        if not ready:
+            self.process.join(10)  # its own exit code, not that of close()
+            self.close()
+        return ready
 
     def _starts(self) -> bool:
         """Wait until the process is ready, or has ended.
@@ -209,11 +255,12 @@ class Worker:
 
     def _begin(self, stage: str) -> None:
         self.stage, self.since = stage, monotonic()
-        self.last_gib = self.peak_gib = None
+        self.last_gib = self.peak_gib = self.swap_peak_gib = None
 
     def send(self, job: Job) -> None:
         self.current = None
-        self._begin(SIMULATING)
+        written = job.path is not None and job.path.exists()
+        self._begin(LOADING if written else SIMULATING)
         with suppress(OSError):  # already dead: the next read says so
             self.conn.send(job)
 
@@ -242,24 +289,38 @@ class Worker:
     def elapsed(self) -> float:
         return monotonic() - self.since
 
-    def check(self, memory_cap: float | None, time_cap: float | None) -> None:
-        """Read the process's memory; stop it if it is over a cap."""
+    def check(
+        self,
+        memory_cap: float | None,
+        time_cap: float | None,
+        data_seconds: float | None = None,
+    ) -> None:
+        """Read the process's memory and the swap; stop it if it is over a cap.
+
+        ``time_cap`` is on a fit, and ``data_seconds`` on simulating or loading
+        the data before the first one.
+        """
         if self.stopped:
             return
         now = memory_gib(self.process.pid)
         if now is not None:
             self.last_gib = now
             self.peak_gib = max(now, self.peak_gib or 0.0)
+        swap = swap_gib()
+        if swap is not None:
+            self.swap_peak_gib = max(swap, self.swap_peak_gib or 0.0)
+        if self.current is None:
+            time_cap = data_seconds if data_seconds and not self.n_started else None
         if memory_cap and now is not None and now > memory_cap:
             self.stopped = ("memory cap", f"held {now:.2f} GiB; cap {memory_cap:g} GiB")
-        elif time_cap and self.current is not None and self.elapsed > time_cap:
+        elif time_cap and self.elapsed > time_cap:
             self.stopped = ("time cap", f"over {time_cap:g} s")
         if self.stopped:
             self.process.kill()
 
     def death(self) -> dict:
         """Why the process died, as the outcome of what it was doing."""
-        self.process.join(10)
+        self.process.join(ENDING)
         code = self.process.exitcode
         if self.stopped:
             outcome, message = self.stopped
@@ -279,7 +340,7 @@ class Worker:
 
     def close(self) -> None:
         self.process.kill()
-        self.process.join(10)
+        self.process.join(ENDING)
         self.conn.close()
 
 

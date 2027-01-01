@@ -17,8 +17,10 @@ data         base seed, scenario, replication                every configuration
 probes       base seed, scenario, replication                every configuration
 ===========  ==============================================  ==================
 
-So replication r of a scenario is the same dataset whatever the number of
-replications, and whatever else the design contains.
+The scenario in these keys has no set of true coefficients, so two sets share
+their regressors, errors and probes. Replication r of a scenario is the same
+dataset whatever the number of replications, and whatever else the design
+contains.
 """
 
 from __future__ import annotations
@@ -26,7 +28,8 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-from dataclasses import asdict, dataclass
+import shutil
+from dataclasses import asdict, dataclass, replace
 from functools import lru_cache
 from pathlib import Path
 
@@ -59,6 +62,8 @@ class Scenario:
     """One data-generating setting; ``n`` is nominal (see :func:`raster_side`).
 
     ``rho`` is the spatial parameter of the model: rho (lag) or lambda (error).
+    ``beta_set`` names a set of true coefficients and ``beta_true`` is its vector
+    for this k, the constant first. Without them they are ``beta_for(k)``.
     """
 
     model: str
@@ -68,6 +73,8 @@ class Scenario:
     w: str = "rook"
     mask: str = "holes"
     x: str = "smooth"
+    beta_set: str | None = None
+    beta_true: tuple[float, ...] | None = None
 
     def __post_init__(self):
         for name, allowed in (
@@ -94,11 +101,42 @@ class Scenario:
                 f"rho must be within +/-{KNN_RHO_MAX} for kNN weights, not "
                 f"{self.rho}: y could not be simulated accurately"
             )
+        if (self.beta_set is None) != (self.beta_true is None):
+            raise ValueError("beta_set and beta_true belong together")
+        if self.beta_true is not None:
+            values = tuple(float(v) + 0.0 for v in self.beta_true)
+            if len(values) != self.k + 1 or not all(map(math.isfinite, values)):
+                raise ValueError(f"beta_true must be {self.k + 1} finite numbers")
+            object.__setattr__(self, "beta_true", values)
+
+    @property
+    def settings(self) -> dict:
+        """What names the scenario: a set of coefficients by its name only."""
+        out = asdict(self)
+        del out["beta_true"]
+        if self.beta_set is None:  # as before there were sets: stored IDs stay
+            del out["beta_set"]
+        return out
 
     @property
     def key(self) -> str:
-        """Canonical text of the settings; names the scenario and seeds its data."""
-        return json.dumps(asdict(self), sort_keys=True, separators=(",", ":"))
+        """Canonical text of the settings; names the scenario."""
+        return json.dumps(self.settings, sort_keys=True, separators=(",", ":"))
+
+    @property
+    def seed_key(self) -> str:
+        """The key that seeds the data: the same under every set."""
+        return replace(self, beta_set=None, beta_true=None).key
+
+    @property
+    def beta(self) -> np.ndarray:
+        """True coefficients, the constant first."""
+        return beta_for(self.k) if self.beta_true is None else np.array(self.beta_true)
+
+    @property
+    def record(self) -> dict:
+        """What a fit's record says about the scenario."""
+        return {**asdict(self), "beta_true": self.beta.tolist()}
 
 
 # ---------------------------------------------------------------------------
@@ -116,7 +154,7 @@ def _stream(base: int, *key: int) -> np.random.SeedSequence:
 
 def data_rng(scenario: Scenario, base: int, r: int) -> np.random.Generator:
     """Generator of replication ``r``'s regressors and errors."""
-    return np.random.default_rng(_stream(base, _DATA, *_words(scenario.key), r))
+    return np.random.default_rng(_stream(base, _DATA, *_words(scenario.seed_key), r))
 
 
 def probe_seeds(scenario: Scenario, base: int, r: int) -> dict[str, int]:
@@ -127,7 +165,7 @@ def probe_seeds(scenario: Scenario, base: int, r: int) -> dict[str, int]:
     weights are fixed, so one seed for all replications would repeat the same
     approximation error in each of them.
     """
-    state = _stream(base, _PROBES, *_words(scenario.key), r).generate_state(2)
+    state = _stream(base, _PROBES, *_words(scenario.seed_key), r).generate_state(2)
     # 31 bits: a valid seed for every torch and numpy generator
     return {"logdet": int(state[0] >> 1), "trace": int(state[1] >> 1)}
 
@@ -261,11 +299,12 @@ class Dataset:
     y: np.ndarray  # (n, 1)
     X: np.ndarray  # (n, k + 1)
     hash: str
+    var_xb: float  # variance of X beta over the cells
 
     @property
     def beta(self) -> np.ndarray:
         """True coefficients, the constant first."""
-        return beta_for(self.scenario.k)
+        return self.scenario.beta
 
 
 def _hash(geometry: Geometry, y: np.ndarray, X: np.ndarray) -> str:
@@ -310,13 +349,14 @@ def simulate(
             # numpy's mean and std are single-threaded: the same bits on any count
             a = resolvent(op, SMOOTH_A, x[:, j : j + X_BLOCK]).numpy()
             x[:, j : j + X_BLOCK] = torch.from_numpy((a - a.mean(0)) / a.std(0))
-    xb = dgp.make_xb(x, beta_for(k))
+    xb = dgp.make_xb(x, scenario.beta)
+    var_xb = float(np.var(xb.numpy()))
     if scenario.model == "lag":
         y = dgp.dgp_lag(e, xb, op, rho=scenario.rho, imethod="auto")
     else:
         y = dgp.dgp_sperror(e, xb, op, lam=scenario.rho, imethod="auto")
     y, X = y.numpy(), np.column_stack([np.ones(op.n), x.numpy()])
-    return Dataset(scenario, geometry, y, X, _hash(geometry, y, X))
+    return Dataset(scenario, geometry, y, X, _hash(geometry, y, X), var_xb)
 
 
 def make_dataset(
@@ -333,10 +373,27 @@ def make_dataset(
     return simulate(scenario, geometry, data_rng(scenario, base, r))
 
 
+def _part(path: Path) -> Path:
+    """Where a dataset is while it is being written."""
+    return path.with_name(path.name + ".part")
+
+
+def remove_dataset(path: Path) -> None:
+    """Remove a dataset, or what a process that was stopped wrote of it."""
+    for written in (path, _part(path)):
+        shutil.rmtree(written, ignore_errors=True)
+
+
+def dataset_bytes(s: Scenario) -> int:
+    """What :func:`save_dataset` writes: X, y, the mask and the kNN weights."""
+    links = 12 * KNN_K + 4 if s.w == "knn" else 0  # a value and an index each
+    return raster_side(s.n, s.mask) ** 2 + s.n * (8 * (s.k + 2) + links)
+
+
 def save_dataset(data: Dataset, path: Path) -> None:
     """Write a dataset for other processes to read; complete once named."""
     g = data.geometry
-    part = path.with_name(path.name + ".part")
+    part = _part(path)
     part.mkdir(parents=True)
     arrays = {"y": data.y, "X": data.X, "mask": g.mask}
     if g.w == "knn":
@@ -345,6 +402,7 @@ def save_dataset(data: Dataset, path: Path) -> None:
     for name, a in arrays.items():
         np.save(part / f"{name}.npy", a)
     (part / "hash").write_text(data.hash)
+    (part / "var_xb").write_text(repr(data.var_xb))
     part.rename(path)
 
 
@@ -364,4 +422,5 @@ def load_dataset(path: Path, scenario: Scenario, base: int) -> Dataset:
         op = RasterWeights(mask, contiguity=scenario.w)
     g = Geometry(scenario.n, scenario.w, scenario.mask, base, mask, op)
     digest = (path / "hash").read_text()
-    return Dataset(scenario, g, read("y"), read("X"), digest)
+    var_xb = float((path / "var_xb").read_text())
+    return Dataset(scenario, g, read("y"), read("X"), digest, var_xb)

@@ -4,7 +4,9 @@
 ``runs.jsonl``      two lines per run: the system and settings when it
                     starts, the outcome counts when it ends
 ``fits.jsonl``      one line per fit, written as soon as the fit ends
-``design-*.toml``   each design that was run, named by its hash
+``design-*.toml``   each design that was run, named by its hash; ``.json`` if
+                    it was given as a dict
+``beta-*.toml``     its ``beta_file``, if it has one, named by the same hash
 ==================  =====================================================
 
 :func:`load` reads one or more of them into a table with one row per fit.
@@ -53,14 +55,28 @@ FROM_RUN = (
 # what only some outcomes record; load() always has these columns
 SOMETIMES = (
     *("beta", "se_beta", "spatial", "se_spatial", "logll", "message", "stage"),
-    *("fit_s", "cold_s", "samples_s", "peak_gib", "cuda_peak_gib"),
+    *("beta_set", "var_xb", "stopped_by", "disk_free_gib", "swap_peak_gib"),
+    *("weights_s", "fit_s", "cold_s", "samples_s", "peak_gib", "cuda_peak_gib"),
     *("memory_gib", "fit_seconds", "warmup", "fits"),
 )
-SCENARIO = ("model", "n", "k", "rho", "w", "mask", "x")
+SCENARIO = ("model", "n", "k", "rho", "w", "mask", "x", "beta_set")
 
 
 class StoreError(RuntimeError):
     """Records that this run must not be added to."""
+
+
+def note_beta(
+    known: dict, row: dict, where, advice="give the new set another name or directory"
+) -> None:
+    """Note a row's true coefficients; a set must mean the same ones everywhere."""
+    if not row.get("beta_set"):
+        return
+    name = row["beta_set"], row["k"]
+    if known.setdefault(name, list(row["beta_true"])) != list(row["beta_true"]):
+        raise StoreError(
+            f"[beta.{name[0]}] has other values for k = {name[1]} in {where}; {advice}"
+        )
 
 
 def _lines(path: Path) -> Iterator[dict]:
@@ -116,15 +132,21 @@ class Store:
             r for r in _lines(self.path / "runs.jsonl") if r["event"] == "start"
         ]
         self.outcomes = {}  # (point ID, replication) -> its last outcome
+        self.reasons = {}  # the same, if it was not run -> message and stopped_by
         self.hashes = {}  # dataset -> its hash
+        self.betas = {}  # (set of true coefficients, k) -> its vector
         for row in _lines(self.path / "fits.jsonl"):
             self._note(row)
         self._fits = (self.path / "fits.jsonl").open("a", encoding="utf-8")
 
     def _note(self, row: dict) -> None:
-        self.outcomes[row["id"], row["r"]] = row["outcome"]
+        key = row["id"], row["r"]
+        self.outcomes[key] = row["outcome"]
+        if row["outcome"] in ("not tried", "cannot run"):
+            self.reasons[key] = row.get("message"), row.get("stopped_by")
         if row.get("data_hash"):
             self.hashes[dataset_key(row)] = row["data_hash"]
+        note_beta(self.betas, row, self.path)
 
     def check_same(self, system: dict, mode: str) -> list[str]:
         """What differs between this run and the ones already recorded."""
@@ -148,10 +170,11 @@ class Store:
         return list(out)
 
     def done(self, retry_failed: bool) -> set[tuple[str, int]]:
+        """What a run leaves alone. What could not run (a full disk) is no result."""
         return {
             key
             for key, outcome in self.outcomes.items()
-            if outcome in FITTED or not retry_failed
+            if outcome in FITTED or not (retry_failed or outcome == "cannot run")
         }
 
     def add_run(self, record: dict) -> None:
@@ -172,7 +195,8 @@ def dataset_key(row: dict) -> tuple:
     """Names the dataset of a fit. In timing mode ``r`` counts processes, which
     all fit the first one."""
     r = row["r"] if row["mode"] == "inference" else 0
-    return (*(row[name] for name in SCENARIO), row["seed"], r)
+    # .get: records of v0.3.0 have no beta_set
+    return (*(row.get(name) for name in SCENARIO), row["seed"], r)
 
 
 # ---------------------------------------------------------------------------
@@ -271,7 +295,8 @@ def _check(row: dict, refs: dict, deltas: dict) -> str | None:
     """Whether a timed fit reproduces its reference; None without one.
 
     An exact method in float64 must be within 1e-6: the spatial parameter
-    absolute, the betas and the log-likelihood relative; else it ``failed``.
+    absolute, the log-likelihood relative, and a beta relative to the larger of
+    itself and its standard error, since it can be 0; else it ``failed``.
     Any other fit is ``flagged`` beyond 0.25 standard errors. So is a fit that
     is not finite, with or without a reference.
     """
@@ -290,12 +315,13 @@ def _check(row: dict, refs: dict, deltas: dict) -> str | None:
         return "ok" if deltas["delta_spatial"] <= APPROX_SE else "flagged"
     ref = refs[dataset_key(row), row["estimator"]]
 
-    def relative(name):
+    def relative(name, least=0.0):
         a, b = np.asarray(row[name], float), np.asarray(ref[name], float)
-        return np.max(np.abs(a - b) / np.maximum(np.abs(b), np.finfo(float).tiny))
+        size = np.maximum(np.abs(b), least)
+        return np.max(np.abs(a - b) / np.maximum(size, np.finfo(float).tiny))
 
     ok = abs(row["spatial"] - ref["spatial"]) <= EXACT_SPATIAL_ABS
-    ok &= relative("beta") <= EXACT_REL
+    ok &= relative("beta", ref["se_beta"]) <= EXACT_REL
     if row["logll"] is not None and ref["logll"] is not None:
         ok &= relative("logll") <= EXACT_REL
     return "ok" if ok else "failed"
@@ -311,18 +337,20 @@ def _interval(estimate, se) -> tuple:
 def load(*paths):
     """One row per fit of the given stores, as a pandas DataFrame.
 
-    Added to what was recorded: the true coefficients (``rho`` is the true
-    spatial parameter), 95% intervals ``estimate +/- 1.96 se``, and the
+    Added to what was recorded: 95% intervals ``estimate +/- 1.96 se`` and the
     distances ``delta_*`` to the reference fitted to the same dataset, in its
     standard errors. They are computed here, so references fitted later also
     serve earlier fits. Columns of coefficients hold lists, the constant
-    first; :func:`coefficients` gives them one row each.
+    first; :func:`coefficients` gives them one row each. The true values are
+    ``beta_true`` and ``rho``, the spatial parameter of either model.
     """
     import pandas as pd
 
-    out = []
+    out, betas = [], {}
     for path in paths:
         rows = _read_rows(path)
+        for row in rows:
+            note_beta(betas, row, path, "read the directories one by one")
         refs = _find_references(rows)
         for row in rows:
             low, high = _interval(row.get("beta"), row.get("se_beta"))
@@ -332,7 +360,8 @@ def load(*paths):
                 {
                     **dict.fromkeys(SOMETIMES),
                     **row,
-                    "beta_true": beta_for(row["k"]).tolist(),
+                    # records of v0.3.0 do not have them
+                    "beta_true": row.get("beta_true") or beta_for(row["k"]).tolist(),
                     "beta_low": low,
                     "beta_high": high,
                     "spatial_low": slow,
@@ -348,7 +377,8 @@ def load(*paths):
         return table
     table["r"] = table["r"].astype("Int64")  # missing if the point cannot run
     numbers = ("spatial", "se_spatial", "spatial_low", "spatial_high")
-    for name in (*numbers, "delta_spatial", "fit_s", "cold_s", "peak_gib"):
+    times = ("weights_s", "fit_s", "cold_s")
+    for name in (*numbers, "delta_spatial", *times, "peak_gib"):
         table[name] = table[name].astype(float)  # None -> NaN
     return table
 
@@ -371,7 +401,7 @@ def coefficients(table):
         base = {c: row[c] for c in keep}
         spatial = "rho" if ESTIMATORS[row["estimator"]] == "lag" else "lambda"
         names = ["constant", *(f"x{j}" for j in range(1, row["k"] + 1)), spatial]
-        deltas = row["delta_beta"]
+        deltas = row["delta_beta"]  # an array if the table was saved as Parquet
         columns = {
             "true": [*row["beta_true"], row["rho"]],
             "estimate": [*row["beta"], row["spatial"]],
@@ -379,7 +409,7 @@ def coefficients(table):
             "low": [*row["beta_low"], row["spatial_low"]],
             "high": [*row["beta_high"], row["spatial_high"]],
             "delta": [
-                *(deltas if isinstance(deltas, list) else [np.nan] * (row["k"] + 1)),
+                *(deltas if np.ndim(deltas) else [np.nan] * (row["k"] + 1)),
                 row["delta_spatial"],
             ],
         }
@@ -416,7 +446,7 @@ def accuracy(table):
         has_se = ok["se_spatial"].notna().any()  # GM_Error has none
         out.append(
             {
-                **{c: first[c] for c in (*POINT, *CONFIG, *SCENARIO, *SETTINGS)},
+                **{c: first.get(c) for c in (*POINT, *CONFIG, *SCENARIO, *SETTINGS)},
                 "fits": len(ok),
                 "failed": len(rows) - len(ok),
                 "bias": (ok["spatial"] - ok["rho"]).mean(),
@@ -433,16 +463,19 @@ def accuracy(table):
 def reach(table):
     """One row per machine, caps, configuration and data but n: how far it got.
 
-    ``largest_n`` is the largest n that was fitted; ``failed_n`` the first one
-    above it that failed, with its ``outcome``, ``stage`` and ``message``; if none
-    failed, the first that ``cannot run``. ``label`` is the configuration as the
-    design writes it. A stop at
-    the cap (``memory cap``) is not a failure of the hardware (``out of memory``).
-    ``peak_gib`` is that of the largest fit and ``failed_gib`` that of the failure.
+    ``largest_n`` is the largest n that was fitted, and ``finite`` is False if that
+    fit has an estimate or standard error that is not. ``failed_n`` is the first one
+    above it that failed, with its ``outcome``, ``stage`` and ``message``. If none
+    failed, it is the first that was ``not tried``, with the failure at a smaller
+    k in ``message``, or else the first that ``cannot run``. ``label`` is the
+    configuration as the design writes it. A stop at the cap (``memory cap``) is
+    not a failure of the hardware (``out of memory``). Without a cap ``cap_gib``
+    is missing. ``peak_gib`` is that of the largest fit and ``failed_gib`` that of
+    the failure.
     """
     import pandas as pd
 
-    data = [c for c in SCENARIO if c != "n"]
+    data = [c for c in SCENARIO if c != "n" and c in table]
     by = ["machine", "memory_gib", "fit_seconds", "label", *data, "seed"]
     out = []
     table = table[table["mode"] == "reach"]
@@ -453,11 +486,12 @@ def reach(table):
         ok = rows[rows["outcome"].isin(FITTED)].sort_values("n")
         best = ok.iloc[-1] if len(ok) else None
         largest = 0 if best is None else best["n"]
-        bad = rows[~rows["outcome"].isin([*FITTED, "not tried"])]
+        bad = rows[~rows["outcome"].isin(FITTED)]
         bad = bad[bad["n"] > largest].sort_values("n")
-        # a rule at a small n says nothing about what fits: failures come first
-        failures = bad[bad["outcome"] != "cannot run"]
-        bad = failures if len(failures) else bad
+        # failures come first, then what one at a smaller k left out: a rule at a
+        # small n says nothing about what fits
+        rank = bad["outcome"].map({"not tried": 1, "cannot run": 2}).fillna(0)
+        bad = bad[rank == rank.min()]
         bad = None if bad.empty else bad.iloc[0]
         first, named = rows.iloc[0], dict(zip(by, key, strict=True))
         named["cap_gib"] = named.pop("memory_gib")
@@ -471,6 +505,7 @@ def reach(table):
                 "ram_gib": first.get("ram_gib"),
                 "gpu": first.get("gpu"),
                 "largest_n": of(best, "n"),
+                "finite": None if best is None else best["outcome"] == "ok",
                 "fit_s": of(best, "fit_s"),
                 "peak_gib": of(best, "peak_gib"),
                 "cuda_peak_gib": of(best, "cuda_peak_gib"),
@@ -533,7 +568,7 @@ def timings(table):
         worst = [c for c in ("failed", "flagged", "ok") if c in checks]
         out.append(
             {
-                **{c: first[c] for c in (*POINT, *CONFIG, *SCENARIO, *SETTINGS)},
+                **{c: first.get(c) for c in (*POINT, *CONFIG, *SCENARIO, *SETTINGS)},
                 "warmup": first["warmup"],
                 "fits": first["fits"],
                 "processes": len(rows),

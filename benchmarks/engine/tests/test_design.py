@@ -7,6 +7,7 @@ import json
 import subprocess
 import sys
 from collections import Counter
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
@@ -19,6 +20,7 @@ from .. import design as dz
 from ..__main__ import main
 from ..data import WEIGHTS, build_geometry
 from ..design import DesignError, format_plan, load_design
+from ..store import SOMETIMES
 
 DESIGNS = Path(dz.__file__).parent / "designs"
 DATA = {"n": [1000, 10_000], "k": 2, "rho": 0.7}
@@ -272,6 +274,110 @@ def test_ord_runs_on_the_first_replications_only():
     assert {p.runs for p in few.points} == {5}
 
 
+SPREG = {"estimator": ["ML_Lag", "ML_Error"], "library": "spreg", "method": "lu"}
+
+
+def runs_of(design, role="measured"):
+    """``{(library or method, n): replications}`` of a design's points."""
+    return {
+        (p.config.method if p.config.library == "torchspreg" else "spreg", n): p.runs
+        for p in design.points
+        if p.role == role
+        for n in (p.scenario.n,)
+    }
+
+
+def test_first_limits_one_configuration():
+    config = [CHEB, SPREG | {"first": 20}]
+    d = load(config=config, data=DATA | {"w": ["rook", "queen"]}, replications=200)
+    runs = {("cheb", 1000): 200, ("cheb", 10_000): 200}
+    assert runs_of(d) == runs | {("spreg", 1000): 20, ("spreg", 10_000): 20}
+    # 20 fits per scenario: two models of the data, two W, two sizes
+    assert sum(p.n_fits for p in d.points if p.config.library == "spreg") == 8 * 20
+    assert d.n_datasets == 4 * 200 + 4 * 20  # only spreg fits error data
+    row = next(x for x in format_plan(d).splitlines() if x.startswith("spreg ML_Lag"))
+    assert row.split()[-2:] == ["40", "40"]  # two W
+    assert d.notes == ()  # it is not a setting that no fit uses
+
+
+@pytest.mark.parametrize(
+    ("first", "small", "large"),
+    [
+        (500, 100, 100),  # no more than the replications
+        ({"1000": 20, "10_000": 5}, 20, 5),
+        ({"1000": 20}, 20, 100),  # a size left out: all of them
+    ],
+)
+def test_first_takes_one_value_or_one_per_n(first, small, large):
+    d = load(config=SPREG | {"first": first})
+    assert runs_of(d) == {("spreg", 1000): small, ("spreg", 10_000): large}
+    only = load_design(make(config=SPREG | {"first": first}), n=1000)
+    assert runs_of(only) == {("spreg", 1000): small}
+
+
+def test_ord_first_is_the_default_first_of_ord():
+    exact = CHEB | {"method": ["lu", "ord"]}
+    d = load(config=[exact | {"first": 50}], ord_first=7)
+    assert set(runs_of(d).values()) == {50}
+    d = load(config=[exact | {"first": {"1000": 50}}], ord_first=7)
+    assert runs_of(d) == {
+        ("lu", 1000): 50,
+        ("ord", 1000): 50,
+        ("lu", 10_000): 100,
+        ("ord", 10_000): 7,
+    }
+
+
+def test_equal_points_take_the_larger_first():
+    """Whatever the order of the blocks, and with the reason of the one kept."""
+    exact = CHEB | {"method": "ord"}
+    for blocks, per_n, runs in (
+        ([exact | {"first": 3}, exact | {"first": 30}], {}, 30),
+        ([exact | {"first": 3}, exact], {}, 20),
+        ([exact | {"first": 3}, exact], {"ord_first": 0}, 3),
+        ([CHEB | {"first": 3}, CHEB], {}, 100),
+    ):
+        for config in (blocks, blocks[::-1]):
+            d = load(config=config, **per_n)
+            assert {(p.runs, p.reason) for p in d.points} == {(runs, None)}
+            assert len(d.points) == 2
+
+
+def test_references_follow_reference_first():
+    """A configuration that is also the reference runs on the larger of the two."""
+    blocks = [CHEB | {"first": 5}, CHEB | {"method": "lu", "first": 2}]
+    d = load(config=blocks, reference_first=10)
+    assert runs_of(d) == {("cheb", 1000): 5, ("cheb", 10_000): 5}
+    assert runs_of(d, "both") == {("lu", 1000): 10, ("lu", 10_000): 10}
+    # a reference over its limit asks for no replications
+    d = load(config=blocks, reference_first=10, limits={"reference": 1000})
+    assert runs_of(d, "both") == {("lu", 1000): 10, ("lu", 10_000): 2}
+
+
+@pytest.mark.parametrize(
+    ("first", "match"),
+    [
+        (0, r"\[\[config\]\] 1: first must be an integer >= 1, not 0"),
+        (1.5, "first must be an integer"),
+        (True, "first must be an integer"),
+        ([20, 50], "first must be an integer"),
+        ({"1000": 0}, "first must be an integer"),
+        ({"100_000": 5}, r"\[\[config\]\] 1: first: no data block has n = 100,000"),
+        ({"many": 5}, "'many' is not an n"),
+        ({"1000": 5, "1_000": 5}, "first gives n = 1,000 twice"),
+    ],
+)
+def test_a_bad_first_is_an_error(first, match):
+    with pytest.raises(DesignError, match=match):
+        load(config=CHEB | {"first": first})
+
+
+@pytest.mark.parametrize("mode", ["timing", "reach"])
+def test_first_belongs_to_inference_mode(mode):
+    with pytest.raises(DesignError, match="1: first belongs to inference mode"):
+        load(mode, config=CHEB | {"first": 2})
+
+
 def test_references_are_points_of_their_own():
     config = [
         CHEB | {"method": ["cheb", "mc"]},
@@ -405,6 +511,56 @@ def test_reach_needs_a_memory_cap():
         load_design(raw)
 
 
+def test_reach_can_go_without_a_memory_cap():
+    d = load("reach", limits={"memory_gib": "none", "fit_seconds": 60})
+    assert d.limits["memory_gib"] is None
+    assert dict(d.points[0].fixed) == {"mode": "reach", "seed": 0, "fit_seconds": 60.0}
+    capped = load("reach", limits={"memory_gib": 8, "fit_seconds": 60})
+    assert not ids(d) & ids(capped)
+    same = load_design(make("reach", limits={"fit_seconds": 60}), memory_gib="none")
+    assert ids(same) == ids(d)
+    assert same.overrides == {"memory_gib": "none"}
+    with pytest.raises(DesignError, match="'none' needs fit_seconds"):
+        load("reach", limits={"memory_gib": "none"})
+    for value in ("None", "no", False, 0):
+        with pytest.raises(DesignError, match="must be positive, or 'none', not"):
+            load("reach", limits={"memory_gib": value, "fit_seconds": 60})
+    with pytest.raises(DesignError, match="fit_seconds must be positive"):
+        load("reach", limits={"memory_gib": 8, "fit_seconds": "none"})
+    for mode in ("inference", "timing"):
+        with pytest.raises(DesignError, match="'none' is for reach mode"):
+            load(mode, limits={"memory_gib": "none", "fit_seconds": 60})
+
+
+def test_the_plan_of_reach_mode_is_in_the_order_of_the_run():
+    """Up in k, then in n, then one dataset after another."""
+    data = [
+        DATA | {"n": [10_000, 1000], "k": [8, 2], "w": ["rook", "queen"]},
+        DATA | {"k": 2, "w": "knn"},
+    ]
+    config = [
+        {"estimator": "ML_Lag", "method": "mc", "vm_traces": ["auto", "stochastic"]},
+        {"estimator": ["GM_Lag", "GM_Error"]},
+    ]
+    d = load("reach", data=data, config=config)
+    order = [(p.scenario.k, p.scenario.n) for p in d.in_order]
+    assert order == sorted(order)
+    assert sorted(ids(d)) == sorted(p.id for p in d.in_order)
+    # one dataset after another, never the same one again
+    datasets = [p.scenario for p in d.in_order]
+    changes = [a != b for a, b in pairwise(datasets)]
+    assert sum(changes) + 1 == len(set(datasets))
+    first = [(p.scenario.w, p.config.estimator) for p in d.in_order[:12]]
+    each = ("ML_Lag", "ML_Lag", "GM_Lag", "GM_Error")
+    assert first == [(w, e) for w in ("rook", "queen", "knn") for e in each]
+    lines = format_plan(d, points=True).splitlines()
+    shown = [x.split()[0] for x in lines if x.split() and x.split()[0] in ids(d)]
+    assert shown == [p.id for p in d.in_order]
+    # the other modes list their points as before
+    other = load(data=data, config=config)
+    assert other.in_order == other.points
+
+
 # -- IDs -------------------------------------------------------------------
 def ids(design):
     return {p.id for p in design.points}
@@ -448,12 +604,159 @@ def test_ids_are_pinned():
 PINNED = "5651d5007ebd3867"
 
 
+def test_ids_of_the_shipped_designs_are_those_of_v030():
+    for name, (count, pinned) in SHIPPED.items():
+        found = sorted(p.id for p in load_design(DESIGNS / f"{name}.toml").points)
+        text = json.dumps(found).encode()
+        assert (len(found), hashlib.sha256(text).hexdigest()[:16]) == (count, pinned)
+
+
+SHIPPED = {
+    "smoke": (84, "b1fe4c37441f4afa"),
+    "scaling": (94, "4ca5c0cbfd1fbabe"),
+    "reach": (120, "9180c0bbd83d73ae"),
+}
+
+
+# -- sets of true coefficients ---------------------------------------------
+SETS = {
+    "scaled": {"2": [1, 2, -1], "8": [1.0, *[1.0, -0.5] * 4]},
+    "small": {"2": [1, 0.5, -0.25]},
+}
+
+
+def with_sets(sets=SETS, mode="inference", **data):
+    return {**make(mode, data=DATA | {"n": 1000} | data), "beta": sets}
+
+
+def test_sets_are_crossed_like_any_other_list():
+    plain = load(data=DATA | {"n": 1000})
+    d = load_design(with_sets(beta=["scaled", "small"]))
+    assert [p.scenario.beta_set for p in d.points] == ["scaled", "small"]
+    assert [p.scenario.beta_true for p in d.points] == [(1, 2, -1), (1, 0.5, -0.25)]
+    assert d.n_fits == 2 * plain.n_fits
+    assert d.n_datasets == 2 * plain.n_datasets
+    assert len(ids(d) | ids(plain)) == 3
+    assert "beta=scaled" in format_plan(d, points=True)
+    both = load_design(with_sets(beta="scaled", k=[2, 8]))
+    assert [len(p.scenario.beta_true) for p in both.points] == [3, 9]
+
+
+def test_a_set_that_no_block_uses_is_noted():
+    assert load_design(with_sets(beta="scaled")).notes == (
+        "no data block uses [beta.small]",
+    )
+    unused = load_design(with_sets())
+    assert ids(unused) == ids(load(data=DATA | {"n": 1000}))
+
+
+def test_a_block_that_names_no_set_is_noted(tmp_path):
+    """A forgotten line would otherwise show only in the records."""
+    d = with_sets({"scaled": SETS["scaled"]}, beta="scaled")
+    assert not load_design(d).notes
+    d["data"].append(DATA | {"n": 1000, "k": 8})
+    note = "[[data]] 2 names no set, so it has the default coefficients"
+    assert load_design(d).notes == (note,)
+    file = _write(tmp_path, "[beta.a]\n2 = [1, 2, 3]\n")
+    file.write_text(file.read_text().replace('beta = "a"\n', ""))
+    assert load_design(file).notes == (note.replace("2 names", "1 names"),)
+
+
+@pytest.mark.parametrize(
+    ("sets", "data", "match"),
+    [
+        (SETS, {"beta": "large"}, r"1: there is no \[beta.large\]; known: scaled"),
+        (SETS, {"beta": "small", "k": [2, 8]}, r"\[beta.small\] has no k = 8"),
+        (SETS, {"beta": []}, "empty list"),
+        (SETS, {"beta": 2}, "beta must name"),
+        (SETS, {"beta": ""}, "beta must name"),
+        ({"a": {"2": [1, 2]}}, {"beta": "a"}, r"\[beta.a\] 2 must be a list of 3"),
+        ({"a": {"2": 1}}, {"beta": "a"}, "list of 3 numbers"),
+        ({"a": {"2": [1, 2, float("nan")]}}, {"beta": "a"}, "finite number"),
+        ({"a": {"2": [1, 2, float("inf")]}}, {"beta": "a"}, "finite number"),
+        ({"a": {"2": [1, 2, 10**309]}}, {"beta": "a"}, "finite number"),
+        ({"a": {"2": [1, 2, True]}}, {"beta": "a"}, "finite number"),
+        ({"a": {"2": [1, 2, "3"]}}, {"beta": "a"}, "finite number"),
+        ({"a": {"two": [1, 2, 3]}}, {"beta": "a"}, "'two' is not a k"),
+        ({"a": {"0": [1]}}, {"beta": "a"}, "'0' is not a k"),
+        ({"a": {"2": [1, 2, 3], "02": [1, 2, 3]}}, {"beta": "a"}, "given twice"),
+        ({"2": [1, 2, 3]}, {}, r"named set of vectors.*\[beta.<name>\]"),
+        ([1, 2, 3], {}, "must hold tables"),
+    ],
+)
+def test_bad_sets_are_errors(sets, data, match):
+    with pytest.raises(DesignError, match=match):
+        load_design(with_sets(sets, **data))
+
+
+def _write(folder, beta, own=""):
+    folder.mkdir(exist_ok=True)
+    (folder / "b.toml").write_text(beta)
+    file = folder / "d.toml"
+    file.write_text(
+        'name = "t"\nmode = "inference"\nbeta_file = "b.toml"\n'
+        "[per_n]\nreplications = 1\n" + own + "[[data]]\nn = 1000\nk = 2\n"
+        'rho = 0.5\nbeta = "a"\n[[config]]\nestimator = "GM_Lag"\n'
+    )
+    return file
+
+
+def test_a_beta_file_is_read_beside_the_design(tmp_path):
+    a = load_design(_write(tmp_path / "x", "[beta.a]\n2 = [1, 2, 3]\n"))
+    assert a.points[0].scenario.beta_true == (1, 2, 3)
+    b = load_design(_write(tmp_path / "y", "[beta.a]\n2 = [1, 2, 4]\n"))
+    assert a.hash != b.hash  # the designs are equal, their files are not
+
+
+def test_a_design_from_python_does_not_keep_the_folder(tmp_path, monkeypatch):
+    """Where its beta_file is changes nothing, and can name the user."""
+    for name in "xy":
+        _write(tmp_path / name, "[beta.a]\n2 = [1, 2, 3]\n")
+    monkeypatch.chdir(tmp_path / "x")
+    d = make(data=DATA | {"beta": "a"})
+    files = ("b.toml", tmp_path / "x" / "b.toml", str(tmp_path / "y" / "b.toml"))
+    found = [load_design({**d, "beta_file": file}) for file in files]
+    assert len({x.hash for x in found}) == 1
+    for x in found:
+        assert x.points[0].scenario.beta_true == (1, 2, 3)
+        (copy,) = (c for name, c in x.files.items() if name.startswith("design-"))
+        assert json.loads(copy)["beta_file"] == "b.toml"
+
+
+@pytest.mark.parametrize(
+    ("beta", "own", "match"),
+    [
+        ("[beta.a]\n2 = [1, 2]\n", "", r"beta_file b.toml: \[beta.a\] 2 must"),
+        ("[beta]\n2 = [1, 2, 3]\n", "", "named set of vectors"),
+        ("[other]\n", "", "unknown setting 'other'"),
+        ("[beta.a", "", "b.toml is not valid TOML"),
+        (
+            "[beta.a]\n2 = [1, 2, 3]\n",
+            "[beta.a]\n2 = [1, 2, 3]\n",
+            "in the design and in its beta_file",
+        ),
+    ],
+)
+def test_bad_beta_files_are_errors(tmp_path, beta, own, match):
+    with pytest.raises(DesignError, match=match):
+        load_design(_write(tmp_path, beta, own))
+
+
+def test_a_missing_beta_file_is_an_error(tmp_path):
+    file = _write(tmp_path, "")
+    (tmp_path / "b.toml").unlink()
+    with pytest.raises(DesignError, match="beta_file b.toml: No such file") as e:
+        load_design(file)
+    assert str(tmp_path / "b.toml") in str(e.value)  # where it was looked for
+
+
 # -- errors ----------------------------------------------------------------
 @pytest.mark.parametrize(
     ("change", "match"),
     [
         ({"data": DATA | {"kk": 2}}, r"\[\[data\]\] 1: unknown setting 'kk'"),
         ({"data": DATA | {"model": "lag"}}, "the estimator sets the model"),
+        ({"data": DATA | {"first": 20}}, "1: unknown setting 'first'"),
         ({"data": DATA | {"n": 5000}}, "power of ten"),
         ({"data": DATA | {"n": "1000"}}, "integer"),
         ({"data": DATA | {"k": 0}}, "k must"),
@@ -539,6 +842,57 @@ def test_overrides():
     assert raw == make(replications={"1000": 100, "10_000": 50})
 
 
+@pytest.mark.parametrize("mode", ["inference", "timing"])
+def test_every_per_n_setting_can_be_set(mode, capsys, tmp_path):
+    """On the command line, with one value for every n."""
+    config = [CHEB, {"estimator": "ML_Lag", "library": "spreg", "method": "lu"}]
+    raw = make(mode, config=config)
+    table = dict.fromkeys(("1000", "10_000"), 9)
+    path = tmp_path / "d.toml"
+    for name in dz.PER_N[mode]:
+        value = "dense" if name == "reference_traces" else 3
+        given = dict(raw["per_n"])
+        if value == 3:  # it replaces a table too
+            given[name] = table
+        path.write_text(_toml(raw | {"per_n": given}))
+        main(["plan", str(path), "--points", "--set", f"{name}={value}"])
+        text = capsys.readouterr().out
+        assert json.dumps({name: value}) in text  # the overrides
+        set_ = load_design(raw | {"per_n": raw["per_n"] | {name: value}})
+        assert text.splitlines()[1] == format_plan(set_).splitlines()[1]
+        for p in set_.points:
+            assert p.id in text
+
+
+def _toml(raw):
+    """A design from ``make`` as a file."""
+
+    def value(v):
+        if isinstance(v, dict):
+            return "{" + ", ".join(f"{k} = {value(x)}" for k, x in v.items()) + "}"
+        return json.dumps(v)  # numbers, strings and lists are written alike
+
+    out = [f"{k} = {value(raw[k])}" for k in ("name", "mode")]
+    for name in ("per_n", "limits"):
+        out += [f"[{name}]", *(f"{k} = {value(v)}" for k, v in raw[name].items())]
+    for name in ("data", "config"):
+        for block in raw[name]:
+            out += [f"[[{name}]]", *(f"{k} = {value(v)}" for k, v in block.items())]
+    return "\n".join(out)
+
+
+def test_the_plan_counts_the_overrides_of_timing_mode(capsys, tmp_path):
+    path = tmp_path / "d.toml"
+    spreg = {"estimator": "ML_Lag", "library": "spreg", "method": "lu"}
+    path.write_text(_toml(make("timing", config=[CHEB, spreg])))
+    main(["plan", str(path), "--set", "processes=1", "--set", "fits=3"])
+    text = capsys.readouterr().out
+    # per n: cheb 1 + 2 + 3, spreg 1 + 2 + 3 (its own setting), the reference 1
+    assert "6 points to run, 26 fits" in text
+    main(["plan", str(path), "--set", "processes=1", "--set", "fits=4"])
+    assert "6 points to run, 28 fits" in capsys.readouterr().out
+
+
 def test_the_order_of_the_blocks_does_not_matter():
     data = [DATA, DATA | {"w": ["queen", "knn"]}]
     config = [
@@ -547,6 +901,7 @@ def test_the_order_of_the_blocks_does_not_matter():
         CHEB | {"method": "mc", "trace_probes": [16, 32]},
         CHEB | {"method": ["lu", "ord"]},
         {"estimator": "GM_Error", "library": ["torchspreg", "spreg"]},
+        CHEB | {"method": ["cheb", "ord"], "first": 30},
     ]
 
     def rows(data, config):
@@ -641,3 +996,14 @@ def test_plan_runs_nothing():
         "assert 'torch' not in sys.modules and 'spreg' not in sys.modules"
     )
     subprocess.run([sys.executable, "-c", code], check=True, cwd=DESIGNS.parents[2])
+
+
+def test_the_readme_names_every_setting():
+    """And every field that only some records have: the new ones are among them."""
+    text = (DESIGNS.parent / "README.md").read_text(encoding="utf-8")
+    names = {"name", "mode", "seed", "order_seed", "beta_file", "n", "k", "rho"}
+    names |= {"estimator", "first", "beta_true", *dz.DATA_DEFAULTS, *dz.CONFIG_DEFAULTS}
+    for mode in dz.MODES:
+        names |= {*dz.PER_N[mode], *dz.LIMITS[mode]}
+    names |= {*dz.CAPS, *SOMETIMES}
+    assert not [name for name in sorted(names) if f"`{name}`" not in text]
