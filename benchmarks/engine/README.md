@@ -182,7 +182,9 @@ before is repeated in a new one before it is recorded.
 * Every process is new: one cold fit, `warmup` fits, then `fits` timed ones. The
   data are simulated once, in another process. Configurations are shuffled.
 * A torchspreg sample is building the weights operator plus the fit. A spreg
-  sample is the fit; its weights object is built before, untimed.
+  sample is the fit; its weights object is built before, once per process, and that
+  time is kept apart as `weights_s`. Building W starts from the mask (rook, queen) or
+  from the neighbours already found (kNN), in both libraries.
 * `timings(load(path))` gives the median of the process medians, their range and
   a 95% interval from a bootstrap of processes, then of fits within each. Use 5
   processes or more: with 2 the interval covers only about 60%.
@@ -257,6 +259,14 @@ accuracy(fits)  # inference: bias, SD, mean SE and coverage per point
 | `available_gib`, `swap_used_gib` | memory free and swap in use when the fit started |
 | `disk_free_gib` | reach mode: free disk space then, where the datasets are written |
 | `stopped_by` | reach mode, `not tried`: `id` of the point whose failure is the reason |
+
+| Seconds of | torchspreg | spreg |
+|---|---|---|
+| inference, reach: building W | `weights_s` | `weights_s` |
+| inference, reach: the fit | `fit_s` | `fit_s` |
+| timing: building W | `cold_setup_s`, `setup_samples_s` | `weights_s`, in no sample |
+| timing: the fit | `cold_fit_s`, `fit_samples_s` | `cold_fit_s`, `fit_samples_s` |
+| timing: a sample | `cold_s`, `samples_s`: both | `cold_s`, `samples_s`: the fit |
 
 `load` adds 95% intervals (estimate ± 1.96 SE) and
 `delta_spatial` and `delta_beta`: the distance to the reference on the same

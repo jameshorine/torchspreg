@@ -154,14 +154,16 @@ def timed_fit(
 
     A sample is what a user waits for. torchspreg: building the weights
     operator (setup), then the fit. spreg: the fit; its weights object is
-    built before, untimed. Every raw sample is returned. The estimates are
-    those of the last fit.
+    built before, once, and its time is ``weights_s``, in no sample. Every raw
+    sample is returned. The estimates are those of the last fit.
     """
-    kw, w = options(config, seeds), None
+    kw, w, apart = options(config, seeds), None, {}
     setup = partial(make_weights, config, data.geometry)
     if config.library == "spreg":
         stage("building W")
+        t0 = perf_counter()
         setup, w = None, setup()
+        apart = {"weights_s": perf_counter() - t0}
     cold = True
 
     def one(built):
@@ -179,7 +181,8 @@ def timed_fit(
         t = time_fit(setup, one, config.device, warmup, fits)
     keep = ("cold_s", "cold_setup_s", "cold_fit_s")
     keep += ("samples_s", "setup_samples_s", "fit_samples_s")
-    return {**_record(t["result"], config, caught), **{k: t[k] for k in keep}}
+    out = _record(t["result"], config, caught)
+    return {**out, **apart, **{k: t[k] for k in keep}}
 
 
 def _maybe(value) -> float | None:
