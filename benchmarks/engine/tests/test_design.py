@@ -20,6 +20,7 @@ from .. import design as dz
 from ..__main__ import main
 from ..data import WEIGHTS, build_geometry
 from ..design import DesignError, format_plan, load_design
+from ..store import SOMETIMES
 
 DESIGNS = Path(dz.__file__).parent / "designs"
 DATA = {"n": [1000, 10_000], "k": 2, "rho": 0.7}
@@ -995,3 +996,14 @@ def test_plan_runs_nothing():
         "assert 'torch' not in sys.modules and 'spreg' not in sys.modules"
     )
     subprocess.run([sys.executable, "-c", code], check=True, cwd=DESIGNS.parents[2])
+
+
+def test_the_readme_names_every_setting():
+    """And every field that only some records have: the new ones are among them."""
+    text = (DESIGNS.parent / "README.md").read_text(encoding="utf-8")
+    names = {"name", "mode", "seed", "order_seed", "beta_file", "n", "k", "rho"}
+    names |= {"estimator", "first", "beta_true", *dz.DATA_DEFAULTS, *dz.CONFIG_DEFAULTS}
+    for mode in dz.MODES:
+        names |= {*dz.PER_N[mode], *dz.LIMITS[mode]}
+    names |= {*dz.CAPS, *SOMETIMES}
+    assert not [name for name in sorted(names) if f"`{name}`" not in text]

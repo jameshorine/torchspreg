@@ -43,8 +43,16 @@ python -m benchmarks.engine summary benchmarks/results/engine/smoke
 
 ## Design file
 
+| At the top | Values | Default |
+|---|---|---|
+| `name` | names the default directory of the records | required |
+| `mode` | `inference`, `timing`, `reach` | required |
+| `seed` | of the data, mask, kNN weights and probes | 0 |
+| `order_seed` | of the order of the fits, which is shuffled; reach mode has a [fixed order](#reach) | 0 |
+| `beta_file` | a file with `[beta.<name>]` tables ([True coefficients](#true-coefficients)) | none |
+
 Lists are crossed within a block, and every `[[data]]` block with every
-`[[config]]` block. A setting can be one value or a list.
+`[[config]]` block. A setting of a block can be one value or a list.
 
 | `[[data]]` | Values | Default |
 |---|---|---|
@@ -75,6 +83,21 @@ dropped; spreg always fits in float64 on the CPU, with its own W.
 others, so raising `replications` beyond it adds no fit to it. Above `replications` it
 means all. It applies to the whole block and is not crossed. If two blocks contain the
 same fit, the larger number holds: give the configuration a block of its own.
+
+### Simulated data
+
+| Part | Simulated as |
+|---|---|
+| y, lag | (I − ρW)⁻¹(Xβ + ε), ε ~ N(0, 1) |
+| y, error | Xβ + (I − ρW)⁻¹ε |
+| `iid` regressors | N(0, 1) |
+| `smooth` regressors | (I − 0.9 W)⁻¹u, u ~ N(0, 1), then standardized |
+| `knn` weights | the 6 nearest cells, after moving every centre by up to 0.25 cells per axis |
+
+* W is row-standardized. Mask and W are the same in every replication; the regressors
+  and ε are new.
+* All configurations of one model (lag or error) fit the same datasets with the same
+  probe seeds. The two models have different datasets.
 
 ### True coefficients
 
@@ -128,6 +151,10 @@ with all its fits). Fits under different caps are different points. Reach mode n
 `memory_gib`: a cap, or `"none"` together with `fit_seconds` ([Reach](#reach)). Windows
 cannot enforce it, so reach mode does not run there.
 
+`memory_gib` is on the whole process: on a fit with what the process held before
+(`start_gib`, about 0.35 GiB in a new one), and outside reach mode also on simulating the
+data. The memory is read every 0.1 s, so a shorter peak can pass the cap.
+
 ## References
 
 | Estimators | Reference |
@@ -153,12 +180,16 @@ A configuration that is itself the reference of others fits the larger of
 * `plan`, `run` and `status` take `--n 1000 10000` (only these sizes) and
   `--set NAME=VALUE` for `seed`, `order_seed`, `name` and every `[per_n]` and
   `[limits]` setting of the mode, one value for all n: `--set processes=1 --set fits=3`.
-  The run's line in `runs.jsonl` records them. Give `status` the same ones.
-* The same command resumes a run. More `replications` add to what is recorded.
+  The run's line in `runs.jsonl` records them. Give `status` the same ones, and the
+  same `--out`. `summary` takes one or more directories.
+* The same command resumes a run. More `replications` or `processes` add to what is
+  recorded. Another `seed`, cap, `fits`, `spreg_fits` or `warmup` makes new points,
+  fitted from the start.
+* Ctrl-C, `kill` or closing the terminal stops a run, its fit included, and removes its
+  datasets. After a power cut or `kill -9`, delete `benchmark-engine-*` in the system's
+  temporary directory (`TMPDIR`).
 * Fits run one at a time in a separate process, so a crash loses one fit.
 * The engine sets no thread counts; each fit records torch's.
-* Every configuration of a replication fits the same dataset with the same
-  probe seeds. The order is shuffled with `order_seed`, except in reach mode.
 * In inference and reach mode, times are not benchmark timings: there is no warm-up.
 * `peak_gib` is the process's peak during the fit. It includes `start_gib`, what
   the process already held, so it is an upper bound for the fit.
@@ -166,7 +197,7 @@ A configuration that is itself the reference of others fits the larger of
 | Outcome | Meaning |
 |---|---|
 | `ok` | fitted |
-| `not finite` | fitted, but an estimate or standard error is NaN or infinite |
+| `not finite` | fitted, but an estimate or standard error is NaN or infinite; `--retry-failed` does not repeat it |
 | `error` | an exception; `message` says which and where |
 | `out of memory` | refused an allocation, or killed by the system (SIGKILL) |
 | `memory cap`, `time cap` | stopped by the engine at `memory_gib` or `fit_seconds` |
@@ -175,15 +206,19 @@ A configuration that is itself the reference of others fits the larger of
 | `not tried` | reach mode: the same configuration failed at a smaller n or k |
 
 Failures also record the `stage`: simulating data, loading data, starting, building W,
-fitting, standard errors or repeating the fit. In inference and timing mode, a fit
-without `memory_gib` is stopped at 90% of the machine's memory. A fit that runs out of
-memory in a process that has fitted before is repeated in a new one before it is
-recorded.
+fitting, standard errors (torchspreg's ML only; in the others they are part of fitting)
+or repeating the fit. In inference and timing mode, a fit without `memory_gib` is stopped
+at 90% of the machine's memory. A fit that runs out of memory in a process that has
+fitted before is repeated in a new one before it is recorded.
 
 ### Timing
 
 * Every process is new: one cold fit, `warmup` fits, then `fits` timed ones. The
   data are simulated once, in another process. Configurations are shuffled.
+* **Disk:** since the order is shuffled, the datasets of all sizes are in `TMPDIR` at
+  once, each until its last fit. One has about n · (8k + 17) bytes, with kNN n · 76 more:
+  7.6 GB in all for `scaling.toml`. One size at a time (`--n`) takes less. Data without
+  room are `cannot run`, and the same command tries them again.
 * A torchspreg sample is building the weights operator plus the fit. A spreg
   sample is the fit; its weights object is built before, once per process, and that
   time is kept apart as `weights_s`. Building W starts from the mask (rook, queen) or
@@ -194,16 +229,17 @@ recorded.
 * Every process is checked against the reference. An exact method in float64 that
   is off by more than 1e-6 fails the run (`check` = `failed`): the spatial parameter
   absolute, the log-likelihood relative, and a β relative to the larger of itself and
-  its standard error. Any other method is `flagged` beyond 0.25 standard errors. A
-  result that is not finite counts as off.
+  its standard error. GM and GMM in float64 count as exact. Any other method is
+  `flagged` beyond 0.25 standard errors. A result that is not finite counts as off.
+* `check` is empty where no reference could run: ML above the limit of `lu`, GM and GMM
+  without spreg. A failed check stays in its directory: after a fix, use another one.
 
 ### Reach
 
 * **Order:** up in k, then in n, then one dataset after another, each with its
   configurations as the design lists them; `plan --points` shows it. So a run that ends
   early lacks the largest k. Every fit has a new process. The data are simulated in
-  another one and pass through the system's temporary directory (`TMPDIR`), one dataset
-  at a time.
+  another one and pass through `TMPDIR`, one dataset at a time.
 * **After a failure** at n for one k (any outcome from `error` to `crashed` above), the
   configuration is recorded as `not tried` at every larger n for that k, and at that n
   and above for every larger k. `message` names the failure and `stopped_by` is the `id`
@@ -214,7 +250,10 @@ recorded.
 * `reach(load(a, b))` has a row per machine, cap, configuration, data setting and k: the
   largest n that fitted, and the first failure above it with its outcome, stage and
   message. Without a failure it shows the first `not tried`, else the first
-  `cannot run`.
+  `cannot run`. A `not finite` fit counts as fitted, with `finite` = False.
+* Use a directory per machine. In a shared one (`--allow-mixed`) a failure on one machine
+  also ends the series on the other. Two directories of the same machine and cap are one
+  row, so a fit in one hides a failure at that n in the other.
 * `memory cap` is the engine's stop; `out of memory` is the system or the GPU refusing.
 * Fits on MPS count in the process's memory. On CUDA, `cuda_peak_gib` and
   `cuda_last_gib` give the GPU's; the cap does not apply to it.
@@ -248,25 +287,32 @@ blocks. So only a point predicted to need 4 times the cap is left out, recorded 
 from benchmarks.engine.run import run
 from benchmarks.engine.store import accuracy, coefficients, load, reach, timings
 
-path = run("benchmarks/engine/designs/smoke.toml", "out", n=1000)
-fits = load(path)  # one row per fit; load(a, b) joins several stores
-params = coefficients(fits)  # one row per coefficient
-accuracy(fits)  # inference: bias, SD, mean SE and coverage per point
-# timings(fits) and reach(fits) for the other modes
+if __name__ == "__main__":  # needed in a script: the fit's process imports it too
+    path = run("benchmarks/engine/designs/smoke.toml", "out", n=1000)
+    fits = load(path)  # one row per fit; load(a, b) joins several directories
+    params = coefficients(fits)  # one row per coefficient
+    accuracy(fits)  # inference: bias, SD, mean SE, coverage of the spatial parameter
+    # timings(fits) and reach(fits) for the other modes
 ```
 
 | File | Content |
 |---|---|
-| `fits.jsonl` | one line per fit, written when it ends |
-| `runs.jsonl` | per run: system, versions, commit, settings, overrides, outcomes, and the caps on fits (`caps`) and on simulating the data (`data_caps`) |
-| `design-<hash>.toml` | each design that was run |
+| `fits.jsonl` | one line per fit, written when it ends; if a fit was repeated, its last line counts |
+| `runs.jsonl` | per run, a line at its start: system, versions, commit, settings, overrides, and the caps on fits (`caps`) and on simulating the data (`data_caps`); and one at its end: status and outcomes. Without the second it was killed |
+| `design-<hash>.toml` | each design that was run; `.json` if it was given from Python |
 | `beta-<hash>.toml` | its `beta_file`, if it has one |
 
 | Field of a fit | Content |
 |---|---|
+| `label`, `role` | the configuration's name in the tables; `measured` or `reference` |
+| `n`, `n_cells` | the nominal n, and the number of valid cells, which were fitted |
+| `r` | the replication (inference) or process (timing), from 0; null: the point cannot run |
 | `beta_set`, `beta_true` | name of the set (none: null) and the true coefficients, the constant first |
 | `var_xb` | variance of Xβ over the valid cells; missing if no data were simulated |
 | `beta`, `se_beta`, `spatial`, `se_spatial` | the estimates and their standard errors |
+| `sig2`; `logll`, `nfev` | σ²; of ML also the log-likelihood and how often it was evaluated |
+| `elapsed_s` | seconds until the outcome; also of a fit that failed |
+| `first_in_process` | whether its process had fitted nothing before |
 | `memory_gib`, `fit_seconds` | the caps in the design's `[limits]`; missing without one |
 | `available_gib`, `swap_used_gib` | the machine's free memory and swap in use when the fit started |
 | `swap_peak_gib` | the most swap in use while it ran; more than `swap_used_gib`: it was swapped out, or another program for it |
@@ -283,5 +329,5 @@ accuracy(fits)  # inference: bias, SD, mean SE and coverage per point
 
 `load` adds 95% intervals (estimate ± 1.96 SE) and
 `delta_spatial` and `delta_beta`: the distance to the reference on the same
-dataset, in the reference's standard errors. A reference fitted later also
-serves earlier fits.
+dataset, in the reference's standard errors. A reference serves the fits of its own
+directory, earlier ones too.
