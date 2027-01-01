@@ -401,7 +401,7 @@ def coefficients(table):
         base = {c: row[c] for c in keep}
         spatial = "rho" if ESTIMATORS[row["estimator"]] == "lag" else "lambda"
         names = ["constant", *(f"x{j}" for j in range(1, row["k"] + 1)), spatial]
-        deltas = row["delta_beta"]
+        deltas = row["delta_beta"]  # an array if the table was saved as Parquet
         columns = {
             "true": [*row["beta_true"], row["rho"]],
             "estimate": [*row["beta"], row["spatial"]],
@@ -409,7 +409,7 @@ def coefficients(table):
             "low": [*row["beta_low"], row["spatial_low"]],
             "high": [*row["beta_high"], row["spatial_high"]],
             "delta": [
-                *(deltas if isinstance(deltas, list) else [np.nan] * (row["k"] + 1)),
+                *(deltas if np.ndim(deltas) else [np.nan] * (row["k"] + 1)),
                 row["delta_spatial"],
             ],
         }

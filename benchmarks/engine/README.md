@@ -300,6 +300,9 @@ if __name__ == "__main__":  # needed in a script: the fit's process imports it t
     # timings(fits) and reach(fits) for the other modes
 ```
 
+These functions give the same from a table kept with `fits.to_parquet(...)` (it needs
+pyarrow). In a CSV file the lists become text.
+
 | File | Content |
 |---|---|
 | `fits.jsonl` | one line per fit, written when it ends; if a fit was repeated, its last line counts |
