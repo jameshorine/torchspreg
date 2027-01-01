@@ -214,6 +214,10 @@ def test_coefficients_one_row_each(full):
     assert set(long["parameter"]) == {"constant", "x1", "x2", "rho", "lambda"}
     spatial = long[long["parameter"].isin(["rho", "lambda"])]
     assert (spatial["true"] == 0.5).all()
+    # from Parquet, lists come back as arrays
+    saved = table.map(lambda v: np.asarray(v) if isinstance(v, list) else v)
+    assert long["delta"].notna().any()
+    assert coefficients(saved).equals(long)
 
 
 def test_a_fit_equals_a_direct_fit(full):
