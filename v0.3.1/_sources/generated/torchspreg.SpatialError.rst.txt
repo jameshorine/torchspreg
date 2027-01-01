@@ -1,0 +1,8 @@
+﻿torchspreg.SpatialError
+=======================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: SpatialError
+   :members:
+   :show-inheritance:

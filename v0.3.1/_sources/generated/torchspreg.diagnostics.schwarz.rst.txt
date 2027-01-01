@@ -1,0 +1,6 @@
+﻿torchspreg.diagnostics.schwarz
+==============================
+
+.. currentmodule:: torchspreg.diagnostics
+
+.. autofunction:: schwarz

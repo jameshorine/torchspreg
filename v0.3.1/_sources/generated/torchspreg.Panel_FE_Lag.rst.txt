@@ -1,0 +1,8 @@
+﻿torchspreg.Panel\_FE\_Lag
+=========================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: Panel_FE_Lag
+   :members:
+   :show-inheritance:

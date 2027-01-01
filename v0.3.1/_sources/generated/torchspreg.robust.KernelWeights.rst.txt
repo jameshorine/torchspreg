@@ -1,0 +1,8 @@
+﻿torchspreg.robust.KernelWeights
+===============================
+
+.. currentmodule:: torchspreg.robust
+
+.. autoclass:: KernelWeights
+   :members:
+   :show-inheritance:

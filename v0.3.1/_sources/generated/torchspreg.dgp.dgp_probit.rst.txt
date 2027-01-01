@@ -1,0 +1,6 @@
+﻿torchspreg.dgp.dgp\_probit
+==========================
+
+.. currentmodule:: torchspreg.dgp
+
+.. autofunction:: dgp_probit

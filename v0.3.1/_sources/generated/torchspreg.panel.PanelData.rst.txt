@@ -1,0 +1,8 @@
+﻿torchspreg.panel.PanelData
+==========================
+
+.. currentmodule:: torchspreg.panel
+
+.. autoclass:: PanelData
+   :members:
+   :show-inheritance:

@@ -1,0 +1,8 @@
+﻿torchspreg.ML\_LagFE
+====================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: ML_LagFE
+   :members:
+   :show-inheritance:

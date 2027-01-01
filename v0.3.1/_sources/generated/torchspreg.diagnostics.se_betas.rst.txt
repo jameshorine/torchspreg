@@ -1,0 +1,6 @@
+﻿torchspreg.diagnostics.se\_betas
+================================
+
+.. currentmodule:: torchspreg.diagnostics
+
+.. autofunction:: se_betas

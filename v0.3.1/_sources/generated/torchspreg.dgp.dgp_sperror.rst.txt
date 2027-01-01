@@ -1,0 +1,6 @@
+﻿torchspreg.dgp.dgp\_sperror
+===========================
+
+.. currentmodule:: torchspreg.dgp
+
+.. autofunction:: dgp_sperror

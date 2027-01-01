@@ -1,0 +1,8 @@
+﻿torchspreg.RasterWeights
+========================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: RasterWeights
+   :members:
+   :show-inheritance:

@@ -1,0 +1,8 @@
+﻿torchspreg.regimes.Wald
+=======================
+
+.. currentmodule:: torchspreg.regimes
+
+.. autoclass:: Wald
+   :members:
+   :show-inheritance:

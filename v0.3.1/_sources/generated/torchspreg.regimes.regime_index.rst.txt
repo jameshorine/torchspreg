@@ -1,0 +1,6 @@
+﻿torchspreg.regimes.regime\_index
+================================
+
+.. currentmodule:: torchspreg.regimes
+
+.. autofunction:: regime_index

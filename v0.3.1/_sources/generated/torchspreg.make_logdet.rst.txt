@@ -1,0 +1,6 @@
+﻿torchspreg.make\_logdet
+=======================
+
+.. currentmodule:: torchspreg
+
+.. autofunction:: make_logdet

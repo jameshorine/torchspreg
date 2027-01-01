@@ -1,0 +1,6 @@
+﻿torchspreg.optim\_k
+===================
+
+.. currentmodule:: torchspreg
+
+.. autofunction:: optim_k

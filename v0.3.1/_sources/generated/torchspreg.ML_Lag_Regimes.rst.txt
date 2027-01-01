@@ -1,0 +1,8 @@
+﻿torchspreg.ML\_Lag\_Regimes
+===========================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: ML_Lag_Regimes
+   :members:
+   :show-inheritance:

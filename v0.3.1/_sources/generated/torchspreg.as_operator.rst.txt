@@ -1,0 +1,6 @@
+﻿torchspreg.as\_operator
+=======================
+
+.. currentmodule:: torchspreg
+
+.. autofunction:: as_operator

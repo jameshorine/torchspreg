@@ -1,0 +1,8 @@
+﻿torchspreg.panel\_gm.KKPFit
+===========================
+
+.. currentmodule:: torchspreg.panel_gm
+
+.. autoclass:: KKPFit
+   :members:
+   :show-inheritance:

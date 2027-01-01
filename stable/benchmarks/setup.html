@@ -21,7 +21,7 @@
     
     
       
-        <title>Setup - torchspreg 0.3.0</title>
+        <title>Setup - torchspreg 0.3.1</title>
       
     
     
@@ -86,7 +86,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../index.html" title="torchspreg 0.3.0" class="md-header__button md-logo" aria-label="torchspreg 0.3.0" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.3.1" class="md-header__button md-logo" aria-label="torchspreg 0.3.1" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -99,7 +99,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            torchspreg 0.3.0
+            torchspreg 0.3.1
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -301,12 +301,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../index.html" title="torchspreg 0.3.0" class="md-nav__button md-logo" aria-label="torchspreg 0.3.0" data-md-component="logo">
+    <a href="../index.html" title="torchspreg 0.3.1" class="md-nav__button md-logo" aria-label="torchspreg 0.3.1" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
     </a>
-    torchspreg 0.3.0
+    torchspreg 0.3.1
   </label>
   
     <div class="md-nav__source">
@@ -1135,8 +1135,8 @@ measure: <a class="reference internal" href="design.html"><span class="doc">Desi
 <td><p>pending (<a class="reference external" href="https://github.com/jameshorine/torchspreg/issues/48">#48</a>)</p></td>
 </tr>
 <tr class="row-odd"><td><p>Colab GPU (T4, L4, A100)</p></td>
-<td><p>data gathering only, not a benchmark machine: tests, scale checks, precision and memory on CUDA; no timing</p></td>
-<td><p><a class="reference external" href="https://colab.research.google.com/github/jameshorine/torchspreg/blob/dev/notebooks/colab_cuda_validation.ipynb">validation notebook</a> (<a class="reference external" href="https://github.com/jameshorine/torchspreg/issues/228">#228</a>)</p></td>
+<td><p>data gathering only, not a benchmark machine: tests, scale checks, precision, memory and the <a class="reference internal" href="#setup-engine"><span class="std std-ref">engine</span></a> on CUDA; preliminary fit times, not to be quoted as benchmarks</p></td>
+<td><p><a class="reference external" href="https://colab.research.google.com/github/jameshorine/torchspreg/blob/dev/notebooks/colab_cuda_validation.ipynb">validation notebook</a> (<a class="reference external" href="https://github.com/jameshorine/torchspreg/issues/228">#228</a>), <a class="reference external" href="https://colab.research.google.com/github/jameshorine/torchspreg/blob/dev/notebooks/colab_engine_cuda.ipynb">engine notebook</a> (<a class="reference external" href="https://github.com/jameshorine/torchspreg/issues/48">#48</a>, times <a class="reference external" href="https://github.com/jameshorine/torchspreg/issues/300">#300</a>)</p></td>
 </tr>
 </tbody>
 </table>
@@ -1185,7 +1185,7 @@ processes start; a second run uses 1 thread for the fits on the CPU.
 The <a class="reference internal" href="#setup-engine"><span class="std std-ref">engine</span></a> sets no thread counts; it records torch’s.</p></li>
 <li><p>Timed CPU, CUDA and spreg fits run in float64, except
 <code class="docutils literal notranslate"><span class="pre">spatial_ml_devices.py</span></code>, which also times CPU float32. The scale and Colab
-checks also run float32 on CUDA, untimed.</p></li>
+checks also run float32 on CUDA, untimed; the engine notebook times it.</p></li>
 <li><p>MPS has no float64, so MPS fits run their n-length work (products with W,
 trace <a class="reference internal" href="../glossary.html#term-probe" title="probe (glossary term)"><span class="xref std std-term">probes</span></a>) in float32.</p></li>
 <li><p>The optimizer and information matrix use float64 on the CPU on every device.</p></li>
@@ -1224,7 +1224,7 @@ pytest<span class="w"> </span>benchmarks/scale<span class="w">                  
 <h2 id="setup-engine"><span id="benchmark-engine"></span>Benchmark engine<a class="headerlink" href="#setup-engine" title="Link to this heading">¶</a></h2>
 <p>The benchmarks are not in the PyPI package. Run them from a clone at the
 release’s tag, so that the code is the released one:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>--branch<span class="w"> </span>v0.3.0<span class="w"> </span>https://github.com/jameshorine/torchspreg<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>torchspreg
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>--branch<span class="w"> </span>v0.3.1<span class="w"> </span>https://github.com/jameshorine/torchspreg<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>torchspreg
 pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[spreg]"</span>
 python<span class="w"> </span>-m<span class="w"> </span>benchmarks.engine<span class="w"> </span>plan<span class="w"> </span>benchmarks/engine/designs/scaling.toml<span class="w">   </span><span class="c1"># runs nothing</span>
 python<span class="w"> </span>-m<span class="w"> </span>benchmarks.engine<span class="w"> </span>run<span class="w"> </span>benchmarks/engine/designs/smoke.toml<span class="w">      </span><span class="c1"># about a minute</span>

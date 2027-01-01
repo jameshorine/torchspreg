@@ -1,0 +1,6 @@
+﻿torchspreg.diagnostics.akaike
+=============================
+
+.. currentmodule:: torchspreg.diagnostics
+
+.. autofunction:: akaike

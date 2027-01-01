@@ -1,0 +1,6 @@
+﻿torchspreg.diagnostics.jarque\_bera
+===================================
+
+.. currentmodule:: torchspreg.diagnostics
+
+.. autofunction:: jarque_bera

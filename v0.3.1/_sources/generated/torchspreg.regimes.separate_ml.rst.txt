@@ -1,0 +1,6 @@
+﻿torchspreg.regimes.separate\_ml
+===============================
+
+.. currentmodule:: torchspreg.regimes
+
+.. autofunction:: separate_ml

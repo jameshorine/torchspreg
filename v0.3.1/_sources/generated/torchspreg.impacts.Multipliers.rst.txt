@@ -1,0 +1,8 @@
+﻿torchspreg.impacts.Multipliers
+==============================
+
+.. currentmodule:: torchspreg.impacts
+
+.. autoclass:: Multipliers
+   :members:
+   :show-inheritance:

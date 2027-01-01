@@ -1,0 +1,6 @@
+﻿torchspreg.dgp.dgp\_mess
+========================
+
+.. currentmodule:: torchspreg.dgp
+
+.. autofunction:: dgp_mess

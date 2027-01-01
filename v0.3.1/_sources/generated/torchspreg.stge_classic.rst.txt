@@ -1,0 +1,6 @@
+﻿torchspreg.stge\_classic
+========================
+
+.. currentmodule:: torchspreg
+
+.. autofunction:: stge_classic

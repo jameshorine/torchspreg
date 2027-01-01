@@ -1,0 +1,6 @@
+﻿torchspreg.resolvent
+====================
+
+.. currentmodule:: torchspreg
+
+.. autofunction:: resolvent

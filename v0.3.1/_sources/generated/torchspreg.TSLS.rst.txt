@@ -1,0 +1,8 @@
+﻿torchspreg.TSLS
+===============
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: TSLS
+   :members:
+   :show-inheritance:

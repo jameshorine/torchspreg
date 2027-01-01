@@ -1,0 +1,8 @@
+﻿torchspreg.PooledOLS
+====================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: PooledOLS
+   :members:
+   :show-inheritance:

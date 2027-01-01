@@ -1,0 +1,6 @@
+﻿torchspreg.comfac\_test
+=======================
+
+.. currentmodule:: torchspreg
+
+.. autofunction:: comfac_test

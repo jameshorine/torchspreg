@@ -1,0 +1,6 @@
+﻿torchspreg.diagnostics\_sur.sur\_lmtest
+=======================================
+
+.. currentmodule:: torchspreg.diagnostics_sur
+
+.. autofunction:: sur_lmtest

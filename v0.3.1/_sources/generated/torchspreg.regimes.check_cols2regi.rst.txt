@@ -1,0 +1,6 @@
+﻿torchspreg.regimes.check\_cols2regi
+===================================
+
+.. currentmodule:: torchspreg.regimes
+
+.. autofunction:: check_cols2regi

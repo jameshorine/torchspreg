@@ -1,0 +1,6 @@
+﻿torchspreg.diagnostics.likratiotest
+===================================
+
+.. currentmodule:: torchspreg.diagnostics
+
+.. autofunction:: likratiotest

@@ -1,0 +1,6 @@
+﻿torchspreg.sur\_utils.sur\_resids
+=================================
+
+.. currentmodule:: torchspreg.sur_utils
+
+.. autofunction:: sur_resids

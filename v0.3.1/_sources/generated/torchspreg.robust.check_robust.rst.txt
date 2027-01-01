@@ -1,0 +1,6 @@
+﻿torchspreg.robust.check\_robust
+===============================
+
+.. currentmodule:: torchspreg.robust
+
+.. autofunction:: check_robust

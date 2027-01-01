@@ -1,0 +1,6 @@
+﻿torchspreg.regimes.regime\_ols
+==============================
+
+.. currentmodule:: torchspreg.regimes
+
+.. autofunction:: regime_ols

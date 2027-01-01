@@ -1,0 +1,6 @@
+﻿torchspreg.twosls\_regimes.regime\_tsls
+=======================================
+
+.. currentmodule:: torchspreg.twosls_regimes
+
+.. autofunction:: regime_tsls

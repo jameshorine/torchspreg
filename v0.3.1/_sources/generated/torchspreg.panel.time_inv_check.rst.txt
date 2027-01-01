@@ -1,0 +1,6 @@
+﻿torchspreg.panel.time\_inv\_check
+=================================
+
+.. currentmodule:: torchspreg.panel
+
+.. autofunction:: time_inv_check

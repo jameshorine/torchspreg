@@ -1,0 +1,6 @@
+﻿torchspreg.panel\_gm.kkp\_tau
+=============================
+
+.. currentmodule:: torchspreg.panel_gm
+
+.. autofunction:: kkp_tau

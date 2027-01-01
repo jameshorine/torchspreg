@@ -1,0 +1,8 @@
+﻿torchspreg.nn.SpatialErrorNLL
+=============================
+
+.. currentmodule:: torchspreg.nn
+
+.. autoclass:: SpatialErrorNLL
+   :members:
+   :show-inheritance:

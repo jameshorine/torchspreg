@@ -1,0 +1,6 @@
+﻿torchspreg.probit.newton
+========================
+
+.. currentmodule:: torchspreg.probit
+
+.. autofunction:: newton

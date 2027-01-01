@@ -1,0 +1,6 @@
+﻿torchspreg.dgp.dgp\_slxerror
+============================
+
+.. currentmodule:: torchspreg.dgp
+
+.. autofunction:: dgp_slxerror

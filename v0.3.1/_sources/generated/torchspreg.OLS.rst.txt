@@ -1,0 +1,8 @@
+﻿torchspreg.OLS
+==============
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: OLS
+   :members:
+   :show-inheritance:

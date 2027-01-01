@@ -1,0 +1,8 @@
+﻿torchspreg.GM\_Lag\_Endog\_Regimes
+==================================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: GM_Lag_Endog_Regimes
+   :members:
+   :show-inheritance:

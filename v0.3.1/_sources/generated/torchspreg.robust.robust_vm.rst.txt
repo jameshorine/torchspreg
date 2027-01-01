@@ -1,0 +1,6 @@
+﻿torchspreg.robust.robust\_vm
+============================
+
+.. currentmodule:: torchspreg.robust
+
+.. autofunction:: robust_vm

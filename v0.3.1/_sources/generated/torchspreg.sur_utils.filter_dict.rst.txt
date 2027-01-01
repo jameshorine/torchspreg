@@ -1,0 +1,6 @@
+﻿torchspreg.sur\_utils.filter\_dict
+==================================
+
+.. currentmodule:: torchspreg.sur_utils
+
+.. autofunction:: filter_dict

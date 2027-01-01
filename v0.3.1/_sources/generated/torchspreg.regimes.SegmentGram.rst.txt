@@ -1,0 +1,8 @@
+﻿torchspreg.regimes.SegmentGram
+==============================
+
+.. currentmodule:: torchspreg.regimes
+
+.. autoclass:: SegmentGram
+   :members:
+   :show-inheritance:

@@ -1,0 +1,6 @@
+﻿torchspreg.diagnostics.breusch\_pagan
+=====================================
+
+.. currentmodule:: torchspreg.diagnostics
+
+.. autofunction:: breusch_pagan

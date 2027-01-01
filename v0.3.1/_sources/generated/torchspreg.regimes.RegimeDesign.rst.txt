@@ -1,0 +1,8 @@
+﻿torchspreg.regimes.RegimeDesign
+===============================
+
+.. currentmodule:: torchspreg.regimes
+
+.. autoclass:: RegimeDesign
+   :members:
+   :show-inheritance:

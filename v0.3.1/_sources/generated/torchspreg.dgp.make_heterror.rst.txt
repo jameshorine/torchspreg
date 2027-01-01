@@ -1,0 +1,6 @@
+﻿torchspreg.dgp.make\_heterror
+=============================
+
+.. currentmodule:: torchspreg.dgp
+
+.. autofunction:: make_heterror

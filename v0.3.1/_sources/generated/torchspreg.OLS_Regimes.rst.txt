@@ -1,0 +1,8 @@
+﻿torchspreg.OLS\_Regimes
+=======================
+
+.. currentmodule:: torchspreg
+
+.. autoclass:: OLS_Regimes
+   :members:
+   :show-inheritance:
