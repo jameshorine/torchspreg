@@ -448,6 +448,123 @@ def test_ids_are_pinned():
 PINNED = "5651d5007ebd3867"
 
 
+def test_ids_of_the_shipped_designs_are_those_of_v030():
+    for name, (count, pinned) in SHIPPED.items():
+        found = sorted(p.id for p in load_design(DESIGNS / f"{name}.toml").points)
+        text = json.dumps(found).encode()
+        assert (len(found), hashlib.sha256(text).hexdigest()[:16]) == (count, pinned)
+
+
+SHIPPED = {
+    "smoke": (84, "b1fe4c37441f4afa"),
+    "scaling": (94, "4ca5c0cbfd1fbabe"),
+    "reach": (120, "9180c0bbd83d73ae"),
+}
+
+
+# -- sets of true coefficients ---------------------------------------------
+SETS = {
+    "scaled": {"2": [1, 2, -1], "8": [1.0, *[1.0, -0.5] * 4]},
+    "small": {"2": [1, 0.5, -0.25]},
+}
+
+
+def with_sets(sets=SETS, mode="inference", **data):
+    return {**make(mode, data=DATA | {"n": 1000} | data), "beta": sets}
+
+
+def test_sets_are_crossed_like_any_other_list():
+    plain = load(data=DATA | {"n": 1000})
+    d = load_design(with_sets(beta=["scaled", "small"]))
+    assert [p.scenario.beta_set for p in d.points] == ["scaled", "small"]
+    assert [p.scenario.beta_true for p in d.points] == [(1, 2, -1), (1, 0.5, -0.25)]
+    assert d.n_fits == 2 * plain.n_fits
+    assert d.n_datasets == 2 * plain.n_datasets
+    assert len(ids(d) | ids(plain)) == 3
+    assert "beta=scaled" in format_plan(d, points=True)
+    both = load_design(with_sets(beta="scaled", k=[2, 8]))
+    assert [len(p.scenario.beta_true) for p in both.points] == [3, 9]
+
+
+def test_a_set_that_no_block_uses_is_noted():
+    assert load_design(with_sets(beta="scaled")).notes == (
+        "no data block uses [beta.small]",
+    )
+    unused = load_design(with_sets())
+    assert ids(unused) == ids(load(data=DATA | {"n": 1000}))
+
+
+@pytest.mark.parametrize(
+    ("sets", "data", "match"),
+    [
+        (SETS, {"beta": "large"}, r"1: there is no \[beta.large\]; known: scaled"),
+        (SETS, {"beta": "small", "k": [2, 8]}, r"\[beta.small\] has no k = 8"),
+        (SETS, {"beta": []}, "empty list"),
+        (SETS, {"beta": 2}, "beta must name"),
+        (SETS, {"beta": ""}, "beta must name"),
+        ({"a": {"2": [1, 2]}}, {"beta": "a"}, r"\[beta.a\] 2 must be a list of 3"),
+        ({"a": {"2": 1}}, {"beta": "a"}, "list of 3 numbers"),
+        ({"a": {"2": [1, 2, float("nan")]}}, {"beta": "a"}, "finite number"),
+        ({"a": {"2": [1, 2, float("inf")]}}, {"beta": "a"}, "finite number"),
+        ({"a": {"2": [1, 2, True]}}, {"beta": "a"}, "finite number"),
+        ({"a": {"2": [1, 2, "3"]}}, {"beta": "a"}, "finite number"),
+        ({"a": {"two": [1, 2, 3]}}, {"beta": "a"}, "'two' is not a k"),
+        ({"a": {"0": [1]}}, {"beta": "a"}, "'0' is not a k"),
+        ({"a": {"2": [1, 2, 3], "02": [1, 2, 3]}}, {"beta": "a"}, "given twice"),
+        ({"2": [1, 2, 3]}, {}, r"named set of vectors.*\[beta.<name>\]"),
+        ([1, 2, 3], {}, "must hold tables"),
+    ],
+)
+def test_bad_sets_are_errors(sets, data, match):
+    with pytest.raises(DesignError, match=match):
+        load_design(with_sets(sets, **data))
+
+
+def _write(folder, beta, own=""):
+    folder.mkdir(exist_ok=True)
+    (folder / "b.toml").write_text(beta)
+    file = folder / "d.toml"
+    file.write_text(
+        'name = "t"\nmode = "inference"\nbeta_file = "b.toml"\n'
+        "[per_n]\nreplications = 1\n" + own + "[[data]]\nn = 1000\nk = 2\n"
+        'rho = 0.5\nbeta = "a"\n[[config]]\nestimator = "GM_Lag"\n'
+    )
+    return file
+
+
+def test_a_beta_file_is_read_beside_the_design(tmp_path):
+    a = load_design(_write(tmp_path / "x", "[beta.a]\n2 = [1, 2, 3]\n"))
+    assert a.points[0].scenario.beta_true == (1, 2, 3)
+    b = load_design(_write(tmp_path / "y", "[beta.a]\n2 = [1, 2, 4]\n"))
+    assert a.hash != b.hash  # the designs are equal, their files are not
+
+
+@pytest.mark.parametrize(
+    ("beta", "own", "match"),
+    [
+        ("[beta.a]\n2 = [1, 2]\n", "", r"beta_file b.toml: \[beta.a\] 2 must"),
+        ("[beta]\n2 = [1, 2, 3]\n", "", "named set of vectors"),
+        ("[other]\n", "", "unknown setting 'other'"),
+        ("[beta.a", "", "b.toml is not valid TOML"),
+        (
+            "[beta.a]\n2 = [1, 2, 3]\n",
+            "[beta.a]\n2 = [1, 2, 3]\n",
+            "in the design and in its beta_file",
+        ),
+    ],
+)
+def test_bad_beta_files_are_errors(tmp_path, beta, own, match):
+    with pytest.raises(DesignError, match=match):
+        load_design(_write(tmp_path, beta, own))
+
+
+def test_a_missing_beta_file_is_an_error(tmp_path):
+    file = _write(tmp_path, "")
+    (tmp_path / "b.toml").unlink()
+    with pytest.raises(DesignError, match="beta_file b.toml: No such file"):
+        load_design(file)
+
+
 # -- errors ----------------------------------------------------------------
 @pytest.mark.parametrize(
     ("change", "match"),

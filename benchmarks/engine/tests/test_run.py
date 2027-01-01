@@ -21,6 +21,7 @@ from ..__main__ import main
 from ..data import Scenario, build_geometry, make_dataset, probe_seeds
 from ..design import load_design
 from ..fit import fit
+from ..report import status, summary
 from ..run import run
 from ..store import Store, StoreError, coefficients, load
 from ..worker import Worker, failure
@@ -778,6 +779,90 @@ def test_command_line(tmp_path, capsys):
     assert next(out.glob("design-*.toml")).read_bytes() == file.read_bytes()
     with pytest.raises(SystemExit, match="error: replications must be"):
         main([*args, "--set", "replications=0"])
+
+
+# -- sets of true coefficients ------------------------------------------------
+USUAL, SMALL = [1.0, 2.0, -1.0], [1.0, 0.5, -0.25]
+
+
+def with_sets(names=("usual", "small"), small=SMALL, **more):
+    d = design([{"estimator": ["GM_Lag", "ML_Lag"], "method": "mc"}], **more)
+    d["data"][0]["beta"] = list(names)
+    return {**d, "beta": {"usual": {"2": USUAL}, "small": {"2": small}}}
+
+
+def test_records_name_the_true_coefficients(tmp_path):
+    path = run(with_sets(reps=1, reference_first=1), tmp_path / "s", progress=quiet)
+    plain = run(
+        design([{"estimator": "GM_Lag"}], reps=1), tmp_path / "p", progress=quiet
+    )
+    (usual,) = lines(plain / "fits.jsonl")
+    assert (usual["beta_set"], usual["beta_true"]) == (None, USUAL)
+    table = load(path)
+    for name, beta in (("usual", USUAL), ("small", SMALL)):
+        rows = table[table["beta_set"] == name]
+        assert set(map(tuple, rows["beta_true"])) == {tuple(beta)}
+        assert rows["var_xb"].nunique() == rows["data_hash"].nunique() == 1
+        ml = rows[rows["label"].str.startswith("ML_Lag mc")].iloc[0]
+        # the reference of its own set
+        refs = table[table["id"] == ml["reference"]]
+        assert set(refs["beta_set"]) == {name}
+        found = coefficients(rows[rows["estimator"] == "GM_Lag"])
+        assert found["true"].tolist()[:3] == beta
+    same = table[table["beta_set"] == "usual"].iloc[0]
+    assert (same["data_hash"], same["var_xb"]) == (usual["data_hash"], usual["var_xb"])
+    assert "small" in summary(path)
+
+
+def test_a_set_cannot_change_within_a_store(tmp_path):
+    path = run(with_sets(reps=1), tmp_path / "s", progress=quiet)
+    changed = with_sets(small=[1.0, 0.5, -0.5], reps=1)
+    for allow in (False, True):
+        with pytest.raises(StoreError, match=r"\[beta.small\] has other values"):
+            run(changed, path, progress=quiet, allow_mixed=allow)
+    with pytest.raises(StoreError, match="other values"):
+        status(load_design(changed), path)
+    other = run(changed, tmp_path / "other", progress=quiet)
+    with pytest.raises(StoreError, match="other values"):
+        load(path, other)
+    assert "2 of 2" in status(load_design(with_sets(("small",), reps=1)), path)
+
+
+def test_the_beta_file_is_kept_with_the_records(tmp_path):
+    (tmp_path / "b.toml").write_text("[beta.a]\n2 = [1, 2, -1]\n")
+    file = tmp_path / "d.toml"
+    file.write_text(
+        'name = "t"\nmode = "inference"\nbeta_file = "b.toml"\n'
+        "[per_n]\nreplications = 1\n[[data]]\nn = 1000\nk = 2\nrho = 0.5\n"
+        'beta = "a"\n[[config]]\nestimator = "GM_Lag"\n'
+    )
+    path = run(file, tmp_path / "s", progress=quiet)
+    (kept,) = path.glob("beta-*.toml")
+    assert kept.read_bytes() == (tmp_path / "b.toml").read_bytes()
+    (copy,) = path.glob("design-*.toml")
+    assert copy.stem.removeprefix("design-") == kept.stem.removeprefix("beta-")
+
+
+def test_records_of_v030_are_read(tmp_path):
+    """They have no beta_set, beta_true or var_xb."""
+    path = run(design(reps=2, reference_first=1), tmp_path / "s", progress=quiet)
+    now = load(path)
+    rows = lines(path / "fits.jsonl")
+    for row in rows:
+        for name in ("beta_set", "beta_true", "var_xb"):
+            del row[name]
+    (path / "fits.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    old = load(path)
+    assert old["beta_true"].tolist() == now["beta_true"].tolist()
+    assert old["delta_spatial"].dropna().tolist() == (
+        now["delta_spatial"].dropna().tolist()
+    )
+    assert len(coefficients(old)) == len(coefficients(now))
+    assert summary(path)
+    assert "3 of 3" in status(load_design(design(reps=2, reference_first=1)), path)
+    before = (path / "fits.jsonl").read_text()
+    run(design(reps=2, reference_first=1), path, progress=quiet)
+    assert (path / "fits.jsonl").read_text() == before
 
 
 def test_default_store_is_a_plain_directory():

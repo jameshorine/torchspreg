@@ -326,6 +326,56 @@ PINNED = {
 }
 
 
+# -- sets of true coefficients ---------------------------------------------
+SMALL = {"beta_set": "small", "beta_true": (1.0, 0.5, -0.25)}
+
+
+@pytest.mark.parametrize("x", ["smooth", "iid"])
+@pytest.mark.parametrize("model", ["lag", "error"])
+def test_sets_share_their_draws(geometries, model, x):
+    """Only X beta differs: the regressors, errors and probes are the same."""
+    plain = replace(BASE, model=model, x=x)
+    named = replace(plain, **SMALL)
+    other = replace(plain, beta_set="large", beta_true=(3, 9, -9))
+    g = geometries["rook"]
+    W = g.op.to_scipy()
+    found = []
+    for s in (plain, named, other):
+        d = make_dataset(s, 0, 1, g)
+        y, xb = d.y.ravel(), d.X @ s.beta
+        left = y - s.rho * (W @ y)
+        e = left - xb if model == "lag" else left - xb + s.rho * (W @ xb)
+        found.append((d, e))
+        assert d.var_xb == pytest.approx(np.var(xb), rel=1e-12)
+    (a, e), *rest = found
+    for d, e_too in rest:
+        np.testing.assert_array_equal(d.X, a.X)
+        np.testing.assert_allclose(e_too, e, atol=1e-9)
+        assert d.hash != a.hash
+        assert probe_seeds(d.scenario, 0, 1) == probe_seeds(plain, 0, 1)
+
+
+def test_a_set_with_the_usual_values_gives_the_same_data(geometries):
+    named = replace(BASE, beta_set="usual", beta_true=(1, 2, -1))
+    a, b = (make_dataset(s, 0, 0, geometries["rook"]) for s in (BASE, named))
+    assert (a.hash, a.var_xb) == (b.hash, b.var_xb)
+
+
+def test_a_set_is_named_in_the_key_without_its_values():
+    named = replace(BASE, **SMALL)
+    assert '"beta_set":"small"' in named.key
+    assert "beta_true" not in named.key
+    assert named.seed_key == BASE.seed_key == BASE.key
+
+
+def test_a_saved_dataset_keeps_its_variance(tmp_path, geometries):
+    named = replace(BASE, **SMALL)
+    a = make_dataset(named, 0, 0, geometries["rook"])
+    data.save_dataset(a, tmp_path / "d")
+    b = data.load_dataset(tmp_path / "d", named, 0)
+    assert (a.var_xb, a.hash, a.beta.tolist()) == (b.var_xb, b.hash, b.beta.tolist())
+
+
 # -- validation ------------------------------------------------------------
 @pytest.mark.parametrize(
     ("change", "match"),
@@ -340,6 +390,9 @@ PINNED = {
         ({"n": 10}, "n must"),
         ({"n": 1000.5}, "n must"),
         ({"k": 0}, "k must"),
+        ({"beta_set": "a"}, "belong together"),
+        ({"beta_set": "a", "beta_true": (1, 2)}, "3 finite numbers"),
+        ({"beta_set": "a", "beta_true": (1, 2, float("inf"))}, "3 finite"),
     ],
 )
 def test_bad_settings_are_rejected(change, match):

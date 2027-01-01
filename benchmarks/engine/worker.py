@@ -149,7 +149,11 @@ def _work(conn, job: Job, geometry, fit) -> None:
     except Exception as e:  # noqa: BLE001 - every failure is a result
         conn.send(("no data", failure(e)))
         return
-    facts = {"data_hash": data.hash, "torch_threads": torch.get_num_threads()}
+    facts = {
+        "data_hash": data.hash,
+        "var_xb": data.var_xb,
+        "torch_threads": torch.get_num_threads(),
+    }
     conn.send(("data", facts | data.geometry.record))
     seeds = probe_seeds(job.scenario, job.base, job.r)
     for i, config in enumerate(job.configs):

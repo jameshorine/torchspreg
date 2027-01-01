@@ -21,7 +21,7 @@ from .._common import RESULTS_DIR, _jsonable
 from .design import CAPS, Design, DesignError, Point, load_design
 from .fit import fit as fit_one
 from .fit import timed_fit
-from .store import Store, StoreError, dataset_key, load
+from .store import Store, StoreError, dataset_key, load, note_beta
 from .system import GIB, FreeMemory, available_devices, has_spreg, system
 from .worker import OUT_OF_MEMORY, Job, Worker, can_measure_memory
 
@@ -332,6 +332,8 @@ def _copy_design(store: Store, source, design: Design) -> None:
         text = Path(source).read_bytes()
         path = store.path / f"design-{design.hash[:12]}.toml"
     path.write_bytes(text)
+    if design.beta_file is not None:
+        (store.path / f"beta-{design.hash[:12]}.toml").write_bytes(design.beta_file)
 
 
 def _blocked(design: Design, cap: float, data_cap: float) -> dict[str, str]:
@@ -407,6 +409,8 @@ def run(
                 f"{store.path} was recorded under other conditions; use another "
                 f"directory, or allow mixed records. " + "; ".join(differs)
             )
+        for p in design.points:
+            note_beta(store.betas, p.scenario.record, store.path)
         _copy_design(store, source, design)
         _run(
             design,
@@ -485,7 +489,7 @@ def _run(design, store, here, *, done, differs, fit, auto, progress) -> None:
                 "label": p.label,
                 "series": p.series,
                 "role": p.role,
-                **asdict(p.scenario),
+                **p.scenario.record,
                 **asdict(p.config),
                 **dict(p.fixed),
                 **result,
@@ -504,7 +508,7 @@ def _run(design, store, here, *, done, differs, fit, auto, progress) -> None:
 
     def check_data(unit: Unit, digest: str) -> None:
         p = unit.points[0]
-        key = dataset_key({**asdict(p.scenario), **dict(p.fixed), "r": unit.r})
+        key = dataset_key({**p.scenario.settings, **dict(p.fixed), "r": unit.r})
         if store.hashes.get(key, digest) != digest and not differs:
             raise StoreError(
                 f"replication {unit.r} of {p.scenario.key} is not the dataset "
@@ -581,7 +585,9 @@ def too_large(points, cap, gpu_cap, progress) -> dict[str, str]:
     series, out = {}, {}
     for p in points:
         if p.scenario.n > PROBES[1]:
-            series.setdefault((replace(p.scenario, n=1000), p.config), {})[p.id] = p
+            # the true coefficients do not change what a fit holds
+            data = replace(p.scenario, n=1000, beta_set=None, beta_true=None)
+            series.setdefault((data, p.config), {})[p.id] = p
     for i, some in enumerate(series.values(), 1):
         p = next(iter(some.values()))
         progress(
