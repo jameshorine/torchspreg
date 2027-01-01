@@ -151,9 +151,10 @@ with all its fits). Fits under different caps are different points. Reach mode n
 `memory_gib`: a cap, or `"none"` together with `fit_seconds` ([Reach](#reach)). Windows
 cannot enforce it, so reach mode does not run there.
 
-`memory_gib` is on the whole process: on a fit with what the process held before
-(`start_gib`, about 0.35 GiB in a new one), and outside reach mode also on simulating the
-data. The memory is read every 0.1 s, so a shorter peak can pass the cap.
+`memory_gib` is on the whole process, so on a fit with what the process held before:
+`start_gib`, in a new one about 0.35 GiB plus the data (more in inference mode, which
+simulates them there). It is also on simulating the data; for reach mode see the table
+in [Reach](#reach). The memory is read every 0.1 s, so a shorter peak can pass the cap.
 
 ## References
 
@@ -186,8 +187,11 @@ A configuration that is itself the reference of others fits the larger of
   recorded. Another `seed`, cap, `fits`, `spreg_fits` or `warmup` makes new points,
   fitted from the start.
 * Ctrl-C, `kill` or closing the terminal stops a run, its fit included, and removes its
-  datasets. After a power cut or `kill -9`, delete `benchmark-engine-*` in the system's
-  temporary directory (`TMPDIR`).
+  datasets. In a script that calls `run`, only Ctrl-C removes them. Where they stay, also
+  after a power cut or `kill -9`, delete `benchmark-engine-*` in the system's temporary
+  directory (`TMPDIR`).
+* `nohup python -m benchmarks.engine run DESIGN.toml < /dev/null &` keeps a run going after
+  the terminal is closed. On macOS it needs the `< /dev/null`.
 * Fits run one at a time in a separate process, so a crash loses one fit.
 * The engine sets no thread counts; each fit records torch's.
 * In inference and reach mode, times are not benchmark timings: there is no warm-up.
@@ -231,8 +235,9 @@ fitted before is repeated in a new one before it is recorded.
   absolute, the log-likelihood relative, and a β relative to the larger of itself and
   its standard error. GM and GMM in float64 count as exact. Any other method is
   `flagged` beyond 0.25 standard errors. A result that is not finite counts as off.
-* `check` is empty where no reference could run: ML above the limit of `lu`, GM and GMM
-  without spreg. A failed check stays in its directory: after a fix, use another one.
+* `check` is empty for the reference itself, and where no reference could run: ML above
+  the limit of `lu`, GM and GMM without spreg. A failed check stays in its directory:
+  after a fix, use another one.
 
 ### Reach
 
@@ -298,19 +303,19 @@ if __name__ == "__main__":  # needed in a script: the fit's process imports it t
 | File | Content |
 |---|---|
 | `fits.jsonl` | one line per fit, written when it ends; if a fit was repeated, its last line counts |
-| `runs.jsonl` | per run, a line at its start: system, versions, commit, settings, overrides, and the caps on fits (`caps`) and on simulating the data (`data_caps`); and one at its end: status and outcomes. Without the second it was killed |
-| `design-<hash>.toml` | each design that was run; `.json` if it was given from Python |
+| `runs.jsonl` | per run, a line at its start: system, versions, commit, settings, overrides, and the caps on fits (`caps`) and on simulating the data (`data_caps`); and one at its end: status and outcomes. Without the second it still runs or was cut off |
+| `design-<hash>.toml` | each design that was run; `.json` if `run` got a dict |
 | `beta-<hash>.toml` | its `beta_file`, if it has one |
 
 | Field of a fit | Content |
 |---|---|
-| `label`, `role` | the configuration's name in the tables; `measured` or `reference` |
+| `label`, `role` | the configuration's name in the tables; `measured`, `reference`, or `both`: in the design and the reference of others |
 | `n`, `n_cells` | the nominal n, and the number of valid cells, which were fitted |
 | `r` | the replication (inference) or process (timing), from 0; null: the point cannot run |
 | `beta_set`, `beta_true` | name of the set (none: null) and the true coefficients, the constant first |
 | `var_xb` | variance of Xβ over the valid cells; missing if no data were simulated |
 | `beta`, `se_beta`, `spatial`, `se_spatial` | the estimates and their standard errors |
-| `sig2`; `logll`, `nfev` | σ²; of ML also the log-likelihood and how often it was evaluated |
+| `sig2`; `logll`, `nfev` | σ²; of ML also the log-likelihood and, in torchspreg, how often it was evaluated |
 | `elapsed_s` | seconds until the outcome; also of a fit that failed |
 | `first_in_process` | whether its process had fitted nothing before |
 | `memory_gib`, `fit_seconds` | the caps in the design's `[limits]`; missing without one |

@@ -8,6 +8,7 @@ import shutil
 import uuid
 from collections import Counter
 from collections.abc import Iterable
+from contextlib import suppress
 from dataclasses import asdict, dataclass, replace
 from datetime import UTC, datetime
 from functools import partial
@@ -605,7 +606,8 @@ def _run(design, store, here, *, done, differs, fit, auto, progress) -> None:
         if p.id not in blocked:
             continue
         before, _ = store.reasons.get((p.id, None), (None, None))
-        if before is None or (before != blocked[p.id] and p.id not in large):
+        same = p.id in large and (before or "").startswith("predicted")
+        if before != blocked[p.id] and not same:
             record(p, None, {"outcome": "cannot run", "message": blocked[p.id]})
     if design.mode == "reach":
         runner = _ReachRunner(record, check_data, caps, fit, data_caps, failed)
@@ -632,7 +634,8 @@ def _run(design, store, here, *, done, differs, fit, auto, progress) -> None:
         )
         listed = ", ".join(f"{c:,} {o}" for o, c in counts.most_common())
         nothing = "no fit ended" if total else "nothing to run"
-        progress(f"{status}: {listed or nothing}")
+        with suppress(OSError):  # Ctrl-C also ends a tee that reads this
+            progress(f"{status}: {listed or nothing}")
 
 
 def _check(path: Path, progress) -> None:

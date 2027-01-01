@@ -955,6 +955,21 @@ def test_auto_records_the_reason(tmp_path, monkeypatch):
 
 
 @needs_memory
+def test_auto_replaces_a_reason_that_no_longer_holds(tmp_path, monkeypatch):
+    grows = {10**4: {"peak_gib": 1.0}, 10**5: {"peak_gib": 10.0}}
+    monkeypatch.setattr(engine, "_probe", measured(grows))
+    d = design([{"estimator": "ML_Lag", "method": "lu"}], reps=1)
+    d |= {"limits": {"memory_gib": 8}}  # far below what is predicted, on any machine
+    d["data"][0]["n"] = 10**7
+    path = run(d, tmp_path / "s", progress=quiet)
+    for peak in (10.0, 10.1):
+        grows[10**5]["peak_gib"] = peak
+        run(d, path, progress=quiet, auto=True, lu=10**7)
+    said = [row["message"].split()[0] for row in lines(path / "fits.jsonl")]
+    assert said == ["over", "predicted"]
+
+
+@needs_memory
 def test_a_probe_measures_one_fit():
     p = load_design(timing()).points[0]
     out = engine._probe(p, 1000, None)

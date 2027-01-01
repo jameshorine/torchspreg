@@ -720,6 +720,8 @@ def test_ctrl_c_ends_the_run_and_it_resumes(tmp_path):
         seen.append(text)
         if text.startswith("error"):
             raise KeyboardInterrupt
+        if text.startswith("interrupted"):  # Ctrl-C also ended the tee that reads this
+            raise BrokenPipeError
 
     d = design(GM, reps=2)
     with pytest.raises(KeyboardInterrupt):

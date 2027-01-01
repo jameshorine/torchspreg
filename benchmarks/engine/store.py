@@ -5,7 +5,7 @@
                     starts, the outcome counts when it ends
 ``fits.jsonl``      one line per fit, written as soon as the fit ends
 ``design-*.toml``   each design that was run, named by its hash; ``.json`` if
-                    it was given from Python
+                    it was given as a dict
 ``beta-*.toml``     its ``beta_file``, if it has one, named by the same hash
 ==================  =====================================================
 
