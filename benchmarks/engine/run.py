@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import math
 import re
 import shutil
@@ -18,7 +17,7 @@ from typing import NamedTuple
 
 import numpy as np
 
-from .._common import RESULTS_DIR, _jsonable
+from .._common import RESULTS_DIR
 from .data import Scenario, remove_dataset
 from .design import CAPS, Design, DesignError, Point, load_design
 from .fit import fit as fit_one
@@ -101,11 +100,19 @@ def make_units(design: Design, done=frozenset()) -> list[Unit]:
 # ---------------------------------------------------------------------------
 # running units
 # ---------------------------------------------------------------------------
+def _facts(data: dict) -> dict:
+    """What a process reports about its dataset, as the records name it."""
+    facts = {**data, "n_cells": data["n"]}
+    del facts["n"]  # the row's n is the nominal one
+    return facts
+
+
 class _Runner:
     """Runs units one after another and hands every outcome to ``record``."""
 
     def __init__(self, record, check_data, caps: dict, fit):
         self.record, self.check_data, self.fit = record, check_data, fit
+        self.facts = {}  # of the datasets that another process simulated
         self.caps = caps["memory_gib"], caps["fit_seconds"]
         self.data_cap = caps["memory_gib"]  # of simulating the data
         self.data_seconds = None  # the same, and of loading them
@@ -142,7 +149,8 @@ class _Runner:
         if self.worker is None:
             self.worker = Worker(self.fit)
         w, points = self.worker, unit.points
-        facts, free, at = {}, self._state(), 0  # at: the first point not settled
+        facts = self.facts.get(points[0].scenario, {})
+        free, at = self._state(), 0  # at: the first point not settled
 
         def keep(some, out: dict) -> None:
             for p in some:
@@ -168,8 +176,7 @@ class _Runner:
             kind, value = w.receive() or ("died", w.death())
             if kind == "data":
                 self.check_data(unit, value["data_hash"])
-                facts = {**value, "n_cells": value["n"]}
-                del facts["n"]  # the row's n is the nominal one
+                facts = _facts(value)
             elif kind == "started":
                 free = self._state()
             elif kind == "idle":
@@ -228,19 +235,20 @@ class _IsolatedRunner(_Runner):
 
     def _simulate(self, unit: Unit) -> dict | None:
         """Write the unit's dataset; the outcome if that fails."""
+
+        def note(data: dict) -> None:
+            self.check_data(unit, data["data_hash"])
+            facts = _facts(data)
+            del facts["torch_threads"]  # a fit's own process reports its own
+            self.facts[unit.points[0].scenario] = facts
+
         job = replace(self._job(unit), configs=())
         need = data_gib(job.scenario.n, job.scenario.k) / 2
         free = shutil.disk_usage(job.path.parent).free / GIB
         if need > DISK * free:
             message = f"the data need {need:.1f} GiB of disk; {free:.1f} GiB are free"
             return {"outcome": "cannot run", "message": message}
-        out = run_alone(
-            job,
-            self.fit,
-            self.data_cap,
-            lambda h: self.check_data(unit, h),
-            self.data_seconds,
-        )
+        out = run_alone(job, self.fit, self.data_cap, note, self.data_seconds)
         if out["outcome"] == "ok":
             return None
         remove_dataset(job.path)
@@ -285,6 +293,24 @@ def _ended_by(p: Point, failed: dict) -> Failure | None:
     return max(last, key=lambda f: f.n)
 
 
+def _not_tried(p: Point, failed: dict) -> dict | None:
+    """The outcome of a point that a failure ended; None if it is to be tried."""
+    f = _ended_by(p, failed)
+    if f is None:
+        return None
+    k = "" if f.k == p.scenario.k else f", k = {f.k}"
+    message = f"{f.outcome} at n = {f.n:,}{k}"
+    return {"outcome": "not tried", "message": message, "stopped_by": f.id}
+
+
+def _outdated(recorded: tuple, now: dict | None) -> bool:
+    """Whether a recorded ``not tried`` names another failure than it would now."""
+    message, id_ = recorded
+    if now is None or message != now["message"]:
+        return True
+    return id_ is not None and id_ != now["stopped_by"]  # None: of v0.3.0
+
+
 def _data_caps(cap, seconds, safe) -> tuple[float | None, float | None]:
     """The memory and the seconds that simulating the data may take in reach mode.
 
@@ -325,19 +351,14 @@ class _ReachRunner(_IsolatedRunner):
             _add_failure(self.failed, p, result["outcome"])
 
     def skip(self, unit: Unit) -> dict | None:
-        p = unit.points[0]
-        f = _ended_by(p, self.failed)
-        if f is None:
-            return None
-        k = "" if f.k == p.scenario.k else f", k = {f.k}"
-        message = f"{f.outcome} at n = {f.n:,}{k}"
-        return {"outcome": "not tried", "message": message, "stopped_by": f.id}
+        return _not_tried(unit.points[0], self.failed)
 
 
-def run_alone(
-    job: Job, fit, memory_cap=None, check_data=None, data_seconds=None
-) -> dict:
-    """Run a job of at most one fit in a new process; return its outcome."""
+def run_alone(job: Job, fit, memory_cap=None, on_data=None, data_seconds=None) -> dict:
+    """Run a job of at most one fit in a new process; return its outcome.
+
+    ``on_data`` gets what the process reports about its dataset.
+    """
     w, out = Worker(fit), {"outcome": "ok"}
     try:
         w.send(job)
@@ -346,8 +367,8 @@ def run_alone(
             if not w.ready(POLL):
                 continue
             kind, value = w.receive() or ("died", w.death())
-            if kind == "data" and check_data:
-                check_data(value["data_hash"])
+            if kind == "data" and on_data:
+                on_data(value)
             elif kind == "done":
                 out = value
             elif kind == "idle":
@@ -372,18 +393,6 @@ def default_store(name: str) -> Path:
 
 def _now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
-
-
-def _copy_design(store: Store, source, design: Design) -> None:
-    if isinstance(source, dict):
-        text = json.dumps(source, indent=2, default=_jsonable).encode()
-        path = store.path / f"design-{design.hash[:12]}.json"
-    else:
-        text = Path(source).read_bytes()
-        path = store.path / f"design-{design.hash[:12]}.toml"
-    path.write_bytes(text)
-    if design.beta_file is not None:
-        (store.path / f"beta-{design.hash[:12]}.toml").write_bytes(design.beta_file)
 
 
 def _blocked(design: Design, cap: float, data_cap: float) -> dict[str, str]:
@@ -422,10 +431,10 @@ def run(
 ) -> Path:
     """Run a design; return the directory of its records.
 
-    ``source`` is a design file (or the same settings as a dict) and
-    ``overrides`` replace its settings, as in ``load_design``. Fits already
-    recorded in ``out`` are not repeated: running again resumes, and a larger
-    ``replications`` adds to what is there.
+    ``source`` is a design file, or the same settings as a dict, and
+    ``overrides`` replace its settings, as in ``load_design``; or it is what
+    ``load_design`` returned. Fits already recorded in ``out`` are not repeated:
+    running again resumes, and a larger ``replications`` adds to what is there.
 
     Fits run one at a time, in a process of their own so that a crash loses
     one fit. The engine sets no thread counts: torch and the BLAS libraries
@@ -446,7 +455,12 @@ def run(
     ``auto`` measures the memory of each configuration at small n first and
     leaves out the points that cannot fit on this machine, with the reason.
     """
-    design = load_design(source, **overrides)
+    if not isinstance(source, Design):
+        design = load_design(source, **overrides)
+    elif overrides:
+        raise DesignError("a loaded design takes no overrides: load it with them")
+    else:
+        design = source
     if auto and design.mode == "reach":
         raise DesignError("reach mode finds what fits by trying; leave out auto")
     if not can_measure_memory():
@@ -465,7 +479,8 @@ def run(
             )
         for p in design.points:
             note_beta(store.betas, p.scenario.record, store.path)
-        _copy_design(store, source, design)
+        for name, content in design.files.items():
+            (store.path / name).write_bytes(content)
         _run(
             design,
             store,
@@ -499,11 +514,13 @@ def _run(design, store, here, *, done, differs, fit, auto, progress) -> None:
         for p in design.points:
             if settled.get(p.id) in STOPS:
                 _add_failure(failed, p, settled[p.id])
-        # a failure that was retried and fitted no longer keeps others from it
+        # after a retry a failure can be a fit: what it had ended is tried now, or
+        # recorded again with the failure that ends it now
         done = done - {
             (p.id, 0)
             for p in design.points
-            if settled.get(p.id) == "not tried" and not _ended_by(p, failed)
+            if settled.get(p.id) == "not tried"
+            and _outdated(store.reasons[p.id, 0], _not_tried(p, failed))
         }
     if auto:
         left = [

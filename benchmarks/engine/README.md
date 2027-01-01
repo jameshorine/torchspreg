@@ -72,8 +72,9 @@ The estimator sets the model of the data. Settings a fit does not use are
 dropped; spreg always fits in float64 on the CPU, with its own W.
 
 `first` is for a slow configuration. Its replications are the first ones of the
-others, so raising `replications` later adds no fit to it. Above `replications` it
-means all. It applies to the whole block and is not crossed.
+others, so raising `replications` beyond it adds no fit to it. Above `replications` it
+means all. It applies to the whole block and is not crossed. If two blocks contain the
+same fit, the larger number holds: give the configuration a block of its own.
 
 ### True coefficients
 
@@ -96,8 +97,9 @@ beta = "scaled"                # or a list of names
   another file, found from the design's directory. Its content is part of the design's
   hash, and a copy is kept with the records as `beta-<hash>.toml`: to run the stored
   design again, point `beta_file` to it.
-* Within a store a name always means the same values: a changed set needs another name
-  or directory.
+* A name always means the same values, within a store and in stores that are read
+  together. A changed set needs another name; under the same name it needs another
+  directory, and the two cannot be read together.
 
 ### Settings per n
 
@@ -107,7 +109,7 @@ beta = "scaled"                # or a list of names
 |---|---|---|
 | inference | `replications` | required |
 | inference | `reference_first`: replications that also fit the reference | 0 |
-| inference | `ord_first`: the default `first` of `ord` | 20 |
+| inference | `ord_first`: the default `first` of `ord`; 0 leaves `ord` out | 20 |
 | timing | `processes` | 5 to 10^6, 1 above |
 | timing | `fits`: timed fits per process | 6 to 10^6, 10 at 10^7, 5 at 10^8 |
 | timing | `spreg_fits`: the same for spreg | 3 to 10^6, 5 above |
@@ -156,7 +158,7 @@ A configuration that is itself the reference of others fits the larger of
 * Fits run one at a time in a separate process, so a crash loses one fit.
 * The engine sets no thread counts; each fit records torch's.
 * Every configuration of a replication fits the same dataset with the same
-  probe seeds. The order of the datasets is shuffled with `order_seed`.
+  probe seeds. The order is shuffled with `order_seed`, except in reach mode.
 * In inference and reach mode, times are not benchmark timings: there is no warm-up.
 * `peak_gib` is the process's peak during the fit. It includes `start_gib`, what
   the process already held, so it is an upper bound for the fit.
@@ -169,13 +171,14 @@ A configuration that is itself the reference of others fits the larger of
 | `out of memory` | refused an allocation, or killed by the system (SIGKILL) |
 | `memory cap`, `time cap` | stopped by the engine at `memory_gib` or `fit_seconds` |
 | `crashed` | the process ended; `message` has the signal or exit code |
-| `cannot run` | not tried: a rule, a limit, the disk or this machine; `message` has the reason |
+| `cannot run` | not tried: a rule, a limit, the disk or this machine; `message` has the reason. Every run checks it again |
 | `not tried` | reach mode: the same configuration failed at a smaller n or k |
 
-Failures also record the `stage`: simulating data, building W, fitting or
-standard errors. In inference and timing mode, a fit without `memory_gib` is stopped at
-90% of the machine's memory. A fit that runs out of memory in a process that has fitted
-before is repeated in a new one before it is recorded.
+Failures also record the `stage`: simulating data, loading data, starting, building W,
+fitting, standard errors or repeating the fit. In inference and timing mode, a fit
+without `memory_gib` is stopped at 90% of the machine's memory. A fit that runs out of
+memory in a process that has fitted before is repeated in a new one before it is
+recorded.
 
 ### Timing
 
@@ -189,24 +192,29 @@ before is repeated in a new one before it is recorded.
   a 95% interval from a bootstrap of processes, then of fits within each. Use 5
   processes or more: with 2 the interval covers only about 60%.
 * Every process is checked against the reference. An exact method in float64 that
-  is off by more than 1e-6 fails the run (`check` = `failed`); any other method
-  is `flagged` beyond 0.25 standard errors. A result that is not finite counts as off.
+  is off by more than 1e-6 fails the run (`check` = `failed`): the spatial parameter
+  absolute, the log-likelihood relative, and a β relative to the larger of itself and
+  its standard error. Any other method is `flagged` beyond 0.25 standard errors. A
+  result that is not finite counts as off.
 
 ### Reach
 
-* **Order:** up in k, then in n, then as the design lists the data settings and
-  configurations; `plan --points` shows it. So a run that ends early lacks the largest
-  k. Every fit has a new process. The data are simulated in another one and pass
-  through the disk, one dataset at a time.
-* **After a failure** (any outcome from `error` to `crashed` above), the configuration
-  is `not tried` at larger n for that k, nor at that n and above for any larger k.
-  `message` names the failure and `stopped_by` is the `id` of its point. Two sets of
-  true coefficients are two configurations here. What `cannot run` stays so, whatever
-  failed before.
-* A failure that `--retry-failed` turns into a fit frees what it had ended. With `--n`,
-  failures at other sizes do not count.
-* `reach(load(a, b))` has a row per machine, cap, configuration and k: the largest n
-  that fitted, the first that did not, and its outcome, stage and message.
+* **Order:** up in k, then in n, then one dataset after another, each with its
+  configurations as the design lists them; `plan --points` shows it. So a run that ends
+  early lacks the largest k. Every fit has a new process. The data are simulated in
+  another one and pass through the system's temporary directory (`TMPDIR`), one dataset
+  at a time.
+* **After a failure** at n for one k (any outcome from `error` to `crashed` above), the
+  configuration is recorded as `not tried` at every larger n for that k, and at that n
+  and above for every larger k. `message` names the failure and `stopped_by` is the `id`
+  of its point. Each data setting (W, mask, regressors, ρ, set of true coefficients)
+  counts on its own. What `cannot run` stays so, whatever failed before.
+* If `--retry-failed` turns a failure into a fit, the points that it had ended are tried
+  too. With `--n`, failures at other sizes do not count.
+* `reach(load(a, b))` has a row per machine, cap, configuration, data setting and k: the
+  largest n that fitted, and the first failure above it with its outcome, stage and
+  message. Without a failure it shows the first `not tried`, else the first
+  `cannot run`.
 * `memory cap` is the engine's stop; `out of memory` is the system or the GPU refusing.
 * Fits on MPS count in the process's memory. On CUDA, `cuda_peak_gib` and
   `cuda_last_gib` give the GPU's; the cap does not apply to it.
@@ -214,8 +222,11 @@ before is repeated in a new one before it is recorded.
 | `memory_gib` | A fit is stopped | Simulating its data is stopped |
 |---|---|---|
 | up to 90% of the machine's memory | at the cap, or after `fit_seconds` | at 90% of the machine's memory |
-| above it | at the cap, or after `fit_seconds` | the same |
-| `"none"` | after `fit_seconds`, or by the system | the same |
+| above it | at the cap, or after `fit_seconds` | at the cap, or after `fit_seconds` |
+| `"none"` | after `fit_seconds`, or by the system | after `fit_seconds`, or by the system |
+
+Where `fit_seconds` limits simulating, it also limits loading the data in the fit's
+process. Simulating, loading and fitting each have their own clock.
 
 Above the machine's memory a fit goes on in swap, and `peak_gib` includes what is
 swapped out. It is slow, and can take memory from every other program. On macOS the
@@ -256,7 +267,7 @@ accuracy(fits)  # inference: bias, SD, mean SE and coverage per point
 | `beta_set`, `beta_true` | name of the set (none: null) and the true coefficients, the constant first |
 | `var_xb` | variance of Xβ over the valid cells; missing if no data were simulated |
 | `beta`, `se_beta`, `spatial`, `se_spatial` | the estimates and their standard errors |
-| `memory_gib`, `fit_seconds` | the caps in the design's `[limits]`; missing if it sets none |
+| `memory_gib`, `fit_seconds` | the caps in the design's `[limits]`; missing without one |
 | `available_gib`, `swap_used_gib` | the machine's free memory and swap in use when the fit started |
 | `swap_peak_gib` | the most swap in use while it ran; more than `swap_used_gib`: it was swapped out, or another program for it |
 | `disk_free_gib` | reach mode: free disk space then, where the datasets are written |

@@ -52,9 +52,11 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
+import sys
 import tomllib
 from collections import Counter
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, field, replace
 from functools import cached_property
 from itertools import product
 from pathlib import Path
@@ -256,10 +258,10 @@ class Design:
     order_seed: int
     limits: dict
     points: tuple[Point, ...]
-    hash: str  # SHA-256 of the design file
+    hash: str  # SHA-256 of the design file, and of its beta_file
     overrides: dict
     notes: tuple[str, ...] = ()
-    beta_file: bytes | None = None  # its content, which is part of the hash
+    files: dict[str, bytes] = field(default_factory=dict)  # both, for the records
 
     @property
     def runnable(self) -> tuple[Point, ...]:
@@ -269,11 +271,12 @@ class Design:
     def in_order(self) -> tuple[Point, ...]:
         """The points as reach mode runs them: up in k, then in n.
 
-        After that as the design lists the data settings and configurations,
-        one dataset after another. The other modes shuffle their work.
+        After that one dataset after another, each with its configurations as the
+        design lists them. The other modes shuffle their work.
         """
         if self.mode != "reach":
             return self.points
+        # a dataset has the place of its last point, as in v0.3.0
         places = {p.scenario: i for i, p in enumerate(self.points)}
 
         def place(p):
@@ -485,7 +488,8 @@ def _beta_sets(tables) -> dict[str, dict[int, tuple]]:
                 raise DesignError(
                     f"{where} must be a list of {k + 1} numbers, the constant first"
                 )
-            if not all(_is_number(v) and abs(v) < math.inf for v in vector):
+            # an integer can be too large for a float
+            if not all(_is_number(v) and abs(v) <= sys.float_info.max for v in vector):
                 raise DesignError(f"{where}: every value must be a finite number")
             out[name][k] = tuple(float(v) for v in vector)
     return out
@@ -679,6 +683,8 @@ def _plain(x):
     """Settings from Python as a TOML file would give them."""
     if isinstance(x, dict):
         return {str(k): _plain(v) for k, v in x.items()}
+    if isinstance(x, os.PathLike):
+        return os.fspath(x)
     if isinstance(x, (np.ndarray, np.generic)):
         x = x.tolist()
     return [_plain(v) for v in x] if isinstance(x, (list, tuple, range)) else x
@@ -691,13 +697,16 @@ def _parse(text: bytes, name: str) -> dict:
         raise DesignError(f"{name} is not valid TOML: {e}") from None
 
 
-def _read(source) -> tuple[dict, str]:
+def _read(source) -> tuple[dict, str, str, bytes]:
+    """A design's settings, their hash, and the copy to keep: suffix and content."""
     if isinstance(source, dict):
         raw = _plain(source)
         text = json.dumps(raw, sort_keys=True, default=str).encode()
-        return raw, hashlib.sha256(text).hexdigest()
+        copy = json.dumps(raw, indent=2, default=str).encode()
+        return raw, hashlib.sha256(text).hexdigest(), ".json", copy
     text = Path(source).read_bytes()
-    return _parse(text, Path(source).name), hashlib.sha256(text).hexdigest()
+    raw = _parse(text, Path(source).name)
+    return raw, hashlib.sha256(text).hexdigest(), ".toml", text
 
 
 def load_design(source, /, **overrides) -> Design:
@@ -709,7 +718,7 @@ def load_design(source, /, **overrides) -> Design:
     A ``beta_file`` is found from the design file's directory (for a dict, from
     the current one), and its content is part of the design's hash.
     """
-    (raw, digest), overrides = _read(source), _plain(overrides)
+    (raw, digest, suffix, copy), overrides = _read(source), _plain(overrides)
     top = ("name", "mode", "seed", "order_seed", "per_n", "limits", "data", "config")
     top += ("beta", "beta_file")
     _reject_unknown("design", raw, top)
@@ -730,6 +739,9 @@ def load_design(source, /, **overrides) -> Design:
     sets, beta_file = _read_betas(raw, folder)
     if beta_file is not None:
         digest = hashlib.sha256(f"{digest} ".encode() + beta_file).hexdigest()
+    files = {f"design-{digest[:12]}{suffix}": copy}
+    if beta_file is not None:
+        files[f"beta-{digest[:12]}.toml"] = beta_file
     mode = raw["mode"]
     seed, order_seed = (_value(s, raw[s]) for s in ("seed", "order_seed"))
 
@@ -775,7 +787,7 @@ def load_design(source, /, **overrides) -> Design:
         hash=digest,
         overrides=overrides,
         notes=(*_unused(raw["config"], configs, sizes), *idle),
-        beta_file=beta_file,
+        files=files,
     )
 
 
@@ -869,9 +881,9 @@ class _Builder:
                 key = (ref.scenario, ref.config)
                 old = self.points.setdefault(key, ref)
                 if old.role == "measured":
-                    self.points[key] = replace(
-                        old, role="both", runs=max(old.runs, ref.runs)
-                    )
+                    # a reference over its limit adds no replications
+                    runs = max(old.runs, 0 if ref.reason else ref.runs)
+                    self.points[key] = replace(old, role="both", runs=runs)
 
 
 def _check_blocks(data: list[list[dict]], configs: list[list[dict]]) -> None:

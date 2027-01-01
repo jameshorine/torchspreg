@@ -348,6 +348,9 @@ def test_references_follow_reference_first():
     d = load(config=blocks, reference_first=10)
     assert runs_of(d) == {("cheb", 1000): 5, ("cheb", 10_000): 5}
     assert runs_of(d, "both") == {("lu", 1000): 10, ("lu", 10_000): 10}
+    # a reference over its limit asks for no replications
+    d = load(config=blocks, reference_first=10, limits={"reference": 1000})
+    assert runs_of(d, "both") == {("lu", 1000): 10, ("lu", 10_000): 2}
 
 
 @pytest.mark.parametrize(
@@ -529,7 +532,7 @@ def test_reach_can_go_without_a_memory_cap():
 
 
 def test_the_plan_of_reach_mode_is_in_the_order_of_the_run():
-    """Up in k, then in n, then as the design lists the data and configurations."""
+    """Up in k, then in n, then one dataset after another."""
     data = [
         DATA | {"n": [10_000, 1000], "k": [8, 2], "w": ["rook", "queen"]},
         DATA | {"k": 2, "w": "knn"},
@@ -658,6 +661,7 @@ def test_a_set_that_no_block_uses_is_noted():
         ({"a": {"2": 1}}, {"beta": "a"}, "list of 3 numbers"),
         ({"a": {"2": [1, 2, float("nan")]}}, {"beta": "a"}, "finite number"),
         ({"a": {"2": [1, 2, float("inf")]}}, {"beta": "a"}, "finite number"),
+        ({"a": {"2": [1, 2, 10**309]}}, {"beta": "a"}, "finite number"),
         ({"a": {"2": [1, 2, True]}}, {"beta": "a"}, "finite number"),
         ({"a": {"2": [1, 2, "3"]}}, {"beta": "a"}, "finite number"),
         ({"a": {"two": [1, 2, 3]}}, {"beta": "a"}, "'two' is not a k"),
@@ -689,6 +693,8 @@ def test_a_beta_file_is_read_beside_the_design(tmp_path):
     assert a.points[0].scenario.beta_true == (1, 2, 3)
     b = load_design(_write(tmp_path / "y", "[beta.a]\n2 = [1, 2, 4]\n"))
     assert a.hash != b.hash  # the designs are equal, their files are not
+    d = {**make(data=DATA | {"beta": "a"}), "beta_file": tmp_path / "x" / "b.toml"}
+    assert load_design(d).points[0].scenario.beta_true == (1, 2, 3)
 
 
 @pytest.mark.parametrize(

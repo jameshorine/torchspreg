@@ -119,6 +119,11 @@ def _cuda_now(device: str) -> float | None:
 
 def _serve(conn, fit) -> None:
     signal.signal(signal.SIGINT, signal.SIG_IGN)  # Ctrl-C: the parent decides
+    # seconds, so before the clock of the first dataset starts
+    import torch  # noqa: F401
+
+    import torchspreg  # noqa: F401
+
     conn.send(("ready", None))
     geometry = _Geometries()
     while True:
@@ -226,7 +231,8 @@ class Worker:
 
     def send(self, job: Job) -> None:
         self.current = None
-        self._begin(SIMULATING)
+        written = job.path is not None and job.path.exists()
+        self._begin(LOADING if written else SIMULATING)
         with suppress(OSError):  # already dead: the next read says so
             self.conn.send(job)
 
